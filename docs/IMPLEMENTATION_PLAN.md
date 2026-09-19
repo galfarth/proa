@@ -2,8 +2,14 @@
 
 ## Status e decisões de base
 
-Plano registrado antes da implementação. Nenhuma fase de código foi iniciada.
-As entregas abaixo são planejadas, não funcionalidades já disponíveis.
+Fase 0 implementada no escopo de preparação local: frontend mínimo, API,
+configuração por ambiente e infraestrutura de banco/migrações. Fase 1 e
+seguintes não iniciadas e dependem de aprovação para prosseguir.
+
+A conexão real com Supabase/PostgreSQL não foi exercitada: nesta etapa basta
+preparar `DATABASE_URL`, sessão e Alembic, sem credenciais ou tabelas de negócio.
+Auth e Storage permanecem integrações futuras. As entregas das fases seguintes
+continuam planejadas.
 
 - Supabase: PostgreSQL, Auth e Storage como infraestrutura principal.
 - FastAPI: backend responsável por operações de domínio com regras de negócio,

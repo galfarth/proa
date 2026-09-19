@@ -7,8 +7,10 @@ Embarcador e Transportadora e um contexto administrativo.
 
 ## Situação atual
 
-O repositório contém a documentação inicial. As pastas `frontend/` e `backend/`
-estão vazias; a implementação da Fase 0 ainda não foi iniciada.
+Fase 0 implementada: frontend mínimo executável e infraestrutura FastAPI,
+SQLAlchemy e Alembic. A rota `/` exibe apenas `PROA frontend running`.
+Não há telas do Figma, autenticação real, modelos de negócio ou dados fictícios.
+As integrações Auth/Storage e os módulos abaixo descrevem a arquitetura prevista.
 
 ## Arquitetura e stack
 
@@ -16,7 +18,7 @@ estão vazias; a implementação da Fase 0 ainda não foi iniciada.
 | --- | --- |
 | Frontend | React, TypeScript, Vite e React Router; interface e navegação |
 | Backend | Python, FastAPI e Pydantic; API, regras de negócio e autorização |
-| Persistência | PostgreSQL no Supabase; ORM e migrações a configurar na Fase 0 |
+| Persistência | PostgreSQL no Supabase; SQLAlchemy 2 e Alembic preparados |
 | Autenticação | Supabase Auth; tokens validados e permissões aplicadas pela API |
 | Arquivos | Supabase Storage; operações de domínio autorizadas pela API |
 | Análise preditiva | Python, pandas e scikit-learn, isolados em `backend/app/ml/` |
@@ -46,8 +48,30 @@ Decisões de dados:
 │   ├── DOMAIN.md
 │   ├── FIGMA.md
 │   └── IMPLEMENTATION_PLAN.md
-├── frontend/                  # reservado; ainda vazio
-└── backend/                   # reservado; ainda vazio
+├── frontend/
+│   ├── src/
+│   │   ├── assets/
+│   │   ├── components/{ui,forms,tables,feedback}/
+│   │   ├── features/, hooks/, layouts/, types/, utils/
+│   │   ├── routes/
+│   │   ├── services/api.ts
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json / package-lock.json
+│   ├── tsconfig*.json / eslint.config.js / vite.config.ts
+│   └── .env.example
+└── backend/
+    ├── app/
+    │   ├── api/{routes,dependencies}/
+    │   ├── core/config.py
+    │   ├── db/{base,session}.py
+    │   ├── models/, schemas/, repositories/, services/, ml/
+    │   └── main.py
+    ├── tests/
+    ├── alembic/versions/
+    ├── alembic.ini / pyproject.toml
+    ├── requirements.in / requirements.txt
+    └── .env.example
 ```
 
 ## Referência visual
@@ -62,21 +86,122 @@ respeitar o perfil correto, mesmo quando houver inconsistências no protótipo.
 
 ## Execução local
 
-Ainda não há aplicação executável, dependências instaláveis ou scripts de
-inicialização no repositório. Os comandos abaixo serão documentados e validados
-conforme cada projeto for criado; não há comandos de execução disponíveis hoje.
+Pré-requisitos: Node.js 24 (validado com 24.18.1 e npm 11.16.0) e Python 3.12
+(validado com 3.12.13). O `.nvmrc` e o `.python-version` registram as versões-base.
+As dependências resolvidas estão em `package-lock.json` e `requirements.txt`.
 
-Na Fase 0, este guia será complementado com:
+### Frontend
 
-1. Versões de Node.js, gerenciador de pacotes e Python adotadas.
-2. Instalação das dependências do frontend e do ambiente virtual do backend.
-3. Configuração do Supabase e das variáveis descritas em `.env.example`.
-4. Comandos de migração, inicialização da API e inicialização do frontend.
-5. URLs locais, verificação de saúde, build, lint, tipagem e testes.
+A partir da raiz:
 
-Arquivos `.env` e credenciais não devem ser versionados. Os futuros exemplos de
-ambiente conterão apenas placeholders; credenciais privilegiadas do Supabase
-ficarão exclusivamente no backend.
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Abrir `http://localhost:5173`. O Vite usa porta fixa e encaminha `/api` para
+`http://127.0.0.1:8000` no desenvolvimento. A rota temporária não consulta a API.
+O cliente HTTP centralizado está preparado em `src/services/api.ts`.
+
+```sh
+npm run build
+npm run lint
+npm run typecheck
+```
+
+`npm ci` permite reinstalar exatamente o lockfile. Para configurar outro endereço
+público da API, usar `VITE_API_BASE_URL` conforme `frontend/.env.example`.
+O proxy do Vite só existe em desenvolvimento; na implantação será necessário
+configurar um proxy equivalente ou a URL pública da API antes do build.
+
+### Backend
+
+A partir da raiz, com Python 3.12 disponível:
+
+```sh
+cd backend
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Alternativa com `uv` (utilizada na preparação deste ambiente):
+
+```sh
+cd backend
+uv python install 3.12
+uv venv --python 3.12 .venv
+uv pip sync requirements.txt --python .venv/bin/python
+source .venv/bin/activate
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Em outro terminal:
+
+```sh
+curl http://127.0.0.1:8000/api/v1/health
+```
+
+Resposta HTTP 200: `{"status":"ok","service":"proa-api"}`.
+Documentação interativa: `http://127.0.0.1:8000/docs`.
+O health verifica somente se a API responde; não atesta disponibilidade do banco.
+
+Com o ambiente virtual ativo, dentro de `backend/`:
+
+```sh
+python -m pytest -q
+ruff check .
+ruff format --check .
+alembic heads
+```
+
+### Ambiente, banco e migrações
+
+A API inicia sem `.env` e sem conexão externa. `backend/.env.example` documenta:
+
+| Variável | Uso / padrão |
+| --- | --- |
+| `APP_ENV` | `development` |
+| `APP_NAME` | `proa-api` (título da aplicação) |
+| `API_V1_PREFIX` | `/api/v1` |
+| `DATABASE_URL` | Vazia; necessária apenas para usar banco e migrações |
+| `SUPABASE_URL` | Reservada para futura integração |
+| `SUPABASE_ANON_KEY` | Reservada para futura integração |
+| `CORS_ORIGINS` | Lista JSON de origens locais permitidas |
+
+A configuração lê variáveis do processo e, quando fornecido pelo desenvolvedor,
+`backend/.env`; valores vazios usam os padrões. Nenhum `.env` foi criado nesta fase.
+Não versionar segredos nem inserir credenciais privilegiadas em `VITE_*`.
+
+Para usar PostgreSQL posteriormente, configurar `DATABASE_URL` com o formato
+`postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require`.
+URLs `postgresql://` e `postgres://` são normalizadas para psycopg 3.
+Utilizar uma conexão direta ou compatível com sessão para as futuras migrações.
+
+SQLAlchemy cria o engine sob demanda, com `pool_pre_ping`; cada sessão é fechada
+após o uso e os serviços serão responsáveis por transações/commits. Não há
+`create_all`, modelos de negócio ou revisões de migração nesta fase.
+
+Após configurar uma conexão real e existirem migrações revisadas:
+
+```sh
+alembic current
+alembic upgrade head
+```
+
+Ao criar os primeiros modelos, registrá-los no metadata importado por
+`alembic/env.py`, gerar e revisar a migração antes de aplicá-la. Não executar
+migrações automaticamente na inicialização da API.
+
+A preparação do Alembic foi validada em modo offline. Conexão real, Auth,
+Storage e aplicação de migrações no Supabase dependem da configuração futura e
+não foram testados nesta fase. Não foi criado nenhum recurso remoto.
+
+Para atualizar as dependências Python deliberadamente, editar `requirements.in`
+e regenerar o arquivo resolvido com `uv pip compile requirements.in --python
+.venv/bin/python --output-file requirements.txt`, seguido de instalação e testes.
 
 ## Documentação
 
