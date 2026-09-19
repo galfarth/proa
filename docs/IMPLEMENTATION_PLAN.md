@@ -3,8 +3,9 @@
 ## Status e decisões de base
 
 Fase 0 implementada no escopo de preparação local: frontend mínimo, API,
-configuração por ambiente e infraestrutura de banco/migrações. Fase 1 e
-seguintes não iniciadas e dependem de aprovação para prosseguir.
+configuração por ambiente e infraestrutura de banco/migrações. Fase 1A
+implementada somente para a interface do Login e suas interações locais.
+O restante da Fase 1 e as fases seguintes dependem de aprovação para prosseguir.
 
 A conexão real com Supabase/PostgreSQL não foi exercitada: nesta etapa basta
 preparar `DATABASE_URL`, sessão e Alembic, sem credenciais ou tabelas de negócio.
@@ -55,7 +56,21 @@ pertencem às fases seguintes.
 
 ## Fase 1 — Autenticação e contexto de acesso
 
-- Implementar o login oficial `145:5302` e os fluxos LIVE de recuperação,
+### Recorte entregue — Fase 1A: Login
+
+- Frame `145:5302` consultado pelo MCP: design context, screenshot, metadados e assets.
+- `/login` como rota principal; `/` redireciona para ela.
+- Layout de autenticação, formulário e controles reutilizáveis, com CSS próprio.
+- Assets originais armazenados localmente e fonte Inter servida pelo frontend.
+- E-mail/senha, mostrar/ocultar, checkbox local, hover, foco e validação nativa.
+- Ações de acesso e recuperação exibem somente feedback local; não há autenticação,
+  persistência de credenciais ou destinos adicionais.
+- Comparação visual com correções, responsividade e verificações técnicas
+  registradas em [Validação do Login](validation/login/README.md).
+
+### Entregas restantes da Fase 1
+
+- Integrar autenticação real ao login oficial e implementar os fluxos LIVE de recuperação,
   redefinição, primeiro acesso e ativação, conforme comportamento do Supabase Auth.
 - Integrar sessão e validação de tokens no FastAPI.
 - Modelar usuários, empresas, filiais, vínculos, perfis e permissões.

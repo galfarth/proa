@@ -1,0 +1,72 @@
+{
+  "result": "passed",
+  "checks": [
+    "initial and direct login routes",
+    "native required and email validation",
+    "password visibility",
+    "remember checkbox",
+    "visible keyboard focus",
+    "hover state",
+    "three pending actions",
+    "no credential persistence",
+    "no API/auth requests",
+    "no console errors or warnings"
+  ],
+  "viewportResults": [
+    {
+      "width": 1920,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 1600,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 1440,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 1366,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 1024,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 901,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 900,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 768,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 540,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 390,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    },
+    {
+      "width": 320,
+      "horizontalOverflow": false,
+      "brokenImages": 0
+    }
+  ]
+}

@@ -7,10 +7,17 @@ Embarcador e Transportadora e um contexto administrativo.
 
 ## Situação atual
 
-Fase 0 implementada: frontend mínimo executável e infraestrutura FastAPI,
-SQLAlchemy e Alembic. A rota `/` exibe apenas `PROA frontend running`.
-Não há telas do Figma, autenticação real, modelos de negócio ou dados fictícios.
+Fase 0 implementada: frontend executável e infraestrutura FastAPI, SQLAlchemy
+e Alembic. Fase 1A implementada: interface do Login baseada no frame oficial
+`145:5302`, com interações locais. A rota `/` redireciona para `/login`.
+Não há autenticação real, modelos de negócio ou dados fictícios.
 As integrações Auth/Storage e os módulos abaixo descrevem a arquitetura prevista.
+
+O Login permite preencher e-mail/senha, mostrar ou ocultar a senha e marcar
+"Lembrar de mim" (somente estado local, sem persistência nesta etapa).
+Entrar, recuperar senha e acessar como transportadora apresentam um aviso de
+indisponibilidade no próprio formulário. Não enviam credenciais nem abrem telas
+de destino. [Validação do Login](docs/validation/login/README.md).
 
 ## Arquitetura e stack
 
@@ -101,7 +108,7 @@ npm run dev
 ```
 
 Abrir `http://localhost:5173`. O Vite usa porta fixa e encaminha `/api` para
-`http://127.0.0.1:8000` no desenvolvimento. A rota temporária não consulta a API.
+`http://127.0.0.1:8000` no desenvolvimento. O Login desta etapa não consulta a API.
 O cliente HTTP centralizado está preparado em `src/services/api.ts`.
 
 ```sh
