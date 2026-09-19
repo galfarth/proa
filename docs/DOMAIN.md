@@ -1,0 +1,478 @@
+# PROA — Domain and Business Rules
+
+# 1. Product purpose
+
+PROA is a freight management platform.
+
+Its purpose is to centralize freight-related processes that are commonly
+distributed across spreadsheets, emails, transport management systems and
+manual communication.
+
+The system covers the process from freight demand creation to carrier
+contracting, freight documentation, invoicing, auditing and issue management.
+
+---
+
+# 2. Main profiles
+
+## Embarcador
+
+Represents the company that needs freight transportation.
+
+Primary responsibilities:
+
+- create freight demands;
+- publish bids;
+- invite carriers;
+- receive carrier proposals;
+- compare proposals;
+- negotiate;
+- select a carrier;
+- manage contracts;
+- track CT-es;
+- manage invoices;
+- audit freight charges;
+- manage operational/financial pending issues;
+- analyze carriers;
+- use freight intelligence tools.
+
+## Transportadora
+
+Represents the carrier providing transportation services.
+
+Primary responsibilities:
+
+- view freight opportunities;
+- evaluate compatible bids;
+- submit freight proposals;
+- track submitted proposals;
+- manage awarded contracts;
+- manage required documents;
+- resolve pending issues;
+- manage company information.
+
+Transportadora does not use the same operational permissions as Embarcador.
+
+---
+
+# 3. Main workflow
+
+Main business flow:
+
+1. Embarcador creates a freight demand.
+2. Demand contains operational and commercial information.
+3. Demand may generate multiple Bids throughout its lifecycle.
+4. Eligible/invited carriers receive the Bid.
+5. Carriers send proposals.
+6. Embarcador compares proposals.
+7. Proposal may be negotiated.
+8. A carrier/proposal is selected.
+9. A contract is created.
+10. Freight operations generate CT-es.
+11. CT-es may be associated with invoices.
+12. One invoice may contain multiple CT-es.
+13. Invoice/CT-e values are audited.
+14. Divergences may create pending issues.
+15. Pending issues are assigned, treated and resolved.
+
+---
+
+# 4. Demand
+
+A freight demand represents the need to transport cargo.
+
+The relationship is `Demand 1:N Bid`. A Demand may initially have no Bids and
+may originate multiple Bids over its lifecycle: new quotation rounds,
+reopening, republication, or future division of a transportation need.
+These possibilities do not by themselves define automatic state transitions.
+
+Typical fields may include:
+
+- company;
+- branch;
+- origin;
+- destination;
+- product;
+- packaging;
+- volume;
+- unit;
+- desired collection/loading date;
+- delivery conditions;
+- vehicle requirements;
+- operational notes;
+- commercial information;
+- responsible user;
+- status.
+
+Possible statuses may include:
+
+- draft;
+- quotation;
+- decision;
+- contracted;
+- cancelled.
+
+Status names shown to the user must follow the Portuguese Figma terminology.
+
+---
+
+# 5. Bid
+
+A Bid represents the competitive freight quotation process related to a
+demand.
+
+Every Bid must belong to exactly one Demand. A Bid cannot be shared between
+Demands or exist without its parent Demand.
+
+A Bid may contain:
+
+- demand;
+- invited carriers;
+- publication date;
+- closing deadline;
+- route;
+- cargo data;
+- commercial conditions;
+- vehicle constraints;
+- proposal rules;
+- status.
+
+A Bid may be:
+
+- open;
+- closed;
+- under decision;
+- awarded;
+- cancelled.
+
+---
+
+# 6. Proposal
+
+A proposal belongs to:
+
+- one Bid;
+- one carrier/company branch.
+
+Proposal information may include:
+
+- freight price;
+- price per ton;
+- total value;
+- vehicle type;
+- available capacity;
+- validity;
+- estimated loading availability;
+- observations;
+- submission date;
+- status.
+
+A carrier may update a proposal while the Bid rules allow it.
+
+Proposal selection must preserve an audit trail.
+
+---
+
+# 7. Contract
+
+A contract results from carrier selection.
+
+A contract should reference:
+
+- original demand;
+- Bid;
+- selected proposal;
+- Embarcador;
+- Transportadora;
+- branches involved;
+- route;
+- negotiated values;
+- contracted volume;
+- consumed volume;
+- remaining balance;
+- validity period;
+- status.
+
+---
+
+# 8. CT-e
+
+CT-e means Conhecimento de Transporte Eletrônico.
+
+Relevant information may include:
+
+- access key;
+- CT-e number;
+- carrier;
+- CNPJ;
+- issue date;
+- origin;
+- destination;
+- freight value;
+- linked contract;
+- status;
+- validation status;
+- divergence information.
+
+The exact fiscal integration can be implemented progressively.
+
+Initial versions may use imported or seeded data while preserving the final
+domain model.
+
+A CT-e may be unbilled or associated with only one active invoice. The same
+CT-e must never be billed simultaneously in two invoices.
+
+---
+
+# 9. Invoice
+
+Invoice represents the carrier freight billing document.
+
+Relevant information:
+
+- carrier;
+- company/branch;
+- invoice number;
+- issue date;
+- due date;
+- total value;
+- status;
+- CT-es;
+- audit state.
+
+Important:
+
+ONE INVOICE MAY CONTAIN MULTIPLE CT-ES.
+
+The business relationship is `Invoice 1:N CT-e`.
+
+Keep the `invoice_ctes` relationship table for flexibility and traceability,
+with a `UNIQUE` constraint on `cte_id`. Uniqueness on `(invoice_id, cte_id)`
+alone is insufficient because it would allow the same CT-e in two invoices.
+
+This table holds the current association; its global uniqueness constraint
+also prevents retaining multiple historical rows for the same CT-e there.
+Future cancellation or reassociation rules must preserve previous associations
+in an audit trail and respect the single current association. Cancellation
+does not implicitly permit rebilling; that lifecycle must be defined before
+implementation. Association changes require transactional API validation.
+
+---
+
+# 10. Audit
+
+Auditing compares expected/contracted freight conditions with charged values.
+
+Possible checks:
+
+- contracted freight value;
+- CT-e freight value;
+- invoice total;
+- route;
+- carrier;
+- taxes/fees if relevant;
+- duplicate CT-e;
+- missing CT-e;
+- contract linkage;
+- unexpected financial difference.
+
+Audit result may be:
+
+- approved;
+- divergent;
+- under review.
+
+Divergences may generate a pending issue.
+
+---
+
+# 11. Pending issue
+
+A pending issue represents something requiring human treatment.
+
+It may originate from:
+
+- contract;
+- CT-e;
+- invoice;
+- audit;
+- integration;
+- documentation;
+- operational process.
+
+Fields may include:
+
+- category;
+- severity;
+- status;
+- responsible user;
+- creation date;
+- SLA/deadline;
+- description;
+- related entity;
+- resolution;
+- resolved date.
+
+---
+
+# 12. Carriers
+
+Carrier management should support:
+
+- carrier company;
+- CNPJ;
+- branches;
+- homologation status;
+- modal;
+- operational regions;
+- route coverage;
+- performance;
+- OTIF;
+- last operation;
+- documentation;
+- contacts.
+
+---
+
+# 13. Companies and branches
+
+The system must support multiple companies and branches.
+
+Do not hardcode Porto Sul or another example company as the only company in
+the data model.
+
+Example names used in the Figma are demonstration data.
+
+---
+
+# 14. Predictive freight analysis
+
+Predictive analysis estimates a market freight value based on available
+historical/operational data.
+
+Potential model inputs:
+
+- origin;
+- destination;
+- distance;
+- product;
+- packaging;
+- volume;
+- vehicle;
+- date;
+- region;
+- seasonality;
+- historical freight price;
+- market/operational indicators when available.
+
+Potential output:
+
+- predicted freight value;
+- predicted price per ton;
+- lower estimate;
+- upper estimate;
+- confidence/quality indicator.
+
+The initial model may evolve as the TCC dataset is developed.
+
+---
+
+# 15. ANTT minimum freight floor
+
+The ANTT minimum freight floor is a regulatory reference.
+
+It is not necessarily the price practiced by the freight market.
+
+Market freight may differ due to:
+
+- supply and demand;
+- carrier margin;
+- available trucks;
+- seasonality;
+- route concentration;
+- port activity;
+- regional imbalance;
+- vehicle availability;
+- operational constraints.
+
+The PROA may compare:
+
+- ANTT minimum;
+- historical price;
+- predicted market freight;
+- carrier proposals.
+
+These values must remain conceptually distinct.
+
+---
+
+# 16. Notifications
+
+Notifications may be generated for:
+
+- new proposal;
+- approaching Bid deadline;
+- proposal selected/rejected;
+- contract signature;
+- document issue;
+- CT-e divergence;
+- invoice due date;
+- audit divergence;
+- pending issue deadline;
+- integration failure.
+
+---
+
+# 17. Audit trail
+
+Important actions should eventually be traceable.
+
+Examples:
+
+- user login;
+- demand creation/update;
+- Bid publication;
+- proposal submission;
+- carrier selection;
+- contract changes;
+- audit decision;
+- issue resolution;
+- permission changes.
+
+The administration area already contains a Logs screen in Figma.
+
+---
+
+# 18. Permissions
+
+Permissions should be role/profile-based.
+
+At minimum distinguish:
+
+- Embarcador user;
+- Transportadora user;
+- administrator.
+
+Do not rely solely on hiding frontend buttons.
+
+Backend endpoints must enforce authorization too.
+
+Supabase is the primary infrastructure for PostgreSQL, authentication, and
+Storage. FastAPI remains responsible for application business rules.
+Domain operations involving business rules, authorization, auditing, or
+consistency must pass through FastAPI; the frontend must not bypass that API
+by accessing critical domain operations directly through Supabase.
+Supabase Auth establishes identity; FastAPI enforces the operational profile,
+company/branch scope, and permissions for each domain action, including
+domain-related document access.
+
+---
+
+# 19. Demo data
+
+Names, numbers and companies shown in the Figma may be demonstration data.
+
+Do not confuse demonstration values with immutable business rules.
+
+Seed data may initially reproduce the Figma so the developed application
+visually matches the prototype.
