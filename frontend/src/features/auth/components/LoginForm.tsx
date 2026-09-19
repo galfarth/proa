@@ -9,15 +9,15 @@ import secureIcon from '../../../assets/auth/secure.svg'
 
 export type LoginAction = 'sign-in' | 'recover-password' | 'carrier-access'
 
-type LoginFormProps = { onAction: (action: LoginAction) => string }
+type LoginFormProps = { onAction: (action: LoginAction) => string; initialNotice?: string }
 
-export function LoginForm({ onAction }: LoginFormProps) {
-  const [notice, setNotice] = useState('')
+export function LoginForm({ onAction, initialNotice = '' }: LoginFormProps) {
+  const [notice, setNotice] = useState(initialNotice)
   const [rememberMe, setRememberMe] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Phase 1A: native validation only. No credentials are sent or persisted.
+    // Local demonstration: native validation only. No credentials are sent or persisted.
     setNotice(onAction('sign-in'))
   }
 

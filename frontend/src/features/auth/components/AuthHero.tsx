@@ -5,6 +5,7 @@ import contract from '../../../assets/auth/contract.svg'
 import audit from '../../../assets/auth/audit.svg'
 import predict from '../../../assets/auth/predict.svg'
 import { AuthBrand } from './AuthBrand'
+import type { ReactNode } from 'react'
 
 const benefits = [
   { icon: centralize, title: 'Centralize', description: 'todas as operações' },
@@ -13,12 +14,15 @@ const benefits = [
   { icon: predict, title: 'Antecipe', description: 'com previsibilidade' },
 ]
 
-export function AuthHero() {
+type AuthHeroProps = { children?: ReactNode; background?: ReactNode; className?: string }
+
+export function AuthHero({ children, background, className = '' }: AuthHeroProps) {
   return (
-    <section className="auth-hero" aria-label="Conheça o Proa">
+    <section className={`auth-hero ${className}`} aria-label="Conheça o Proa">
       <div className="auth-hero__background" aria-hidden="true">
-        <img className="auth-hero__photo" src={photo} alt="" fetchPriority="high" />
+        {background ?? <img className="auth-hero__photo" src={photo} alt="" fetchPriority="high" />}
       </div>
+      {children ?? <>
       <div className="auth-hero__copy">
         <AuthBrand variant="hero" />
         <h2>Inteligência em fretes<br />para mover o que importa.</h2>
@@ -34,6 +38,7 @@ export function AuthHero() {
         ))}
       </ul>
       <img className="auth-hero__curve" src={curve} alt="" aria-hidden="true" />
+      </>}
     </section>
   )
 }

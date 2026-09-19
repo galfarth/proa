@@ -1,7 +1,23 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { AuthFlowRoutes } from '../features/auth/components/AuthFlowRoutes'
 import { LoginPage } from '../features/auth/pages/LoginPage'
+import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
+import { VerifyCodePage } from '../features/auth/pages/VerifyCodePage'
+import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
+import { FirstAccessPage } from '../features/auth/pages/FirstAccessPage'
+import { PasswordChangedPage, ActivationCompletePage } from '../features/auth/pages/AuthResultPages'
+import { AuthLoadingPage } from '../features/auth/pages/AuthLoadingPage'
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Navigate to="/login" replace /> },
-  { path: '/login', element: <LoginPage /> },
+  { element: <AuthFlowRoutes />, children: [
+    { path: '/', element: <Navigate to="/login" replace /> },
+    { path: '/login', element: <LoginPage /> },
+    { path: '/forgot-password', element: <ForgotPasswordPage /> },
+    { path: '/verify-code', element: <VerifyCodePage /> },
+    { path: '/reset-password', element: <ResetPasswordPage /> },
+    { path: '/password-changed', element: <PasswordChangedPage /> },
+    { path: '/first-access', element: <FirstAccessPage /> },
+    { path: '/activation-complete', element: <ActivationCompletePage /> },
+    { path: '/auth/loading', element: <AuthLoadingPage /> },
+  ] },
 ])

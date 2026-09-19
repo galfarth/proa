@@ -1,23 +1,23 @@
 import { useState } from 'react'
-import type { InputHTMLAttributes } from 'react'
 import eyeIcon from '../../assets/auth/eye.svg'
 import lockIcon from '../../assets/auth/lock.svg'
 import { TextField } from './TextField'
+import type { TextFieldProps } from './TextField'
 
-type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
-  id: string
-  label: string
+type PasswordInputProps = Omit<TextFieldProps, 'type' | 'trailing'> & {
+  showToggle?: boolean
+  showIcon?: boolean
 }
 
-export function PasswordInput(props: PasswordInputProps) {
+export function PasswordInput({ showToggle = true, showIcon = true, ...props }: PasswordInputProps) {
   const [visible, setVisible] = useState(false)
   return (
     <TextField
       {...props}
       type={visible ? 'text' : 'password'}
-      icon={lockIcon}
+      icon={showIcon ? lockIcon : undefined}
       trailing={
-        <button
+        showToggle && <button
           className="password-toggle"
           type="button"
           aria-label={visible ? 'Ocultar senha' : 'Mostrar senha'}
