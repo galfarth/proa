@@ -21,6 +21,8 @@ htmlcov/
 .coverage
 .coverage.*
 coverage.xml
+test-results/
+playwright-report/
 
 # Python environments / generated files
 __pycache__/

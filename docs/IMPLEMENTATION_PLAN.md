@@ -3,9 +3,9 @@
 ## Status e decisões de base
 
 Fase 0 implementada no escopo de preparação local: frontend mínimo, API,
-configuração por ambiente e infraestrutura de banco/migrações. Fase 1A
-implementada somente para a interface do Login e suas interações locais.
-O restante da Fase 1 e as fases seguintes dependem de aprovação para prosseguir.
+configuração por ambiente e infraestrutura de banco/migrações. Fases 1A e 1B
+implementadas para o Login e o fluxo visual/local de autenticação.
+A autenticação real e as fases seguintes dependem de aprovação para prosseguir.
 
 A conexão real com Supabase/PostgreSQL não foi exercitada: nesta etapa basta
 preparar `DATABASE_URL`, sessão e Alembic, sem credenciais ou tabelas de negócio.
@@ -63,15 +63,35 @@ pertencem às fases seguintes.
 - Layout de autenticação, formulário e controles reutilizáveis, com CSS próprio.
 - Assets originais armazenados localmente e fonte Inter servida pelo frontend.
 - E-mail/senha, mostrar/ocultar, checkbox local, hover, foco e validação nativa.
-- Ações de acesso e recuperação exibem somente feedback local; não há autenticação,
-  persistência de credenciais ou destinos adicionais.
+- Na entrega 1A, as ações exibiam somente feedback local; na 1B, recuperação e
+  acesso passaram a navegar para as etapas locais descritas abaixo.
 - Comparação visual com correções, responsividade e verificações técnicas
   registradas em [Validação do Login](validation/login/README.md).
 
+### Recorte entregue — Fase 1B: fluxo visual/local
+
+- Consultados individualmente via MCP os frames LIVE `145:5347`, `145:5375`,
+  `145:5413`, `145:5441`, `145:5465`, `145:5493` e `145:5517`.
+- Rotas `/forgot-password`, `/verify-code`, `/reset-password`, `/password-changed`,
+  `/first-access`, `/activation-complete` e `/auth/loading` implementadas.
+- Recuperação completa e ativação navegáveis; qualquer código de seis dígitos
+  permite avançar na demonstração. Nenhum e-mail é enviado ou senha persistida.
+- Validações locais de e-mail, senha/confirmação, convite obrigatório e formato
+  do CPF; teclado, colagem e reenvio simulado no campo de código.
+- Carregamento reutilizável com transição local de 900 ms de volta ao Login,
+  sem sessão, Dashboard ou acesso por perfil. Transportadora permanece pendente.
+- Layout, hero, marca, campos e botões da 1A reutilizados por composição.
+- Comparação individual com Figma, correções e evidências; regressão do Login
+  idêntica às capturas aprovadas em desktop e mobile neste ambiente.
+- Build, lint e TypeScript aprovados; nove testes de navegador e verificações
+  nas larguras 1600, 1366, 1024, 768 e 390 px. Evidências e reprodução em
+  [Validação da Fase 1B](validation/auth/README.md).
+- Backend, domínio, arquitetura e mapa do Figma preservados.
+
 ### Entregas restantes da Fase 1
 
-- Integrar autenticação real ao login oficial e implementar os fluxos LIVE de recuperação,
-  redefinição, primeiro acesso e ativação, conforme comportamento do Supabase Auth.
+- Integrar autenticação real ao Login e conectar os fluxos visuais de recuperação,
+  redefinição, primeiro acesso e ativação ao Supabase Auth.
 - Integrar sessão e validação de tokens no FastAPI.
 - Modelar usuários, empresas, filiais, vínculos, perfis e permissões.
 - Separar navegação, layouts e contexto de Embarcador e Transportadora;

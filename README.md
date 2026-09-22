@@ -175,7 +175,7 @@ A API inicia sem `.env` e sem conexão externa. `backend/.env.example` documenta
 | `API_V1_PREFIX` | `/api/v1` |
 | `DATABASE_URL` | Vazia; necessária apenas para usar banco e migrações |
 | `SUPABASE_URL` | Reservada para futura integração |
-| `SUPABASE_ANON_KEY` | Reservada para futura integração |
+| `SUPABASE_PUBLISHABLE_KEY` | Chave pública, reservada para futura integração |
 | `CORS_ORIGINS` | Lista JSON de origens locais permitidas |
 
 A configuração lê variáveis do processo e, quando fornecido pelo desenvolvedor,

@@ -1,0 +1,12 @@
+# Only these Auth properties are intended for the hosted development project.
+# Apply through an isolated CLI workdir; never push the full local config blindly.
+project_id = "proa"
+
+[auth]
+site_url = "http://127.0.0.1:5173"
+additional_redirect_urls = ["http://localhost:5173", "http://127.0.0.1:5173/reset-password", "http://localhost:5173/reset-password"]
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.email]
+otp_length = 6
