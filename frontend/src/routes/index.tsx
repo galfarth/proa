@@ -1,3 +1,5 @@
+import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
+import { ProfilePage } from '../features/auth/pages/ProfilePage'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AuthFlowRoutes } from '../features/auth/components/AuthFlowRoutes'
 import { LoginPage } from '../features/auth/pages/LoginPage'
@@ -19,5 +21,8 @@ export const router = createBrowserRouter([
     { path: '/first-access', element: <FirstAccessPage /> },
     { path: '/activation-complete', element: <ActivationCompletePage /> },
     { path: '/auth/loading', element: <AuthLoadingPage /> },
+    { element: <ProtectedRoute profileType="SHIPPER" />, children: [{ path: '/app', element: <ProfilePage /> }] },
+    { element: <ProtectedRoute profileType="CARRIER" />, children: [{ path: '/carrier', element: <ProfilePage /> }] },
+    { element: <ProtectedRoute profileType="ADMIN" />, children: [{ path: '/admin', element: <ProfilePage /> }] },
   ] },
 ])

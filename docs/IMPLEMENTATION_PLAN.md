@@ -5,12 +5,11 @@
 Fase 0 implementada no escopo de preparação local: frontend mínimo, API,
 configuração por ambiente e infraestrutura de banco/migrações. Fases 1A e 1B
 implementadas para o Login e o fluxo visual/local de autenticação.
-A autenticação real e as fases seguintes dependem de aprovação para prosseguir.
-
-A conexão real com Supabase/PostgreSQL não foi exercitada: nesta etapa basta
-preparar `DATABASE_URL`, sessão e Alembic, sem credenciais ou tabelas de negócio.
-Auth e Storage permanecem integrações futuras. As entregas das fases seguintes
-continuam planejadas.
+Fase 1C implementada: Supabase Auth, sessão, validação JWT/JWKS e perfis no
+FastAPI. PostgreSQL remoto conectado e migration `20260921_0001` aplicada.
+A validação com contas reais aguarda a criação manual dos dois usuários; os
+fluxos foram cobertos por testes automatizados com serviços simulados.
+Storage e os demais módulos continuam planejados.
 
 - Supabase: PostgreSQL, Auth e Storage como infraestrutura principal.
 - FastAPI: backend responsável por operações de domínio com regras de negócio,
@@ -88,11 +87,21 @@ pertencem às fases seguintes.
   [Validação da Fase 1B](validation/auth/README.md).
 - Backend, domínio, arquitetura e mapa do Figma preservados.
 
+### Recorte entregue — Fase 1C: autenticação real
+
+- Cliente Supabase centralizado, AuthProvider, sessão e logout.
+- `/auth/loading` acompanha autenticação e consulta real do perfil, sem timer.
+- JWT assinado validado por JWKS, issuer, audience e expiração; perfil pelo `sub`.
+- `user_profiles` com perfil validado no servidor; RLS e acesso direto revogado.
+- Migration Alembic `20260921_0001` revisada e aplicada, sem usuários inseridos.
+- ProtectedRoute e destinos mínimos `/app`, `/carrier` e `/admin`.
+- Testes de acesso, sessão, perfis, inatividade e erros; [guia operacional](AUTH.md).
+- Nenhum Dashboard ou modelo de frete implementado.
+
 ### Entregas restantes da Fase 1
 
-- Integrar autenticação real ao Login e conectar os fluxos visuais de recuperação,
+- Conectar os fluxos visuais de recuperação,
   redefinição, primeiro acesso e ativação ao Supabase Auth.
-- Integrar sessão e validação de tokens no FastAPI.
 - Modelar usuários, empresas, filiais, vínculos, perfis e permissões.
 - Separar navegação, layouts e contexto de Embarcador e Transportadora;
   preparar o contexto administrativo.

@@ -7,18 +7,23 @@ import emailIcon from '../../../assets/auth/email.svg'
 import truckIcon from '../../../assets/auth/truck.svg'
 import secureIcon from '../../../assets/auth/secure.svg'
 
-export type LoginAction = 'sign-in' | 'recover-password' | 'carrier-access'
+type LoginFormProps = {
+  onSubmit: (email: string, password: string, remember: boolean) => Promise<void>
+  onRecover: () => void
+  notice: string
+}
 
-type LoginFormProps = { onAction: (action: LoginAction) => string; initialNotice?: string }
-
-export function LoginForm({ onAction, initialNotice = '' }: LoginFormProps) {
-  const [notice, setNotice] = useState(initialNotice)
+export function LoginForm({ onSubmit, onRecover, notice }: LoginFormProps) {
   const [rememberMe, setRememberMe] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    // Local demonstration: native validation only. No credentials are sent or persisted.
-    setNotice(onAction('sign-in'))
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const email = String(data.get('email') ?? '')
+    const password = String(data.get('password') ?? '')
+    form.reset()
+    void onSubmit(email, password, rememberMe)
   }
 
   return (
@@ -30,13 +35,13 @@ export function LoginForm({ onAction, initialNotice = '' }: LoginFormProps) {
           <input type="checkbox" name="rememberMe" checked={rememberMe} onChange={event => setRememberMe(event.target.checked)} />
           <span>Lembrar de mim</span>
         </label>
-        <button className="login-form__forgot" type="button" onClick={() => setNotice(onAction('recover-password'))}>Esqueci minha senha</button>
+        <button className="login-form__forgot" type="button" onClick={onRecover}>Esqueci minha senha</button>
       </div>
       <Button type="submit" className="login-form__submit">
         Entrar<span className="login-form__arrow" aria-hidden="true">→</span>
       </Button>
       <div className="login-form__divider" aria-hidden="true"><span />ou<span /></div>
-      <Button variant="outline" className="login-form__carrier" onClick={() => setNotice(onAction('carrier-access'))}>
+      <Button variant="outline" className="login-form__carrier" onClick={event => event.currentTarget.form?.requestSubmit()}>
         <img src={truckIcon} width="22" height="22" alt="" />
         <span>Acessar como transportadora</span>
       </Button>

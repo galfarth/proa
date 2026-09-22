@@ -7,17 +7,13 @@ Embarcador e Transportadora e um contexto administrativo.
 
 ## Situação atual
 
-Fase 0 implementada: frontend executável e infraestrutura FastAPI, SQLAlchemy
-e Alembic. Fase 1A implementada: interface do Login baseada no frame oficial
-`145:5302`, com interações locais. A rota `/` redireciona para `/login`.
-Não há autenticação real, modelos de negócio ou dados fictícios.
-As integrações Auth/Storage e os módulos abaixo descrevem a arquitetura prevista.
+Fases 0, 1A, 1B e 1C implementadas. Login real com Supabase Auth, sessão
+persistente e autorização pelo perfil consultado no FastAPI. `/app`, `/carrier`
+e `/admin` são páginas mínimas de identificação e saída, sem Dashboard.
+Recuperação de senha e ativação continuam demonstrações locais da Fase 1B.
 
-O Login permite preencher e-mail/senha, mostrar ou ocultar a senha e marcar
-"Lembrar de mim" (somente estado local, sem persistência nesta etapa).
-Entrar, recuperar senha e acessar como transportadora apresentam um aviso de
-indisponibilidade no próprio formulário. Não enviam credenciais nem abrem telas
-de destino. [Validação do Login](docs/validation/login/README.md).
+Veja [autenticação e criação dos usuários de teste](docs/AUTH.md).
+Nenhum usuário de teste foi criado automaticamente.
 
 ## Arquitetura e stack
 
@@ -108,7 +104,7 @@ npm run dev
 ```
 
 Abrir `http://localhost:5173`. O Vite usa porta fixa e encaminha `/api` para
-`http://127.0.0.1:8000` no desenvolvimento. O Login desta etapa não consulta a API.
+`http://127.0.0.1:8000` no desenvolvimento. O Login autentica no Supabase e consulta `/api/v1/auth/me`.
 O cliente HTTP centralizado está preparado em `src/services/api.ts`.
 
 ```sh
@@ -174,22 +170,22 @@ A API inicia sem `.env` e sem conexão externa. `backend/.env.example` documenta
 | `APP_NAME` | `proa-api` (título da aplicação) |
 | `API_V1_PREFIX` | `/api/v1` |
 | `DATABASE_URL` | Vazia; necessária apenas para usar banco e migrações |
-| `SUPABASE_URL` | Reservada para futura integração |
-| `SUPABASE_PUBLISHABLE_KEY` | Chave pública, reservada para futura integração |
+| `SUPABASE_URL` | URL do projeto usado para validar issuer/JWKS |
+| `SUPABASE_PUBLISHABLE_KEY` | Chave pública; não usada para autorizar perfis |
 | `CORS_ORIGINS` | Lista JSON de origens locais permitidas |
 
 A configuração lê variáveis do processo e, quando fornecido pelo desenvolvedor,
-`backend/.env`; valores vazios usam os padrões. Nenhum `.env` foi criado nesta fase.
+`backend/.env`; valores vazios usam os padrões. Os ambientes locais existentes permanecem ignorados pelo Git.
 Não versionar segredos nem inserir credenciais privilegiadas em `VITE_*`.
 
-Para usar PostgreSQL posteriormente, configurar `DATABASE_URL` com o formato
+Para configurar PostgreSQL em outro ambiente, configurar `DATABASE_URL` com o formato
 `postgresql+psycopg://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require`.
 URLs `postgresql://` e `postgres://` são normalizadas para psycopg 3.
 Utilizar uma conexão direta ou compatível com sessão para as futuras migrações.
 
 SQLAlchemy cria o engine sob demanda, com `pool_pre_ping`; cada sessão é fechada
-após o uso e os serviços serão responsáveis por transações/commits. Não há
-`create_all`, modelos de negócio ou revisões de migração nesta fase.
+após o uso e os serviços serão responsáveis por transações/commits. A migration `20260921_0001` cria somente `user_profiles`. Não há `create_all`
+na aplicação nem entidades de frete nesta fase.
 
 Após configurar uma conexão real e existirem migrações revisadas:
 
@@ -202,9 +198,9 @@ Ao criar os primeiros modelos, registrá-los no metadata importado por
 `alembic/env.py`, gerar e revisar a migração antes de aplicá-la. Não executar
 migrações automaticamente na inicialização da API.
 
-A preparação do Alembic foi validada em modo offline. Conexão real, Auth,
-Storage e aplicação de migrações no Supabase dependem da configuração futura e
-não foram testados nesta fase. Não foi criado nenhum recurso remoto.
+A migration `20260921_0001` foi revisada e aplicada ao projeto vinculado.
+PostgreSQL e JWKS remoto foram verificados. Login com usuários reais depende da
+criação manual dos usuários e perfis conforme [este guia](docs/AUTH.md).
 
 Para atualizar as dependências Python deliberadamente, editar `requirements.in`
 e regenerar o arquivo resolvido com `uv pip compile requirements.in --python

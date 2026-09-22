@@ -7,6 +7,7 @@ from app.db.session import get_database_url, get_engine
 @pytest.fixture(autouse=True)
 def isolated_database_config(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "")
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     get_settings.cache_clear()
     get_engine.cache_clear()
     yield
