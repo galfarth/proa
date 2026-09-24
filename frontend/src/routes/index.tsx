@@ -1,3 +1,5 @@
+import { AppLayout } from '../layouts/app/AppLayout'
+import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
 import { ProfilePage } from '../features/auth/pages/ProfilePage'
 import { createBrowserRouter, Navigate } from 'react-router'
@@ -21,8 +23,8 @@ export const router = createBrowserRouter([
     { path: '/first-access', element: <FirstAccessPage /> },
     { path: '/activation-complete', element: <ActivationCompletePage /> },
     { path: '/auth/loading', element: <AuthLoadingPage /> },
-    { element: <ProtectedRoute profileType="SHIPPER" />, children: [{ path: '/app', element: <ProfilePage /> }] },
-    { element: <ProtectedRoute profileType="CARRIER" />, children: [{ path: '/carrier', element: <ProfilePage /> }] },
+    { element: <ProtectedRoute profileType="SHIPPER" />, children: [{ element: <AppLayout />, children: [{ path: '/app', element: <DashboardPage /> }] }] },
+    { element: <ProtectedRoute profileType="CARRIER" />, children: [{ element: <AppLayout />, children: [{ path: '/carrier', element: <DashboardPage /> }] }] },
     { element: <ProtectedRoute profileType="ADMIN" />, children: [{ path: '/admin', element: <ProfilePage /> }] },
   ] },
 ])
