@@ -8,12 +8,15 @@ Embarcador e Transportadora e um contexto administrativo.
 ## Situação atual
 
 Fases 0, 1A, 1B e 1C implementadas. Login real com Supabase Auth, sessão
-persistente e autorização pelo perfil consultado no FastAPI. `/app`, `/carrier`
-e `/admin` são páginas mínimas de identificação e saída, sem Dashboard.
+persistente e autorização pelo perfil consultado no FastAPI. Fase 2A: `/app` e
+`/carrier` têm os dashboards oficiais com layout compartilhado, identidade real
+e dados operacionais demonstrativos isolados em fixtures. `/admin` permanece
+na página mínima. [Evidências e limites dos dashboards](docs/validation/dashboard/README.md).
 Recuperação de senha e ativação continuam demonstrações locais da Fase 1B.
 
 Veja [autenticação e criação dos usuários de teste](docs/AUTH.md).
-Nenhum usuário de teste foi criado automaticamente.
+Dois usuários Auth foram criados manualmente e associados a SHIPPER/CARRIER;
+o responsável informou a autenticação real como validada.
 
 ## Arquitetura e stack
 
@@ -199,8 +202,8 @@ Ao criar os primeiros modelos, registrá-los no metadata importado por
 migrações automaticamente na inicialização da API.
 
 A migration `20260921_0001` foi revisada e aplicada ao projeto vinculado.
-PostgreSQL e JWKS remoto foram verificados. Login com usuários reais depende da
-criação manual dos usuários e perfis conforme [este guia](docs/AUTH.md).
+PostgreSQL e JWKS remoto foram verificados. Para provisionar novos usuários de
+teste, siga [este guia](docs/AUTH.md), sem duplicar os perfis existentes.
 
 Para atualizar as dependências Python deliberadamente, editar `requirements.in`
 e regenerar o arquivo resolvido com `uv pip compile requirements.in --python

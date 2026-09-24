@@ -7,8 +7,8 @@ configuração por ambiente e infraestrutura de banco/migrações. Fases 1A e 1B
 implementadas para o Login e o fluxo visual/local de autenticação.
 Fase 1C implementada: Supabase Auth, sessão, validação JWT/JWKS e perfis no
 FastAPI. PostgreSQL remoto conectado e migration `20260921_0001` aplicada.
-A validação com contas reais aguarda a criação manual dos dois usuários; os
-fluxos foram cobertos por testes automatizados com serviços simulados.
+Dois usuários Auth foram criados manualmente e associados a SHIPPER/CARRIER.
+O responsável confirmou a validação da autenticação real.
 Storage e os demais módulos continuam planejados.
 
 - Supabase: PostgreSQL, Auth e Storage como infraestrutura principal.
@@ -110,6 +110,20 @@ pertencem às fases seguintes.
 Conclusão: autenticação e encerramento de sessão funcionam, rotas e API
 rejeitam acessos indevidos e há testes de isolamento por perfil e empresa.
 O login deve estar validado visualmente contra o Figma.
+
+## Fase 2A — Application Shell e dashboards
+
+Recorte autorizado: layout autenticado compartilhado e dashboards dos frames
+LIVE `145:5541` e `145:6783`, sem implementação de Demandas/Bids.
+
+- AppLayout, Sidebar e Topbar configuráveis por perfil; identidade da API real.
+- `/app` e `/carrier` substituem as páginas temporárias; `/admin` preservado.
+- Cards, operações, prioridades e insights em fixtures demonstrativas isoladas.
+- Correções do contexto Transportadora e ausência de empresa fictícia atribuída.
+- Filtros locais, estados sem resultados e avisos para módulos ainda indisponíveis.
+- Responsividade em 1600, 1366, 1024 e 768 px e comparação em 1440 × 900.
+- Build/lint e regressão de autenticação; [evidências e pendências](validation/dashboard/README.md).
+- Nenhuma alteração de backend, tabela ou migration.
 
 ## Fase 2 — Demandas, Bids e propostas
 

@@ -13,7 +13,9 @@ O cliente HTTP centralizado envia Bearer token, limita a espera a dez segundos
 e não permite URLs absolutas nem redirecionamentos que desviem a credencial.
 ProtectedRoute bloqueia visitantes e direciona cada perfil ao próprio destino:
 SHIPPER → `/app`, CARRIER → `/carrier`, ADMIN → `/admin`.
-São apenas páginas de identificação e saída, sem Dashboard.
+Na entrega 1C eram páginas mínimas de identificação e saída. A Fase 2A
+substituiu `/app` e `/carrier` pelos dashboards com dados demonstrativos;
+`/admin` permanece mínimo. [Validação dos dashboards](validation/dashboard/README.md).
 
 FastAPI verifica assinatura ES256/RS256 usando JWKS do projeto configurado,
 `kid`, issuer, audience `authenticated`, expiração, emissão, role e `sub` UUID.
