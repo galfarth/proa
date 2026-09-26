@@ -1,0 +1,152 @@
+"""Opt-in PostgreSQL integration: real SQL, outer rollback, no Auth bypass in app.
+
+PROA_TEST_REMOTE=1 .venv/bin/pytest tests/test_remote_quotation.py -q --tb=no
+Never use verbose tracebacks with a private remote DATABASE_URL.
+"""
+
+import os
+from datetime import UTC, datetime, timedelta
+from uuid import UUID, uuid4
+
+import pytest
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from app.db.session import get_database_url, get_engine
+from app.models.company import CompanyMembership
+from app.models.master_data import Location, Packaging, Product, Route, Unit
+from app.models.user_profile import UserProfile
+from app.schemas.quotation import BidInput, DemandInput, ProposalInput
+from app.services.quotation import (
+    create_bid,
+    create_demand,
+    publish_bid,
+    submit_proposal,
+)
+from app.services.quotation_views import demand_view, opportunity_view
+
+
+@pytest.mark.skipif(
+    os.getenv("PROA_TEST_REMOTE") != "1", reason="Explicit remote opt-in"
+)
+def test_remote_transactional_flow():
+    url = get_database_url()
+    assert "onadhoczucasiejcvoui" in ((url.host or "") + (url.username or ""))
+    with get_engine().connect() as connection:
+        transaction = connection.begin()
+        try:
+            with Session(
+                bind=connection, join_transaction_mode="create_savepoint"
+            ) as db:
+                assert (
+                    db.scalar(text("select version_num from alembic_version"))
+                    == "20260924_0004"
+                )
+                profiles = []
+                for auth_id in [
+                    "320c42a5-54bb-47fe-aa7b-638f2cae7fc5",
+                    "9265c71b-d60b-42f3-a6ff-ac8d675a8cbe",
+                ]:
+                    profiles.append(
+                        db.scalar(
+                            select(UserProfile).where(
+                                UserProfile.auth_user_id == UUID(auth_id)
+                            )
+                        )
+                    )
+                shipper, carrier = profiles
+                sm = db.scalar(
+                    select(CompanyMembership).where(
+                        CompanyMembership.user_profile_id == shipper.id
+                    )
+                )
+                cm = db.scalar(
+                    select(CompanyMembership).where(
+                        CompanyMembership.user_profile_id == carrier.id
+                    )
+                )
+                scope = dict(company_id=sm.company_id, created_by=shipper.id)
+                prefix = str(uuid4())[:8]
+                origin = Location(
+                    **scope,
+                    code=prefix + "-O",
+                    name="Origem transacional",
+                    location_type="WAREHOUSE",
+                )
+                destination = Location(
+                    **scope,
+                    code=prefix + "-D",
+                    name="Destino transacional",
+                    location_type="PORT",
+                )
+                packaging = Packaging(
+                    **scope, code=prefix + "-P", name="Embalagem transacional"
+                )
+                product = Product(
+                    **scope, code=prefix + "-G", name="Produto transacional"
+                )
+                db.add_all([origin, destination, packaging, product])
+                db.flush()
+                unit = db.scalar(select(Unit).where(Unit.code == "TON"))
+                route = Route(
+                    **scope,
+                    code=prefix + "-R",
+                    name="Rota transacional",
+                    origin_location_id=origin.id,
+                    destination_location_id=destination.id,
+                )
+                db.add(route)
+                db.flush()
+                today = datetime.now(UTC).date()
+                demand = create_demand(
+                    db,
+                    shipper,
+                    DemandInput(
+                        company_id=sm.company_id,
+                        branch_id=sm.branch_id,
+                        origin_location_id=origin.id,
+                        destination_location_id=destination.id,
+                        product_id=product.id,
+                        packaging_id=packaging.id,
+                        unit_id=unit.id,
+                        route_id=route.id,
+                        origin="Joinville/SC — teste transacional",
+                        destination="Itajaí/SC",
+                        product="Validação técnica",
+                        packaging="Teste",
+                        volume="96",
+                        loading_date=today + timedelta(days=10),
+                        loading_end_date=today + timedelta(days=11),
+                        payment_terms="30 dias",
+                    ),
+                )
+                bid = create_bid(
+                    db,
+                    shipper,
+                    demand.id,
+                    BidInput(
+                        deadline=datetime.now(UTC) + timedelta(days=2),
+                        carrier_company_ids=[cm.company_id],
+                    ),
+                )
+                publish_bid(db, shipper, bid.id)
+                assert opportunity_view(db, bid, [cm])["my_proposals"] == []
+                proposal = submit_proposal(
+                    db,
+                    carrier,
+                    bid.id,
+                    ProposalInput(
+                        membership_id=cm.id,
+                        carrier_branch_id=cm.branch_id,
+                        freight_value="51840",
+                        available_capacity="96",
+                        vehicle_type="Carreta",
+                        validity_date=today + timedelta(days=5),
+                        loading_availability=today + timedelta(days=10),
+                    ),
+                )
+                assert str(proposal.price_per_ton) == "540.00"
+                assert demand_view(db, demand)["proposal_count"] == 1
+                assert len(opportunity_view(db, bid, [cm])["my_proposals"]) == 1
+        finally:
+            transaction.rollback()

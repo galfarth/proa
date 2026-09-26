@@ -1,29 +1,32 @@
 import type { AppIconName } from '../../components/ui/AppIcon'
 import type { ProfileType } from '../../features/auth/types'
-
 export const profileLabels: Record<ProfileType, string> = { SHIPPER: 'Embarcador', CARRIER: 'Transportadora', ADMIN: 'Administrador' }
 export type DashboardRole = 'SHIPPER' | 'CARRIER'
 export type NavigationItem = { label: string; icon: AppIconName; alert?: boolean; to?: string }
-export const navigation: Record<DashboardRole, NavigationItem[]> = {
-  SHIPPER: [
-    { label: 'Visão geral', icon: 'dashboard', to: '/app' },
-    { label: 'Demandas e Bids', icon: 'demands' },
-    { label: 'Contratos', icon: 'contracts' },
-    { label: 'CT-es', icon: 'ctes' },
-    { label: 'Faturas', icon: 'invoices' },
-    { label: 'Auditorias', icon: 'audits', alert: true },
-    { label: 'Pendências', icon: 'issues', alert: true },
+export type NavigationGroup = { id: string; label: string; icon: AppIconName; items: NavigationItem[] }
+export const shipperGroups: NavigationGroup[] = [
+  { id: 'operation', label: 'Operação', icon: 'dashboard', items: [
+    { label: 'Visão geral', icon: 'dashboard', to: '/app' }, { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },
+    { label: 'Contratos', icon: 'contracts' }, { label: 'CT-es', icon: 'ctes' }, { label: 'Faturas', icon: 'invoices' },
+    { label: 'Auditorias', icon: 'audits' }, { label: 'Pendências', icon: 'issues' },
+  ] },
+  { id: 'master-data', label: 'Cadastros', icon: 'company', items: [
+    { label: 'Locais', icon: 'company', to: '/app/master-data/locations' }, { label: 'Produtos', icon: 'demands', to: '/app/master-data/products' },
+    { label: 'Embalagens', icon: 'demands', to: '/app/master-data/packagings' }, { label: 'Unidades', icon: 'documents', to: '/app/master-data/units' },
+    { label: 'Tipos de veículo', icon: 'carriers', to: '/app/master-data/vehicle-types' }, { label: 'Rotas', icon: 'opportunities', to: '/app/master-data/routes' },
     { label: 'Transportadoras', icon: 'carriers' },
-    { label: 'Inteligência', icon: 'intelligence' },
-    { label: 'Chatbot PROA', icon: 'chatbot' },
-  ],
-  CARRIER: [
-    { label: 'Visão geral', icon: 'dashboard', to: '/carrier' },
-    { label: 'Oportunidades', icon: 'opportunities', alert: true },
-    { label: 'Minhas propostas', icon: 'proposals' },
-    { label: 'Contratos', icon: 'contracts' },
-    { label: 'Documentos', icon: 'documents' },
-    { label: 'Pendências', icon: 'issues', alert: true },
-    { label: 'Empresa', icon: 'company' },
-  ],
-}
+  ] },
+  { id: 'intelligence', label: 'Inteligência', icon: 'intelligence', items: [
+    { label: 'Análise preditiva', icon: 'intelligence' }, { label: 'Piso Mínimo ANTT', icon: 'documents' },
+    { label: 'Prospecção de transportadoras', icon: 'carriers' }, { label: 'Chatbot PROA', icon: 'chatbot' },
+  ] },
+  { id: 'administration', label: 'Administração', icon: 'company', items: [
+    { label: 'Empresas e filiais', icon: 'company' }, { label: 'Usuários', icon: 'avatar' }, { label: 'Perfis e permissões', icon: 'audits' },
+    { label: 'Configuração operacional', icon: 'documents' }, { label: 'Integrações', icon: 'documents' }, { label: 'Logs', icon: 'documents' },
+  ] },
+]
+export const carrierNavigation: NavigationItem[] = [
+  { label: 'Visão geral', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
+  { label: 'Minhas propostas', icon: 'proposals', to: '/carrier/proposals' }, { label: 'Contratos', icon: 'contracts' },
+  { label: 'Documentos', icon: 'documents' }, { label: 'Pendências', icon: 'issues' }, { label: 'Empresa', icon: 'company' },
+]

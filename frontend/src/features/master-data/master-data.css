@@ -1,0 +1,60 @@
+.md-page { padding: 32px 40px; color: var(--app-text); }
+.md-page .button, .md-drawer .button, .md-confirm-dialog .button { width: auto; min-height: 42px; font-size: 13px; padding: 10px 16px; }
+.md-page .button--primary, .md-drawer .button--primary, .md-confirm-dialog .button--primary { background: #0872d6; }
+.md-page .button--primary:hover, .md-drawer .button--primary:hover, .md-confirm-dialog .button--primary:hover { background: #075eaf; }
+.md-heading > .button { flex: none; }
+.md-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.md-heading h1 { margin: 4px 0 8px; font-size: 28px; letter-spacing: -.5px; }
+.md-heading p, .md-caption { color: var(--app-secondary); font-size: 12px; line-height: 1.6; }
+.md-eyebrow { color: var(--app-blue) !important; font-size: 10px !important; font-weight: 600; letter-spacing: 1px; }
+.md-card { background: white; border: 1px solid var(--app-border); border-radius: 14px; overflow: hidden; margin-top: 22px; }
+.md-toolbar { display: flex; gap: 16px; padding: 20px; border-bottom: 1px solid var(--app-border); }
+.md-toolbar label, .md-field, .md-select > label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 600; }
+.md-toolbar label:first-child { flex: 1; max-width: 450px; }
+.md-toolbar input, .md-toolbar select, .md-field input, .md-field select, .md-field textarea, .md-select input { padding: 11px 12px; border: 1px solid var(--app-border, #dde4ec); border-radius: 8px; min-height: 42px; background: white; color: var(--app-text, #122033); font: inherit; width: 100%; box-sizing: border-box; }
+.md-table-scroll { overflow-x: auto; }
+.md-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+.md-table th { background: var(--app-background); color: var(--app-muted); font-size: 11px; font-weight: 600; }
+.md-table td, .md-table th { padding: 16px 20px; border-bottom: 1px solid var(--app-subtle); }
+.md-table td small { display: block; color: var(--app-muted); margin-top: 5px; }
+.md-table-actions { display: flex; gap: 12px; }
+.md-table button, .md-pagination button, .md-select__popup button, .md-error button { border: 0; border-radius: 6px; background: transparent; color: var(--app-blue); cursor: pointer; padding: 6px; font: inherit; }
+.md-badge { display: inline-block; border-radius: 16px; background: #eef2f6; color: #485a6e; padding: 5px 10px; font-size: 11px; }
+.md-badge--active { background: #ecfdf3; color: #027a48; }
+.md-pagination { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 14px; padding: 16px; font-size: 12px; }
+.md-pagination > span:first-child { margin-right: auto; }
+.md-pagination button:disabled { color: var(--app-muted); opacity: .5; cursor: default; }
+.md-state { padding: 44px 20px; text-align: center; color: var(--app-secondary); font-size: 13px; }
+.md-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; border: 0; border-left: 1px solid #dde4ec; width: min(620px, 100vw); height: 100dvh; max-width: 100vw; max-height: 100dvh; min-height: auto; padding: 0; background: #fff; color: #122033; box-shadow: -8px 0 36px #06172715; }
+.md-drawer::backdrop { background: #06172766; }
+.md-drawer form { min-height: 100%; display: flex; flex-direction: column; }
+.md-drawer header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dde4ec; padding: 24px; }
+.md-drawer header p { font-size: 10px; color: #0872d6; letter-spacing: 1px; margin: 0 0 6px; }
+.md-drawer h2 { font-size: 21px; margin: 0; }
+.md-drawer header button { border: 0; background: transparent; font-size: 28px; color: #485a6e; }
+.md-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding: 24px; align-content: start; flex: 1; }
+.md-field--wide, .md-form-grid > p { grid-column: 1 / -1; }
+.md-drawer footer { padding: 20px 24px; border-top: 1px solid #dde4ec; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.md-drawer footer p { flex-basis: 100%; color: #66778a; font-size: 12px; margin: 0 0 6px; }
+.md-select { position: relative; min-width: 0; font-size: 12px; }
+.md-select__control { display: flex; gap: 4px; margin-top: 8px; }
+.md-select__control > button { border: 0; background: transparent; color: #485a6e; }
+.md-select__popup { position: absolute; top: 100%; left: 0; width: 100%; min-width: 230px; max-height: 320px; overflow-y: auto; z-index: 50; padding: 6px; border: 1px solid #dde4ec; border-radius: 8px; background: white; box-shadow: 0 6px 20px #06172720; color: #122033; }
+.md-select__popup [role=option] { display: block; width: 100%; text-align: left; padding: 10px; color: #122033; }
+.md-select__popup [role=option]:hover, .md-select__option--focused { background: #eff7ff !important; }
+.md-select__popup p { padding: 8px; }
+.md-select small { color: #985a00; display: block; margin-top: 5px; }
+.md-error { color: #b42318; font-size: 12px; padding: 12px 24px; }
+.md-success { color: #027a48; padding: 12px 0; font-size: 13px; }
+.md-confirm { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #06172766; padding: 20px; }
+.md-confirm > div { padding: 28px; max-width: 460px; background: white; border-radius: 14px; }
+.md-confirm button { margin: 12px 8px 0 0; }
+.md-page button:focus-visible, .md-select input:focus-visible, .md-drawer input:focus-visible, .md-drawer button:focus-visible, .md-drawer textarea:focus-visible { outline: 3px solid #159ca8; outline-offset: 2px; }
+@media (max-width: 800px) { .md-page { padding: 24px 20px; } .md-heading { align-items: flex-start; flex-direction: column; } .md-table td, .md-table th { padding: 12px; } }
+@media (max-width: 480px) { .md-form-grid { grid-template-columns: 1fr; } .md-toolbar { flex-wrap: wrap; } .md-select__popup { min-width: 0; } }
+
+.md-confirm-dialog { border: 1px solid #dde4ec; border-radius: 14px; padding: 28px; width: min(460px, calc(100vw - 32px)); color: #122033; background: white; }
+.md-confirm-dialog::backdrop { background: #06172766; }
+.md-confirm-dialog button { margin: 12px 8px 0 0; }
+
+.md-form-company { padding: 16px 24px 0; margin: 0; color: #485a6e; font-size: 12px; }

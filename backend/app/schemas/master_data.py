@@ -1,0 +1,130 @@
+"""Typed resource contracts; company scope is not editable."""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+Code = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")]
+Name = Annotated[str, Field(min_length=1, max_length=160)]
+Description = Annotated[str, Field(max_length=4000)]
+
+
+class NamedInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    code: Code
+    name: Name
+    is_active: bool = True
+
+    @field_validator("code")
+    @classmethod
+    def canonical_code(cls, value: str):
+        return value.upper()
+
+
+class PrivateInput(NamedInput):
+    company_id: UUID
+
+
+class LocationInput(PrivateInput):
+    location_type: Literal[
+        "CUSTOMER", "WAREHOUSE", "FACTORY", "PORT", "FARM", "BRANCH", "OTHER"
+    ]
+    tax_id: Annotated[str, Field(max_length=20)] | None = None
+    postal_code: Annotated[str, Field(max_length=20)] = ""
+    street: Annotated[str, Field(max_length=200)] = ""
+    number: Annotated[str, Field(max_length=30)] = ""
+    complement: Annotated[str, Field(max_length=120)] = ""
+    district: Annotated[str, Field(max_length=120)] = ""
+    city: Annotated[str, Field(max_length=120)] = ""
+    state: Annotated[str, Field(max_length=2)] = ""
+    country: Annotated[str, Field(min_length=2, max_length=2)] = "BR"
+    latitude: (
+        Annotated[Decimal, Field(ge=-90, le=90, max_digits=9, decimal_places=6)] | None
+    ) = None
+    longitude: (
+        Annotated[Decimal, Field(ge=-180, le=180, max_digits=9, decimal_places=6)]
+        | None
+    ) = None
+    contact_name: Annotated[str, Field(max_length=160)] | None = None
+    contact_phone: Annotated[str, Field(max_length=30)] | None = None
+
+
+class PackagingInput(PrivateInput):
+    description: Description = ""
+
+
+class ProductInput(PackagingInput):
+    default_unit_id: UUID | None = None
+    default_packaging_id: UUID | None = None
+
+
+class UnitInput(NamedInput):
+    symbol: Annotated[str, Field(min_length=1, max_length=20)]
+    measurement_dimension: Literal["MASS", "COUNT", "VOLUME", "OTHER"]
+    decimal_precision: int = Field(default=3, ge=0, le=6)
+
+
+class VehicleTypeInput(NamedInput):
+    description: Description = ""
+
+
+class RouteInput(PrivateInput):
+    origin_location_id: UUID
+    destination_location_id: UUID
+    distance_km: (
+        Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=3)] | None
+    ) = None
+
+
+class Output(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    created_at: datetime
+    updated_at: datetime
+
+
+class LocationOutput(LocationInput, Output):
+    created_by: UUID
+
+
+class PackagingOutput(PackagingInput, Output):
+    created_by: UUID
+
+
+class ProductOutput(ProductInput, Output):
+    created_by: UUID
+
+
+class UnitOutput(UnitInput, Output):
+    pass
+
+
+class VehicleTypeOutput(VehicleTypeInput, Output):
+    pass
+
+
+class RouteOutput(RouteInput, Output):
+    created_by: UUID
+
+
+class CatalogFilters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    q: str = Field(default="", max_length=200)
+    page: int = Field(default=1, ge=1)
+    page_size: int = Field(default=20, ge=1, le=100)
+    active: bool | None = None
+    company_id: UUID | None = None
+    branch_id: UUID | None = None
+    context: Literal["opportunities", "proposals"] | None = None
+    origin_location_id: UUID | None = None
+    destination_location_id: UUID | None = None
+
+
+class CatalogPage[T](BaseModel):
+    items: list[T]
+    total: int
+    page: int
+    page_size: int

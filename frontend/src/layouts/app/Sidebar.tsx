@@ -1,20 +1,30 @@
-import { NavLink } from 'react-router'
+import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import { AppIcon } from '../../components/ui/AppIcon'
 import type { UserProfile } from '../../features/auth/types'
-import { navigation, profileLabels } from './navigation'
-import type { DashboardRole } from './navigation'
+import { carrierNavigation, shipperGroups, profileLabels, type NavigationItem, type DashboardRole } from './navigation'
 import { LogoutButton } from './LogoutButton'
-
 type Props = { profile: UserProfile; role: DashboardRole; collapsed: boolean; onToggle: () => void; onUnavailable: (label: string) => void; onNavigate: () => void }
 export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onNavigate }: Props) {
+  const { pathname } = useLocation()
+  const [toggles, setToggles] = useState<Record<string, { open: boolean; path: string }>>({})
+  const active = (item: NavigationItem) => item.to && (pathname === item.to || (item.to !== '/app' && pathname.startsWith(item.to + '/')))
+  const itemNode = (item: NavigationItem) => {
+    const content = <><AppIcon name={item.icon} /><span className="app-nav-label">{item.label}</span></>
+    return item.to ? <NavLink key={item.label} to={item.to} onClick={onNavigate} end={item.to === '/app' || item.to === '/carrier'} className={({ isActive }) => `app-nav-item${isActive ? ' app-nav-item--active' : ''}`} title={item.label}>{content}</NavLink>
+      : <button key={item.label} type="button" className="app-nav-item" aria-label={item.label} title={`${item.label} — em breve`} onClick={() => onUnavailable(item.label)}>{content}</button>
+  }
   return <aside className="app-sidebar" aria-label={`Menu ${profileLabels[role]}`}>
     <div className="app-sidebar__header"><span className="app-wordmark">PROA</span><button type="button" className="app-icon-button" aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="app-navigation" onClick={onToggle}><AppIcon name={collapsed ? 'dashboard' : 'close'} /></button></div>
     <div className="app-sidebar__context"><span>AMBIENTE</span><strong>{profileLabels[role]}</strong></div>
-    <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{navigation[role].map(item => {
-      const content = <><AppIcon name={item.icon} /><span className="app-nav-label">{item.label}</span>{item.alert && <span className="app-nav-alert"><AppIcon name="alert" size={8} /></span>}</>
-      return item.to
-        ? <NavLink key={item.label} to={item.to} onClick={onNavigate} end className="app-nav-item app-nav-item--active" title={item.label}>{content}</NavLink>
-        : <button key={item.label} type="button" className="app-nav-item" aria-label={item.label} title={`${item.label} — em breve`} onClick={() => onUnavailable(item.label)}>{content}</button>
+    <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{role === 'CARRIER' ? carrierNavigation.map(itemNode) : shipperGroups.map(group => {
+      const current = group.items.some(active)
+      const toggle = toggles[group.id]
+      const expanded = toggle && toggle.path === pathname ? toggle.open : current || toggle?.open || false
+      return <div className="app-nav-group" key={group.id}><button type="button" className={`app-nav-group__trigger${current ? ' app-nav-group__trigger--current' : ''}`} aria-expanded={!collapsed && expanded} aria-controls={`nav-${group.id}`} title={group.label} onClick={() => {
+        if (collapsed) onToggle()
+        setToggles(s => ({ ...s, [group.id]: { open: collapsed || !expanded, path: pathname } }))
+      }}><AppIcon name={group.icon} /><span className="app-nav-label">{group.label}</span><span className="app-group-chevron"><AppIcon name="chevron" size={16} /></span></button><div id={`nav-${group.id}`} hidden={collapsed || !expanded}>{group.items.map(itemNode)}</div></div>
     })}</nav>
     <div className="app-sidebar__footer"><AppIcon name="avatar" size={36} /><div className="app-sidebar__user"><strong title={profile.display_name}>{profile.display_name}</strong><span>{profileLabels[role]}</span></div><LogoutButton /></div>
   </aside>

@@ -1,0 +1,184 @@
+from datetime import date, datetime
+from decimal import Decimal
+from uuid import UUID
+
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db.base import Base
+from app.models.company import Record
+
+
+class Demand(Record, Base):
+    __tablename__ = "demands"
+    __table_args__ = (
+        *[
+            ForeignKeyConstraint(
+                [column, "company_id"],
+                [f"{table}.id", f"{table}.company_id"],
+                name=f"fk_demand_{column.removesuffix('_id')}_company",
+                ondelete="RESTRICT",
+            )
+            for column, table in [
+                ("origin_location_id", "locations"),
+                ("destination_location_id", "locations"),
+                ("product_id", "products"),
+                ("packaging_id", "packagings"),
+            ]
+        ],
+        ForeignKeyConstraint(
+            ["route_id", "company_id", "origin_location_id", "destination_location_id"],
+            [
+                "routes.id",
+                "routes.company_id",
+                "routes.origin_location_id",
+                "routes.destination_location_id",
+            ],
+            name="fk_demand_route_endpoints_company",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "route_id IS NULL OR (origin_location_id IS NOT NULL AND "
+            "destination_location_id IS NOT NULL)",
+            name="ck_demand_route_endpoints",
+        ),
+        ForeignKeyConstraint(
+            ["branch_id", "company_id"],
+            ["branches.id", "branches.company_id"],
+            name="fk_demand_branch_company",
+        ),
+        CheckConstraint("status IN ('DRAFT','QUOTATION')", name="ck_demand_status"),
+        CheckConstraint("unit IN ('t','kg','un')", name="ck_demand_unit"),
+        CheckConstraint("volume > 0", name="ck_demand_volume"),
+        CheckConstraint(
+            "target_value IS NULL OR target_value > 0", name="ck_demand_target"
+        ),
+        CheckConstraint(
+            "minimum_validity_days BETWEEN 1 AND 365", name="ck_demand_validity"
+        ),
+        CheckConstraint("loading_end_date >= loading_date", name="ck_demand_window"),
+        CheckConstraint("quotation_model = 'CLOSED'", name="ck_demand_model"),
+    )
+    company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"), index=True)
+    branch_id: Mapped[UUID] = mapped_column(index=True)
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("user_profiles.id"), index=True)
+    origin_location_id: Mapped[UUID | None] = mapped_column(index=True)
+    destination_location_id: Mapped[UUID | None] = mapped_column(index=True)
+    product_id: Mapped[UUID | None] = mapped_column(index=True)
+    packaging_id: Mapped[UUID | None] = mapped_column(index=True)
+    unit_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("units.id", ondelete="RESTRICT"), index=True
+    )
+    vehicle_type_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("vehicle_types.id", ondelete="RESTRICT"), index=True
+    )
+    route_id: Mapped[UUID | None] = mapped_column(index=True)
+    origin: Mapped[str] = mapped_column(String(240))
+    destination: Mapped[str] = mapped_column(String(240))
+    product: Mapped[str] = mapped_column(String(160))
+    packaging: Mapped[str] = mapped_column(String(160))
+    volume: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    unit: Mapped[str] = mapped_column(String(2))
+    loading_date: Mapped[date] = mapped_column(Date, index=True)
+    loading_end_date: Mapped[date] = mapped_column(Date)
+    delivery_information: Mapped[str] = mapped_column(Text, default="")
+    vehicle_requirements: Mapped[str] = mapped_column(Text, default="")
+    operational_notes: Mapped[str] = mapped_column(Text, default="")
+    commercial_notes: Mapped[str] = mapped_column(Text, default="")
+    quotation_model: Mapped[str] = mapped_column(String(6), default="CLOSED")
+    target_value: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    minimum_validity_days: Mapped[int] = mapped_column(Integer, default=5)
+    payment_terms: Mapped[str] = mapped_column(String(240))
+    adjustment: Mapped[str] = mapped_column(String(240), default="")
+    status: Mapped[str] = mapped_column(String(12), default="DRAFT", index=True)
+
+
+class Bid(Record, Base):
+    __tablename__ = "bids"
+    __table_args__ = (
+        UniqueConstraint("demand_id", "round_number", name="uq_bid_round"),
+        CheckConstraint("status IN ('DRAFT','OPEN','CLOSED')", name="ck_bid_status"),
+        CheckConstraint("round_number > 0", name="ck_bid_round"),
+        CheckConstraint(
+            "(status = 'DRAFT' AND publication_date IS NULL) OR (status <> "
+            "'DRAFT' AND publication_date IS NOT NULL)",
+            name="ck_bid_publication",
+        ),
+        CheckConstraint(
+            "publication_date IS NULL OR deadline > publication_date",
+            name="ck_bid_deadline",
+        ),
+    )
+    demand_id: Mapped[UUID] = mapped_column(ForeignKey("demands.id"), index=True)
+    round_number: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(8), default="DRAFT", index=True)
+    publication_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("user_profiles.id"), index=True)
+
+
+class BidCarrier(Record, Base):
+    __tablename__ = "bid_carriers"
+    __table_args__ = (
+        UniqueConstraint("bid_id", "carrier_company_id", name="uq_bid_carrier"),
+    )
+    bid_id: Mapped[UUID] = mapped_column(ForeignKey("bids.id"), index=True)
+    carrier_company_id: Mapped[UUID] = mapped_column(
+        ForeignKey("companies.id"), index=True
+    )
+
+
+class Proposal(Record, Base):
+    __tablename__ = "proposals"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["bid_id", "carrier_company_id"],
+            ["bid_carriers.bid_id", "bid_carriers.carrier_company_id"],
+            name="fk_proposal_invitation",
+        ),
+        ForeignKeyConstraint(
+            ["carrier_branch_id", "carrier_company_id"],
+            ["branches.id", "branches.company_id"],
+            name="fk_proposal_branch_company",
+        ),
+        UniqueConstraint(
+            "bid_id", "carrier_company_id", name="uq_proposal_bid_carrier"
+        ),
+        CheckConstraint("freight_value > 0", name="ck_proposal_freight"),
+        CheckConstraint(
+            "price_per_ton IS NULL OR price_per_ton > 0", name="ck_proposal_ton"
+        ),
+        CheckConstraint("available_capacity > 0", name="ck_proposal_capacity"),
+        CheckConstraint("status = 'SUBMITTED'", name="ck_proposal_status"),
+    )
+    bid_id: Mapped[UUID] = mapped_column(ForeignKey("bids.id"), index=True)
+    carrier_company_id: Mapped[UUID] = mapped_column(
+        ForeignKey("companies.id"), index=True
+    )
+    carrier_branch_id: Mapped[UUID] = mapped_column(index=True)
+    submitted_by: Mapped[UUID] = mapped_column(
+        ForeignKey("user_profiles.id"), index=True
+    )
+    freight_value: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    price_per_ton: Mapped[Decimal | None] = mapped_column(Numeric(14, 2))
+    available_capacity: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    vehicle_type: Mapped[str] = mapped_column(String(160))
+    vehicle_type_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("vehicle_types.id", ondelete="RESTRICT"), index=True
+    )
+    validity_date: Mapped[date] = mapped_column(Date)
+    loading_availability: Mapped[date] = mapped_column(Date)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(12), default="SUBMITTED", index=True)

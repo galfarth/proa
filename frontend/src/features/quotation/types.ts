@@ -1,0 +1,10 @@
+export type Membership = { id: string; company_id: string; company_name: string; branch_id: string | null; branches: { id: string; name: string }[] }
+export type Option = { id: string; name: string }
+export type Bid = { id: string; demand_id: string; code: string; round_number: number; status: string; deadline: string; publication_date: string | null; notes: string; created_at: string; carrier_company_ids?: string[] }
+export type Operation = { origin_location_id?: string | null; destination_location_id?: string | null; product_id?: string | null; packaging_id?: string | null; unit_id?: string | null; vehicle_type_id?: string | null; route_id?: string | null; catalog_references?: Record<string, { id: string; code: string; name: string; is_active: boolean }>; id: string; code: string; company_id: string; company_name: string; branch_id: string; branch_name: string; origin: string; destination: string; product: string; packaging: string; volume: string; unit: string; loading_date: string; loading_end_date: string; delivery_information: string; vehicle_requirements: string; payment_terms: string; adjustment: string; minimum_validity_days: number; created_at: string }
+export type Demand = Operation & { status: string; bids: Bid[]; proposal_count: number; operational_notes: string; commercial_notes: string; target_value: string | null; created_by_name: string }
+export type Proposal = { vehicle_type_id?: string | null; id: string; code: string; bid_id: string; bid_code: string; carrier_company_id: string; carrier_name: string; freight_value: string; price_per_ton: string | null; available_capacity: string; vehicle_type: string; validity_date: string; loading_availability: string; notes: string; status: string; created_at: string; demand: Operation }
+export type Opportunity = Bid & { demand: Operation; my_proposals: Proposal[] }
+export type Page<T> = { items: T[]; total: number; counts: Record<string, number>; page: number; page_size: number }
+export type ListKind = 'demands' | 'opportunities' | 'proposals'
+export type Filters = Record<string, string>

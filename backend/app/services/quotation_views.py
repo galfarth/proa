@@ -1,0 +1,112 @@
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.models.company import Branch, Company
+from app.models.quotation import Bid, Demand, Proposal
+from app.models.user_profile import UserProfile
+from app.repositories.quotation import proposal_query
+from app.services.master_data import DEMAND_REFERENCES
+from app.services.quotation import utc
+
+
+def fields(row, names):
+    result = {}
+    for name in names.split():
+        value = getattr(row, name)
+        result[name] = str(value) if isinstance(value, Decimal) else value
+    return result
+
+
+def code(prefix, row):
+    return f"{prefix}-{row.created_at.year}-{str(row.id)[:6].upper()}"
+
+
+def bid_view(bid):
+    data = fields(
+        bid,
+        "id demand_id round_number status publication_date deadline notes "
+        "created_at updated_at",
+    )
+    if bid.status == "OPEN" and utc(bid.deadline) <= datetime.now(UTC):
+        data["status"] = "CLOSED"
+    return data | {"code": code("BID", bid)}
+
+
+def demand_view(db: Session, row: Demand, private=True):
+    data = fields(
+        row,
+        "id company_id branch_id origin destination product packaging "
+        "volume unit loading_date loading_end_date delivery_information "
+        "vehicle_requirements quotation_model minimum_validity_days "
+        "payment_terms adjustment created_at updated_at",
+    )
+    data["catalog_references"] = {}
+    for field, (model, _) in DEMAND_REFERENCES.items():
+        record_id = getattr(row, field)
+        data[field] = record_id
+        record = db.get(model, record_id) if record_id else None
+        if record:
+            data["catalog_references"][field] = {
+                "id": str(record.id),
+                "code": record.code,
+                "name": record.name,
+                "is_active": record.is_active,
+            }
+    company, branch = db.get(Company, row.company_id), db.get(Branch, row.branch_id)
+    data.update(
+        code=code("DEM", row), company_name=company.trade_name, branch_name=branch.name
+    )
+    if private:
+        data.update(
+            fields(row, "created_by operational_notes commercial_notes target_value")
+        )
+        owner = db.get(UserProfile, row.created_by)
+        bids = db.scalars(
+            select(Bid).where(Bid.demand_id == row.id).order_by(Bid.round_number.desc())
+        ).all()
+        data["bids"] = [bid_view(b) for b in bids]
+        data["created_by_name"] = owner.display_name
+        data["status"] = (
+            "DRAFT"
+            if row.status == "DRAFT"
+            else (
+                "QUOTATION"
+                if any(bid_view(b)["status"] == "OPEN" for b in bids)
+                else "DECISION"
+            )
+        )
+        data["proposal_count"] = db.scalar(
+            select(func.count())
+            .select_from(Proposal)
+            .join(Bid, Bid.id == Proposal.bid_id)
+            .where(Bid.demand_id == row.id)
+        )
+    return data
+
+
+def proposal_view(db: Session, row: Proposal):
+    data = fields(
+        row,
+        "id bid_id carrier_company_id carrier_branch_id freight_value "
+        "price_per_ton available_capacity vehicle_type vehicle_type_id validity_date "
+        "loading_availability notes status created_at updated_at",
+    )
+    bid = db.get(Bid, row.bid_id)
+    data.update(
+        code=code("PROP", row),
+        carrier_name=db.get(Company, row.carrier_company_id).trade_name,
+        bid_code=code("BID", bid),
+        demand=demand_view(db, db.get(Demand, bid.demand_id), private=False),
+    )
+    return data
+
+
+def opportunity_view(db: Session, bid: Bid, members):
+    own = db.scalars(proposal_query(members).where(Proposal.bid_id == bid.id)).all()
+    return bid_view(bid) | {
+        "demand": demand_view(db, db.get(Demand, bid.demand_id), private=False),
+        "my_proposals": [proposal_view(db, p) for p in own],
+    }

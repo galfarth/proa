@@ -1,0 +1,50 @@
+export type MasterDataResource = 'locations' | 'products' | 'packagings' | 'units' | 'vehicle-types' | 'routes'
+export type LocationType = 'CUSTOMER' | 'WAREHOUSE' | 'FACTORY' | 'PORT' | 'FARM' | 'BRANCH' | 'OTHER'
+export type MasterDataRecord = {
+  id: string
+  code: string
+  name: string
+  is_active: boolean
+  company_id?: string
+  description?: string | null
+  location_type?: LocationType
+  tax_id?: string | null
+  postal_code?: string | null
+  street?: string | null
+  number?: string | null
+  complement?: string | null
+  district?: string | null
+  city?: string
+  state?: string
+  country?: string
+  latitude?: string | number | null
+  longitude?: string | number | null
+  contact_name?: string | null
+  contact_phone?: string | null
+  default_unit_id?: string | null
+  default_packaging_id?: string | null
+  symbol?: string
+  measurement_dimension?: string
+  decimal_precision?: number
+  origin_location_id?: string
+  destination_location_id?: string
+  origin_location?: MasterDataRecord
+  destination_location?: MasterDataRecord
+  distance_km?: string | number | null
+  created_at?: string
+  updated_at?: string
+}
+export type MasterDataPageResult = { items: MasterDataRecord[]; total: number; page: number; page_size: number }
+export type MasterDataPayload = Record<string, string | number | boolean | null>
+
+export const catalogLabels: Record<MasterDataResource, { title: string; singular: string; description: string }> = {
+  locations: { title: 'Locais', singular: 'local', description: 'Organize os pontos de origem e destino das operações.' },
+  products: { title: 'Produtos', singular: 'produto', description: 'Mantenha os produtos e suas preferências de carga.' },
+  packagings: { title: 'Embalagens', singular: 'embalagem', description: 'Padronize as embalagens utilizadas nas demandas.' },
+  units: { title: 'Unidades', singular: 'unidade', description: 'Consulte as unidades de medida disponíveis no PROA.' },
+  'vehicle-types': { title: 'Tipos de veículo', singular: 'tipo de veículo', description: 'Consulte os tipos de veículo disponíveis no PROA.' },
+  routes: { title: 'Rotas', singular: 'rota', description: 'Reutilize trajetos entre locais cadastrados da empresa.' },
+}
+export const locationTypeLabels: Record<LocationType, string> = { CUSTOMER: 'Cliente', WAREHOUSE: 'Armazém', FACTORY: 'Fábrica', PORT: 'Porto', FARM: 'Fazenda', BRANCH: 'Filial', OTHER: 'Outro' }
+export function isGlobalResource(resource: MasterDataResource) { return resource === 'units' || resource === 'vehicle-types' }
+export function recordLabel(record: MasterDataRecord) { return `${record.code} • ${record.name}` }

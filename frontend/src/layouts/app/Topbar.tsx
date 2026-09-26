@@ -2,9 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { AppIcon } from '../../components/ui/AppIcon'
 import type { UserProfile } from '../../features/auth/types'
 import { profileLabels } from './navigation'
+import { useNavigate } from 'react-router'
+import { Button } from '../../components/ui/Button'
+import { OrganizationSelector } from '../../features/organization/OrganizationSelector'
+import { useOrganization } from '../../features/organization/useOrganization'
 
 type Props = { profile: UserProfile; query: string; onQuery: (query: string) => void; onUnavailable: (label: string) => void; onToggle: () => void; mobileOpen: boolean }
 export function Topbar({ profile, query, onQuery, onUnavailable, onToggle, mobileOpen }: Props) {
+  const navigate = useNavigate()
+  const org = useOrganization()
   const [open, setOpen] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -18,8 +24,9 @@ export function Topbar({ profile, query, onQuery, onUnavailable, onToggle, mobil
   }, [open])
   return <header className="app-topbar">
     <button type="button" className="app-icon-button app-mobile-toggle" aria-label="Abrir menu" aria-expanded={mobileOpen} aria-controls="app-navigation" onClick={onToggle}><AppIcon name="dashboard" /></button>
-    <p className="app-topbar__context">{profileLabels[profile.profile_type]}</p>
-    <label className="app-search"><AppIcon name="search" /><span className="sr-only">Buscar operações demonstrativas</span><input value={query} onChange={event => onQuery(event.target.value)} placeholder="Buscar operação, contrato..." type="search" /></label>
+    <OrganizationSelector />
+    <label className="app-search"><AppIcon name="search" /><span className="sr-only">Buscar operações</span><input value={query} onChange={event => onQuery(event.target.value)} placeholder="Buscar operação, contrato..." type="search" /></label>
+    {profile.profile_type === 'SHIPPER' && org.activeCompany && org.activeBranch && <Button className="app-new-demand" onClick={() => navigate('/app/demands/new')}><AppIcon name="plus" />Nova demanda</Button>}
     <button type="button" className="app-icon-button app-notifications" aria-label="Notificações" onClick={() => onUnavailable('Notificações')}><AppIcon name="notifications" /></button>
     <div className="app-profile" ref={container}>
       <button ref={trigger} type="button" className="app-profile__trigger" aria-expanded={open} aria-controls="profile-details" onClick={() => setOpen(!open)}><AppIcon name="avatar" size={34} /><span className="app-profile__info"><strong>{profile.display_name}</strong><span>{profileLabels[profile.profile_type]}</span></span><AppIcon name="chevron" /></button>
