@@ -343,6 +343,63 @@ the data model.
 
 Example names used in the Figma are demonstration data.
 
+The implemented organizational entities are `companies`, `branches`,
+`company_memberships` and `user_profiles`. Carriers are companies with
+`company_type = CARRIER`, using the same branches structure. Do not create a
+second carrier-company or carrier-branch registry.
+
+## Phase 2C — Master Data and active organization
+
+Private company catalogs: `locations`, `products`, `packagings` and `routes`.
+Global controlled catalogs: `units` and `vehicle_types`. Private codes are
+unique within a company; global codes are unique within their catalog.
+Private catalog maintenance uses the existing SHIPPER profile and active
+company membership. Global maintenance uses ADMIN; operational users read
+global catalogs. A granular business RBAC is deferred.
+
+The application keeps an active company and branch from the authenticated
+user's memberships. A sole authorized option is selected automatically;
+multiple options require a selection. The frontend context is not authority:
+FastAPI validates membership and company/branch scope on every operation.
+The context and private cache are cleared on logout/session changes.
+
+Locations represent CUSTOMER, WAREHOUSE, FACTORY, PORT, FARM, BRANCH or OTHER,
+with structured address and optional tax ID, coordinates and contact.
+Products may suggest a default unit and packaging; these are not mandatory
+product compatibility rules. Routes have a company, origin and destination;
+distinct routes may share the same endpoints. Their codes, not endpoint
+pairs, are unique per company.
+
+New Demands reference `origin_location_id`, `destination_location_id`,
+`product_id`, `packaging_id`, `unit_id`, optional `vehicle_type_id` and optional
+`route_id`. A selected route must have the same endpoints as the Demand.
+Private references must belong to the Demand's company. Proposals gain an
+optional `vehicle_type_id`. Existing text columns and records are retained
+during transition; ambiguous historical text is never matched automatically.
+Operational/commercial notes, delivery instructions and complementary vehicle
+requirements remain text. `created_by` is unchanged: whether “Responsável”
+should differ from “Criado por” is an explicit future business decision.
+
+Inactive catalog entries remain readable in authorized history but cannot be
+selected for new operations. Catalog maintenance uses activation/inactivation,
+not physical deletion, and never cascades deletion into operational history.
+Initial units are TON (t), KG (kg) and UNIT (un). No automatic conversion system
+is introduced; preserve the existing price-per-ton rule for tonne operations.
+Vehicle type is not required to publish a Bid in Phase 2C.
+
+Quick-create is available for private locations, products, packagings and
+routes using the same API validation as their full forms. A created catalog
+entry survives cancellation of the enclosing Demand form. Units and vehicle
+types have no operational quick-create.
+
+Published quotation preservation proposal: an immutable, versioned operational
+JSON snapshot on each Bid, captured transactionally at first publication with
+IDs, codes, display names, addresses, route/distance, unit and operational
+conditions. It must exclude internal commercial information from carrier
+responses. Existing Bids must retain their original text and must not receive
+invented historical values. This is a proposal for a separate, small change;
+Phase 2C does not introduce event sourcing.
+
 ---
 
 # 14. Predictive freight analysis

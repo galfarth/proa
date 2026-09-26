@@ -111,6 +111,20 @@ As variáveis públicas do frontend são `VITE_SUPABASE_URL`,
 `SUPABASE_URL` e `DATABASE_URL`, mantidos nos arquivos locais ignorados.
 Não há service role key no frontend. Não houve alteração das credenciais.
 
+### Diagnóstico da conexão local
+
+Em 25/09/2026 a consulta de perfil falhou porque o endereço direto do PostgreSQL
+do projeto não estava acessível pela rede local. O login depende dessa consulta
+mesmo quando o serviço Supabase Auth responde. O `backend/.env` foi ajustado para
+o session pooler do mesmo projeto (porta 5432), preservando a senha existente,
+e a API foi recarregada. A consulta de ambos os perfis ativos foi validada.
+
+Se `/health` responder mas `/auth/me` falhar por infraestrutura, confira também
+a conexão PostgreSQL: o endpoint de saúde não testa o banco. Use os dados de
+conexão fornecidos pelo projeto; não deduza o usuário/host do pooler nem exponha
+a URL com senha em logs. Depois de alterar `.env`, reinicie a API, pois a
+configuração e o engine são mantidos em cache.
+
 Verificações: build/TypeScript, ESLint, pytest, Ruff e testes Playwright.
 Os testes de navegador simulam Supabase e API, cobrindo login inválido/válido,
 F5, logout, proteção, três perfis, perfil ausente/inativo e API indisponível.

@@ -122,9 +122,14 @@ Initial entity list:
 - user_roles
 - companies
 - branches
-- company_users
-- carriers
-- carrier_branches
+- company_memberships
+- user_profiles
+- locations
+- products
+- packagings
+- units
+- vehicle_types
+- routes
 - demands
 - bids
 - bid_carriers
@@ -141,6 +146,23 @@ Initial entity list:
 
 This is an initial model and may evolve during implementation.
 
+Implemented before Phase 2C: `user_profiles`, `companies`, `branches`,
+`company_memberships`, `demands`, `bids`, `bid_carriers` and `proposals`
+(Alembic revision `20260924_0003`). Carriers use `companies.company_type =
+CARRIER` and `branches`; no duplicate carrier organization tables are needed.
+Role/permission tables in the list remain planned, not a Phase 2C requirement.
+
+Phase 2C adds private company catalogs `locations`, `products`, `packagings`,
+`routes` and controlled global catalogs `units`, `vehicle_types`. Use UUIDs,
+active flags, timestamps, authorship on private entries and unique company/code
+pairs. Route endpoints and product packaging defaults use company-aware FKs.
+New nullable Demand FKs preserve migration compatibility: origin/destination
+locations, product, packaging, unit, vehicle type and route. Proposal vehicle
+type is also a nullable FK. Preserve the existing text columns as historical
+compatibility data. New writes resolve IDs in the API; do not trust client labels.
+Validate tenant scope and route/endpoints in FastAPI and database constraints.
+Never rewrite applied Alembic revisions or cascade-delete operational history.
+
 ---
 
 # 6. Key relationships
@@ -150,6 +172,12 @@ Company:
 
 Company:
 N ↔ N Users
+
+Membership links a user profile to a company and optionally a branch. Private
+catalogs belong to a company; all its authorized memberships can read that
+catalog. SHIPPER memberships maintain private catalogs, while ADMIN maintains
+global units/vehicle types. Carrier lookup projections expose only catalog
+entries referenced by their authorized opportunities/proposals.
 
 Demand:
 1 → N Bids (a demand may initially have zero Bids).
@@ -257,6 +285,29 @@ Frontend UI components should not contain duplicated `fetch()` calls.
 Use a centralized API client.
 
 A server-state library such as TanStack Query may be introduced.
+
+Phase 2C introduces `OrganizationContext` shared by AppLayout and features.
+The active company/branch is selected from `/me/memberships`; one option can
+be selected automatically. Session and organization changes invalidate private
+query data. Query keys include identity, company, relevant branch and filters.
+Searchable catalog selects use IDs, debounced paginated API queries, explicit
+selected-ID hydration and the same forms/services for quick-create.
+Use specific forms for each resource with shared table, drawer and feedback
+components; do not make a universal business-rules form.
+
+Master Data API resources under `/api/v1`: `/locations`, `/products`,
+`/packagings`, `/units`, `/vehicle-types`, `/routes`. Each provides collection,
+detail, POST and PATCH, including `is_active`, without normal DELETE flows.
+Collections support search, pagination, active status and authorized company
+scope. All critical operations remain behind FastAPI.
+
+Native dashboard direction: React filters → FastAPI aggregated endpoints →
+PostgreSQL aggregates → Apache ECharts. Phase 2C prepares organizational scope
+and normalized dimensions but does not install ECharts or build an analytical
+module. Future DTOs carry metrics/series/units/applied filters/freshness, not chart
+library options. Aggregate at the correct entity grain, preserve mixed-unit
+semantics and isolate all caches by authorization scope. Existing real metrics
+and explicitly labeled demonstration metrics remain distinct.
 
 ---
 

@@ -11,6 +11,12 @@ Dois usuários Auth foram criados manualmente e associados a SHIPPER/CARRIER.
 O responsável confirmou a validação da autenticação real.
 Storage e os demais módulos continuam planejados.
 
+Atualização de estado anterior à Fase 2C: as revisions `20260924_0002` e
+`20260924_0003` estão aplicadas no PostgreSQL remoto. Empresas, filiais,
+memberships, Demandas, Bids, convites e propostas já existem. O fluxo atual
+inclui criação/edição de rascunho, publicação, oportunidades e envio/listagem
+de propostas; comparação/seleção e contratação ainda não estão concluídas.
+
 - Supabase: PostgreSQL, Auth e Storage como infraestrutura principal.
 - FastAPI: backend responsável por operações de domínio com regras de negócio,
   autorização, auditoria ou consistência; o frontend não deve contorná-lo.
@@ -125,7 +131,53 @@ LIVE `145:5541` e `145:6783`, sem implementação de Demandas/Bids.
 - Build/lint e regressão de autenticação; [evidências e pendências](validation/dashboard/README.md).
 - Nenhuma alteração de backend, tabela ou migration.
 
-## Fase 2 — Demandas, Bids e propostas
+## Fase 2C — Master Data e contexto organizacional (implementada; aceite pendente)
+
+Decisão aprovada em 24/09/2026, documentada antes das novas migrations.
+
+1. Manter companies/branches/company_memberships/user_profiles e a base de
+   cotação existente. Transportadoras são companies tipo CARRIER.
+2. Criar locations/products/packagings/routes privados por empresa e
+   units/vehicle_types globais controlados, com código único, inativação e
+   validação de escopo na API e no banco. Não implementar RBAC granular.
+3. Introduzir contexto empresa/filial no AppLayout, seleção automática somente
+   para opção única, seleção explícita entre múltiplas e limpeza no logout.
+4. Criar CRUDs, selects pesquisáveis paginados e quick-create de cadastros
+   privados, preservando a identidade PROA e os dados dos formulários.
+5. Acrescentar FKs opcionais ao banco de Demandas/Propostas para transição;
+   novas gravações usam IDs. Preservar textos e registros antigos, sem deduzir
+   vínculos ambíguos. Adaptar filtros por ID e preservar preço por tonelada.
+6. Agrupar menu SHIPPER em Operação, Cadastros, Inteligência e Administração;
+   acrescentar Nova demanda global para SHIPPER com escopo autorizado.
+7. Propor snapshot operacional JSON imutável no Bid, sem event sourcing;
+   documentar separadamente sua eventual implementação.
+8. Preparar arquitetura de dashboards nativos, sem instalar ECharts ou criar
+   módulo analítico completo nesta fase.
+
+Validação: isolamento, referências cruzadas, rota incompatível, CRUD/inativação,
+lookup/quick-create, IDs, histórico, Bid/Proposta legados, regra por tonelada,
+filtros, regressão Auth/Dashboards; build/lint frontend, pytest/Ruff backend,
+revisão e confirmação do head Alembic remoto. Registrar resultados ao concluir.
+Contratos, CT-es, Faturas, Auditorias, Pendências e RBAC granular ficam fora.
+
+Revisão de 25/09/2026: cadastros privados, consultas globais, contexto de
+empresa/filial, seletores/cadastro rápido e integração por IDs implementados.
+Banco remoto confirmado no head `20260924_0004`; teste transacional de
+Demanda → Bid → Proposta aprovado com rollback. Build/TypeScript, ESLint,
+39 testes locais de backend, 27 testes de navegador (um worker), Ruff e
+formatação aprovados. Resultados de
+navegador e limitações estão no [relatório de validação](validation/master-data/README.md).
+Corrigido o reaproveitamento de rascunho ao trocar de contexto após falha
+na publicação, com teste de regressão. A conexão local do banco foi ajustada
+para o session pooler após falha na conexão direta.
+
+Restam para aceite: execução assistida completa com contas reais e revisão
+visual individual contra Figma LIVE. A manutenção global de unidades/veículos
+está disponível pela API ADMIN; a interface administrativa ainda não foi feita.
+O [snapshot de publicação](BID_SNAPSHOT_PROPOSAL.md) permanece somente uma
+proposta separada. Comparação/seleção e contratação continuam fora deste recorte.
+
+## Fase 2 — Demandas, Bids e propostas (continuação após 2C)
 
 - Implementar Demandas e Bids do Embarcador, com filtros e detalhes do módulo.
 - Aplicar `Demand 1:N Bid`, com vínculo obrigatório de cada Bid à Demanda.
