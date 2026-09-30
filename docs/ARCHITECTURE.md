@@ -299,7 +299,14 @@ Master Data API resources under `/api/v1`: `/locations`, `/products`,
 `/packagings`, `/units`, `/vehicle-types`, `/routes`. Each provides collection,
 detail, POST and PATCH, including `is_active`, without normal DELETE flows.
 Collections support search, pagination, active status and authorized company
-scope. All critical operations remain behind FastAPI.
+scope. All critical operations remain behind FastAPI. ADMIN uses the shared
+AppLayout at `/admin` (units) and `/admin/vehicle-types`, protected by its role.
+Global maintenance omits company_id and does not require an active company.
+Shared catalog forms preserve immutable unit semantics on edit.
+
+Quantity formatting is presentation-only: Decimal strings such as `96.000`
+render as `96`, and `96.250` as `96,25` in pt-BR. Operational quantities remain
+Numeric(14,3); inputs and API payloads retain their original decimal values.
 
 Native dashboard direction: React filters → FastAPI aggregated endpoints →
 PostgreSQL aggregates → Apache ECharts. Phase 2C prepares organizational scope

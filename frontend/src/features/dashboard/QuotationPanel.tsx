@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { OperationsPanel } from './components/OperationsPanel'
 import { useResource } from '../quotation/api'
 import { State } from '../quotation/ui'
-import { labels, dateLabel } from '../quotation/format'
+import { labels, dateLabel, quantity } from '../quotation/format'
 import type { Demand, Opportunity, Page } from '../quotation/types'
 export function QuotationPanel({ carrier, query, period }: { carrier: boolean; query: string; period: number }) {
   const org = useOrganization()
@@ -17,6 +17,6 @@ export function QuotationPanel({ carrier, query, period }: { carrier: boolean; q
   const items = resource.data?.items ?? []
   return <OperationsPanel title={carrier ? 'Oportunidades disponíveis' : 'Demandas e Bids'} subtitle={`${resource.data?.total ?? 0} registro(s) • Dados reais da API`} link={carrier ? 'Ver oportunidades' : 'Ver demandas e Bids'} operations={items.map(item => {
     const demand = 'demand' in item ? item.demand : item
-    return { id: item.code, route: `${demand.origin} → ${demand.destination}`, cargo: `${demand.product} • ${demand.volume} ${demand.unit}`, status: labels[item.status], deadline: dateLabel('deadline' in item ? item.deadline : item.created_at), ageDays: 0 }
+    return { id: item.code, route: `${demand.origin} → ${demand.destination}`, cargo: `${demand.product} • ${quantity(demand.volume)} ${demand.unit}`, status: labels[item.status], deadline: dateLabel('deadline' in item ? item.deadline : item.created_at), ageDays: 0 }
   })} onOpen={code => { const item = items.find(i => i.code === code); navigate(item ? `${root}/${item.id}` : root) }} />
 }

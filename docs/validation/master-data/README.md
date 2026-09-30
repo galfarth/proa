@@ -1,15 +1,18 @@
 # Fase 2C — Cadastros e contexto organizacional
 
-Validação técnica em 25/09/2026. Implementação disponível localmente; o aceite
-assistido do fluxo completo com as duas contas reais ainda não foi executado
-nesta revisão.
+Registro inicial de validação técnica em 25/09/2026. Atualização de fechamento
+em 29/09/2026: ver [resultados e aceite](closure.md).
+Fase 2C aprovada: fluxo completo com as duas contas reais, sem mocks, concluído.
+A evidência atual está em [live/result.json](live/result.json). As contagens
+abaixo preservam o registro inicial de 25/09; o relatório de fechamento contém
+os resultados finais: 47 testes frontend, 51 backend e 1 remoto.
 
 ## Escopo entregue
 
 - Cadastros privados de locais, produtos, embalagens e rotas por empresa,
   com busca, paginação, edição e ativação/inativação.
 - Consulta de unidades e tipos de veículo globais; manutenção restrita a ADMIN
-  pela API. A interface administrativa de manutenção global continua pendente.
+  pela API e pela interface administrativa implementada em 28/09/2026.
 - Seleção explícita de empresa/filial quando há múltiplas opções, cache por
   identidade/contexto e limpeza na saída.
 - Seletores com busca, paginação, hidratação por ID e cadastro rápido privado.
@@ -33,9 +36,10 @@ criação de um novo rascunho sem PATCH no registro anterior.
 
 O roteiro assistido foi adaptado aos seletores por ID e cadastro rápido.
 Ele recebe e-mails por variáveis de ambiente; as senhas são digitadas somente
-no navegador pelo operador. Não foi executado com contas reais nesta revisão.
+no navegador pelo operador. Na rodada inicial de 25/09 não foi executado. O fechamento de 29/09 usou
+automação assistida no Chrome com as duas contas reais e verificações adicionais.
 
-## Verificações
+## Verificações históricas — 25/09/2026
 
 | Verificação | Resultado |
 | --- | --- |
@@ -45,7 +49,7 @@ no navegador pelo operador. Não foi executado com contas reais nesta revisão.
 | PostgreSQL real, fluxo transacional com rollback | 1 aprovado |
 | Alembic remoto / código | Ambos em `20260924_0004`, head único |
 | Playwright, execução final com um worker | 27 aprovados; processo encerrado com código 0 |
-| Script assistido | Sintaxe e lint; execução real pendente |
+| Script assistido | Sintaxe e lint na rodada inicial; fluxo real concluído no fechamento de 29/09 |
 
 O teste remoto cria cadastros, demanda, Bid e proposta dentro de uma transação,
 verifica publicação, visibilidade e preço por tonelada e desfaz tudo ao terminar.
@@ -88,9 +92,9 @@ PLAYWRIGHT_CHANNEL=chrome npm run test:e2e -- --workers=1 --global-timeout=12000
 
 - Validar o fluxo completo com contas reais pelo roteiro em
   [Demandas/Bids](../demands-bids/README.md).
-- Completar manutenção de catálogos globais na interface ADMIN.
-- Revisar individualmente a fidelidade das telas e novos controles contra o
-  Figma LIVE antes do aceite visual final.
+- Manutenção global ADMIN implementada; detalhes em [Administração](admin/README.md).
+- Revisão visual das telas solicitadas realizada em 29/09; referências,
+  adaptações e limites em [fechamento](closure.md).
 - Comparação/seleção de propostas, contratos, documentos, auditorias,
   pendências e inteligência pertencem às próximas etapas do plano.
 - Preservação imutável da publicação está

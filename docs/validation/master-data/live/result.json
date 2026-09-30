@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "environment": "Supabase Auth + FastAPI + PostgreSQL reais; navegador sem mocks",
+  "marker": "F2C-1790728268466",
+  "demand_id": "8f369662-0104-4edd-857d-13d72e5b92b5",
+  "bid_id": "e04010bc-414c-4d13-9803-993da634ac0b",
+  "proposal_id": "8a857b1d-f12e-43da-9d21-ed158f782a4b",
+  "checks": [
+    "Supabase real: login SHIPPER e dashboard",
+    "Produto real: criação, busca, edição, inativação e reativação",
+    "Quick-create real: origem, destino, embalagem e rota; valores preservados",
+    "Rota editada e endpoints reais hidratados nos selects",
+    "Demanda salva com IDs reais de todos os cadastros e empresa/filial; volume 96",
+    "Rascunho reaberto com nomes amigáveis e mesmos IDs",
+    "Bid publicado para a transportadora real",
+    "Filtros SHIPPER alteram resultado real; limpar restaura consulta",
+    "Logout SHIPPER",
+    "Login CARRIER e dashboard com identidade/navegação corretas",
+    "CARRIER redirecionado ao tentar rotas SHIPPER/ADMIN",
+    "API real: 403 ao criar Demanda, consultar catálogo privado SHIPPER e listar propostas concorrentes",
+    "Oportunidade publicada pelo SHIPPER visível ao CARRIER; nomes e volume corretos",
+    "Filtro real de volume exclui 96 t ao exigir mínimo 97; limpeza restaura resultado",
+    "Proposta real enviada com tipo de veículo estruturado; capacidade 96.250 exibida como 96,25 t; persistência após recarga",
+    "Minhas propostas: busca real, faixa de valor exclui proposta, limpar restaura; empresa alheia rejeitada com 403",
+    "Logout CARRIER",
+    "PostgreSQL real: Demanda→Bid→Proposta persistidos; volume 96.000 e capacidade 96.250 intactos; veículo por ID",
+    "SHIPPER retornou ao detalhe da Demanda e abriu propostas recebidas; mesmo ID persistido, transportadora, veículo, valor e capacidade corretos após recarga; sem erros de console",
+    "Logout final SHIPPER"
+  ],
+  "permission_checks": {
+    "createDemand": 403,
+    "privateCatalog": 403,
+    "allBidProposals": 403,
+    "foreignProposalScope": 403
+  },
+  "database_verification": {
+    "volume": "96.000",
+    "available_capacity": "96.250",
+    "freight_value": "51840.00",
+    "vehicle_type_id": "328df119-599f-4921-9d05-8d5916800fd4",
+    "bid_id": "e04010bc-414c-4d13-9803-993da634ac0b",
+    "demand_id": "8f369662-0104-4edd-857d-13d72e5b92b5"
+  },
+  "pending": [],
+  "completed_at": "2026-09-30T00:42:07.784Z"
+}

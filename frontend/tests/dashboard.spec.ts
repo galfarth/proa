@@ -32,6 +32,7 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
     await expect(page.getByRole('region', { name: 'Usuário autenticado' })).toHaveCount(0)
     await page.getByLabel('Buscar operações').fill('Campo Verde')
     await expect(page.locator('.dashboard-operation')).toHaveCount(1)
+    await expect(page.locator('.dashboard-operation')).toContainText('KCL • 96 t')
     await page.getByLabel('Buscar operações').fill('sem-resultado')
     await expect(page.getByRole('status')).toContainText('Nenhum resultado')
     await page.getByLabel('Buscar operações').fill('')
@@ -48,7 +49,7 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
       await expect(page.locator('.dashboard-kpi')).toHaveCount(4)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       expect(await page.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true)
-      await page.screenshot({ path: `../docs/validation/master-data/dashboard/${role.toLowerCase()}/implementation-${width}.png`, fullPage: true })
+      await page.screenshot({ path: `../docs/validation/master-data/dashboard/${role.toLowerCase()}/implementation-${width}.png`, fullPage: false })
     }
     await page.getByRole('button', { name: 'Abrir menu' }).click()
     await expect(page.getByRole('button', { name: 'Recolher menu' })).toBeFocused()

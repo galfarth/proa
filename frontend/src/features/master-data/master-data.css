@@ -58,3 +58,8 @@
 .md-confirm-dialog button { margin: 12px 8px 0 0; }
 
 .md-form-company { padding: 16px 24px 0; margin: 0; color: #485a6e; font-size: 12px; }
+.md-resource-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.md-resource-nav a { padding: 10px 16px; border: 1px solid var(--app-border); border-radius: 10px; color: var(--app-secondary); background: white; text-decoration: none; font-size: 13px; font-weight: 600; }
+.md-resource-nav a.active { color: white; background: var(--app-blue); border-color: var(--app-blue); }
+.md-field-note { margin: 0; color: var(--app-secondary); font-size: 12px; line-height: 1.6; }
+.md-field input:disabled, .md-field select:disabled { background: var(--app-background); color: var(--app-secondary); cursor: not-allowed; }

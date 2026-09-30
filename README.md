@@ -10,8 +10,13 @@ Embarcador e Transportadora e um contexto administrativo.
 Fases 0, 1A, 1B e 1C implementadas. Login real com Supabase Auth, sessão
 persistente e autorização pelo perfil consultado no FastAPI. Fase 2A: `/app` e
 `/carrier` têm os dashboards oficiais com layout compartilhado, identidade real
-e dados operacionais demonstrativos isolados em fixtures. `/admin` permanece
-na página mínima. [Evidências e limites dos dashboards](docs/validation/dashboard/README.md).
+e indicadores demonstrativos identificados. Demandas/oportunidades e propostas
+já consultam a API. A Fase 2C implementa cadastros privados, contexto de
+empresa/filial, seletores por ID, quick-create e integração com a cotação.
+`/admin` e `/admin/vehicle-types` permitem manter unidades e tipos de veículo.
+Fase 2C aprovada com fluxo SHIPPER → CARRIER → SHIPPER real; consulte o
+[fechamento da Fase 2C](docs/validation/master-data/closure.md).
+[Evidências e limites dos dashboards](docs/validation/dashboard/README.md).
 Recuperação de senha e ativação continuam demonstrações locais da Fase 1B.
 
 Veja [autenticação e criação dos usuários de teste](docs/AUTH.md).
@@ -187,8 +192,9 @@ URLs `postgresql://` e `postgres://` são normalizadas para psycopg 3.
 Utilizar uma conexão direta ou compatível com sessão para as futuras migrações.
 
 SQLAlchemy cria o engine sob demanda, com `pool_pre_ping`; cada sessão é fechada
-após o uso e os serviços serão responsáveis por transações/commits. A migration `20260921_0001` cria somente `user_profiles`. Não há `create_all`
-na aplicação nem entidades de frete nesta fase.
+após o uso e os serviços controlam transações/commits. As migrations até
+`20260924_0004` incluem perfis, empresas/filiais/vínculos, Demandas, Bids,
+propostas e Master Data. Não há `create_all` na inicialização da aplicação.
 
 Após configurar uma conexão real e existirem migrações revisadas:
 
@@ -201,7 +207,7 @@ Ao criar os primeiros modelos, registrá-los no metadata importado por
 `alembic/env.py`, gerar e revisar a migração antes de aplicá-la. Não executar
 migrações automaticamente na inicialização da API.
 
-A migration `20260921_0001` foi revisada e aplicada ao projeto vinculado.
+O Supabase vinculado está em `20260924_0004`, igual ao head local, confirmado em 29/09/2026.
 PostgreSQL e JWKS remoto foram verificados. Para provisionar novos usuários de
 teste, siga [este guia](docs/AUTH.md), sem duplicar os perfis existentes.
 

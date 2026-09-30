@@ -354,8 +354,12 @@ Private company catalogs: `locations`, `products`, `packagings` and `routes`.
 Global controlled catalogs: `units` and `vehicle_types`. Private codes are
 unique within a company; global codes are unique within their catalog.
 Private catalog maintenance uses the existing SHIPPER profile and active
-company membership. Global maintenance uses ADMIN; operational users read
-global catalogs. A granular business RBAC is deferred.
+company membership. Global maintenance uses ADMIN through the API and the
+units/vehicle-types UI;
+operational users read global catalogs. Existing unit code, symbol, measurement
+dimension and precision cannot change; name and active status can. Creating a
+new global unit does not extend quotation support beyond TON, KG and UNIT.
+A granular business RBAC is deferred.
 
 The application keeps an active company and branch from the authenticated
 user's memberships. A sole authorized option is selected automatically;

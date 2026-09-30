@@ -4,6 +4,15 @@ export const profileLabels: Record<ProfileType, string> = { SHIPPER: 'Embarcador
 export type DashboardRole = 'SHIPPER' | 'CARRIER'
 export type NavigationItem = { label: string; icon: AppIconName; alert?: boolean; to?: string }
 export type NavigationGroup = { id: string; label: string; icon: AppIconName; items: NavigationItem[] }
+export const adminNavigation: NavigationItem[] = [
+  { label: 'Usuários', icon: 'admin-users' },
+  { label: 'Perfis e permissões', icon: 'admin-permissions' },
+  { label: 'Empresas e filiais', icon: 'company' },
+  { label: 'Config. operacional', icon: 'admin-settings', to: '/admin' },
+  { label: 'Integrações', icon: 'admin-integrations' },
+  { label: 'Logs', icon: 'admin-logs' },
+  { label: 'Ajuda', icon: 'admin-help' },
+]
 export const shipperGroups: NavigationGroup[] = [
   { id: 'operation', label: 'Operação', icon: 'dashboard', items: [
     { label: 'Visão geral', icon: 'dashboard', to: '/app' }, { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },

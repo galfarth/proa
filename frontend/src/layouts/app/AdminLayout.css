@@ -1,0 +1,42 @@
+/* ADM-05 LIVE: same application shell, with the administrative palette. */
+.app-shell--admin {
+  --app-nav: #091a2e;
+  --app-background: #f6f8fa;
+  --app-blue: #38429e;
+  --app-border: #dbe3eb;
+}
+.app-shell--admin .app-sidebar__header { padding: 0 20px; height: 96px; }
+.app-admin-brand { display: flex; align-items: center; gap: 12px; }
+.app-admin-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #38429e; color: white; font-size: 18px; font-weight: 700; }
+.app-admin-brand .app-wordmark { font-size: 18px; font-weight: 700; line-height: 22px; }
+.app-admin-brand small { display: block; color: #a6b8cc; font-size: 10px; font-weight: 500; line-height: 15px; }
+.app-shell--admin .app-navigation { padding-top: 20px; gap: 6px; }
+.app-shell--admin .app-nav-item { width: 100%; font-size: 13px; font-weight: 500; color: #b8c7d9; }
+.app-shell--admin .app-nav-item--active { color: white; font-weight: 600; }
+.app-shell--admin .app-sidebar__footer { padding: 0 12px 14px; background: transparent; }
+.app-logout--label { width: 100%; justify-content: flex-start; gap: 12px; padding: 0 12px; color: #f2a8a8; font-size: 13px; }
+.app-shell--admin .app-topbar { flex-wrap: nowrap; gap: 16px; }
+.app-shell--admin .app-topbar .app-search { width: 280px; }
+.app-shell--admin .app-topbar .app-profile__trigger { width: 210px; }
+.app-shell--admin .md-page { padding: 32px 48px; }
+.app-shell--admin .md-heading h1 { font-size: 24px; color: #091a2e; }
+.app-shell--admin .md-heading p, .app-shell--admin .md-caption { color: #617385; font-size: 13px; }
+.app-shell--admin .button--primary { background: var(--app-blue); }
+.app-shell--admin .button--primary:hover { background: #2c357f; }
+.app-shell--admin .md-drawer header p, .md-drawer.app-shell--admin header p { color: var(--app-blue); }
+.app-shell--collapsed .app-admin-brand { display: none; }
+.app-shell--admin.app-shell--collapsed .app-navigation { padding-top: 20px; }
+.app-shell--admin.app-shell--collapsed .app-nav-item { width: 56px; }
+@media (max-width: 1100px) {
+  .app-shell--admin .app-topbar { flex-wrap: wrap; gap: 12px; }
+  .app-shell--admin .app-topbar .app-search { width: 100%; }
+  .app-shell--admin .app-navigation { padding-top: 116px; }
+  .app-shell--admin .app-nav-item { width: 56px; }
+  .app-shell--admin.app-shell--mobile-open .app-navigation { padding-top: 20px; }
+  .app-shell--admin.app-shell--mobile-open .app-nav-item { width: 240px; }
+  .app-shell--admin.app-shell--mobile-open .app-admin-brand { display: flex; }
+}
+@media (max-width: 800px) {
+  .app-shell--admin .md-page { padding: 24px 20px; }
+  .app-shell--admin .app-topbar .app-profile__trigger { width: 190px; }
+}

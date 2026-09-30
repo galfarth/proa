@@ -84,7 +84,8 @@ pertencem às fases seguintes.
 - Validações locais de e-mail, senha/confirmação, convite obrigatório e formato
   do CPF; teclado, colagem e reenvio simulado no campo de código.
 - Carregamento reutilizável com transição local de 900 ms de volta ao Login,
-  sem sessão, Dashboard ou acesso por perfil. Transportadora permanece pendente.
+  sem sessão, Dashboard ou acesso por perfil naquele recorte. Sessão real e
+  acesso SHIPPER/CARRIER foram entregues nas fases posteriores.
 - Layout, hero, marca, campos e botões da 1A reutilizados por composição.
 - Comparação individual com Figma, correções e evidências; regressão do Login
   idêntica às capturas aprovadas em desktop e mobile neste ambiente.
@@ -131,7 +132,7 @@ LIVE `145:5541` e `145:6783`, sem implementação de Demandas/Bids.
 - Build/lint e regressão de autenticação; [evidências e pendências](validation/dashboard/README.md).
 - Nenhuma alteração de backend, tabela ou migration.
 
-## Fase 2C — Master Data e contexto organizacional (implementada; aceite pendente)
+## Fase 2C — Master Data e contexto organizacional (concluída e aprovada)
 
 Decisão aprovada em 24/09/2026, documentada antes das novas migrations.
 
@@ -171,23 +172,72 @@ Corrigido o reaproveitamento de rascunho ao trocar de contexto após falha
 na publicação, com teste de regressão. A conexão local do banco foi ajustada
 para o session pooler após falha na conexão direta.
 
-Restam para aceite: execução assistida completa com contas reais e revisão
-visual individual contra Figma LIVE. A manutenção global de unidades/veículos
-está disponível pela API ADMIN; a interface administrativa ainda não foi feita.
+Atualização de 29/09/2026 — implementação concluída no escopo da Fase 2C:
+
+- [x] Master Data privado: locais, produtos, embalagens e rotas.
+- [x] Unidades e tipos de veículo globais, com manutenção por ADMIN na API e UI.
+- [x] Contexto autorizado de empresa/filial e limpeza na troca de sessão.
+- [x] Selects estruturados por ID, pesquisa/paginação e hidratação.
+- [x] Quick-create de cadastros privados integrado à demanda.
+- [x] Integração dos cadastros com Demandas e propostas.
+- [x] Filtros contextuais com ações disponíveis durante a rolagem.
+- [x] Formatação pt-BR dos volumes nos resumos de Bid, proposta e dashboards.
+
+Aceite concluído em 29/09/2026 (America/Sao_Paulo): fluxo real SHIPPER cria
+Demanda com cadastros e publica Bid → CARRIER envia proposta → SHIPPER consulta
+proposta recebida. Supabase Auth, FastAPI e PostgreSQL reais, sem mocks.
+Build/lint, 47 testes frontend, 51 backend e 1 remoto aprovados; Ruff e Alembic
+validados; revisão visual concluída. Resultados e limites no
+[fechamento da Fase 2C](validation/master-data/closure.md).
 O [snapshot de publicação](BID_SNAPSHOT_PROPOSAL.md) permanece somente uma
 proposta separada. Comparação/seleção e contratação continuam fora deste recorte.
 
 ## Fase 2 — Demandas, Bids e propostas (continuação após 2C)
 
-- Implementar Demandas e Bids do Embarcador, com filtros e detalhes do módulo.
-- Aplicar `Demand 1:N Bid`, com vínculo obrigatório de cada Bid à Demanda.
-- Implementar convites, oportunidades e propostas da Transportadora.
+- Já implementados: Demandas e Bids, filtros e detalhes; relação `Demand 1:N Bid`;
+  convites, oportunidades, envio e consulta de propostas da Transportadora.
 - Implementar comparação e seleção de proposta com trilha de auditoria.
 - Definir transições de rodadas, reabertura e republicação antes de codificá-las;
   a divisão de uma necessidade permanece uma possibilidade futura.
 
-Conclusão: fluxo de criação da Demanda até seleção de proposta funciona entre
+Critério de conclusão futuro: fluxo de criação da Demanda até seleção de proposta funciona entre
 os dois perfis, com testes de regras, permissões e múltiplos Bids por Demanda.
+
+### Proposta da próxima fase — comparação e seleção (não implementada)
+
+Partida: Bid → Propostas recebidas → Comparação → Análise → Seleção →
+Preparação para contratação. Só iniciar após o aceite da Fase 2C.
+
+- Telas: propostas recebidas do SHIPPER (`145:5860`) com escolha de rodada,
+  comparação dos valores/capacidade/veículo/validade/disponibilidade, análise e
+  confirmação fundamentada da seleção; detalhe da demanda (`145:5806`) com
+  decisão registrada. Minhas propostas (`145:7025`) mostra apenas o resultado
+  da própria transportadora. Consultar LIVE antes de alterar as telas.
+- Banco: migration futura para ampliar CHECKs de estado (hoje Proposal aceita
+  somente SUBMITTED e Bid DRAFT/OPEN/CLOSED), registrar decisão com Bid,
+  proposta, autor, data e justificativa e preservar os termos selecionados.
+  Proposta de uma seleção ativa por Bid, com unicidade e FK garantindo que a
+  proposta pertence ao mesmo Bid; confirmar essa cardinalidade antes de codificar.
+  Serializar seleções concorrentes em transação. Não criar contrato nesta fase.
+- Endpoints propostos sob `/api/v1`: reutilizar `GET /bids/{id}/proposals`;
+  `GET /bids/{id}/comparison`; `POST /proposals/{id}/select` com justificativa
+  e controle de versão; `GET /bids/{id}/selection` para decisão e histórico.
+  Repetição idêntica deve ser idempotente; seleção concorrente incompatível, 409.
+- Autorização: somente SHIPPER autorizado na empresa/filial dona da Demanda
+  compara e decide; CARRIER lê sua própria proposta/resultado, sem preços dos
+  concorrentes. ADMIN de catálogos não ganha poder de decisão operacional.
+- Estados candidatos: SUBMITTED → SELECTED ou NOT_SELECTED após decisão;
+  UNDER_REVIEW somente se houver análise persistida. Expiração deve considerar
+  validade real. Negociação, retirada, reversão e reabertura exigem definição
+  explícita antes de adicionar estados ou transições. Nomes da UI seguem Figma.
+- Critério proposto: seleção humana justificada entre propostas elegíveis,
+  considerando custo total, capacidade, veículo, disponibilidade e validade;
+  menor preço não implica vitória automática. Preço por tonelada apenas quando
+  a unidade permitir, sem conversão implícita. Confirmar momento da decisão,
+  capacidade parcial, empate e tratamento de expiradas antes de implementar.
+- Contrato futuro: referenciar decisão, proposta, Bid, Demanda, empresas e
+  filiais e condições aceitas preservadas. Selecionar não equivale a contratar;
+  mudanças posteriores no cadastro não devem reescrever os termos aceitos.
 
 ## Fase 3 — Contratação e documentos operacionais
 

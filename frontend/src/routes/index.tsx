@@ -8,7 +8,6 @@ import { ProposalForm } from '../features/quotation/ProposalForm'
 import { AppLayout } from '../layouts/app/AppLayout'
 import { DashboardPage } from '../features/dashboard/DashboardPage'
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
-import { ProfilePage } from '../features/auth/pages/ProfilePage'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AuthFlowRoutes } from '../features/auth/components/AuthFlowRoutes'
 import { LoginPage } from '../features/auth/pages/LoginPage'
@@ -32,6 +31,9 @@ export const router = createBrowserRouter([
     { path: '/auth/loading', element: <AuthLoadingPage /> },
     { element: <ProtectedRoute profileType="SHIPPER" />, children: [{ element: <AppLayout />, children: [{ path: '/app', element: <DashboardPage /> }, ...(['locations', 'products', 'packagings', 'units', 'vehicle-types', 'routes'] as MasterDataResource[]).map(resource => ({ path: `/app/master-data/${resource}`, element: <MasterDataPage resource={resource} /> })), { path: '/app/demands', element: <ListPage kind="demands" /> }, { path: '/app/demands/new', element: <DemandWizard /> }, { path: '/app/demands/:id/edit', element: <DemandWizard /> }, { path: '/app/demands/:id', element: <DetailPage /> }, { path: '/app/demands/:id/proposals', element: <ReceivedPage /> }] }] },
     { element: <ProtectedRoute profileType="CARRIER" />, children: [{ element: <AppLayout />, children: [{ path: '/carrier', element: <DashboardPage /> }, { path: '/carrier/opportunities', element: <ListPage kind="opportunities" /> }, { path: '/carrier/opportunities/:id', element: <DetailPage carrier /> }, { path: '/carrier/opportunities/:id/proposal', element: <ProposalForm /> }, { path: '/carrier/proposals', element: <ListPage kind="proposals" /> }] }] },
-    { element: <ProtectedRoute profileType="ADMIN" />, children: [{ path: '/admin', element: <ProfilePage /> }] },
+    { element: <ProtectedRoute profileType="ADMIN" />, children: [{ element: <AppLayout />, children: [
+      { path: '/admin', element: <MasterDataPage resource="units" /> },
+      { path: '/admin/vehicle-types', element: <MasterDataPage resource="vehicle-types" /> },
+    ] }] },
   ] },
 ])
