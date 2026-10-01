@@ -1,5 +1,5 @@
 import type { MasterDataPayload } from '../types'
-export type FieldsProps = { values: MasterDataPayload; set: (field: string, value: string | number | null) => void; companyId: string }
-export function InputField({ label, field, values, set, type = 'text', required = false, maxLength = 160, disabled = false, pattern }: FieldsProps & { label: string; field: string; type?: string; required?: boolean; maxLength?: number; disabled?: boolean; pattern?: string }) {
-  return <label className="md-field">{label}{required ? ' *' : ''}<input value={String(values[field] ?? '')} onChange={e => set(field, e.target.value)} type={type} required={required} maxLength={maxLength} disabled={disabled} pattern={pattern} step={type === 'number' ? 'any' : undefined} /></label>
+export type FieldsProps = { values: MasterDataPayload; set: (field: string, value: string | number | null) => void; companyId: string; applyAuto?: (values: MasterDataPayload, source: string) => void; automatic?: Record<string, string> }
+export function InputField({ label, field, values, set, type = 'text', required = false, maxLength = 160, disabled = false, pattern, automatic }: FieldsProps & { label: string; field: string; type?: string; required?: boolean; maxLength?: number; disabled?: boolean; pattern?: string }) {
+  return <label className="md-field">{label}{required ? ' *' : ''}<input aria-label={label} value={String(values[field] ?? '')} onChange={e => set(field, e.target.value)} type={type} required={required} maxLength={maxLength} disabled={disabled} pattern={pattern} step={type === 'number' ? 'any' : undefined} />{automatic?.[field] && <small className="md-caption">Preenchido por {automatic[field]} • editável</small>}</label>
 }

@@ -244,10 +244,11 @@ def submit_proposal(
     if value is not None and (value <= 0 or value >= Decimal("1000000000000")):
         raise HTTPException(422, "Preço por tonelada fora dos limites monetários.")
     proposal_values = payload.model_dump(exclude={"membership_id"})
-    if payload.vehicle_type_id:
-        proposal_values["vehicle_type"] = reference(
-            db, VehicleType, payload.vehicle_type_id
-        ).name
+    proposal_values["vehicle_type"] = (
+        reference(db, VehicleType, payload.vehicle_type_id).name
+        if payload.vehicle_type_id
+        else ""
+    )
     proposal = Proposal(
         **proposal_values,
         bid_id=bid.id,

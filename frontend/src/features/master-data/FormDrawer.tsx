@@ -8,6 +8,7 @@ import { ProductFields } from './forms/ProductFields'
 import { RouteFields } from './forms/RouteFields'
 import { DescriptionField } from './forms/DescriptionField'
 import { InputField } from './forms/fields'
+import { useSmartValues } from './useSmartValues'
 import { UnitFields } from './forms/UnitFields'
 import './master-data.css'
 import { useOrganization } from '../organization/useOrganization'
@@ -23,7 +24,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const global = isGlobalResource(resource)
   const lockedUnit = resource === 'units' && !!record
   const dialog = useRef<HTMLDialogElement>(null)
-  const [values, setValues] = useState<MasterDataPayload>(() => {
+  const { values, set, applyAuto, automatic } = useSmartValues(() => {
     const initial: MasterDataPayload = { code: '', name: initialName, ...(resource === 'locations' ? { location_type: 'OTHER', country: 'BR' } : {}), ...(resource === 'units' ? { symbol: '', measurement_dimension: '', decimal_precision: 3 } : {}) }
     if (record) for (const key of ['code', 'name', ...fields[resource]]) { const value = record[key as keyof MasterDataRecord]; if (typeof value !== 'object' && value !== undefined) initial[key] = value; else if (value === null) initial[key] = null }
     return initial
@@ -31,8 +32,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { const node = dialog.current; const previous = document.activeElement as HTMLElement | null; node?.showModal(); return () => { node?.close(); previous?.focus() } }, [])
-  const set = (field: string, value: string | number | null) => setValues(v => ({ ...v, [field]: value }))
-  const props = { values, set, companyId: companyId ?? '' }
+  const props = { values, set, applyAuto, automatic, companyId: companyId ?? '' }
   async function save() {
     setBusy(true); setError('')
     if (!global && !companyId) { setError('Selecione a empresa do cadastro.'); setBusy(false); return }

@@ -17,6 +17,7 @@ from app.models.master_data import (
 from app.models.quotation import Bid, Demand
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query, proposal_query
+from app.services.vehicle_catalog import validate_vehicle_name
 
 MODELS = {
     "locations": Location,
@@ -190,6 +191,8 @@ def save_record(db, profile, resource, values, row=None):
     complete = (
         {c.name: getattr(row, c.name) for c in row.__table__.columns} if row else {}
     ) | values
+    if resource == "vehicle-types":
+        validate_vehicle_name(db, complete["name"], row.id if row else None)
     validate_links(db, resource, complete, set(values) if row else None)
     if row is None:
         row = MODELS[resource](

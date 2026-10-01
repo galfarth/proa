@@ -1,29 +1,77 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { SearchableSelect } from '../master-data/SearchableSelect'
 import { getCatalogRecord } from '../master-data/api'
 import type { MasterDataRecord } from '../master-data/types'
+import { quantity } from './format'
 export type CatalogForm = { company_id: string; origin_location_id: string; destination_location_id: string; product_id: string; packaging_id: string; unit_id: string; vehicle_type_id: string; route_id: string; origin: string; destination: string; product: string; packaging: string; unit: string }
 export function DemandCatalogFields<T extends CatalogForm>({ form, setForm }: { form: T; setForm: Dispatch<SetStateAction<T>> }) {
-  const set = (field: keyof CatalogForm, record: MasterDataRecord | null, label?: keyof CatalogForm) => setForm(f => ({ ...f, [field]: record?.id ?? '', ...(label ? { [label]: record?.name ?? '' } : {}), ...(['origin_location_id', 'destination_location_id'].includes(field) ? { route_id: '' } : {}) }))
-  function product(record: MasterDataRecord | null) {
-    set('product_id', record, 'product')
+  const productRequest = useRef<AbortController | null>(null)
+  const routeRequest = useRef<AbortController | null>(null)
+  const manual = useRef({ unit: !!form.unit_id, packaging: !!form.packaging_id })
+  const [productNotice, setProductNotice] = useState('')
+  const [routeNotice, setRouteNotice] = useState('')
+  const [routeBusy, setRouteBusy] = useState(false)
+  const routeInfo = useQuery({ queryKey: ['demand-route', form.company_id, form.route_id], enabled: !!form.route_id,
+    queryFn: ({ signal }) => getCatalogRecord('routes', form.route_id, { company_id: form.company_id }, signal) })
+  useEffect(() => () => { productRequest.current?.abort(); routeRequest.current?.abort() }, [])
+  const set = (field: keyof CatalogForm, record: MasterDataRecord | null, label?: keyof CatalogForm) => setForm(f => ({ ...f, [field]: record?.id ?? '', ...(label ? { [label]: record?.name ?? '' } : {}) }))
+  function endpoint(field: 'origin_location_id' | 'destination_location_id', label: 'origin' | 'destination', record: MasterDataRecord | null) {
+    routeRequest.current?.abort(); setRouteBusy(false)
+    const changed = form[field] !== (record?.id ?? '')
+    if (changed && form.route_id) setRouteNotice('Rota removida: origem ou destino foi alterado. Selecione uma rota compatível, se necessário.')
+    setForm(f => ({ ...f, [field]: record?.id ?? '', [label]: record?.name ?? '', ...(changed ? { route_id: '' } : {}) }))
+  }
+  async function product(record: MasterDataRecord | null) {
+    productRequest.current?.abort()
+    const controller = new AbortController(); productRequest.current = controller
+    set('product_id', record, 'product'); setProductNotice('')
     if (!record) return
-    if (record.default_unit_id && !form.unit_id) void getCatalogRecord('units', record.default_unit_id, {}).then(unit => { if (unit.is_active) setForm(f => f.product_id === record.id && !f.unit_id ? { ...f, unit_id: unit.id, unit: unit.symbol ?? '' } : f) }).catch(() => undefined)
-    if (record.default_packaging_id && !form.packaging_id) void getCatalogRecord('packagings', record.default_packaging_id, { company_id: form.company_id }).then(pack => { if (pack.is_active) setForm(f => f.product_id === record.id && !f.packaging_id ? { ...f, packaging_id: pack.id, packaging: pack.name } : f) }).catch(() => undefined)
+    const choices = [
+      { key: 'unit' as const, id: record.default_unit_id, resource: 'units' as const },
+      { key: 'packaging' as const, id: record.default_packaging_id, resource: 'packagings' as const },
+    ]
+    await Promise.all(choices.map(async ({ key, id, resource }) => {
+      if (!id || manual.current[key]) return
+      try {
+        const selected = await getCatalogRecord(resource, id, resource === 'units' ? {} : { company_id: form.company_id }, controller.signal)
+        if (controller.signal.aborted || manual.current[key]) return
+        if (!selected.is_active || (key === 'unit' && !['TON', 'KG', 'UNIT'].includes(selected.code))) {
+          setProductNotice('Um padrão do produto está inativo ou não é suportado na cotação. Selecione o cadastro manualmente.'); return
+        }
+        setForm(f => f.product_id === record.id && f.company_id === form.company_id ? { ...f, [`${key}_id`]: selected.id, [key]: key === 'unit' ? selected.symbol ?? '' : selected.name } : f)
+        setProductNotice('Padrões do produto sugeridos nos campos disponíveis. Unidade e embalagem continuam editáveis.')
+      } catch { if (!controller.signal.aborted) setProductNotice('Não foi possível consultar os padrões do produto. Selecione unidade e embalagem manualmente.') }
+    }))
   }
   async function route(record: MasterDataRecord | null) {
-    if (!record) { set('route_id', null); return }
-    const [origin, destination] = await Promise.all([getCatalogRecord('locations', record.origin_location_id!, { company_id: form.company_id }), getCatalogRecord('locations', record.destination_location_id!, { company_id: form.company_id })])
-    if (!origin.is_active || !destination.is_active) return
-    setForm(f => ({ ...f, route_id: record.id, origin_location_id: origin.id, destination_location_id: destination.id, origin: origin.name, destination: destination.name }))
+    routeRequest.current?.abort()
+    const controller = new AbortController(); routeRequest.current = controller
+    set('route_id', null); setRouteNotice(''); setRouteBusy(!!record)
+    if (!record) return
+    try {
+      const [origin, destination] = await Promise.all([
+        getCatalogRecord('locations', record.origin_location_id!, { company_id: form.company_id }, controller.signal),
+        getCatalogRecord('locations', record.destination_location_id!, { company_id: form.company_id }, controller.signal),
+      ])
+      if (controller.signal.aborted) return
+      if (!origin.is_active || !destination.is_active) { setRouteNotice('A rota contém um local inativo. Selecione locais ativos.'); return }
+      setForm(f => f.company_id === form.company_id ? { ...f, route_id: record.id, origin_location_id: origin.id, destination_location_id: destination.id, origin: origin.name, destination: destination.name } : f)
+      setRouteNotice('Origem e destino preenchidos pela rota selecionada. Você pode alterá-los.')
+    } catch { if (!controller.signal.aborted) setRouteNotice('Não foi possível consultar a rota. Seus locais foram preservados; selecione-os manualmente.') }
+    finally { if (!controller.signal.aborted) setRouteBusy(false) }
   }
   return <>
-    <SearchableSelect resource="products" label="Produto" value={form.product_id} companyId={form.company_id} required allowCreate onChange={product} />
-    <SearchableSelect resource="locations" label="Origem" value={form.origin_location_id} companyId={form.company_id} required allowCreate onChange={r => set('origin_location_id', r, 'origin')} />
-    <SearchableSelect resource="locations" label="Destino" value={form.destination_location_id} companyId={form.company_id} required allowCreate onChange={r => set('destination_location_id', r, 'destination')} />
-    <SearchableSelect resource="packagings" label="Embalagem / tipo de carga" value={form.packaging_id} companyId={form.company_id} required allowCreate onChange={r => set('packaging_id', r, 'packaging')} />
-    <SearchableSelect resource="units" label="Unidade" value={form.unit_id} required onChange={r => setForm(f => ({ ...f, unit_id: r?.id ?? '', unit: r?.symbol ?? '' }))} />
+    <SearchableSelect resource="products" label="Produto" value={form.product_id} companyId={form.company_id} required allowCreate onChange={r => { void product(r) }} />
+    <SearchableSelect resource="locations" label="Origem" value={form.origin_location_id} companyId={form.company_id} required allowCreate onChange={r => endpoint('origin_location_id', 'origin', r)} />
+    <SearchableSelect resource="locations" label="Destino" value={form.destination_location_id} companyId={form.company_id} required allowCreate onChange={r => endpoint('destination_location_id', 'destination', r)} />
+    <SearchableSelect resource="packagings" label="Embalagem / tipo de carga" value={form.packaging_id} companyId={form.company_id} required allowCreate onChange={r => { manual.current.packaging = true; set('packaging_id', r, 'packaging') }} />
+    <SearchableSelect resource="units" label="Unidade" value={form.unit_id} required onChange={r => { manual.current.unit = true; setForm(f => ({ ...f, unit_id: r?.id ?? '', unit: r?.symbol ?? '' })) }} />
     <SearchableSelect resource="vehicle-types" label="Tipo de veículo (opcional)" value={form.vehicle_type_id} onChange={r => set('vehicle_type_id', r)} />
-    <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r).catch(() => set('route_id', null)) }} />
+    <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r) }} />
+    {(productNotice || routeNotice || routeBusy || routeInfo.data?.distance_km) && <div className="md-autofill md-caption" role="status">
+      {productNotice && <p>{productNotice}</p>}{routeBusy ? <p>Consultando os locais da rota…</p> : routeNotice && <p>{routeNotice}</p>}
+      {routeInfo.data?.distance_km && <p>Distância cadastrada da rota: {quantity(routeInfo.data.distance_km)} km.</p>}
+    </div>}
   </>
 }

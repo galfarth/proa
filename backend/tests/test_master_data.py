@@ -16,7 +16,7 @@ from test_quotation import (  # noqa: F401
 )
 
 from app.models.master_data import Product, Route, Unit
-from app.models.quotation import Demand
+from app.models.quotation import Demand, Proposal
 from app.models.user_profile import ProfileType, UserProfile
 
 
@@ -140,8 +140,7 @@ def test_global_controlled_catalogs_and_optional_vehicle(world, identity):  # no
     proposal = c.post(
         f"/api/v1/opportunities/{bid['id']}/proposals",
         headers=world["carrier"]["headers"],
-        json=proposal_payload(world)
-        | {"vehicle_type_id": world["vehicle_type_id"], "vehicle_type": "spoof"},
+        json=proposal_payload(world) | {"vehicle_type_id": world["vehicle_type_id"]},
     )
     assert proposal.status_code == 201 and proposal.json()["vehicle_type"] == "Carreta"
     assert proposal.json()["price_per_ton"] == "540.00"
@@ -313,6 +312,8 @@ def test_legacy_bid_proposal_history_without_inferred_ids(world):
         row = db.get(Demand, UUID(demand["id"]))
         for field in world["shipper"]["catalog_ids"]:
             setattr(row, field, None)
+        # Simulate historical records directly, never create new text-only data.
+        db.get(Proposal, UUID(result.json()["id"])).vehicle_type_id = None
         db.commit()
     legacy = c.get("/api/v1/demands/" + demand["id"], headers=h).json()
     assert legacy["origin_location_id"] is None and legacy["origin"] == demand["origin"]
@@ -356,3 +357,39 @@ def test_kg_keeps_existing_no_conversion_rule(world):
         json=proposal_payload(world),
     )
     assert result.status_code == 201 and result.json()["price_per_ton"] is None
+
+
+def test_new_proposal_rejects_text_vehicle(world):
+    _, bid = setup_bid(world)
+    c, h = world["client"], world["carrier"]["headers"]
+    response = c.post(
+        f"/api/v1/opportunities/{bid['id']}/proposals",
+        headers=h,
+        json=proposal_payload(world) | {"vehicle_type": "Carreta inventada"},
+    )
+    assert response.status_code == 422
+
+
+def test_vehicle_duplicate_spelling_and_initial_catalog(world, identity):
+    from app.services.vehicle_catalog import INITIAL_VEHICLE_TYPES, spelling_key
+
+    assert INITIAL_VEHICLE_TYPES == {"CARRETA": "Carreta", "TRUCK": "Truck"}
+    with Session(world["engine"]) as db:
+        admin = UserProfile(
+            auth_user_id=uuid4(),
+            email="admin-spelling@example.test",
+            display_name="Admin",
+            profile_type=ProfileType.ADMIN,
+            is_active=True,
+        )
+        db.add(admin)
+        db.commit()
+        headers = {"Authorization": "Bearer " + identity(admin.auth_user_id)}
+    for name in ["carreta", "  Cárreta ", "CAR-RETA", "Car reta"]:
+        r = world["client"].post(
+            "/api/v1/vehicle-types",
+            headers=headers,
+            json={"code": "OTHER", "name": name},
+        )
+        assert r.status_code == 409, r.text
+    assert spelling_key("Rodotrem") == spelling_key("Ródo-trem")

@@ -537,3 +537,16 @@ Do not confuse demonstration values with immutable business rules.
 
 Seed data may initially reproduce the Figma so the developed application
 visually matches the prototype.
+
+## Phase 2C.1 — assisted data entry
+
+Public CEP/CNPJ lookups are optional helpers, never a save prerequisite.
+Existing/manual values, including deliberate clearing, take precedence over
+suggestions. CNPJ suggestions require explicit application and review before
+saving. Product defaults remain overridable; changing route endpoints clears
+an incompatible route in the UI, while the backend independently validates it.
+New proposals accept only optional vehicle_type_id; display text is derived
+from the controlled catalog. Legacy text remains readable. Vehicle spelling
+variants cannot create duplicate names through the catalog API. Technical ANTT
+configuration must be related by stable ID in a future phase, not inferred from
+vehicle names. NCM and IBGE persistence are deferred. See [Smart Forms](SMART_FORMS.md).

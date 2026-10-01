@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.auth import router as auth_router
 from app.api.routes.health import router as health_router
+from app.api.routes.integrations import router as integrations_router
 from app.api.routes.master_data import router as master_data_router
 from app.api.routes.quotation import router as quotation_router
 from app.core.config import Settings, get_settings
@@ -21,6 +22,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(auth_router, prefix=config.api_v1_prefix)
     application.include_router(quotation_router, prefix=config.api_v1_prefix)
     application.include_router(master_data_router, prefix=config.api_v1_prefix)
+    application.include_router(integrations_router, prefix=config.api_v1_prefix)
     return application
 
 

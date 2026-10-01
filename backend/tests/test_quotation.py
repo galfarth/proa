@@ -151,7 +151,7 @@ def proposal_payload(world):
         "carrier_branch_id": world["carrier"]["branch_id"],
         "freight_value": "51840.00",
         "available_capacity": "96",
-        "vehicle_type": "Carreta",
+        "vehicle_type_id": world["vehicle_type_id"],
         "validity_date": str(datetime.now(UTC).date() + timedelta(days=5)),
         "loading_availability": str(datetime.now(UTC).date() + timedelta(days=10)),
         "notes": "Teste de cotação",

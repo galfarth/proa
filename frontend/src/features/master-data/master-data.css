@@ -63,3 +63,8 @@
 .md-resource-nav a.active { color: white; background: var(--app-blue); border-color: var(--app-blue); }
 .md-field-note { margin: 0; color: var(--app-secondary); font-size: 12px; line-height: 1.6; }
 .md-field input:disabled, .md-field select:disabled { background: var(--app-background); color: var(--app-secondary); cursor: not-allowed; }
+
+.md-autofill { grid-column: 1 / -1; min-width: 0; }
+.md-lookup-preview { padding: 16px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-background); overflow-wrap: anywhere; }
+.md-lookup-preview p { margin: 8px 0; }
+.md-lookup-preview .button { white-space: normal; }

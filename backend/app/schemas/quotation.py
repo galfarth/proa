@@ -95,7 +95,6 @@ class ProposalInput(Input):
     carrier_branch_id: UUID
     freight_value: Money
     available_capacity: Quantity
-    vehicle_type: Annotated[str, Field(max_length=160)] = ""
     validity_date: date
     loading_availability: date
     notes: Note = ""

@@ -14,7 +14,14 @@ from sqlalchemy.orm import Session
 
 from app.db.session import get_database_url, get_engine
 from app.models.company import CompanyMembership
-from app.models.master_data import Location, Packaging, Product, Route, Unit
+from app.models.master_data import (
+    Location,
+    Packaging,
+    Product,
+    Route,
+    Unit,
+    VehicleType,
+)
 from app.models.user_profile import UserProfile
 from app.schemas.quotation import BidInput, DemandInput, ProposalInput
 from app.services.quotation import (
@@ -140,7 +147,9 @@ def test_remote_transactional_flow():
                         carrier_branch_id=cm.branch_id,
                         freight_value="51840",
                         available_capacity="96",
-                        vehicle_type="Carreta",
+                        vehicle_type_id=db.scalar(
+                            select(VehicleType.id).where(VehicleType.code == "CARRETA")
+                        ),
                         validity_date=today + timedelta(days=5),
                         loading_availability=today + timedelta(days=10),
                     ),

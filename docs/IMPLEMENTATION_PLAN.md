@@ -192,6 +192,28 @@ validados; revisão visual concluída. Resultados e limites no
 O [snapshot de publicação](BID_SNAPSHOT_PROPOSAL.md) permanece somente uma
 proposta separada. Comparação/seleção e contratação continuam fora deste recorte.
 
+## Fase 2C.1 — Smart Forms / Autofill
+
+Melhoria operacional anterior à comparação/seleção. Implementada sobre os
+campos existentes, sem migration e sem regras regulatórias novas.
+
+- [x] CEP pelo FastAPI: BrasilAPI, fallback ViaCEP, timeout/cache/rate limits.
+- [x] CNPJ validado: prévia revisável, sugestões de nome/endereço em Locais.
+- [x] Campos editáveis; proteção de edições manuais e cancelamento de consultas.
+- [x] Defaults de produto ativos, preservando escolhas manuais e rascunhos.
+- [x] Rota preenche endpoints, informa distância e é limpa quando incompatível.
+- [x] Contexto empresa/filial e quick-create preservados; combobox por ID.
+- [x] Propostas novas sem tipo de veículo livre; catálogo inicial validado,
+  duplicatas de grafia rejeitadas e associação técnica futura documentada.
+- [x] APIs públicas simuladas nos testes, sem dependência externa da suíte.
+- [ ] NCM opcional e código IBGE persistente: avaliados e adiados, fora da entrega.
+- [ ] Autofill de legal_name/trade_name em CRUD de Empresas/Filiais: integração
+  disponível, mas esses CRUDs ainda não existem; não foram criados nesta fase.
+
+Contratos de integração, políticas e limites em [SMART_FORMS.md](SMART_FORMS.md).
+Resultados e evidências em [validação 2C.1](validation/smart-forms/README.md).
+Comparação e seleção continuam somente propostas, não implementadas.
+
 ## Fase 2 — Demandas, Bids e propostas (continuação após 2C)
 
 - Já implementados: Demandas e Bids, filtros e detalhes; relação `Demand 1:N Bid`;

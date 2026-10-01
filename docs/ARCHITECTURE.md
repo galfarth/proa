@@ -381,3 +381,12 @@ Request example:
   "date": "2026-09-18"
 }
 ```
+
+## Phase 2C.1 — optional public lookups
+
+Authenticated `/integrations/postal-code/{cep}` and `/integrations/cnpj/{cnpj}`
+route through `app/integrations/` provider adapters, bounded process-local cache,
+coalescing and rate budgets. React never calls public providers directly.
+Lookup endpoints never mutate company or operational data; public responses
+are allowlisted and editable suggestions. See [Smart Forms](SMART_FORMS.md)
+for TTLs, fallback, failure behavior and multi-worker limits. No schema change.
