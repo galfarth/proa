@@ -323,3 +323,8 @@ continua valor total; a interpretação por viagem aguarda definição.
 Validação com login real permanece pendente; teste PostgreSQL transacional aprovado.
 B–F: Contratos, CT-es/Documentos, Faturas, Auditorias e Pendências em execução
 sequencial; não considerar concluídos até os respectivos registros de validação.
+
+Bloco B implementado: listagem/detalhe por perfil, filtros, preparação a partir da
+seleção, edição de vigência, ativação e cancelamento controlado. Migration
+`20261002_0007` aplicada; 90 testes backend e 2 cenários frontend de Contratos
+aprovados, com integração PostgreSQL transacional. Login E2E continua pendente.

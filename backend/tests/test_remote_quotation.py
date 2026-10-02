@@ -25,6 +25,8 @@ from app.models.master_data import (
 from app.models.user_profile import UserProfile
 from app.schemas.quotation import BidInput, DemandInput, ProposalInput
 from app.schemas.selection import ReverseInput, SelectInput
+from app.services.contracts import activate, from_selection
+from app.services.contracts import view as contract_view
 from app.services.proposal_selection import (
     comparison,
     reverse_selection,
@@ -54,7 +56,7 @@ def test_remote_transactional_flow():
             ) as db:
                 assert (
                     db.scalar(text("select version_num from alembic_version"))
-                    == "20261002_0006"
+                    == "20261002_0007"
                 )
                 profiles = []
                 for auth_id in [
@@ -184,6 +186,12 @@ def test_remote_transactional_flow():
                     SelectInput(bid_id=bid.id, justification="Nova decisão"),
                 )
                 assert len(selection_history(db, shipper, bid.id)["history"]) == 2
+                latest = selection_history(db, shipper, bid.id)["active"]
+                contract = from_selection(db, shipper, latest.id)
+                assert contract.bid_selection_id == latest.id
+                assert from_selection(db, shipper, latest.id).id == contract.id
+                activate(db, shipper, contract.id)
+                assert contract_view(contract)["remaining_volume"] == "96.000"
                 assert str(proposal.price_per_ton) == "540.00"
                 assert demand_view(db, demand)["proposal_count"] == 1
                 assert len(opportunity_view(db, bid, [cm])["my_proposals"]) == 1

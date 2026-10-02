@@ -4,11 +4,12 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import HTTPException
-from sqlalchemy import MetaData, Table, inspect, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.bid_selection import BidSelection
 from app.models.company import Company
+from app.models.contract import Contract
 from app.models.quotation import Demand, Proposal
 from app.services.quotation import commit, owned_bid
 from app.services.quotation_views import (
@@ -27,17 +28,11 @@ def active_selection(db, bid_id):
 
 
 def contract_exists(db, selection):
-    # Contracts are not implemented. Fail closed if a future table exists without
-    # the agreed link; future contract creation must lock this same Bid first.
-    connection = db.connection()
-    if not inspect(connection).has_table("contracts"):
-        return False
-    table = Table("contracts", MetaData(), autoload_with=connection)
-    if "bid_selection_id" not in table.c:
-        return True
     return (
         db.scalar(
-            select(table.c.id).where(table.c.bid_selection_id == selection.id).limit(1)
+            select(Contract.id)
+            .where(Contract.bid_selection_id == selection.id)
+            .limit(1)
         )
         is not None
     )

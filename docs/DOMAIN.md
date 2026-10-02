@@ -579,3 +579,13 @@ from the controlled catalog. Legacy text remains readable. Vehicle spelling
 variants cannot create duplicate names through the catalog API. Technical ANTT
 configuration must be related by stable ID in a future phase, not inferred from
 vehicle names. NCM and IBGE persistence are deferred. See [Smart Forms](SMART_FORMS.md).
+
+## Sprint — Contratos implementados
+
+Um contrato DRAFT nasce exclusivamente da seleção ativa de um Bid AWARDED;
+criação repetida retorna o mesmo contrato. Valores aceitos vêm do snapshot.
+SHIPPER edita apenas vigência/observações do rascunho, ativa e cancela somente
+sem volume consumido. CARRIER apenas consulta sua empresa/filial.
+Estados: DRAFT, ACTIVE, COMPLETED, CANCELLED, EXPIRED (vigência vencida na leitura).
+Saldo é derivado de contratado menos consumido; nunca um terceiro valor editável.
+Qualquer contrato associado bloqueia reversão da seleção, inclusive cancelado.

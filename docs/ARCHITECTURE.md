@@ -422,3 +422,12 @@ confirms selection in a dialog and exposes reversal/history on demand detail.
 Contracts are not implemented. The reversal guard blocks an existing contract
 referencing `bid_selection_id` and fails closed if a future contracts table
 lacks that link. Future contract creation must acquire the same Bid lock.
+
+## Sprint B — Contracts
+
+Migration `20261002_0007`: `contracts`, UNIQUE bid_selection_id/contract_number,
+FKs da cadeia operacional, valores Numeric, snapshot JSONB, RLS e grants restritos.
+`POST /selections/{id}/contract` serializa pelo mesmo lock de Bid usado na seleção.
+`GET /contracts`, `GET/PATCH /contracts/{id}`, `POST /contracts/{id}/activate`
+e `/cancel`; acesso por membership de empresa/filial nos dois perfis.
+O guard de reversão agora consulta a tabela Contract real, sem reflexão hipotética.

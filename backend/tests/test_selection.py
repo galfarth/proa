@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
-from sqlalchemy import inspect, select, text
+from sqlalchemy import inspect, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, configure_mappers
 from test_auth import app_db, identity  # noqa: F401
@@ -176,17 +176,11 @@ def test_metadata_composite_fk_and_partial_unique(world):
 def test_contract_link_blocks_reversal(world):
     bid, rows = proposals(world)
     decision = choose(world, bid, rows[0]).json()
-    with world["engine"].begin() as connection:
-        connection.execute(
-            text(
-                "CREATE TABLE contracts (id VARCHAR PRIMARY KEY, "
-                "bid_selection_id CHAR(32))"
-            )
-        )
-        connection.execute(
-            text("INSERT INTO contracts VALUES ('fixture', :selection)"),
-            {"selection": decision["id"].replace("-", "")},
-        )
+    created = world["client"].post(
+        f"/api/v1/selections/{decision['id']}/contract",
+        headers=world["shipper"]["headers"],
+    )
+    assert created.status_code == 200, created.text
     response = world["client"].post(
         f"/api/v1/bids/{bid['id']}/selection/reverse",
         headers=world["shipper"]["headers"],
