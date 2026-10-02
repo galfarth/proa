@@ -78,6 +78,9 @@ class DemandPatch(Input):
 
 
 class BidInput(Input):
+    quotation_mode: Literal["SEALED", "TARGET", "RANKING"] = "SEALED"
+    pricing_basis: Literal["TOTAL", "PER_TON", "PER_TRIP"] = "TOTAL"
+    procurement_type: Literal["SPOT", "SCHEDULED_VOLUME", "PERIOD_CONTRACT"] = "SPOT"
     deadline: AwareDatetime
     carrier_company_ids: list[UUID] = Field(min_length=1, max_length=100)
     notes: Note = ""

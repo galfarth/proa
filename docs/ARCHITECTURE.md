@@ -390,3 +390,35 @@ coalescing and rate budgets. React never calls public providers directly.
 Lookup endpoints never mutate company or operational data; public responses
 are allowlisted and editable suggestions. See [Smart Forms](SMART_FORMS.md)
 for TTLs, fallback, failure behavior and multi-worker limits. No schema change.
+
+
+## Phase 2D — proposal comparison and selection
+
+`20261002_0005` adds `bid_selections` with JSONB decision snapshot, actor FKs,
+reversal metadata, timestamps and indexed references. A single composite FK
+`(proposal_id, bid_id) → proposals(id, bid_id)` uses `uq_proposal_id_bid`;
+there is no duplicate simple proposal FK. Partial UNIQUE
+`uq_bid_selection_active (bid_id) WHERE reversed_at IS NULL` enforces one
+active decision. Existing models use explicit queries rather than ORM
+relationships; metadata creation and mapper configuration are tested.
+
+API-only table access: RLS enabled, anon/authenticated grants revoked.
+SHIPPER routes reuse company/branch authorization and lock Demand then Bid
+before mutation; proposal submission also locks Bid. State updates and snapshot
+commit atomically. A second active selection returns 409. Downgrade refuses to
+remove existing decision history or states unsupported by the previous schema.
+
+Endpoints under `/api/v1`:
+
+- `GET /bids/{id}/comparison`: Decimal-derived differences, lowest price,
+  objective indicators and eligibility; no recommended winner.
+- `GET /bids/{id}/selection`: active decision, retained history and reversal flag.
+- `POST /proposals/{id}/select`: `bid_id` and nonblank `justification` required.
+- `POST /bids/{id}/selection/reverse`: nonblank `reason` required.
+
+All four require SHIPPER; CARRIER result remains in `/me/proposals` without
+internal decision fields. UI compares 2–4 proposals using existing cards/table,
+confirms selection in a dialog and exposes reversal/history on demand detail.
+Contracts are not implemented. The reversal guard blocks an existing contract
+referencing `bid_selection_id` and fails closed if a future contracts table
+lacks that link. Future contract creation must acquire the same Bid lock.

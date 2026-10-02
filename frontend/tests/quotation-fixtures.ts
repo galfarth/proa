@@ -28,6 +28,8 @@ export async function mockQuotation(page: BrowserPage, role: 'SHIPPER' | 'CARRIE
     else if (path === `/bids/${bid.id}/publish`) { quote = { ...quote!, status: 'OPEN' }; saved = { ...saved!, status: 'QUOTATION', bids: [quote] }; json = quote }
     else if (path === `/bids/${bid.id}`) { quote = { ...quote!, ...body }; json = quote }
     else if (path === `/demands/${demand.id}`) json = saved
+    else if (path === `/bids/${bid.id}/selection`) json = { active: null, history: [], can_reverse: false }
+    else if (path === `/bids/${bid.id}/comparison`) json = { bid: quote ?? bid, lowest_price: proposal.freight_value, proposals: (sent ? [sent] : initial ? [proposal] : []).map(p => ({ ...p, difference_from_lowest: "0.00", is_lowest_price: true, is_price_tied: false, is_highest_capacity: true, expires_first: true, is_expired: false, can_select: true })) }
     else if (path === `/bids/${bid.id}/proposals`) json = sent ? [sent] : initial ? [proposal] : []
     else if (path === `/opportunities/${bid.id}/proposals`) { sent = { ...proposal, ...body } as Proposal; json = sent; status = 201 }
     else if (path === `/opportunities/${bid.id}`) json = { ...bid, demand: saved ?? demand, my_proposals: sent ? [sent] : [] } satisfies Opportunity

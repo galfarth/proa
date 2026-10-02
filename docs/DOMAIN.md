@@ -169,7 +169,36 @@ Proposal information may include:
 
 A carrier may update a proposal while the Bid rules allow it.
 
-Proposal selection must preserve an audit trail.
+Proposal selection preserves an audit trail (Phase 2D):
+
+- Only one active selection per Bid; no partial allocation or multiple winners.
+- Proposal states: `SUBMITTED`, `SELECTED`, `NOT_SELECTED`, `EXPIRED`, `WITHDRAWN`.
+  Validity is inclusive through the stated date using the existing API UTC date
+  convention. Unselected proposals with a past validity date read as `EXPIRED`
+  consistently in lists, counts, filters and comparison; they cannot be selected.
+  A previously accepted proposal remains `SELECTED` until reversal.
+- Bid states: `DRAFT` retained, `OPEN`, `UNDER_REVIEW`, `AWARDED`, `CLOSED`,
+  `CANCELLED`. An OPEN Bid past its deadline reads as UNDER_REVIEW. Selection
+  can end an OPEN round explicitly through confirmation, or decide one already
+  UNDER_REVIEW; both become AWARDED and stop accepting proposals.
+- Only the owning SHIPPER with company/branch membership can compare, select or
+  reverse. Required justification, actor and timestamp are recorded. Other
+  eligible proposals become NOT_SELECTED; EXPIRED/WITHDRAWN remain unchanged.
+- Reversal requires a reason and preserves the original decision. Bid returns
+  UNDER_REVIEW; still-valid proposals return SUBMITTED, past-validity ones become
+  EXPIRED, and WITHDRAWN/EXPIRED remain unchanged. Contract linkage blocks reversal.
+- Equal values are highlighted, never resolved automatically. Lowest price and
+  capacity indicators compare currently valid, non-withdrawn proposals only.
+  No subjective score, recommendation, prediction or regulatory inference.
+- The immutable decision snapshot stores proposal/carrier IDs, total freight,
+  price/t, capacity, vehicle type ID, validity, loading availability and notes,
+  plus displayed carrier/vehicle names, demand volume/unit and owning company.
+  Money uses Decimal and is serialized as strings.
+- CARRIER sees only its own proposal and result, never competitors, comparison,
+  internal justification or decision snapshot. Selection is not a Contract.
+- No activity-log module exists yet. `bid_selections` records the complete
+  selection/reversal history with actors and timestamps; no separate audit
+  module or background expiration job is introduced.
 
 ---
 

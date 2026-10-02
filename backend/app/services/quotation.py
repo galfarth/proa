@@ -153,6 +153,9 @@ def create_bid(db: Session, profile: UserProfile, demand_id: UUID, payload: BidI
         round_number=max((b.round_number for b in bids), default=0) + 1,
         deadline=payload.deadline,
         notes=payload.notes,
+        quotation_mode=payload.quotation_mode,
+        pricing_basis=payload.pricing_basis,
+        procurement_type=payload.procurement_type,
         created_by=profile.id,
     )
     db.add(bid)
@@ -284,5 +287,8 @@ def update_bid(db: Session, profile: UserProfile, bid_id: UUID, payload: BidInpu
     db.execute(delete(BidCarrier).where(BidCarrier.bid_id == bid.id))
     db.add_all([BidCarrier(bid_id=bid.id, carrier_company_id=c) for c in carriers])
     bid.deadline, bid.notes = payload.deadline, payload.notes
+    bid.quotation_mode = payload.quotation_mode
+    bid.pricing_basis = payload.pricing_basis
+    bid.procurement_type = payload.procurement_type
     commit(db)
     return bid

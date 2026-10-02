@@ -15,7 +15,8 @@ Atualização de estado anterior à Fase 2C: as revisions `20260924_0002` e
 `20260924_0003` estão aplicadas no PostgreSQL remoto. Empresas, filiais,
 memberships, Demandas, Bids, convites e propostas já existem. O fluxo atual
 inclui criação/edição de rascunho, publicação, oportunidades e envio/listagem
-de propostas; comparação/seleção e contratação ainda não estão concluídas.
+de propostas. A Fase 2D abaixo registra o avanço de comparação/seleção;
+contratação permanece futura.
 
 - Supabase: PostgreSQL, Auth e Storage como infraestrutura principal.
 - FastAPI: backend responsável por operações de domínio com regras de negócio,
@@ -212,54 +213,32 @@ campos existentes, sem migration e sem regras regulatórias novas.
 
 Contratos de integração, políticas e limites em [SMART_FORMS.md](SMART_FORMS.md).
 Resultados e evidências em [validação 2C.1](validation/smart-forms/README.md).
-Comparação e seleção continuam somente propostas, não implementadas.
+Comparação e seleção seguem na Fase 2D abaixo.
 
-## Fase 2 — Demandas, Bids e propostas (continuação após 2C)
+## Fase 2D — Comparação e seleção de propostas
 
-- Já implementados: Demandas e Bids, filtros e detalhes; relação `Demand 1:N Bid`;
-  convites, oportunidades, envio e consulta de propostas da Transportadora.
-- Implementar comparação e seleção de proposta com trilha de auditoria.
-- Definir transições de rodadas, reabertura e republicação antes de codificá-las;
-  a divisão de uma necessidade permanece uma possibilidade futura.
+- [x] FK composta coerente, UNIQUE de referência e seleção ativa única por Bid.
+- [x] Migration `20261002_0005` revisada e aplicada ao Supabase; heads iguais.
+- [x] Comparação via API com fatos objetivos, empate sem recomendação automática.
+- [x] Seleção com justificativa, snapshot e atualização transacional dos estados.
+- [x] Reversão com motivo, histórico preservado e bloqueio por vínculo contratual.
+- [x] Interface SHIPPER: filtros, ordenação, comparação de 2–4 e confirmação.
+- [x] Detalhe com decisão/histórico e “Preparar contratação” desabilitado.
+- [x] CARRIER visualiza apenas o resultado próprio.
+- [x] Testes automatizados e regressões; validação visual 1600/1366/1024/768.
+- [ ] Fechamento do fluxo real com contas SHIPPER/CARRIER — em validação.
 
-Critério de conclusão futuro: fluxo de criação da Demanda até seleção de proposta funciona entre
-os dois perfis, com testes de regras, permissões e múltiplos Bids por Demanda.
+Evidências e limites: [validação 2D](validation/proposal-selection/README.md).
+Seleção parcial, múltiplas vencedoras, scoring e recomendação automática não
+fazem parte desta versão. Nenhum Contrato foi implementado.
 
-### Proposta da próxima fase — comparação e seleção (não implementada)
+### Próxima fase recomendada — Contratação
 
-Partida: Bid → Propostas recebidas → Comparação → Análise → Seleção →
-Preparação para contratação. Só iniciar após o aceite da Fase 2C.
-
-- Telas: propostas recebidas do SHIPPER (`145:5860`) com escolha de rodada,
-  comparação dos valores/capacidade/veículo/validade/disponibilidade, análise e
-  confirmação fundamentada da seleção; detalhe da demanda (`145:5806`) com
-  decisão registrada. Minhas propostas (`145:7025`) mostra apenas o resultado
-  da própria transportadora. Consultar LIVE antes de alterar as telas.
-- Banco: migration futura para ampliar CHECKs de estado (hoje Proposal aceita
-  somente SUBMITTED e Bid DRAFT/OPEN/CLOSED), registrar decisão com Bid,
-  proposta, autor, data e justificativa e preservar os termos selecionados.
-  Proposta de uma seleção ativa por Bid, com unicidade e FK garantindo que a
-  proposta pertence ao mesmo Bid; confirmar essa cardinalidade antes de codificar.
-  Serializar seleções concorrentes em transação. Não criar contrato nesta fase.
-- Endpoints propostos sob `/api/v1`: reutilizar `GET /bids/{id}/proposals`;
-  `GET /bids/{id}/comparison`; `POST /proposals/{id}/select` com justificativa
-  e controle de versão; `GET /bids/{id}/selection` para decisão e histórico.
-  Repetição idêntica deve ser idempotente; seleção concorrente incompatível, 409.
-- Autorização: somente SHIPPER autorizado na empresa/filial dona da Demanda
-  compara e decide; CARRIER lê sua própria proposta/resultado, sem preços dos
-  concorrentes. ADMIN de catálogos não ganha poder de decisão operacional.
-- Estados candidatos: SUBMITTED → SELECTED ou NOT_SELECTED após decisão;
-  UNDER_REVIEW somente se houver análise persistida. Expiração deve considerar
-  validade real. Negociação, retirada, reversão e reabertura exigem definição
-  explícita antes de adicionar estados ou transições. Nomes da UI seguem Figma.
-- Critério proposto: seleção humana justificada entre propostas elegíveis,
-  considerando custo total, capacidade, veículo, disponibilidade e validade;
-  menor preço não implica vitória automática. Preço por tonelada apenas quando
-  a unidade permitir, sem conversão implícita. Confirmar momento da decisão,
-  capacidade parcial, empate e tratamento de expiradas antes de implementar.
-- Contrato futuro: referenciar decisão, proposta, Bid, Demanda, empresas e
-  filiais e condições aceitas preservadas. Selecionar não equivale a contratar;
-  mudanças posteriores no cadastro não devem reescrever os termos aceitos.
+Criar Contrato a partir de uma seleção ativa, usando o snapshot aceito;
+preservar referências à decisão, proposta, Bid, Demanda e empresas/filiais.
+Garantir criação única/idempotente, autorização por empresa e bloqueio de
+reversão após contratação. Listagem/detalhe por perfil e estados contratuais
+precisam ser definidos nessa fase. CT-es e demais módulos permanecem posteriores.
 
 ## Fase 3 — Contratação e documentos operacionais
 
@@ -333,3 +312,14 @@ Uma tela não está concluída apenas porque compila. Validar interações,
 responsividade, ausência de erros relevantes no console e fidelidade ao Figma.
 Priorizar testes de regras de negócio e fluxos críticos, com mudanças e commits
 focados. Evoluir em fluxos completos, sem implementar todas as telas de uma vez.
+
+## Sprint de entrega — A a F
+
+A: comparação/seleção implementadas; modalidades SEALED/TARGET/RANKING,
+TOTAL/PER_TON/PER_TRIP e SPOT/SCHEDULED_VOLUME/PERIOD_CONTRACT persistidas
+por Bid (`20261002_0006`). TARGET divulga apenas o alvo; RANKING apenas a
+posição de preço própria, preservando sigilo dos concorrentes. Base financeira
+continua valor total; a interpretação por viagem aguarda definição.
+Validação com login real permanece pendente; teste PostgreSQL transacional aprovado.
+B–F: Contratos, CT-es/Documentos, Faturas, Auditorias e Pendências em execução
+sequencial; não considerar concluídos até os respectivos registros de validação.

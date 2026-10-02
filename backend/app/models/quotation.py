@@ -108,7 +108,20 @@ class Bid(Record, Base):
     __tablename__ = "bids"
     __table_args__ = (
         UniqueConstraint("demand_id", "round_number", name="uq_bid_round"),
-        CheckConstraint("status IN ('DRAFT','OPEN','CLOSED')", name="ck_bid_status"),
+        CheckConstraint(
+            "quotation_mode IN ('SEALED','TARGET','RANKING')", name="ck_bid_mode"
+        ),
+        CheckConstraint(
+            "pricing_basis IN ('TOTAL','PER_TON','PER_TRIP')", name="ck_bid_pricing"
+        ),
+        CheckConstraint(
+            "procurement_type IN ('SPOT','SCHEDULED_VOLUME','PERIOD_CONTRACT')",
+            name="ck_bid_procurement",
+        ),
+        CheckConstraint(
+            "status IN ('DRAFT','OPEN','UNDER_REVIEW','AWARDED','CLOSED','CANCELLED')",
+            name="ck_bid_status",
+        ),
         CheckConstraint("round_number > 0", name="ck_bid_round"),
         CheckConstraint(
             "(status = 'DRAFT' AND publication_date IS NULL) OR (status <> "
@@ -121,8 +134,17 @@ class Bid(Record, Base):
         ),
     )
     demand_id: Mapped[UUID] = mapped_column(ForeignKey("demands.id"), index=True)
+    quotation_mode: Mapped[str] = mapped_column(
+        String(8), default="SEALED", server_default="SEALED"
+    )
+    pricing_basis: Mapped[str] = mapped_column(
+        String(8), default="TOTAL", server_default="TOTAL"
+    )
+    procurement_type: Mapped[str] = mapped_column(
+        String(16), default="SPOT", server_default="SPOT"
+    )
     round_number: Mapped[int] = mapped_column(Integer)
-    status: Mapped[str] = mapped_column(String(8), default="DRAFT", index=True)
+    status: Mapped[str] = mapped_column(String(12), default="DRAFT", index=True)
     publication_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deadline: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
     notes: Mapped[str] = mapped_column(Text, default="")
@@ -156,12 +178,16 @@ class Proposal(Record, Base):
         UniqueConstraint(
             "bid_id", "carrier_company_id", name="uq_proposal_bid_carrier"
         ),
+        UniqueConstraint("id", "bid_id", name="uq_proposal_id_bid"),
         CheckConstraint("freight_value > 0", name="ck_proposal_freight"),
         CheckConstraint(
             "price_per_ton IS NULL OR price_per_ton > 0", name="ck_proposal_ton"
         ),
         CheckConstraint("available_capacity > 0", name="ck_proposal_capacity"),
-        CheckConstraint("status = 'SUBMITTED'", name="ck_proposal_status"),
+        CheckConstraint(
+            "status IN ('SUBMITTED','SELECTED','NOT_SELECTED','EXPIRED','WITHDRAWN')",
+            name="ck_proposal_status",
+        ),
     )
     bid_id: Mapped[UUID] = mapped_column(ForeignKey("bids.id"), index=True)
     carrier_company_id: Mapped[UUID] = mapped_column(

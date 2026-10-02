@@ -9,6 +9,7 @@ from app.repositories.quotation import (
     demand_status,
     opportunity_query,
     proposal_query,
+    proposal_status,
 )
 from app.services.quotation_views import demand_view, opportunity_view, proposal_view
 
@@ -93,7 +94,7 @@ def listing(db, members, filters, kind):
     model, query, status = {
         "demands": (Demand, demand_query(members), demand_status()),
         "opportunities": (Bid, opportunity_query(members), bid_status()),
-        "proposals": (Proposal, proposal_query(members), Proposal.status),
+        "proposals": (Proposal, proposal_query(members), proposal_status()),
     }[kind]
     if kind == "proposals":
         if filters.company_id:

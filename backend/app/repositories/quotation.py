@@ -84,7 +84,7 @@ def proposal_query(members):
 
 def bid_status():
     return case(
-        (and_(Bid.status == "OPEN", Bid.deadline <= datetime.now(UTC)), "CLOSED"),
+        (and_(Bid.status == "OPEN", Bid.deadline <= datetime.now(UTC)), "UNDER_REVIEW"),
         else_=Bid.status,
     )
 
@@ -99,4 +99,17 @@ def demand_status():
     )
     return case(
         (Demand.status == "DRAFT", "DRAFT"), (open_bid, "QUOTATION"), else_="DECISION"
+    )
+
+
+def proposal_status():
+    return case(
+        (
+            and_(
+                Proposal.status.in_(["SUBMITTED", "NOT_SELECTED"]),
+                Proposal.validity_date < datetime.now(UTC).date(),
+            ),
+            "EXPIRED",
+        ),
+        else_=Proposal.status,
     )

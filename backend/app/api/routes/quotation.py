@@ -28,6 +28,14 @@ from app.schemas.quotation_output import (
     PageOutput,
     ProposalOutput,
 )
+from app.schemas.selection import (
+    ComparisonOutput,
+    ReverseInput,
+    SelectInput,
+    SelectionHistory,
+    SelectionOutput,
+)
+from app.services import proposal_selection as decisions
 from app.services import quotation as service
 from app.services.master_data import scoped_members
 from app.services.quotation_lists import listing
@@ -227,3 +235,25 @@ def accessible_shippers(db: DB, profile: Carrier):
 @router.patch("/bids/{bid_id}", response_model=BidOutput)
 def update_bid(bid_id: UUID, payload: BidInput, db: DB, profile: Shipper):
     return bid_view(service.update_bid(db, profile, bid_id, payload))
+
+
+@router.get("/bids/{bid_id}/comparison", response_model=ComparisonOutput)
+def compare_proposals(bid_id: UUID, db: DB, profile: Shipper):
+    return decisions.comparison(db, profile, bid_id)
+
+
+@router.get("/bids/{bid_id}/selection", response_model=SelectionHistory)
+def get_selection(bid_id: UUID, db: DB, profile: Shipper):
+    return decisions.selection_history(db, profile, bid_id)
+
+
+@router.post(
+    "/proposals/{proposal_id}/select", response_model=SelectionOutput, status_code=201
+)
+def select_proposal(proposal_id: UUID, payload: SelectInput, db: DB, profile: Shipper):
+    return decisions.select_proposal(db, profile, proposal_id, payload)
+
+
+@router.post("/bids/{bid_id}/selection/reverse", response_model=SelectionOutput)
+def reverse_selection(bid_id: UUID, payload: ReverseInput, db: DB, profile: Shipper):
+    return decisions.reverse_selection(db, profile, bid_id, payload)

@@ -27,11 +27,13 @@ def code(prefix, row):
 def bid_view(bid):
     data = fields(
         bid,
-        "id demand_id round_number status publication_date deadline notes "
+        "id demand_id round_number status quotation_mode pricing_basis "
+        "procurement_type "
+        "publication_date deadline notes "
         "created_at updated_at",
     )
     if bid.status == "OPEN" and utc(bid.deadline) <= datetime.now(UTC):
-        data["status"] = "CLOSED"
+        data["status"] = "UNDER_REVIEW"
     return data | {"code": code("BID", bid)}
 
 
@@ -98,6 +100,7 @@ def proposal_view(db: Session, row: Proposal):
     data.update(
         code=code("PROP", row),
         carrier_name=db.get(Company, row.carrier_company_id).trade_name,
+        status=effective_proposal_status(row),
         bid_code=code("BID", bid),
         demand=demand_view(db, db.get(Demand, bid.demand_id), private=False),
     )
@@ -106,7 +109,28 @@ def proposal_view(db: Session, row: Proposal):
 
 def opportunity_view(db: Session, bid: Bid, members):
     own = db.scalars(proposal_query(members).where(Proposal.bid_id == bid.id)).all()
+    demand = db.get(Demand, bid.demand_id)
+    rank = None
+    if bid.quotation_mode == "RANKING" and own:
+        eligible = db.scalars(select(Proposal).where(Proposal.bid_id == bid.id)).all()
+        own_value = min(p.freight_value for p in own)
+        rank = 1 + sum(
+            p.freight_value < own_value
+            for p in eligible
+            if effective_proposal_status(p) not in {"EXPIRED", "WITHDRAWN"}
+        )
     return bid_view(bid) | {
+        "disclosed_target": str(demand.target_value)
+        if bid.quotation_mode == "TARGET" and demand.target_value is not None
+        else None,
+        "own_price_rank": rank,
         "demand": demand_view(db, db.get(Demand, bid.demand_id), private=False),
         "my_proposals": [proposal_view(db, p) for p in own],
     }
+
+
+def effective_proposal_status(row, today=None):
+    today = today or datetime.now(UTC).date()
+    if row.status in {"SUBMITTED", "NOT_SELECTED"} and row.validity_date < today:
+        return "EXPIRED"
+    return row.status

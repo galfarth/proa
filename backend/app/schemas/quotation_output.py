@@ -22,11 +22,14 @@ class MembershipOutput(BaseModel):
 
 
 class BidOutput(BaseModel):
+    quotation_mode: Literal["SEALED", "TARGET", "RANKING"]
+    pricing_basis: Literal["TOTAL", "PER_TON", "PER_TRIP"]
+    procurement_type: Literal["SPOT", "SCHEDULED_VOLUME", "PERIOD_CONTRACT"]
     id: UUID
     demand_id: UUID
     code: str
     round_number: int
-    status: Literal["DRAFT", "OPEN", "CLOSED"]
+    status: Literal["DRAFT", "OPEN", "UNDER_REVIEW", "AWARDED", "CLOSED", "CANCELLED"]
     publication_date: datetime | None
     deadline: datetime
     notes: str
@@ -98,13 +101,15 @@ class ProposalOutput(BaseModel):
     validity_date: date
     loading_availability: date
     notes: str
-    status: Literal["SUBMITTED"]
+    status: Literal["SUBMITTED", "SELECTED", "NOT_SELECTED", "EXPIRED", "WITHDRAWN"]
     created_at: datetime
     updated_at: datetime
     demand: OperationOutput
 
 
 class OpportunityOutput(BidOutput):
+    disclosed_target: str | None = None
+    own_price_rank: int | None = None
     demand: OperationOutput
     my_proposals: list[ProposalOutput]
 

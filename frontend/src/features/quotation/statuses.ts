@@ -1,1 +1,1 @@
-export const statuses = { demands: ['DRAFT', 'QUOTATION', 'DECISION'], opportunities: ['OPEN', 'CLOSED'], proposals: ['SUBMITTED'] }
+export const statuses = { demands: ['DRAFT', 'QUOTATION', 'DECISION'], opportunities: ['OPEN', 'UNDER_REVIEW', 'AWARDED', 'CLOSED', 'CANCELLED'], proposals: ['SUBMITTED', 'SELECTED', 'NOT_SELECTED', 'EXPIRED', 'WITHDRAWN'] }

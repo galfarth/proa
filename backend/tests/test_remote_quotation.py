@@ -24,6 +24,13 @@ from app.models.master_data import (
 )
 from app.models.user_profile import UserProfile
 from app.schemas.quotation import BidInput, DemandInput, ProposalInput
+from app.schemas.selection import ReverseInput, SelectInput
+from app.services.proposal_selection import (
+    comparison,
+    reverse_selection,
+    select_proposal,
+    selection_history,
+)
 from app.services.quotation import (
     create_bid,
     create_demand,
@@ -47,7 +54,7 @@ def test_remote_transactional_flow():
             ) as db:
                 assert (
                     db.scalar(text("select version_num from alembic_version"))
-                    == "20260924_0004"
+                    == "20261002_0006"
                 )
                 profiles = []
                 for auth_id in [
@@ -154,6 +161,29 @@ def test_remote_transactional_flow():
                         loading_availability=today + timedelta(days=10),
                     ),
                 )
+                assert comparison(db, shipper, bid.id)["proposals"][0]["can_select"]
+                decision = select_proposal(
+                    db,
+                    shipper,
+                    proposal.id,
+                    SelectInput(
+                        bid_id=bid.id, justification="Validação transacional 2D"
+                    ),
+                )
+                assert decision.decision_snapshot["freight_value"] == "51840.00"
+                assert bid.status == "AWARDED"
+                reverse_selection(
+                    db, shipper, bid.id, ReverseInput(reason="Validação de reversão")
+                )
+                assert bid.status == "UNDER_REVIEW"
+                assert len(selection_history(db, shipper, bid.id)["history"]) == 1
+                select_proposal(
+                    db,
+                    shipper,
+                    proposal.id,
+                    SelectInput(bid_id=bid.id, justification="Nova decisão"),
+                )
+                assert len(selection_history(db, shipper, bid.id)["history"]) == 2
                 assert str(proposal.price_per_ton) == "540.00"
                 assert demand_view(db, demand)["proposal_count"] == 1
                 assert len(opportunity_view(db, bid, [cm])["my_proposals"]) == 1
