@@ -431,3 +431,6 @@ FKs da cadeia operacional, valores Numeric, snapshot JSONB, RLS e grants restrit
 `GET /contracts`, `GET/PATCH /contracts/{id}`, `POST /contracts/{id}/activate`
 e `/cancel`; acesso por membership de empresa/filial nos dois perfis.
 O guard de reversão agora consulta a tabela Contract real, sem reflexão hipotética.
+
+### CT-es — bloco C
+Tabela `ctes` (0008), FKs para contrato/empresas/locais/ator, Numeric para frete e volume, UNIQUE access_key. GET `/ctes`, GET `/ctes/{id}`, POST `/ctes` (SHIPPER); isolamento por membership do contrato, atualização de saldo na mesma transação. RLS ativo, acesso direto anon/authenticated revogado.

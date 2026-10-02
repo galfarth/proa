@@ -589,3 +589,6 @@ sem volume consumido. CARRIER apenas consulta sua empresa/filial.
 Estados: DRAFT, ACTIVE, COMPLETED, CANCELLED, EXPIRED (vigência vencida na leitura).
 Saldo é derivado de contratado menos consumido; nunca um terceiro valor editável.
 Qualquer contrato associado bloqueia reversão da seleção, inclusive cancelado.
+
+### CT-es — entrega operacional
+CT-e manual exige contrato ativo, vigência compatível e saldo de volume. Empresa, transportadora e locais vêm do contrato; registro consome volume com lock e conclui contrato ao zerar saldo. Chave opcional de 44 dígitos é única. Conferência inicialmente PENDING, sem consulta SEFAZ. CARRIER somente consulta seus documentos.

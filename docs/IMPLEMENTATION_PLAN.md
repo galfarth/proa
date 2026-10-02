@@ -328,3 +328,9 @@ Bloco B implementado: listagem/detalhe por perfil, filtros, preparação a parti
 seleção, edição de vigência, ativação e cancelamento controlado. Migration
 `20261002_0007` aplicada; 90 testes backend e 2 cenários frontend de Contratos
 aprovados, com integração PostgreSQL transacional. Login E2E continua pendente.
+
+### Sprint — bloco C implementado
+- [x] CT-es manuais vinculados ao contrato, saldo e chave única.
+- [x] Listagem/detalhe e filtros básicos; Documentos CARRIER com isolamento.
+- [x] Migration 0008, testes locais e PostgreSQL transacional.
+- [ ] Validação final com sessão real no navegador (login aguardado).

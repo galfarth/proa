@@ -23,10 +23,13 @@ from app.models.master_data import (
     VehicleType,
 )
 from app.models.user_profile import UserProfile
+from app.schemas.cte import CteInput
 from app.schemas.quotation import BidInput, DemandInput, ProposalInput
 from app.schemas.selection import ReverseInput, SelectInput
 from app.services.contracts import activate, from_selection
 from app.services.contracts import view as contract_view
+from app.services.ctes import create as create_cte
+from app.services.ctes import owned as owned_cte
 from app.services.proposal_selection import (
     comparison,
     reverse_selection,
@@ -56,7 +59,7 @@ def test_remote_transactional_flow():
             ) as db:
                 assert (
                     db.scalar(text("select version_num from alembic_version"))
-                    == "20261002_0007"
+                    == "20261002_0008"
                 )
                 profiles = []
                 for auth_id in [
@@ -192,6 +195,19 @@ def test_remote_transactional_flow():
                 assert from_selection(db, shipper, latest.id).id == contract.id
                 activate(db, shipper, contract.id)
                 assert contract_view(contract)["remaining_volume"] == "96.000"
+                document = create_cte(
+                    db,
+                    shipper,
+                    CteInput(
+                        contract_id=contract.id,
+                        number="DEV-TRANSACTIONAL",
+                        issue_date=contract.valid_from,
+                        volume="48",
+                        freight_value="27000",
+                    ),
+                )
+                assert owned_cte(db, carrier, document.id).id == document.id
+                assert contract_view(contract)["remaining_volume"] == "48.000"
                 assert str(proposal.price_per_ton) == "540.00"
                 assert demand_view(db, demand)["proposal_count"] == 1
                 assert len(opportunity_view(db, bid, [cm])["my_proposals"]) == 1

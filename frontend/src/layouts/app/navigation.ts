@@ -16,7 +16,7 @@ export const adminNavigation: NavigationItem[] = [
 export const shipperGroups: NavigationGroup[] = [
   { id: 'operation', label: 'Operação', icon: 'dashboard', items: [
     { label: 'Visão geral', icon: 'dashboard', to: '/app' }, { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },
-    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes' }, { label: 'Faturas', icon: 'invoices' },
+    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes', to: '/app/ctes' }, { label: 'Faturas', icon: 'invoices' },
     { label: 'Auditorias', icon: 'audits' }, { label: 'Pendências', icon: 'issues' },
   ] },
   { id: 'master-data', label: 'Cadastros', icon: 'company', items: [
@@ -37,5 +37,5 @@ export const shipperGroups: NavigationGroup[] = [
 export const carrierNavigation: NavigationItem[] = [
   { label: 'Visão geral', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
   { label: 'Minhas propostas', icon: 'proposals', to: '/carrier/proposals' }, { label: 'Contratos', icon: 'contracts', to: '/carrier/contracts' },
-  { label: 'Documentos', icon: 'documents' }, { label: 'Pendências', icon: 'issues' }, { label: 'Empresa', icon: 'company' },
+  { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Pendências', icon: 'issues' }, { label: 'Empresa', icon: 'company' },
 ]

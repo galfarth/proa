@@ -1,0 +1,2 @@
+export type Cte = { id: string; contract_id: string; contract_number: string; carrier_name: string; company_name: string; access_key: string | null; number: string; series: string; issue_date: string; origin: string; destination: string; freight_value: string; volume: string; unit: string; status: string; validation_status: string; has_divergence: boolean }
+export const validationLabels: Record<string, string> = { PENDING: 'Pendente', VALID: 'Conferido', DIVERGENT: 'Divergente' }

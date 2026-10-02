@@ -24,3 +24,10 @@
 .quote-decision-dialog .button--outline{border-color:#d8e2ee;color:#485a6e;background:#fff}
 
 .quote-badge--active,.quote-badge--completed{background:#e8f7ef;color:#187a51}.contract-page .quote-toolbar>.button{margin-left:auto;display:flex;align-items:center;gap:8px}.contract-terms{grid-template-columns:1fr;gap:20px}.contract-terms>div{display:grid;grid-template-columns:110px 1fr;gap:16px}.contract-page progress{height:8px;border:0;border-radius:8px;overflow:hidden;appearance:none}.contract-page progress::-webkit-progress-bar{background:#eef2f6}.contract-page progress::-webkit-progress-value{background:#0872d6}.contract-page progress::-moz-progress-bar{background:#0872d6}
+
+.cte-divergent { background: #fff1f2; }
+.quote-badge--divergent { background: #fff1f2; color: #c52a36; }
+.quote-badge--valid { background: #e9f9f0; color: #168047; }
+
+.cte-form { display: flex; flex-direction: column; gap: 24px; }
+.cte-form > .button { align-self: flex-end; }

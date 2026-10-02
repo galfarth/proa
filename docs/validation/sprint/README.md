@@ -22,3 +22,6 @@ baixado; shell existente reutilizado. Evidências contracts-{perfil}-{list/detai
 
 Login real no Chrome pendente. Evidências acima usam cenários controlados;
 não representam validação ponta a ponta com sessões reais.
+
+## C — CT-es / Documentos
+Migration 0008 somente ctes, FKs/índices/UNIQUE/Numeric revisados; downgrade protege documentos existentes. 91 testes backend e 2 cenários frontend novos aprovados; Ruff/build/lint aprovados. Supabase transacional validou cadastro, saldo e leitura CARRIER. Figma MCP: 145:6063, 145:6137, 212:10927, 145:7168, 152:11175. Evidências ctes-{perfil}-{list/detail}.png; larguras 1600/1366/1024/768 sem overflow. Cadastro manual substitui ação XML do protótipo conforme escopo autorizado.
