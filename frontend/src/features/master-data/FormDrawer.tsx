@@ -1,3 +1,4 @@
+import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../components/ui/Button'
@@ -29,26 +30,29 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
     if (record) for (const key of ['code', 'name', ...fields[resource]]) { const value = record[key as keyof MasterDataRecord]; if (typeof value !== 'object' && value !== undefined) initial[key] = value; else if (value === null) initial[key] = null }
     return initial
   })
+  const guard = useUnsavedChangesGuard(values)
+  const close = () => { if (!busy) guard.requestLeave(onClose) }
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { const node = dialog.current; const previous = document.activeElement as HTMLElement | null; node?.showModal(); return () => { node?.close(); previous?.focus() } }, [])
   const props = { values, set, applyAuto, automatic, companyId: companyId ?? '' }
   async function save() {
+    if (busy) return
     setBusy(true); setError('')
     if (!global && !companyId) { setError('Selecione a empresa do cadastro.'); setBusy(false); return }
     const payload: MasterDataPayload = { ...values, ...(!global && companyId ? { company_id: companyId } : {}) }
     for (const key of ['latitude', 'longitude', 'distance_km', 'default_unit_id', 'default_packaging_id']) if (payload[key] === '') payload[key] = null
     const changes = record ? Object.fromEntries(Object.entries(payload).filter(([key, value]) => value !== record[key as keyof MasterDataRecord])) : payload
-    try { onSaved(await saveCatalog(resource, changes, record?.id)) } catch (e) { setError(catalogError(e)) } finally { setBusy(false) }
+    try { const result = await saveCatalog(resource, changes, record?.id); guard.markSaved(); onSaved(result) } catch (e) { setError(catalogError(e)) } finally { setBusy(false) }
   }
-  return createPortal(<dialog ref={dialog} className={`md-drawer app-shell${global ? ' app-shell--admin' : ''}`} aria-labelledby="md-form-title" onCancel={e => { if (busy) e.preventDefault(); else onClose() }}><form onSubmit={e => { e.preventDefault(); e.stopPropagation(); void save() }}>
-    <header><div><p>CADASTROS</p><h2 id="md-form-title">{record ? 'Editar' : 'Cadastrar'} {catalogLabels[resource].singular}</h2></div><button type="button" onClick={onClose} disabled={busy} aria-label="Fechar cadastro">×</button></header>
+  return createPortal(<dialog ref={dialog} className={`md-drawer app-shell${global ? ' app-shell--admin' : ''}`} aria-labelledby="md-form-title" onCancel={e => { e.preventDefault(); close() }}><form onSubmit={e => { e.preventDefault(); e.stopPropagation(); void save() }}>
+    <header><div><p>CADASTROS</p><h2 id="md-form-title">{record ? 'Editar' : 'Cadastrar'} {catalogLabels[resource].singular}</h2></div><button type="button" onClick={close} disabled={busy} aria-label="Fechar cadastro">×</button></header>
     <p className="md-form-company">{global ? 'Catálogo global • compartilhado entre as empresas' : `Empresa: ${org.companies.find(c => c.id === companyId)?.name ?? companyId}`}</p><div className="md-form-grid"><InputField {...props} field="code" label="Código" required maxLength={40} disabled={lockedUnit} pattern="[A-Za-z0-9_.\-]+" /><InputField {...props} field="name" label="Nome" required />
       {resource === 'units' && <UnitFields {...props} locked={lockedUnit} />}
       {resource === 'locations' && <LocationFields {...props} />}{resource === 'products' && <ProductFields {...props} />}{resource === 'routes' && <RouteFields {...props} />}
       {['products', 'packagings', 'vehicle-types'].includes(resource) && <DescriptionField {...props} />}
     </div>
     {error && <p role="alert" className="md-error">{error}</p>}
-    <footer><p>{global ? 'O cadastro ficará disponível para todas as empresas.' : 'O cadastro ficará disponível para reutilização nesta empresa.'}</p><Button variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button><Button type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar cadastro'}</Button></footer>
+    <footer><p>{global ? 'O cadastro ficará disponível para todas as empresas.' : 'O cadastro ficará disponível para reutilização nesta empresa.'}</p><Button variant="outline" onClick={close} disabled={busy}>Cancelar</Button><Button type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Salvar cadastro'}</Button></footer>
   </form></dialog>, document.body)
 }

@@ -1,3 +1,5 @@
+import { useOrganization } from '../../features/organization/useOrganization'
+import { NavigationGuard } from '../../features/safety/NavigationGuard'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router'
 import { useAuth } from '../../features/auth/hooks/useAuth'
@@ -9,6 +11,7 @@ import './AdminLayout.css'
 
 export type AppLayoutContext = { query: string; notifyUnavailable: (label: string) => void }
 export function AppLayout() {
+  const organization = useOrganization()
   const { profile, error } = useAuth()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -36,12 +39,12 @@ export function AppLayout() {
   if (!profile) return null
   const notifyUnavailable = (label: string) => { setNotice(`${label}: disponível em uma próxima etapa. Nenhuma operação foi realizada.`); setMobileOpen(false) }
   return <div ref={shell} className={`app-shell${profile.profile_type === 'ADMIN' ? ' app-shell--admin' : ''}${collapsed ? ' app-shell--collapsed' : ''}${mobileOpen ? ' app-shell--mobile-open' : ''}`}>
-    <a className="app-skip" href="#app-main">Pular para o conteúdo</a>
+    <NavigationGuard /><a className="app-skip" href="#app-main">Pular para o conteúdo</a>
     <Sidebar profile={profile} role={profile.profile_type} collapsed={collapsed && !mobileOpen} onToggle={() => mobileOpen ? setMobileOpen(false) : setCollapsed(!collapsed)} onUnavailable={notifyUnavailable} onNavigate={() => setMobileOpen(false)} />
     {mobileOpen && <button type="button" tabIndex={-1} className="app-sidebar-backdrop" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <div className="app-workspace" inert={mobileOpen || undefined}>
       <Topbar profile={profile} query={query} onQuery={setQuery} onUnavailable={notifyUnavailable} onToggle={() => setMobileOpen(!mobileOpen)} mobileOpen={mobileOpen} />
-      <main id="app-main" tabIndex={-1}><Outlet context={{ query, notifyUnavailable } satisfies AppLayoutContext} /></main>
+      <main id="app-main" tabIndex={-1}><Outlet key={organization.scopeKey} context={{ query, notifyUnavailable } satisfies AppLayoutContext} /></main>
     </div>
     {(notice || error) && <div className="app-notice" role={error ? 'alert' : 'status'}><p>{error || notice}</p><button className="app-icon-button" aria-label="Fechar aviso" onClick={() => setNotice('')}><AppIcon name="close" /></button></div>}
   </div>

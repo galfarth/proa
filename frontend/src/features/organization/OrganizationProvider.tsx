@@ -1,3 +1,4 @@
+import { useSafety } from '../safety/context'
 import { useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/hooks/useAuth'
@@ -6,6 +7,7 @@ import { OrganizationContext, type OrganizationMembership } from './context'
 
 export function OrganizationProvider({ children }: { children: ReactNode }) {
   const { profile } = useAuth()
+  const safety = useSafety()
   const cache = useQueryClient()
   const [selected, setSelected] = useState({ company: '', branch: '' })
   const query = useQuery({ queryKey: ['memberships', profile?.id], enabled: !!profile && profile.profile_type !== 'ADMIN', queryFn: async ({ signal }) => {
@@ -23,13 +25,11 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   }
   function setActiveCompany(id: string) {
     if (!companies.some(c => c.id === id) || id === activeCompany?.id) return
-    clearPrivateCache()
-    setSelected({ company: id, branch: '' })
+    safety.requestLeave(() => { clearPrivateCache(); setSelected({ company: id, branch: '' }) })
   }
   function setActiveBranch(id: string) {
     if (!branches.some(b => b.id === id) || id === activeBranch?.id) return
-    clearPrivateCache()
-    setSelected({ company: activeCompany?.id ?? '', branch: id })
+    safety.requestLeave(() => { clearPrivateCache(); setSelected({ company: activeCompany?.id ?? '', branch: id }) })
   }
   return <OrganizationContext.Provider value={{ activeCompany, activeBranch, companies, branches, memberships,
     loading: query.isPending && !!profile && profile.profile_type !== 'ADMIN', error: query.error ? 'Não foi possível carregar suas empresas e filiais.' : null,

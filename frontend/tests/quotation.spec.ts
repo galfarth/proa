@@ -34,6 +34,7 @@ test('SHIPPER: criação, preservação, publicação, filtros, detalhe e propos
   await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
   await capture(page, 'shipper', 'publish')
   await page.getByRole('button', { name: 'Publicar Bid', exact: true }).click()
+  await page.getByRole('alertdialog', { name: 'Confirmar publicação' }).getByRole('button', { name: 'Publicar Bid', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Bid publicado')
   await page.getByRole('button', { name: 'Fechar confirmação' }).click()
   await capture(page, 'shipper', 'detail')
