@@ -1,3 +1,6 @@
+from app.models.audit import Audit, AuditItem  # noqa: F401
 from app.models.bid_selection import BidSelection  # noqa: F401
 from app.models.contract import Contract  # noqa: F401
 from app.models.cte import Cte  # noqa: F401
+from app.models.cte_import import CteImport  # noqa: F401
+from app.models.invoice import Invoice, InvoiceCte  # noqa: F401

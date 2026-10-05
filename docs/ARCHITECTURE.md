@@ -434,3 +434,56 @@ O guard de reversão agora consulta a tabela Contract real, sem reflexão hipot�
 
 ### CT-es — bloco C
 Tabela `ctes` (0008), FKs para contrato/empresas/locais/ator, Numeric para frete e volume, UNIQUE access_key. GET `/ctes`, GET `/ctes/{id}`, POST `/ctes` (SHIPPER); isolamento por membership do contrato, atualização de saldo na mesma transação. RLS ativo, acesso direto anon/authenticated revogado.
+
+## Importação, faturamento e proteção global — 03/10/2026
+
+Correção do bloco C: POST `/ctes` deixa de cadastrar documentos para SHIPPER.
+`CteImportService` é compartilhado pelo upload JSON de XMLs em lote e pelo
+adaptador IMAP configurado por filial no servidor. O parser em
+`app/importing/cte_xml.py` limita tamanho e rejeita DTD/entidades, verifica
+estrutura necessária, chave, emitente, tomador e protocolo recebido. Não realiza
+validação criptográfica nem consulta fiscal externa. CT-e 4.00 de carga com
+massa identificável é o recorte suportado; XMLs incompatíveis têm erro explícito.
+
+`cte_imports` guarda XML, hash, autoria, filial, origem e resultado. Documentos
+pendentes ficam na caixa de importação; somente associação confirmada cria o
+registro operacional `ctes` e consome saldo. Campos XML de rota são preservados
+em `ctes.imported_data`, sem sobrescrevê-los com a rota contratada. Correções de
+associação preservam histórico e são bloqueadas após faturamento.
+
+`POST /invoices` e `PATCH /invoices/{id}` são CARRIER; o servidor calcula total
+e numeração transacional (`invoice_sequences`). `request_id` único protege
+repetição de criação. `/invoices/{id}/status` permite envio ou cancelamento de
+rascunho. Consultas usam memberships de cada perfil; SHIPPER não vê DRAFT.
+`company_id` existente significa Embarcador, sem coluna equivalente duplicada;
+`carrier_company_id` e `carrier_branch_id` representam o emissor da cobrança.
+
+`features/safety` centraliza ActionReviewDialog, SafetyProvider,
+NavigationGuard e useUnsavedChangesGuard. O guard registra formulários por ID,
+usa React Router useBlocker para SPA e beforeunload somente quando dirty.
+Troca de contexto e logout consultam o mesmo provider. Dialog nativo fornece
+modalidade/foco, ESC controlado e restauração de foco. Formulários só removem
+proteção após persistência bem-sucedida; filtros ficam fora do mecanismo.
+
+Configuração opcional server-only: `CTE_EMAIL_ACCOUNTS`, JSON por UUID de filial
+com company_id, host IMAP TLS, username, password e folder. Sem configuração,
+sincronização retorna indisponibilidade explícita. Lê até 20 mensagens recentes,
+sem apagar nem marcar lidas; hashes evitam reimportação. Não substitui conector
+com histórico incremental para caixas de alto volume. Não colocar credenciais
+no frontend, documentação, Git ou logs.
+
+## Auditorias — 04/10/2026
+
+Migration `20261004_0012` acrescenta somente `audits` e `audit_items`, FKs,
+índices, unicidade de request_id e evidência JSONB. Histórico 1:N por fatura;
+RLS ativo e grants anon/authenticated revogados. Downgrade não descarta análises.
+Motor determinístico em `services/audit_checks.py`; execução/aprovação em
+`services/audits.py`. Sem regras fiscais externas ou integração de pagamento.
+
+GET `/audits`, GET `/audits/{id}`, GET/POST `/invoices/{id}/audits` e
+POST `/audits/{id}/approve` exigem SHIPPER e membership de empresa/filial.
+Mutações serializam pelo lock da fatura. A listagem considera a última análise
+por fatura, com agregados dos filtros sobre o mesmo conjunto; histórico é
+consultado pela fatura. Impacto desconhecido permanece null, nunca zero.
+React reutiliza shell, estados, filtros e ActionReviewDialog, com rotas
+SHIPPER `/app/audits` e `/app/audits/:id` e entrada pela fatura enviada.

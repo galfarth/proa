@@ -3,6 +3,7 @@ from sqlalchemy import func, or_, select
 
 from app.models.contract import Contract
 from app.models.cte import Cte
+from app.models.invoice import InvoiceCte
 from app.services.contracts import owned_contract
 from app.services.contracts import scoped_query as contracts_query
 from app.services.quotation import commit
@@ -31,6 +32,10 @@ def view(db, row):
             for key in ["carrier_name", "company_name", "origin", "destination", "unit"]
         }
     )
+    if row.imported_data:
+        result.update(
+            {key: row.imported_data[key] for key in ["origin", "destination", "unit"]}
+        )
     return result
 
 
@@ -45,8 +50,20 @@ def listing(db, profile, filters):
         value = getattr(filters, key)
         if value is not None:
             query = query.where(getattr(Cte, key) == value)
+    if filters.unbilled is not None:
+        billed = Cte.id.in_(select(InvoiceCte.cte_id))
+        query = query.where(~billed if filters.unbilled else billed)
+        if filters.unbilled:
+            query = query.where(Cte.status == "REGISTERED")
     if filters.company_id:
-        query = query.where(Cte.shipper_company_id == filters.company_id)
+        query = query.where(
+            (
+                Cte.carrier_company_id
+                if profile.profile_type.value == "CARRIER"
+                else Cte.shipper_company_id
+            )
+            == filters.company_id
+        )
     if filters.branch_id:
         col = (
             Contract.branch_id
@@ -81,14 +98,9 @@ def listing(db, profile, filters):
     }
 
 
-def create(db, profile, payload):
+def create(db, profile, payload, persist=True):
     contract = owned_contract(db, profile, payload.contract_id, lock=True)
-    if contract.status != "ACTIVE":
-        raise HTTPException(409, "É necessário um contrato ativo.")
-    if not contract.valid_from <= payload.issue_date <= contract.valid_until:
-        raise HTTPException(422, "Emissão fora da vigência contratada.")
-    if payload.volume > contract.contracted_volume - contract.consumed_volume:
-        raise HTTPException(409, "Volume excede o saldo do contrato.")
+    validate_association(contract, payload)
     row = Cte(
         **payload.model_dump(),
         carrier_company_id=contract.carrier_company_id,
@@ -101,6 +113,17 @@ def create(db, profile, payload):
     if contract.consumed_volume == contract.contracted_volume:
         contract.status = "COMPLETED"
     db.add(row)
-    commit(db)
-    db.refresh(row)
+    db.flush()
+    if persist:
+        commit(db)
+        db.refresh(row)
     return row
+
+
+def validate_association(contract, payload):
+    if contract.status != "ACTIVE":
+        raise HTTPException(409, "É necessário um contrato ativo.")
+    if not contract.valid_from <= payload.issue_date <= contract.valid_until:
+        raise HTTPException(422, "Emissão fora da vigência contratada.")
+    if payload.volume > contract.contracted_volume - contract.consumed_volume:
+        raise HTTPException(409, "Volume excede o saldo do contrato.")

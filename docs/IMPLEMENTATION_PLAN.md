@@ -334,3 +334,35 @@ aprovados, com integração PostgreSQL transacional. Login E2E continua pendente
 - [x] Listagem/detalhe e filtros básicos; Documentos CARRIER com isolamento.
 - [x] Migration 0008, testes locais e PostgreSQL transacional.
 - [ ] Validação final com sessão real no navegador (login aguardado).
+
+### Correção obrigatória de entrega — 03/10/2026 (em validação)
+
+- [x] Verificado banco remoto: 0009 já aplicada; preservada sem reescrita.
+- [x] 0010 corrige faturamento CARRIER, estados, numeração e idempotência.
+- [x] 0011 acrescenta caixa de XML e preservação dos dados importados.
+- [x] Upload e adaptador IMAP usam CteImportService; associação explícita.
+- [x] CARRIER cria/edita DRAFT, revisa e envia; SHIPPER consulta recebidas.
+- [x] Proteção compartilhada de navegação, contexto, logout e formulários.
+- [ ] Fechar regressão completa e comparação visual após correções.
+- [x] Validar XML → associação → cobrança → recebimento com sessões reais
+  (04/10/2026, XMLs sintéticos, FAT-2026-000001; evidências no relatório da sprint).
+- [ ] Configurar caixa de e-mail real da filial e validar sincronização.
+- [ ] Commit de Faturas condicionado à validação real solicitada.
+- [ ] Depois fechar Auditorias e Pendências com confirmação/proteção global.
+
+Não interpretar a existência de testes simulados como aceite com contas reais.
+
+### Auditorias — recorte implementado em 04/10/2026
+
+- [x] Análise de fatura enviada, evidências imutáveis e histórico por execução.
+- [x] Comparações Decimal; indefinições de preço bloqueiam aprovação.
+- [x] Aprovação explícita da última análise, com rechecagem das evidências.
+- [x] Listagem, detalhe, indicadores reais e filtros contextuais SHIPPER.
+- [x] Integração pela fatura e isolamento CARRIER/empresa/filial.
+- [x] Migration 0012 aplicada, RLS/grants e Alembic check verificados.
+- [x] Testes locais, navegador e PostgreSQL transacional.
+- [ ] Validação da auditoria com sessão SHIPPER real — aguardando login.
+- [ ] Pendências vinculadas aos itens e fluxo de resolução — próxima entrega.
+
+SLA e aprovação com ressalva não foram inventados: SLA aparece não definido,
+e divergências impeditivas bloqueiam aprovação conforme DOMAIN.md.

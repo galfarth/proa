@@ -13,6 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    cte_email_accounts: SecretStr | None = None
     app_env: str = "development"
     app_name: str = "proa-api"
     api_v1_prefix: str = Field(default="/api/v1", pattern=r"^/[^\s]*[^/\s]$")

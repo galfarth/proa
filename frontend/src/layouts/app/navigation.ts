@@ -16,8 +16,8 @@ export const adminNavigation: NavigationItem[] = [
 export const shipperGroups: NavigationGroup[] = [
   { id: 'operation', label: 'Operação', icon: 'dashboard', items: [
     { label: 'Visão geral', icon: 'dashboard', to: '/app' }, { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },
-    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes', to: '/app/ctes' }, { label: 'Faturas', icon: 'invoices' },
-    { label: 'Auditorias', icon: 'audits' }, { label: 'Pendências', icon: 'issues' },
+    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes', to: '/app/ctes' }, { label: 'Faturas', icon: 'invoices', to: '/app/invoices' },
+    { label: 'Auditorias', icon: 'audits', to: '/app/audits' }, { label: 'Pendências', icon: 'issues' },
   ] },
   { id: 'master-data', label: 'Cadastros', icon: 'company', items: [
     { label: 'Locais', icon: 'company', to: '/app/master-data/locations' }, { label: 'Produtos', icon: 'demands', to: '/app/master-data/products' },
@@ -37,5 +37,13 @@ export const shipperGroups: NavigationGroup[] = [
 export const carrierNavigation: NavigationItem[] = [
   { label: 'Visão geral', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
   { label: 'Minhas propostas', icon: 'proposals', to: '/carrier/proposals' }, { label: 'Contratos', icon: 'contracts', to: '/carrier/contracts' },
-  { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Pendências', icon: 'issues' }, { label: 'Empresa', icon: 'company' },
+  { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Faturamento', icon: 'invoices', to: '/carrier/invoices' }, { label: 'Pendências', icon: 'issues' }, { label: 'Empresa', icon: 'company' },
+]
+
+export const carrierGroups: NavigationGroup[] = [
+  { id: 'overview', label: 'Visão geral', icon: 'dashboard', items: carrierNavigation.slice(0, 1) },
+  { id: 'commercial', label: 'Comercial', icon: 'opportunities', items: carrierNavigation.slice(1, 3) },
+  { id: 'operation', label: 'Operação', icon: 'contracts', items: carrierNavigation.slice(3, 5) },
+  { id: 'financial', label: 'Financeiro', icon: 'invoices', items: carrierNavigation.slice(5, 7) },
+  { id: 'company', label: 'Empresa', icon: 'company', items: carrierNavigation.slice(7) },
 ]

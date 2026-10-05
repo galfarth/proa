@@ -1,11 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.audits import router as audits_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.contracts import router as contracts_router
+from app.api.routes.cte_imports import router as imports_router
 from app.api.routes.ctes import router as ctes_router
 from app.api.routes.health import router as health_router
 from app.api.routes.integrations import router as integrations_router
+from app.api.routes.invoices import router as invoices_router
 from app.api.routes.master_data import router as master_data_router
 from app.api.routes.quotation import router as quotation_router
 from app.core.config import Settings, get_settings
@@ -20,6 +23,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    application.include_router(audits_router, prefix=config.api_v1_prefix)
+    application.include_router(imports_router, prefix=config.api_v1_prefix)
+    application.include_router(invoices_router, prefix=config.api_v1_prefix)
     application.include_router(ctes_router, prefix=config.api_v1_prefix)
     application.include_router(contracts_router, prefix=config.api_v1_prefix)
     application.include_router(health_router, prefix=config.api_v1_prefix)

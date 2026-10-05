@@ -1,0 +1,23 @@
+.invoice-detail .quote-details-bottom {
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.invoice-detail > .quote-panel,
+.invoice-detail .quote-details-bottom > .quote-panel,
+.invoice-detail .quote-table-wrap {
+  min-height: 0;
+}
+
+.invoice-detail .quote-details-bottom > .quote-panel {
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .invoice-detail .quote-details-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.invoice-audit-actions { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+.invoice-audit-actions .button { white-space: normal; }

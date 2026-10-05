@@ -592,3 +592,67 @@ Qualquer contrato associado bloqueia reversão da seleção, inclusive cancelado
 
 ### CT-es — entrega operacional
 CT-e manual exige contrato ativo, vigência compatível e saldo de volume. Empresa, transportadora e locais vêm do contrato; registro consome volume com lock e conclui contrato ao zerar saldo. Chave opcional de 44 dígitos é única. Conferência inicialmente PENDING, sem consulta SEFAZ. CARRIER somente consulta seus documentos.
+
+## Correção de domínio — entrega de 03/10/2026
+
+Esta decisão substitui os recortes anteriores que permitiam cadastro operacional
+manual de CT-e ou criação de fatura pelo Embarcador.
+
+- A Transportadora emite CT-e externamente e importa XML no PROA por upload em
+  lote ou sincronização de e-mail. Ambas as entradas usam o mesmo importador.
+  O XML original e seu resultado são preservados. A importação não certifica
+  assinatura fiscal nem consulta SEFAZ. Contrato ambíguo nunca é escolhido
+  automaticamente; a associação exige revisão explícita.
+- CARRIER cria e edita cobranças DRAFT com CT-es próprios associados, não
+  cancelados/substituídos e sem vínculo atual a outra cobrança. O backend
+  calcula o total em Decimal e gera o número FAT-AAAA-NNNNNN. SHIPPER recebe
+  apenas cobranças enviadas; não cria nem monta sua composição.
+- Estados: DRAFT (Rascunho), SUBMITTED (Enviada), UNDER_AUDIT (Em auditoria),
+  DIVERGENT (Com divergência), APPROVED_FOR_PAYMENT (Aprovada para pagamento),
+  PAID (Paga), CANCELLED (Cancelada). Não há integração de pagamento real.
+- SUBMITTED bloqueia alterações de composição. Cancelamento nesta entrega é
+  restrito ao rascunho; libera os vínculos correntes e preserva a composição
+  anterior em document_snapshot. Cancelamento de cobrança enviada não está
+  autorizado por esse fluxo. Isso substitui a indefinição anterior sobre
+  reassociação de CT-es de rascunhos cancelados.
+- Auditoria é responsabilidade de SHIPPER, comparando cobrança, documentos,
+  contratos e seleção aceita. Divergências impeditivas impedem aprovação para
+  pagamento. Pendências devem manter referência à auditoria e ao item de origem.
+
+### Segurança operacional global
+
+Formulários alterados exigem confirmação antes de descarte por navegação,
+fechamento, cancelamento ou troca de empresa/filial. Etapas que preservam dados,
+filtros e navegação sem alterações não exigem confirmação. Reload/fechamento
+usa o aviso nativo do navegador quando suportado.
+
+Mudanças relevantes de estágio e ações destrutivas exigem revisão explícita,
+com resumo dos dados, valores em BRL e quantidades na formatação central pt-BR.
+Falhas preservam dados; sucesso limpa o estado pendente; requisições em andamento
+bloqueiam repetição. A API continua sendo autoridade para permissões,
+elegibilidade, transições e unicidade, independentemente da interface.
+
+## Auditorias — primeiro fluxo operacional (04/10/2026)
+
+SHIPPER inicia uma análise de fatura enviada. Cada execução preserva seus itens
+e evidências; repetir o mesmo `request_id` retorna a mesma análise. Uma nova
+execução gera histórico, sem substituir os resultados anteriores. O usuário
+que executa a análise é registrado como responsável por ela; atribuição manual
+de responsáveis e SLA permanecem sem regra definida nesta entrega.
+
+Verificações implementadas: soma documental, duplicidade, situação e vínculo
+dos CT-es, contrato, empresas/filiais, vigência, unidade, volume, rota original
+do XML e condições da seleção aceita. Comparações monetárias usam Decimal.
+PER_TON compara preço contratado × toneladas, arredondado para centavos;
+TOTAL só calcula o esperado quando o CT-e cobre o volume integral do contrato.
+TOTAL parcial e PER_TRIP permanecem não calculáveis e bloqueiam aprovação;
+não há rateio automático nem tolerância financeira presumida. Rótulos legados
+de rota sem correspondência verificável geram divergência, sem alterar o XML.
+
+Análise sem impedimentos fica UNDER_REVIEW e a fatura UNDER_AUDIT; qualquer
+impedimento produz DIVERGENT. SHIPPER aprova explicitamente somente a análise
+mais recente, sem impedimentos, após nova verificação das evidências. A fatura
+passa a APPROVED_FOR_PAYMENT, sem executar pagamento. “Aprovar com ressalva”
+do protótipo não supera o bloqueio documentado. CT-es recebem a situação da
+última conferência. Resultados anteriores continuam acessíveis pela fatura.
+Pendências e correções de cobranças enviadas são etapas posteriores.

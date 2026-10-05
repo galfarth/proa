@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Numeric, String
+from sqlalchemy import JSON, Boolean, CheckConstraint, Date, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -13,12 +13,16 @@ class Cte(Record, Base):
     __tablename__ = "ctes"
     __table_args__ = (
         CheckConstraint("freight_value > 0 AND volume > 0", name="ck_cte_amounts"),
-        CheckConstraint("status IN ('REGISTERED','CANCELLED')", name="ck_cte_status"),
+        CheckConstraint(
+            "status IN ('REGISTERED','CANCELLED','SUBSTITUTED')",
+            name="ck_cte_status",
+        ),
         CheckConstraint(
             "validation_status IN ('PENDING','VALID','DIVERGENT')",
             name="ck_cte_validation",
         ),
     )
+    imported_data: Mapped[dict | None] = mapped_column(JSON)
     access_key: Mapped[str | None] = mapped_column(String(44), unique=True)
     number: Mapped[str] = mapped_column(String(40))
     series: Mapped[str] = mapped_column(String(10), default="")

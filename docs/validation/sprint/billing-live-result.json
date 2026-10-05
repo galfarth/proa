@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "checkedAt": "2026-10-04T05:04:15.928Z",
+  "invoiceNumber": "FAT-2026-000001",
+  "cteNumbers": [
+    "900000101",
+    "900000102"
+  ],
+  "total": "20.00",
+  "syntheticDocuments": true,
+  "checks": [
+    "Real CARRIER login and XML import",
+    "Explicit contract association",
+    "Submitted billing confirmed in CARRIER UI and PostgreSQL",
+    "Real SHIPPER login and received invoice detail",
+    "No carrier edit/send action in SHIPPER detail"
+  ],
+  "viewports": [
+    1600,
+    1440,
+    1366,
+    1024,
+    768
+  ],
+  "pageErrors": []
+}

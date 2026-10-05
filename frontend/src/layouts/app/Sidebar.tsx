@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { AppIcon } from '../../components/ui/AppIcon'
 import type { UserProfile } from '../../features/auth/types'
-import { adminNavigation, carrierNavigation, shipperGroups, profileLabels, type NavigationItem } from './navigation'
+import { adminNavigation, carrierGroups, shipperGroups, profileLabels, type NavigationItem } from './navigation'
 import { LogoutButton } from './LogoutButton'
 type Props = { profile: UserProfile; role: UserProfile['profile_type']; collapsed: boolean; onToggle: () => void; onUnavailable: (label: string) => void; onNavigate: () => void }
 export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onNavigate }: Props) {
@@ -17,7 +17,7 @@ export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onN
   return <aside className="app-sidebar" aria-label={`Menu ${profileLabels[role]}`}>
     <div className="app-sidebar__header">{role === 'ADMIN' ? <div className="app-admin-brand"><span className="app-admin-mark" aria-hidden="true">P</span><span className="app-wordmark">PROA<small>Administração</small></span></div> : <span className="app-wordmark">PROA</span>}<button type="button" className="app-icon-button" aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="app-navigation" onClick={onToggle}><AppIcon name={collapsed ? 'dashboard' : 'close'} /></button></div>
     {role !== 'ADMIN' && <div className="app-sidebar__context"><span>AMBIENTE</span><strong>{profileLabels[role]}</strong></div>}
-    <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{role === 'ADMIN' ? adminNavigation.map(itemNode) : role === 'CARRIER' ? carrierNavigation.map(itemNode) : shipperGroups.map(group => {
+    <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{role === 'ADMIN' ? adminNavigation.map(itemNode) : (role === 'CARRIER' ? carrierGroups : shipperGroups).map(group => {
       const current = group.items.some(active)
       const toggle = toggles[group.id]
       const expanded = toggle && toggle.path === pathname ? toggle.open : current || toggle?.open || false

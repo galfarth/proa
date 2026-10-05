@@ -27,6 +27,7 @@ class CteFilters(Input):
     date_to: date | None = None
     validation_status: str | None = None
     has_divergence: bool | None = None
+    unbilled: bool | None = None
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

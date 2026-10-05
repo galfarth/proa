@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.routes.quotation import DB, Current, Shipper, no_cache
 from app.schemas.cte import CteFilters, CteInput, CteOutput
@@ -23,4 +23,6 @@ def detail(cte_id: UUID, db: DB, profile: Current):
 
 @router.post("/ctes", response_model=CteOutput)
 def create(payload: CteInput, db: DB, profile: Shipper):
-    return service.view(db, service.create(db, profile, payload))
+    raise HTTPException(
+        403, "CT-e deve ser importado pela Transportadora em Documentos."
+    )

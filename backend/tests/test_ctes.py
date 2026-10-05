@@ -24,53 +24,16 @@ def cte_payload(contract, **changes):
     )
 
 
-def test_cte_integrity_and_scope(world):
+def test_manual_cte_is_not_shipper_workflow(world):
     contract = active_contract(world)
-    c, h = world["client"], world["shipper"]["headers"]
-    payload = cte_payload(contract, access_key="1" * 44)
-    for actor, expected in [("carrier", 403), ("other_shipper", 404)]:
+    for actor in ("shipper", "carrier"):
         assert (
-            c.post(
-                "/api/v1/ctes", headers=world[actor]["headers"], json=payload
-            ).status_code
-            == expected
+            world["client"]
+            .post(
+                "/api/v1/ctes",
+                headers=world[actor]["headers"],
+                json=cte_payload(contract),
+            )
+            .status_code
+            == 403
         )
-    result = c.post("/api/v1/ctes", headers=h, json=payload)
-    assert result.status_code == 200, result.text
-    row = result.json()
-    assert row["validation_status"] == "PENDING"
-    path = "/api/v1/ctes/" + row["id"]
-    assert c.get(path, headers=world["carrier"]["headers"]).status_code == 200
-    assert c.get(path, headers=world["other_carrier"]["headers"]).status_code == 404
-    assert (
-        c.get("/api/v1/ctes", headers=world["other_shipper"]["headers"]).json()["total"]
-        == 0
-    )
-    assert c.post("/api/v1/ctes", headers=h, json=payload).status_code == 409
-    updated = c.get("/api/v1/contracts/" + contract["id"], headers=h).json()
-    assert updated["consumed_volume"] == "48.000"
-    assert (
-        c.post(
-            "/api/v1/ctes",
-            headers=h,
-            json={**payload, "access_key": None, "volume": "49"},
-        ).status_code
-        == 409
-    )
-    assert (
-        c.post(
-            "/api/v1/ctes", headers=h, json={**payload, "access_key": "invalid"}
-        ).status_code
-        == 422
-    )
-    assert (
-        c.post(
-            "/api/v1/ctes", headers=h, json={**payload, "access_key": None}
-        ).status_code
-        == 200
-    )
-    assert (
-        c.get("/api/v1/contracts/" + contract["id"], headers=h).json()["status"]
-        == "COMPLETED"
-    )
-    assert c.get("/api/v1/ctes?has_divergence=true", headers=h).json()["total"] == 0

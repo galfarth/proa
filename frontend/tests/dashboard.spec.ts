@@ -15,7 +15,7 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
       for (const name of ['Operação', 'Cadastros', 'Inteligência', 'Administração']) await expect(sidebar.getByRole('button', { name, exact: true })).toBeVisible()
       await expect(sidebar.getByRole('link', { name: 'Demandas e Bids', exact: true })).toBeVisible()
       await expect(page.getByRole('banner').getByRole('button', { name: 'Nova demanda' })).toBeVisible()
-    } else await expect(sidebar.locator('a, button')).toHaveText(['Visão geral', 'Oportunidades', 'Minhas propostas', 'Contratos', 'Documentos', 'Pendências', 'Empresa'])
+    } else { for (const name of ['Comercial', 'Operação', 'Financeiro', 'Empresa']) await expect(sidebar.getByRole('button', { name, exact: true })).toBeVisible() }
     await expect(page.getByRole('banner')).toContainText(`Teste ${role}`)
     await expect(page.getByText('Porto Sul', { exact: false })).toHaveCount(0)
     if (role === 'CARRIER') {
@@ -40,9 +40,8 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
     await expect(page.locator('.dashboard-operation')).toHaveCount(1)
     await page.getByLabel('Período dos dados demonstrativos').selectOption('30')
     await expect(page.locator('.dashboard-operation')).toHaveCount(1)
-    await sidebar.getByRole('button', { name: 'Contratos', exact: true }).click()
-    await expect(page.getByRole('status')).toContainText('próxima etapa')
-    await page.getByRole('button', { name: 'Fechar aviso' }).click()
+    if (role === 'CARRIER') await sidebar.getByRole('button', { name: 'Operação', exact: true }).click()
+    await expect(sidebar.getByRole('link', { name: 'Contratos', exact: true })).toHaveAttribute('href', role === 'SHIPPER' ? '/app/contracts' : '/carrier/contracts')
     for (const width of [1440, 1600, 1366, 1024, 768]) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(() => document.fonts.ready)
