@@ -361,7 +361,7 @@ Não interpretar a existência de testes simulados como aceite com contas reais.
 - [x] Integração pela fatura e isolamento CARRIER/empresa/filial.
 - [x] Migration 0012 aplicada, RLS/grants e Alembic check verificados.
 - [x] Testes locais, navegador e PostgreSQL transacional.
-- [ ] Validação da auditoria com sessão SHIPPER real — aguardando login.
+- [x] Validação da auditoria com sessão SHIPPER real em 05/10/2026: FAT-2026-000001 divergente, quatro bloqueios e aprovação desabilitada; evidências em `docs/validation/sprint/audit-live-*`.
 - [ ] Pendências vinculadas aos itens e fluxo de resolução — próxima entrega.
 
 SLA e aprovação com ressalva não foram inventados: SLA aparece não definido,

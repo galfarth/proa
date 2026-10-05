@@ -1,5 +1,23 @@
 # Sprint de entrega — evidências progressivas
 
+## Aceite da auditoria real — 05/10/2026
+
+- Sessão SHIPPER confirmada na empresa de desenvolvimento. A análise já estava
+  executada ao retomar; foi preservada, sem criar outra auditoria.
+- `AUD-2026-FBEA5F94` da `FAT-2026-000001`: R$ 20,00, dois CT-es e quatro
+  bloqueios (`ROUTE` e `PRICING_BASIS` em cada documento).
+- A rota legada do contrato não coincide com a rota completa do XML. O contrato
+  TOTAL não define rateio para os documentos parciais; esperado/impacto ficam
+  não calculáveis. Não foi inventado preço nem alterado contrato para aprovação.
+- Botão “Aprovar para pagamento” desabilitado; navegação até a fatura e histórico
+  conferida. PostgreSQL confirmou auditoria/fatura DIVERGENT, ambos os CT-es
+  divergentes e `approved_at` nulo. Nenhum pagamento realizado.
+- Detalhe em 1440/1024/768/390 px sem overflow e sem erros JavaScript capturados
+  durante essa validação. Captura desktop inspecionada.
+- Evidências: `audit-live-result.json`, `audit-live-detail-{largura}.png` e
+  `audit-live-invoice.png`. Este aceite cobre o caso divergente sintético;
+  aprovação positiva permanece coberta pelos testes controlados.
+
 ## Auditorias — implementação e validação técnica em 04/10/2026
 
 - Frames LIVE `145:6352`/`145:6415` consultados por MCP, com contexto,
@@ -17,8 +35,8 @@
 - Confirmados RLS ativo e ausência de SELECT/INSERT/UPDATE/DELETE para
   anon/authenticated em `audits` e `audit_items`.
 
-Limites: sessão SHIPPER real de Auditorias ainda aguardada; a aprovação positiva
-foi validada nos testes controlados. Nenhuma Pendência foi criada automaticamente.
+Limites: sessão SHIPPER real validada em 05/10/2026, conforme registro acima;
+a aprovação positiva foi validada nos testes controlados. Nenhuma Pendência foi criada automaticamente.
 TOTAL parcial/PER_TRIP sem definição permanecem não calculáveis; SLA sem regra
 e aprovação com ressalva do protótipo não foram implementados. O motor não
 certifica validade fiscal. Alertas gerais de bundle, dependências de testes e
