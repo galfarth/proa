@@ -366,3 +366,16 @@ Não interpretar a existência de testes simulados como aceite com contas reais.
 
 SLA e aprovação com ressalva não foram inventados: SLA aparece não definido,
 e divergências impeditivas bloqueiam aprovação conforme DOMAIN.md.
+
+## Entrega final — 06/10/2026
+
+- [x] Bloco A: componentes compartilhados outlined, labels e estados; BRL.
+- [x] Bloco B: DTOs de divergência, orientação, impacto e bloqueio explicado.
+- [x] Bloco C: Pendências por perfil, histórico e reauditoria explícita; testes.
+- [ ] Aceite real SHIPPER/CARRIER do ciclo de Pendências e aprovação final.
+- [ ] Bloco E: iniciado levantamento; bloqueado por ausência de TCC/dataset/modelo.
+- [ ] ANTT: obter regra/tabela adotada no trabalho antes do cálculo definitivo.
+- [ ] Prospecção, Chatbot, Empresa, administração restante e dashboards reais.
+- [ ] Revisão integral e E2E final.
+
+Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_STATUS.md).

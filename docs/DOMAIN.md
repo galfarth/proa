@@ -656,3 +656,14 @@ passa a APPROVED_FOR_PAYMENT, sem executar pagamento. “Aprovar com ressalva”
 do protótipo não supera o bloqueio documentado. CT-es recebem a situação da
 última conferência. Resultados anteriores continuam acessíveis pela fatura.
 Pendências e correções de cobranças enviadas são etapas posteriores.
+
+## Entrega de Pendências — 06/10/2026
+
+Fluxo oficial: Fatura → Auditoria → Divergência → Pendência → Tratamento →
+Reauditoria → aprovação explícita para pagamento. Resolver uma pendência não
+altera a cobrança nem supera divergências. Uma pendência por item da análise,
+perfil responsável explicitamente escolhido, prazo opcional sem SLA inventado,
+histórico imutável de ações. CARRIER acessa somente itens atribuídos ao seu
+perfil e às empresas/filiais autorizadas. SHIPPER abre/cancela; perfil responsável
+assume/resolve. Casos ambíguos não são atribuídos automaticamente.
+Ver [estado da entrega](DELIVERY_STATUS.md) para limites e bloqueios.

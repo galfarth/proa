@@ -487,3 +487,15 @@ por fatura, com agregados dos filtros sobre o mesmo conjunto; histórico é
 consultado pela fatura. Impacto desconhecido permanece null, nunca zero.
 React reutiliza shell, estados, filtros e ActionReviewDialog, com rotas
 SHIPPER `/app/audits` e `/app/audits/:id` e entrada pela fatura enviada.
+
+## Pendências e campos Material — entrega final
+
+`MaterialField` centraliza outlined, rótulo permanente, estados e erros; os
+adaptadores de campos existentes o reutilizam. `CurrencyField` mantém string
+decimal no estado/API e BRL na apresentação. Erros estruturados 422 preservados.
+Auditoria expõe DTO de remediação derivado do snapshot; evidências v2 acrescentam
+situação do contrato e identidade contratada, sem modificar análises antigas.
+`issues` referencia unicamente `audit_items`; `issue_events` registra ator,
+mensagem e instante. API FastAPI impõe escopo e transições; não há operações
+diretas do cliente no PostgreSQL. Migration 0013, RLS/grants restritos, DTOs
+Pydantic e histórico sem exclusão. [Limites](DELIVERY_STATUS.md).
