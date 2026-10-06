@@ -75,7 +75,7 @@ test('CARRIER: oportunidade, envio de proposta, filtros e sessão', async ({ pag
   await capture(page, 'carrier', 'proposal')
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByRole('button', { name: 'Voltar', exact: true }).click()
-  await expect(page.getByLabel('Valor total do frete (R$)')).toHaveValue('51840')
+  await expect(page.getByLabel('Valor total do frete (R$)')).toHaveValue(/R\$\s51\.840,00/)
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByRole('button', { name: 'Enviar proposta', exact: true }).click()

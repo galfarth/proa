@@ -1,3 +1,4 @@
+import { CurrencyField } from '../../components/forms/CurrencyField'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { useResource } from '../quotation/api'
@@ -24,8 +25,8 @@ export function AuditFilters({ value, close, apply }: { value: Record<string, st
         <Field label="Classificação da divergência"><select aria-label="Classificação da divergência" value={draft.classification ?? ''} onChange={event => set('classification', event.target.value)}><option value="">Todas</option>{Object.entries(auditRules).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></Field>
         <Field label="Análise — início" type="date" value={draft.date_from ?? ''} max={draft.date_to || undefined} onChange={event => set('date_from', event.target.value)} />
         <Field label="Análise — fim" type="date" value={draft.date_to ?? ''} min={draft.date_from || undefined} onChange={event => set('date_to', event.target.value)} />
-        <Field label="Impacto mínimo (R$)" type="number" min="0" step="0.01" value={draft.impact_min ?? ''} onChange={event => set('impact_min', event.target.value)} />
-        <Field label="Impacto máximo (R$)" type="number" min={draft.impact_min || '0'} step="0.01" value={draft.impact_max ?? ''} onChange={event => set('impact_max', event.target.value)} />
+        <CurrencyField label="Impacto mínimo (R$)" value={draft.impact_min ?? ''} onChange={value => set('impact_min', value)} />
+        <CurrencyField label="Impacto máximo (R$)" value={draft.impact_max ?? ''} onChange={value => set('impact_max', value)} />
         <p className="quote-caption">A faixa de impacto considera somente análises com valor calculável.</p>
       </div>
       <footer className="quote-actions"><Button variant="outline" onClick={() => setDraft({})}>Limpar</Button><Button type="submit">Aplicar filtros</Button></footer>

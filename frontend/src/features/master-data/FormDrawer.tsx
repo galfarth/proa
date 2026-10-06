@@ -1,3 +1,4 @@
+import { ApiError } from '../../services/api'
 import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -33,9 +34,10 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const guard = useUnsavedChangesGuard(values)
   const close = () => { if (!busy) guard.requestLeave(onClose) }
   const [error, setError] = useState('')
+  const [fieldErrors,setFieldErrors] = useState<Record<string,string>>({})
   const [busy, setBusy] = useState(false)
   useEffect(() => { const node = dialog.current; const previous = document.activeElement as HTMLElement | null; node?.showModal(); return () => { node?.close(); previous?.focus() } }, [])
-  const props = { values, set, applyAuto, automatic, companyId: companyId ?? '' }
+  const props = { fieldErrors, values, set, applyAuto, automatic, companyId: companyId ?? '' }
   async function save() {
     if (busy) return
     setBusy(true); setError('')
@@ -43,7 +45,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
     const payload: MasterDataPayload = { ...values, ...(!global && companyId ? { company_id: companyId } : {}) }
     for (const key of ['latitude', 'longitude', 'distance_km', 'default_unit_id', 'default_packaging_id']) if (payload[key] === '') payload[key] = null
     const changes = record ? Object.fromEntries(Object.entries(payload).filter(([key, value]) => value !== record[key as keyof MasterDataRecord])) : payload
-    try { const result = await saveCatalog(resource, changes, record?.id); guard.markSaved(); onSaved(result) } catch (e) { setError(catalogError(e)) } finally { setBusy(false) }
+    try { const result = await saveCatalog(resource, changes, record?.id); guard.markSaved(); onSaved(result) } catch (e) { setError(catalogError(e)); setFieldErrors(e instanceof ApiError ? e.fieldErrors : {}) } finally { setBusy(false) }
   }
   return createPortal(<dialog ref={dialog} className={`md-drawer app-shell${global ? ' app-shell--admin' : ''}`} aria-labelledby="md-form-title" onCancel={e => { e.preventDefault(); close() }}><form onSubmit={e => { e.preventDefault(); e.stopPropagation(); void save() }}>
     <header><div><p>CADASTROS</p><h2 id="md-form-title">{record ? 'Editar' : 'Cadastrar'} {catalogLabels[resource].singular}</h2></div><button type="button" onClick={close} disabled={busy} aria-label="Fechar cadastro">×</button></header>

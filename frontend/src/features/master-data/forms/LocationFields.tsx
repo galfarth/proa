@@ -1,8 +1,9 @@
+import { MaterialField } from '../../../components/forms/MaterialField'
 import { AddressLookup } from './AddressLookup'
 import { InputField, type FieldsProps } from './fields'
 import { locationTypeLabels } from '../types'
 export function LocationFields(props: FieldsProps) {
-  return <><label className="md-field">Tipo de local *<select required value={String(props.values.location_type ?? 'OTHER')} onChange={e => props.set('location_type', e.target.value)}>{Object.entries(locationTypeLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
+  return <><MaterialField className="md-field" label={<>Tipo de local *</>}><select required value={String(props.values.location_type ?? 'OTHER')} onChange={e => props.set('location_type', e.target.value)}>{Object.entries(locationTypeLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></MaterialField>
     <InputField {...props} label="CNPJ / CPF" field="tax_id" maxLength={20} />
     <InputField {...props} label="CEP" field="postal_code" maxLength={20} /><InputField {...props} label="Logradouro" field="street" maxLength={200} />
     <InputField {...props} label="Número" field="number" maxLength={30} /><InputField {...props} label="Complemento" field="complement" maxLength={120} />

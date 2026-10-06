@@ -4,9 +4,11 @@ const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/$/, 
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number) {
+  readonly fieldErrors: Record<string,string>
+  constructor(status: number, fieldErrors: Record<string, string> = {}) {
     super(`API request failed (${status})`)
     this.status = status
+    this.fieldErrors = fieldErrors
   }
 }
 
@@ -29,6 +31,20 @@ export async function apiRequest(path: string, options: ApiOptions = {}): Promis
     ...requestOptions, headers, cache: 'no-store', redirect: 'error',
     signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
   })
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    const fields: Record<string,string> = {}
+    if (response.status === 422) {
+      const body: unknown = await response.clone().json().catch(() => null)
+      if (body && typeof body === 'object' && 'detail' in body && Array.isArray(body.detail)) {
+        for (const item of body.detail) {
+          if (item && Array.isArray(item.loc) && typeof item.msg === 'string') {
+            const key = item.loc.filter((part: unknown) => typeof part === 'string' && part !== 'body').join('.')
+            fields[key] = item.type === 'missing' ? 'Preencha este campo.' : item.msg.startsWith('Value error, ') ? item.msg.slice(13) : 'Valor inválido. Confira o formato e os limites deste campo.'
+          }
+        }
+      }
+    }
+    throw new ApiError(response.status, fields)
+  }
   return response
 }

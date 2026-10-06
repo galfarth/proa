@@ -1,3 +1,4 @@
+import { MaterialField } from '../../components/forms/MaterialField'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/hooks/useAuth'
@@ -33,15 +34,15 @@ export function SearchableSelect({ resource, label, value, onChange, companyId, 
   const searching = search !== q || options.isFetching
   const items = searching ? [] : options.data?.items ?? []
   return <div className="md-select" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-    <label htmlFor={id}>{label}{required ? ' *' : ''}</label>
-    <div className="md-select__control"><input ref={input} id={id} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && items[highlight] ? `${id}-${items[highlight].id}` : undefined} required={required} disabled={!enabled}
+    <MaterialField htmlFor={id} label={label}>
+    <div className="md-select__control"><input ref={input} id={id} aria-label={label} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && items[highlight] ? `${id}-${items[highlight].id}` : undefined} required={required} disabled={!enabled}
       value={open ? search : selected.data ? recordLabel(selected.data) : value ? 'Carregando seleção…' : ''} placeholder="Pesquisar código ou nome" onFocus={() => { if (!value) setOpen(true) }} onClick={() => setOpen(true)} onChange={e => { setSearch(e.target.value); setPage(1); setHighlight(0); setOpen(true) }}
       onKeyDown={e => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); setHighlight(h => Math.max(0, Math.min(items.length - 1, h + (e.key === 'ArrowDown' ? 1 : -1)))) }
         if (e.key === 'Tab') setOpen(false)
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false) }
         if (e.key === 'Enter' && open) { e.preventDefault(); if (items[highlight]) choose(items[highlight]) }
-      }} />{value && !required && <button type="button" aria-label={`Limpar ${label}`} disabled={disabled} onClick={() => choose(null)}>×</button>}</div>
+      }} />{value && !required && <button type="button" aria-label={`Limpar ${label}`} disabled={disabled} onClick={() => choose(null)}>×</button>}</div></MaterialField>
     {selected.data && !selected.data.is_active && <small>Cadastro inativo • referência preservada</small>}
     {selected.error && <p className="md-error" role="alert">{catalogError(selected.error)} <button type="button" onClick={() => { void selected.refetch() }}>Tentar novamente</button></p>}
     {open && <div className="md-select__popup">

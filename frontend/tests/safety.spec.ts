@@ -17,7 +17,7 @@ for (const carrier of [false, true]) test(`Proteção de ${carrier ? 'Proposta' 
   const dialog = page.getByRole('alertdialog', { name: 'Sair sem salvar?' })
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Continuar editando' }).click()
-  await expect(field).toHaveValue('96.25')
+  await expect(field).toHaveValue(carrier ? /R\$\s96,25/ : '96.25')
   await page.getByRole('link', { name: 'Voltar', exact: true }).click()
   await dialog.getByRole('button', { name: 'Sair sem salvar', exact: true }).click()
   await expect(page).not.toHaveURL(new RegExp(path+'$'))
