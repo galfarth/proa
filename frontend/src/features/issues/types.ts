@@ -1,0 +1,4 @@
+import type { AuditItem } from '../audits/types'
+export const issueStatuses: Record<string,string> = { OPEN:'Aberta',IN_PROGRESS:'Em tratamento',RESOLVED:'Resolvida',CANCELLED:'Cancelada' }
+export const severities: Record<string,string> = { LOW:'Baixa',MEDIUM:'Média',HIGH:'Alta',CRITICAL:'Crítica' }
+export type Issue = { id:string; code:string; audit_id:string; audit_item_id:string; invoice_id:string; invoice_number:string; cte_id:string|null; source_type:string; category:string; title:string; description:string; context:AuditItem; status:string; severity:string; responsible_party:string; responsible_name:string|null; due_date:string|null; created_at:string; resolved_at:string|null; resolution:string; can_manage:boolean; events:{id:string;action:string;message:string;created_at:string;actor:string}[] }

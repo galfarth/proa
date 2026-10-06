@@ -4,3 +4,4 @@ from app.models.contract import Contract  # noqa: F401
 from app.models.cte import Cte  # noqa: F401
 from app.models.cte_import import CteImport  # noqa: F401
 from app.models.invoice import Invoice, InvoiceCte  # noqa: F401
+from app.models.issue import Issue, IssueEvent  # noqa: F401

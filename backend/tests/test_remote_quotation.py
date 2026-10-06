@@ -66,7 +66,7 @@ def test_remote_transactional_flow():
             ) as db:
                 assert (
                     db.scalar(text("select version_num from alembic_version"))
-                    == "20261004_0012"
+                    == "20261005_0013"
                 )
                 profiles = []
                 for auth_id in [

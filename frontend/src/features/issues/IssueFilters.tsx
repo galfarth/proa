@@ -1,0 +1,12 @@
+import { useEffect,useRef,useState } from 'react'
+import { Field } from '../quotation/ui'
+import { Button } from '../../components/ui/Button'
+import { issueStatuses,severities } from './types'
+const categories:Record<string,string>={VALUE_MISMATCH:'Valor do frete',ROUTE_MISMATCH:'Rota',CARRIER_MISMATCH:'Transportadora',INVOICE_TOTAL_MISMATCH:'Total da fatura',INVALID_CONTRACT:'Contrato',OUTSIDE_CONTRACT_PERIOD:'Vigência',INVALID_DOCUMENT_STATUS:'Situação documental',DUPLICATE_CTE:'Duplicidade',INVALID_BILLING_LINK:'Vínculo da fatura',COMPANY_MISMATCH:'Empresa/filial',UNIT_MISMATCH:'Unidade',INVALID_VOLUME:'Volume',ACCEPTED_PROPOSAL_MISMATCH:'Condição comercial',UNDEFINED_PRICING_BASIS:'Base de cálculo'}
+export function IssueFilters({value,close,apply}:{value:Record<string,string>;close:()=>void;apply:(v:Record<string,string>)=>void}){
+ const ref=useRef<HTMLDialogElement>(null),[draft,setDraft]=useState(value)
+ useEffect(()=>{ref.current?.showModal()},[])
+ const set=(key:string,v:string)=>setDraft(f=>({...f,[key]:v}))
+ const choices:[string,string,Record<string,string>][]=[['severity','Severidade',severities],['category','Categoria',categories],['responsible_party','Perfil responsável',{SHIPPER:'Embarcador',CARRIER:'Transportadora'}],['source_type','Origem',{AUDIT:'Auditoria'}],['status','Status',issueStatuses]]
+ return <dialog ref={ref} className="quote-drawer" aria-label="Filtros de pendências" onCancel={close}><form onSubmit={e=>{e.preventDefault();apply(Object.fromEntries(Object.entries(draft).filter(([,v])=>v)));close()}}><header className="quote-drawer__heading"><h2>Filtros — Pendências</h2><button type="button" onClick={close} aria-label="Fechar filtros">×</button></header><div className="quote-drawer__body">{choices.map(([key,label,options])=><Field key={key} label={label}><select value={draft[key]??''} onChange={e=>set(key,e.target.value)}><option value="">Todos</option>{Object.entries(options).map(([id,text])=><option key={id} value={id}>{text}</option>)}</select></Field>)}{[['due_before','Prazo até'],['date_from','Abertura — início'],['date_to','Abertura — fim']].map(([key,label])=><Field key={key} label={label} type="date" value={draft[key]??''} onChange={e=>set(key,e.target.value)}/>)}</div><footer className="quote-actions"><Button variant="outline" onClick={()=>setDraft({})}>Limpar</Button><Button type="submit">Aplicar filtros</Button></footer></form></dialog>
+}
