@@ -13,6 +13,7 @@ from app.models.user_profile import UserProfile
 from app.services import invoices
 from app.services.audit_checks import evaluate
 from app.services.audit_evidence import capture
+from app.services.audit_explanations import explain
 from app.services.quotation import commit
 
 
@@ -78,6 +79,7 @@ def view(db, row):
         and not any(r.blocking for r in rules),
         items=[
             dict(
+                **explain(row, r),
                 id=r.id,
                 cte_id=r.cte_id,
                 rule=r.rule,

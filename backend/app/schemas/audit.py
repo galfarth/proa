@@ -40,6 +40,19 @@ class AuditFilters(Input):
 
 
 class AuditItemOutput(BaseModel):
+    classification: str
+    title: str
+    expected_data: str
+    actual_data: str
+    difference: str | None
+    severity: str
+    suggested_responsible_party: str | None
+    resolution_guidance: str
+    impact: str
+    contract_id: UUID | None
+    cte_number: str | None
+    calculation_basis: str
+
     id: UUID
     cte_id: UUID | None
     rule: str

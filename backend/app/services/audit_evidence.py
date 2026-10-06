@@ -3,6 +3,7 @@
 from fastapi.encoders import jsonable_encoder
 
 from app.models.bid_selection import BidSelection
+from app.models.company import Company
 from app.models.contract import Contract
 
 
@@ -11,7 +12,7 @@ def capture(db, invoice, documents):
     selections = [db.get(BidSelection, c.bid_selection_id) for c in contracts if c]
     return jsonable_encoder(
         dict(
-            version=1,
+            version=2,
             invoice_number=invoice.invoice_number,
             total=str(invoice.total_value),
             due_date=invoice.due_date,
@@ -33,6 +34,9 @@ def capture(db, invoice, documents):
                 dict(
                     id=c.id,
                     number=c.contract_number,
+                    status=c.status,
+                    carrier_name=db.get(Company, c.carrier_company_id).trade_name,
+                    carrier_tax_id=db.get(Company, c.carrier_company_id).tax_id,
                     bid_selection_id=c.bid_selection_id,
                     pricing_basis=c.pricing_basis,
                     valid_from=c.valid_from,

@@ -203,3 +203,29 @@ def test_changed_source_with_same_totals_requires_new_audit(world):
         ).status_code
         == 200
     )
+
+
+def test_remediation_uses_preserved_evidence_and_explicit_uncertainty(world):
+    invoice = submitted_invoice(world)
+    audit = run(world, invoice).json()
+    item = next(i for i in audit["items"] if i["rule"] == "PRICING_BASIS")
+    assert item["classification"] == "UNDEFINED_PRICING_BASIS"
+    assert item["cte_number"] and item["contract_id"]
+    assert "rateio" in item["resolution_guidance"]
+    assert "R$" in item["calculation_basis"]
+    assert item["difference"] is None
+    before = item["actual_data"]
+    with Session(world["engine"]) as db:
+        doc = db.get(Cte, UUID(invoice["ctes"][0]["id"]))
+        contract = db.get(Contract, doc.contract_id)
+        contract.freight_value = Decimal("999999")
+        db.commit()
+    after = (
+        world["client"]
+        .get("/api/v1/audits/" + audit["id"], headers=world["shipper"]["headers"])
+        .json()
+    )
+    assert (
+        next(i for i in after["items"] if i["id"] == item["id"])["actual_data"]
+        == before
+    )
