@@ -26,7 +26,7 @@ export const shipperGroups: NavigationGroup[] = [
     { label: 'Transportadoras', icon: 'carriers' },
   ] },
   { id: 'intelligence', label: 'Inteligência', icon: 'intelligence', items: [
-    { label: 'Análise preditiva', icon: 'intelligence' }, { label: 'Piso Mínimo ANTT', icon: 'documents' },
+    { label: 'Análise preditiva', icon: 'intelligence', to: '/app/intelligence/predictions' }, { label: 'Piso Mínimo ANTT', icon: 'documents', to: '/app/intelligence/antt' },
     { label: 'Prospecção de transportadoras', icon: 'carriers' }, { label: 'Chatbot PROA', icon: 'chatbot' },
   ] },
   { id: 'administration', label: 'Administração', icon: 'company', items: [

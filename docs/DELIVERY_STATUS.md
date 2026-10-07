@@ -67,7 +67,12 @@ Fluxo: Fatura → Auditoria → Divergência → Pendência → Tratamento → R
 
 ## Demais blocos
 
-Análise preditiva/ANTT: bloqueados pelos insumos acima; nenhum resultado fake.
+Análise preditiva/ANTT: telas agora acessíveis em `/app/intelligence/predictions`
+e `/app/intelligence/antt`, com campos Material, seleção de cadastros reais,
+revisão local de parâmetros e estados explícitos de indisponibilidade. Frames
+145:7396, 145:7474 e 163:10943 consultados via MCP. Previsão, treinamento,
+tabela regulatória e cálculo backend ainda não implementados; nenhum resultado fake.
+A existência das telas não representa entrega funcional dos cálculos.
 Prospecção, Chatbot, Empresa CARRIER, administração restante, dashboards finais
 com agregados e revisão integral ainda não entregues. Não considerar o sistema
 finalizado com base no avanço de A–C. IMAP real também continua sem aceite.
@@ -92,3 +97,14 @@ Evidências: `validation/sprint/material-login-*`, `issues-{perfil}-{largura}`.
 Os módulos posteriores não foram declarados concluídos: a execução alcançou
 Análise Preditiva e encontrou ausência dos insumos necessários. Aguardando o
 caminho dos dados/TCC solicitado durante a implementação, sem fabricar previsão.
+
+## Correções dos anexos — 06/10/2026
+
+- Tratativa: ações em coluna, contidas no painel, inclusive quando aberta.
+- Combobox: removida margem antiga que separava a borda da label Material.
+- Auditoria: condição TOTAL explica o valor fechado e o volume desta entrega;
+  não apresenta preço/t derivado como condição contratada e não repete a base.
+- Regressões verificam os limites dos botões e a posição da label na borda.
+
+Validação desta revisão: build e lint aprovados; 82 testes frontend aprovados;
+106 backend aprovados, 1 teste remoto omitido; Ruff aprovado. Sem migrations novas.

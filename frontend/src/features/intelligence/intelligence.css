@@ -1,0 +1,10 @@
+.intelligence-tabs { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+.intelligence-tabs a { border: 1px solid var(--app-border); border-radius: 10px; padding: 12px 18px; color: var(--app-secondary); background: white; text-decoration: none; font-size: 13px; }
+.intelligence-tabs a.active { background: var(--app-blue); color: white; border-color: var(--app-blue); }
+.intelligence-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.intelligence-grid > .quote-panel { min-width: 0; margin-top: 0; }
+.intelligence-page .quote-grid { margin-top: 28px; }
+.intelligence-actions { margin-top: 28px; }
+.intelligence-result p { font-size: 13px; line-height: 1.65; color: var(--app-secondary); }
+.intelligence-result .quote-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .intelligence-grid { grid-template-columns: minmax(0, 1fr); } }
