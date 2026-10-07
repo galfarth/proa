@@ -171,15 +171,17 @@ def explain(audit, item):
             else "não informado"
         )
 
-    calculation = "; ".join(
-        [
-            basis,
-            "total contratado: " + brl(contract.get("freight_value")),
-            "preço/t: " + brl(contract.get("price_per_ton")),
-            "volume contratado: " + quantity(contract.get("contracted_volume")),
-            "volume do CT-e: " + quantity(doc.get("volume")),
-        ]
-    )
+    document_unit = imported.get("unit") or "(unidade não informada)"
+    contract_unit = snapshot.get("unit") or "(unidade não informada)"
+    volume = f"{quantity(doc.get('volume'))} {document_unit}"
+    contracted_volume = f"{quantity(contract.get('contracted_volume'))} {contract_unit}"
+    if contract.get("pricing_basis") == "PER_TON":
+        calculation = (
+            f"Preço contratado: {brl(contract.get('price_per_ton'))}/t. "
+            f"Volume deste CT-e: {volume}."
+        )
+    else:
+        calculation = f"{basis}: {brl(contract.get('freight_value'))}."
     if item.rule == "ROUTE":
         expected = " → ".join(
             snapshot.get(k) or "Não informado" for k in ["origin", "destination"]
@@ -190,7 +192,33 @@ def explain(audit, item):
     elif item.rule in {"VALUE", "DOCUMENT_SUM"}:
         expected, actual = str(item.expected_value), str(item.actual_value)
     elif item.rule == "PRICING_BASIS":
-        expected, actual = "Base calculável para o volume documental", calculation
+        if item.passed:
+            title = "Condição de cobrança definida"
+            expected, actual = calculation, calculation
+        elif contract.get("pricing_basis") == "TOTAL":
+            title = "Valor não definido para o volume deste CT-e"
+            expected = f"Valor acordado para a entrega de {volume}"
+            actual = (
+                f"O contrato prevê {brl(contract.get('freight_value'))} "
+                f"para {contracted_volume}. Este CT-e informa {volume}."
+            )
+            guidance = (
+                "Confirme a associação deste CT-e ao contrato. Se estiver correta, "
+                "solicite ao responsável pelo contrato uma condição de cobrança "
+                "para entregas parciais (regra de rateio). O total não pode ser "
+                "dividido automaticamente. Reexecute a auditoria após regularizar "
+                "a condição contratual."
+            )
+        elif contract.get("pricing_basis") == "PER_TRIP":
+            expected = "Preço e quantidade de viagens definidos para este CT-e"
+            actual = (
+                "O contrato cobra por viagem, mas não define o cálculo deste documento."
+            )
+        else:
+            expected = "Condição de cobrança definida para este CT-e"
+            actual = (
+                "O contrato não informa uma base válida para calcular esta cobrança."
+            )
     elif item.rule == "VALIDITY":
         expected = " a ".join(
             contract.get(k) or "Não informado" for k in ["valid_from", "valid_until"]

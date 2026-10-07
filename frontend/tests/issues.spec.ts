@@ -11,6 +11,16 @@ for(const carrier of [false,true])test(`Pendências ${carrier?'CARRIER':'SHIPPER
  await page.route('**/api/v1/issues**',async route=>{if(route.request().method()==='POST'){mutations++;const body=route.request().postDataJSON();row.status=body.action==='RESOLVE'?'RESOLVED':'IN_PROGRESS';row.resolution=body.message;row.events.push({id:String(mutations),action:body.action,message:body.message,actor:'Responsável',created_at:'2026-10-05'})}await route.fulfill({json:route.request().url().includes('/issue-1')?row:{items:[row],total:1}})})
  await login(page,role);await expect(page).toHaveURL(new RegExp(base+'$'));await page.goto(base+'/issues')
  await page.getByRole('link',{name:row.code}).click();await expect(page.getByText('Joinville/SC → Santos/SP')).toBeVisible()
+ for(const width of [1440,1024,768,390]){
+  await page.setViewportSize({width,height:1000})
+  const panel=page.locator('aside.audit-decision'), bounds=await panel.boundingBox()
+  for(const button of await panel.getByRole('button').all()){
+   const box=await button.boundingBox();expect(box).not.toBeNull()
+   expect(box!.x).toBeGreaterThanOrEqual(bounds!.x)
+   expect(box!.x+box!.width).toBeLessThanOrEqual(bounds!.x+bounds!.width)
+  }
+  await page.screenshot({path:`../docs/validation/sprint/issues-open-${role}-${width}.png`,fullPage:true})
+ }
  await page.getByRole('button',{name:'Assumir pendência',exact:true}).click();expect(mutations).toBe(0)
  await page.getByRole('button',{name:'Confirmar',exact:true}).click();await expect(page.getByText('Em tratamento',{exact:true})).toBeVisible()
  await page.getByLabel('Resposta / ação realizada').fill('Documento conferido na origem; correção registrada.')

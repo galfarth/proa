@@ -9,7 +9,7 @@ for (const blocked of [true, false]) test(`Auditoria SHIPPER: ${blocked ? 'diver
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   const audit: Audit = { id: 'audit-1', code: 'AUD-2026-000001', invoice_id: 'invoice-1', invoice_number: 'FAT-2026-000001', carrier_name: 'Transportadora de teste', status: blocked ? 'DIVERGENT' : 'UNDER_REVIEW', charged_value: '52000.00', expected_value: blocked ? null : '52000.00', difference: blocked ? null : '0.00', responsible_name: 'Teste SHIPPER', divergence_count: blocked ? 1 : 0, cte_count: 2, created_at: '2026-10-04T10:00:00Z', approved_at: null, is_latest: true, can_approve: !blocked, items: [{ id: 'item-1', cte_id: 'cte-1', rule: blocked ? 'PRICING_BASIS' : 'VALUE', passed: !blocked, blocking: blocked, description: blocked ? 'Total parcial exige regra contratual explícita.' : 'Frete cobrado comparado ao valor contratual.', expected_value: blocked ? null : '52000.00', actual_value: '52000.00' }] }
-  Object.assign(audit.items[0], { classification: 'UNDEFINED_PRICING_BASIS', title: 'Base de cálculo não definida para este CT-e', expected_data: 'Base contratual calculável', actual_data: 'Total parcial sem regra de rateio', severity: 'HIGH', suggested_responsible_party: 'SHIPPER', resolution_guidance: 'Confira volume e condição contratada antes de reauditar.', impact: 'Impede aprovar a fatura.', contract_id: 'contract-1', cte_number: '900000101', calculation_basis: 'Valor total: R$ 52.000,00; volume contratado: 96 t; volume do CT-e: 48 t.' })
+  Object.assign(audit.items[0], { classification: 'UNDEFINED_PRICING_BASIS', title: 'Valor não definido para o volume deste CT-e', expected_data: 'Valor acordado para a entrega de 48 t', actual_data: 'O contrato prevê R$ 52.000,00 para 96 t. Este CT-e informa 48 t.', severity: 'HIGH', suggested_responsible_party: 'SHIPPER', resolution_guidance: 'Confira volume e condição contratada antes de reauditar.', impact: 'Impede aprovar a fatura.', contract_id: 'contract-1', cte_number: '900000101', calculation_basis: 'Valor total: R$ 52.000,00; volume contratado: 96 t; volume do CT-e: 48 t.' })
   let runs = 0; let approvals = 0; let started = false
   await page.route('**/api/v1/**', async route => {
     const url = new URL(route.request().url()); const path = url.pathname.replace('/api/v1', '')
@@ -42,12 +42,12 @@ for (const blocked of [true, false]) test(`Auditoria SHIPPER: ${blocked ? 'diver
   if (blocked) {
     await expect(approve).toBeDisabled()
     await expect(page.getByRole('heading', { name: 'Como tratar' })).toBeVisible()
-    await expect(page.getByText('Total parcial sem regra de rateio', { exact: true })).toBeVisible()
+    await expect(page.getByText('O contrato prevê R$ 52.000,00 para 96 t. Este CT-e informa 48 t.', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: 'Gerar pendência', exact: true }).click()
     const issueReview = page.getByRole('alertdialog', { name: 'Gerar pendência' })
     await expect(issueReview.getByLabel('Perfil responsável')).toHaveValue('SHIPPER')
     await issueReview.getByRole('button', { name: 'Voltar e revisar' }).click()
-    await expect(page.getByText('Total parcial exige regra contratual explícita.')).toBeVisible(); expect(approvals).toBe(0)
+    await expect(page.getByText('Total parcial exige regra contratual explícita.')).toHaveCount(0); expect(approvals).toBe(0)
   } else {
     await approve.click()
     const review = page.getByRole('alertdialog', { name: 'Aprovar fatura para pagamento?' })

@@ -44,3 +44,6 @@
 .audit-checks .quote-link { display:inline-block; margin:8px 12px 8px 0; }
 .audit-checks .button { margin-top:8px; }
 .audit-decision a[href="#divergencias"] { display:inline-block; margin:8px 0; }
+
+.issue-treatment-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 20px 0; }
+.quote-page .issue-treatment-actions .button { width: 100%; min-width: 0; white-space: normal; }

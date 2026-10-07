@@ -214,6 +214,8 @@ def test_remediation_uses_preserved_evidence_and_explicit_uncertainty(world):
     assert "rateio" in item["resolution_guidance"]
     assert "R$" in item["calculation_basis"]
     assert item["difference"] is None
+    assert "preço/t" not in item["actual_data"]
+    assert "Este CT-e informa" in item["actual_data"]
     before = item["actual_data"]
     with Session(world["engine"]) as db:
         doc = db.get(Cte, UUID(invoice["ctes"][0]["id"]))

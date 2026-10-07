@@ -12,6 +12,11 @@ test('Material: rótulos permanentes, erros locais e estados de senha',async({pa
 })
 test('Material: volume inválido mostra erro no campo de demanda',async({page})=>{
  await mockAuth(page,'SHIPPER');await mockQuotation(page,'SHIPPER',true);await mockMasterData(page);await login(page,'SHIPPER');await expect(page).toHaveURL(/\/app$/);await page.goto('/app/demands/new')
+ const product=page.getByRole('combobox',{name:'Produto',exact:true})
+ const inputBox=await product.boundingBox(), labelBox=await product.locator('xpath=ancestor::label').locator('.material-field__label').boundingBox()
+ expect(labelBox!.y).toBeLessThan(inputBox!.y)
+ expect(labelBox!.y+labelBox!.height).toBeGreaterThan(inputBox!.y)
+ await page.screenshot({path:'../docs/validation/sprint/material-demand-corrected.png',fullPage:true})
  const volume=page.getByLabel('Volume total');await volume.fill('0');await volume.evaluate((input:HTMLInputElement)=>input.reportValidity())
  await expect(volume.locator('xpath=ancestor::label').getByRole('alert')).toContainText('0.001')
  await volume.fill('96.25');await expect(volume.locator('xpath=ancestor::label').getByRole('alert')).toHaveCount(0)
