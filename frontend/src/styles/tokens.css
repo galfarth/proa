@@ -1,0 +1,22 @@
+:root {
+  --proa-navy: #061727;
+  --proa-blue: #0872d6;
+  --proa-cyan: #31bfc9;
+  --proa-canvas: #f4f6f9;
+  --proa-surface: #fff;
+  --proa-border: #e0e6ee;
+  --proa-text: #122033;
+  --proa-secondary: #52647a;
+  --proa-muted: #65768b;
+  --proa-radius: 12px;
+  --proa-control-radius: 8px;
+  --proa-shadow: 0 1px 3px #12203306;
+  --proa-success-bg: #eaf6ef;
+  --proa-success: #176442;
+  --proa-warning-bg: #fff5df;
+  --proa-warning: #865c0c;
+  --proa-danger-bg: #fceeee;
+  --proa-danger: #ad2938;
+  --proa-info-bg: #eaf3fd;
+  --proa-info: #0964b6;
+}

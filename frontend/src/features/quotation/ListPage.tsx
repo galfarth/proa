@@ -1,3 +1,4 @@
+import { ActiveFilters } from '../../components/ui/ActiveFilters'
 import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -29,6 +30,7 @@ export function ListPage({ kind }: { kind: ListKind }) {
   return <section className="quote-page"><Heading title={titles[kind][0]} subtitle={titles[kind][1]} />
     <div className="quote-toolbar"><Field label="Buscar" type="search" placeholder="Buscar por código, rota ou produto" value={params.get('q') ?? query} onChange={e => update('q', e.target.value)} /><Button variant="outline" onClick={() => setDrawer(true)}>Filtros{count ? ` (${count})` : ''}</Button><div className="quote-actions">{kind === 'demands' ? <Link className="button button--primary" to="/app/demands/new"><AppIcon name="plus" />Nova demanda</Link> : <Link className="quote-link" to={kind === 'opportunities' ? '/carrier/proposals' : '/carrier/opportunities'}>{kind === 'opportunities' ? 'Minhas propostas' : 'Ver oportunidades'}</Link>}</div></div>
     <nav className="quote-tabs" aria-label="Status"><button className={!filters.status ? 'active' : ''} onClick={() => update('status', '')}>Todas ({Object.values(data.data?.counts ?? {}).reduce((a, b) => a + b, 0)})</button>{statuses[kind].map(s => <button key={s} className={filters.status === s ? 'active' : ''} onClick={() => update('status', s)}>{labels[s]} ({data.data?.counts[s] ?? 0})</button>)}</nav>
+    <ActiveFilters filters={filters} onChange={value => setParams(value, { replace: true })} />
     <div className="quote-table-wrap">{data.loading || data.error ? <State loading={data.loading} error={data.error} retry={data.reload} /> : data.data?.items.length ? <table className="quote-table"><thead><tr><th>ID</th><th>ROTA / PRODUTO</th><th>VOLUME</th><th>STATUS</th><th>{kind === 'demands' ? 'PROPOSTAS' : kind === 'proposals' ? 'VALOR TOTAL' : 'EMBARCADOR'}</th><th>{kind === 'proposals' ? 'ENVIO' : 'PRAZO / ATUALIZAÇÃO'}</th><th><span className="sr-only">Ações</span></th></tr></thead><tbody>{data.data.items.map(item => {
       const demand = 'demand' in item ? item.demand : item
       const href = kind === 'demands' ? `/app/demands/${item.id}` : `/carrier/opportunities/${'bid_id' in item ? item.bid_id : item.id}`

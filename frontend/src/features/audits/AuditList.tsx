@@ -1,3 +1,4 @@
+import { ActiveFilters } from '../../components/ui/ActiveFilters'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import filtersIcon from '../../assets/dashboard/filters.svg'
@@ -22,7 +23,7 @@ export function AuditList() {
   const resource = useResource<AuditPage>(`/audits?${params}`)
   const data = resource.data
   return <section className="quote-page audit-page">
-    <Heading title="Auditorias" subtitle="Valide cobranças, explique divergências e registre decisões financeiras."><Button variant="outline" onClick={() => setDrawer(true)}><img src={filtersIcon} width="18" height="18" alt="" />Filtros{Object.keys(filters).length ? ` ${Object.keys(filters).length}` : ''}</Button></Heading>
+    <Heading title="Auditorias" subtitle="Valide cobranças, explique divergências e registre decisões financeiras."><Button variant="outline" onClick={() => setDrawer(true)}><img src={filtersIcon} width="18" height="18" alt="" />Filtros{Object.keys(filters).length ? ` ${Object.keys(filters).length}` : ''}</Button></Heading><ActiveFilters filters={filters} onChange={value => { setFilters(value); setPage(1) }} />
     {resource.loading || resource.error ? <State loading={resource.loading} error={resource.error} retry={resource.reload} /> : data && <>
       <div className="audit-metrics">
         <article className="audit-metric audit-metric--info"><h2>Em análise<AppIcon name="kpi-info" /></h2><strong>{data.summary.under_review}</strong><p>Conforme os filtros aplicados</p></article>

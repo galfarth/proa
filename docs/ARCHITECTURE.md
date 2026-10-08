@@ -499,3 +499,12 @@ situação do contrato e identidade contratada, sem modificar análises antigas.
 mensagem e instante. API FastAPI impõe escopo e transições; não há operações
 diretas do cliente no PostgreSQL. Migration 0013, RLS/grants restritos, DTOs
 Pydantic e histórico sem exclusão. [Limites](DELIVERY_STATUS.md).
+
+## Visual 2 — apresentação compartilhada
+
+Tokens PROA em `styles/tokens.css` e camada operacional em `visual-2.css`.
+`PageHeader`, `ActiveFilters`, `Badge` e `ResourceState` são reutilizados pelos
+adaptadores existentes. Menus mantêm rotas protegidas e omitem itens sem tela.
+Dashboard consulta endpoints existentes, com escopo de empresa/filial e sem
+fixtures visíveis. Distribuição usa counts da API; totais não são deduzidos de
+páginas parciais. Nenhuma migration ou regra financeira mudou nesta etapa.

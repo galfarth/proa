@@ -17,7 +17,7 @@ test('SHIPPER: criação, preservação, publicação, filtros, detalhe e propos
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER'); await mockMasterData(page); await login(page, 'SHIPPER')
   await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'Demandas e Bids', exact: true }).click()
   await expect(page.getByRole('status')).toBeVisible()
-  await page.getByRole('link', { name: 'Nova demanda', exact: true }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Nova demanda', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Informações da carga e da rota' })).toBeVisible()
   for (const [label, term, option] of [['Produto', 'KCL', 'KCL'], ['Origem', 'PORTO', 'São Francisco'], ['Destino', 'DESTINO', 'Campo Verde'], ['Embalagem / tipo de carga', 'BAG', 'Big Bag'], ['Unidade', 'TON', 'Toneladas']]) await selectCatalog(page, label, term, option)
   for (const [label, value] of [['Volume total', '96'], ['Carregamento — início', '2026-12-20'], ['Carregamento — fim', '2026-12-21']]) await page.getByLabel(label, { exact: true }).fill(value)

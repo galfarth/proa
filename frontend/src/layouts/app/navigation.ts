@@ -14,9 +14,15 @@ export const adminNavigation: NavigationItem[] = [
   { label: 'Ajuda', icon: 'admin-help' },
 ]
 export const shipperGroups: NavigationGroup[] = [
-  { id: 'operation', label: 'Operação', icon: 'dashboard', items: [
-    { label: 'Visão geral', icon: 'dashboard', to: '/app' }, { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },
-    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes', to: '/app/ctes' }, { label: 'Faturas', icon: 'invoices', to: '/app/invoices' },
+  { id: 'overview', label: 'Visão geral', icon: 'dashboard', items: [
+    { label: 'Dashboard', icon: 'dashboard', to: '/app' },
+  ] },
+  { id: 'operation', label: 'Operação', icon: 'demands', items: [
+    { label: 'Demandas e Bids', icon: 'demands', to: '/app/demands' },
+    { label: 'Contratos', icon: 'contracts', to: '/app/contracts' }, { label: 'CT-es', icon: 'ctes', to: '/app/ctes' },
+  ] },
+  { id: 'financial', label: 'Financeiro', icon: 'invoices', items: [
+    { label: 'Faturas', icon: 'invoices', to: '/app/invoices' },
     { label: 'Auditorias', icon: 'audits', to: '/app/audits' }, { label: 'Pendências', icon: 'issues', to: '/app/issues' },
   ] },
   { id: 'master-data', label: 'Cadastros', icon: 'company', items: [
@@ -35,7 +41,7 @@ export const shipperGroups: NavigationGroup[] = [
   ] },
 ]
 export const carrierNavigation: NavigationItem[] = [
-  { label: 'Visão geral', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
+  { label: 'Dashboard', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
   { label: 'Minhas propostas', icon: 'proposals', to: '/carrier/proposals' }, { label: 'Contratos', icon: 'contracts', to: '/carrier/contracts' },
   { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Faturamento', icon: 'invoices', to: '/carrier/invoices' }, { label: 'Pendências', icon: 'issues', to: '/carrier/issues' }, { label: 'Empresa', icon: 'company' },
 ]

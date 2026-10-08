@@ -379,3 +379,19 @@ e divergências impeditivas bloqueiam aprovação conforme DOMAIN.md.
 - [ ] Revisão integral e E2E final.
 
 Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_STATUS.md).
+
+## PROA Visual 2 — 07/10/2026
+
+- [x] Tokens e apresentação compartilhada: shell, navegação, cabeçalhos,
+  tabelas, filtros/chips, cards, badges, skeleton, dialogs e combobox.
+- [x] Dashboards com dados atuais dos módulos disponíveis; removidas fixtures
+  de métricas/prioridades. Distribuição por status sem biblioteca adicional.
+- [x] Revisão dos módulos implementados e preservação dos campos Material,
+  permissões, confirmações e unsaved changes guard.
+- [x] Capturas 1600 e verificações 1366/1024/768 em `validation/visual-2/`.
+- [ ] Inteligência funcional: ainda depende de dataset/modelo e referência ANTT.
+
+O registro de 06/10 que inclui dashboards reais como pendentes foi superado para
+os indicadores disponíveis; agregados não expostos pela API não são inventados.
+Administração ainda sem rotas operacionais e Empresa CARRIER permanecem futuras;
+itens indisponíveis não aparecem como navegação acessível.

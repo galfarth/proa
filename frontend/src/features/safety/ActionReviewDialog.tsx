@@ -1,3 +1,4 @@
+import { AppIcon } from '../../components/ui/AppIcon'
 import { useRef, useState, type ReactNode } from 'react'
 import { ConfirmDialog } from '../master-data/ConfirmDialog'
 import { Button } from '../../components/ui/Button'
@@ -14,5 +15,5 @@ export function ActionReviewDialog({ title, children, confirmLabel, onConfirm, o
     try { await onConfirm() } catch (cause) { setError(errorMessage(cause)) }
     finally { lock.current = false; setBusy(false) }
   }
-  return <ConfirmDialog busy={busy} onClose={onClose} label={title}><div className="quote-decision-dialog"><h2>{title}</h2>{children}{error && <p role="alert" className="quote-error">{error}</p>}<div className="quote-actions"><Button variant="outline" disabled={busy} onClick={onClose}>{destructive && title === 'Sair sem salvar?' ? 'Continuar editando' : 'Voltar e revisar'}</Button><Button className={destructive ? 'safety-destructive' : undefined} disabled={busy || confirmDisabled} onClick={() => void confirm()}>{busy ? 'Processando…' : confirmLabel}</Button></div></div></ConfirmDialog>
+  return <ConfirmDialog busy={busy} onClose={onClose} label={title}><div className="quote-decision-dialog"><span className={`proa-dialog-icon${destructive ? " proa-dialog-icon--danger" : ""}`} aria-hidden="true"><AppIcon name={destructive ? "issues" : "contracts"} /></span><h2>{title}</h2>{children}{error && <p role="alert" className="quote-error">{error}</p>}<div className="quote-actions"><Button variant="outline" disabled={busy} onClick={onClose}>{destructive && title === 'Sair sem salvar?' ? 'Continuar editando' : 'Voltar e revisar'}</Button><Button className={destructive ? 'safety-destructive' : undefined} disabled={busy || confirmDisabled} onClick={() => void confirm()}>{busy ? 'Processando…' : confirmLabel}</Button></div></div></ConfirmDialog>
 }
