@@ -1,6 +1,6 @@
 # PROA — entrega final em andamento
 
-Atualizado em 06/10/2026. Não confundir testes controlados com aceite real.
+Atualizado em 09/10/2026. Não confundir testes controlados com aceite real.
 
 ## Formulários
 
@@ -47,35 +47,20 @@ Fluxo: Fatura → Auditoria → Divergência → Pendência → Tratamento → R
 - Migration 20261005_0013: issues/issue_events, FKs/constraints, unicidade,
   RLS e nenhum grant anon/authenticated. Head remoto/local iguais, sem drift.
 
-## Bloqueios reais e limite do aceite
+## Pendências atuais de aceite
 
-1. Não há `docs/TCC`, PDF do TCC, CSV/parquet histórico ou artefato treinado no
-   repositório. `backend/app/ml/__init__.py` é a única implementação ML anterior.
-   O banco contém apenas 2 contratos, 6 CT-es e 5 faturas (nenhuma aprovada).
-   Esse conjunto de desenvolvimento não sustenta treinamento/avaliação de mercado.
-   Frame LIVE 145:7396 consultado. É necessário indicar os arquivos/dados e a metodologia antes de entregar
-   previsão validada e reproduzível. Pergunta enviada ao usuário, sem resposta.
-2. A regra/tabela ANTT adotada no TCC não foi fornecida. Não usar coeficientes
-   inventados nem confundir estimativa de mercado e piso regulatório.
-3. O fluxo atual proíbe editar composição de cobrança enviada e condições de
-   contrato ativo. A fatura sintética legada continua divergente. Tratamento não
-   autoriza reescrever esses registros; o procedimento de regularização precisa
-   preservar esse histórico. O teste positivo altera apenas fixtures isoladas,
-   nunca contratos reais para forçar uma aprovação.
-4. Sessão Chrome assistida anterior não está disponível nesta execução. Aceite
-   real de Pendências e E2E completo até aprovação permanecem pendentes.
+- Treinamento e avaliação final aguardam o CSV real no caminho documentado.
+  Infraestrutura ML, ANTT, Prospecção e Chatbot já estão implementados.
+- E2E real aguardando sessão SHIPPER/CARRIER nesta execução.
+- Regularização de cobrança enviada exige decisão explícita: devolver para
+  correção com histórico ou manter imutável e emitir nova cobrança. Não se
+  alteram contratos aceitos nem CT-es fiscais para forçar aprovação.
 
 ## Demais blocos
 
-Análise preditiva/ANTT: telas agora acessíveis em `/app/intelligence/predictions`
-e `/app/intelligence/antt`, com campos Material, seleção de cadastros reais,
-revisão local de parâmetros e estados explícitos de indisponibilidade. Frames
-145:7396, 145:7474 e 163:10943 consultados via MCP. Previsão, treinamento,
-tabela regulatória e cálculo backend ainda não implementados; nenhum resultado fake.
-A existência das telas não representa entrega funcional dos cálculos.
-Prospecção, Chatbot, Empresa CARRIER, administração restante, dashboards finais
-com agregados e revisão integral ainda não entregues. Não considerar o sistema
-finalizado com base no avanço de A–C. IMAP real também continua sem aceite.
+ANTT/Preditiva, Prospecção e Chatbot implementados; limitações e metodologia em
+INTELLIGENCE.md. Empresa CARRIER e Administração essencial implementadas.
+IMAP real continua sem aceite; importação XML local é o fluxo da demonstração.
 
 ## Verificação
 
@@ -122,5 +107,21 @@ Validação desta revisão: build e lint aprovados; 82 testes frontend aprovados
 - Checks: 113 backend aprovados, um teste remoto omitido; Ruff aprovado.
   86 frontend aprovados; build/lint aprovados. Evidências em validation/intelligence.
 - Sem migration neste bloco. Ainda não houve aceite real destas novas telas.
-- Empresa CARRIER, Administração essencial, agregados finais e E2E integral seguem
+- Registro anterior: Empresa CARRIER, Administração e agregados foram concluídos em 09/10; E2E integral segue
   em execução. Dataset condiciona somente treinamento final, nunca esses módulos.
+
+## Validação de 09/10/2026
+
+- Empresa CARRIER: endereço/autofill, contato, cobertura, veículos estruturados,
+  filiais autorizadas, confirmação e persistência após refresh.
+- ADMIN: usuários existentes, vínculos, empresas/filiais, integrações configuradas,
+  logs, permissões efetivas; perfil próprio, ajuda e alertas para cada contexto.
+- Dashboard: agregados reais por empresa/filial e perfil, isolamento testado.
+- 117 testes backend passaram, 1 remoto opt-in não executado; Ruff aprovado.
+- 88 testes frontend passaram; build e lint aprovados. Loading compartilhado
+  ampliado para consultas auxiliares; verificação direcionada posterior registrada
+  no relatório de administração.
+- Migration local/remota 20261008_0014, sem drift. Upgrade/downgrade/upgrade
+  verificados em transação revertida antes da aplicação definitiva.
+- Não declarar aceite final antes do E2E real. Novos convites de contas Auth não
+  fazem parte da manutenção de contas existentes entregue nesta rodada.

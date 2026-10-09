@@ -70,3 +70,8 @@ mínimos, exemplos e desconhecimento explícito. Histórico em memória da sess�
 Frame 145:7607 contém conteúdo de Pendência com nome Chatbot: a implementação
 preserva composição de conversa/painel lateral e remove ações de resolver
 Pendência que não correspondem ao módulo. Não fabrica IA/score/OTIF.
+
+Empresa CARRIER mantém cobertura por UF e veículos por ID. Prospecção combina
+esses dados comerciais declarados com histórico autorizado da filial. Sem
+histórico, não inventa capacidade nem número de operações; filtros de rota,
+produto, capacidade e disponibilidade exigem evidência operacional existente.

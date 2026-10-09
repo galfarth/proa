@@ -1,3 +1,8 @@
+from app.models.administration import (  # noqa: F401
+    ActivityLog,
+    CompanyDetails,
+    CompanyVehicleType,
+)
 from app.models.audit import Audit, AuditItem  # noqa: F401
 from app.models.bid_selection import BidSelection  # noqa: F401
 from app.models.contract import Contract  # noqa: F401

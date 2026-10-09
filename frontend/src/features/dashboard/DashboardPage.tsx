@@ -9,14 +9,13 @@ import { KpiCard } from './components/KpiCard'
 import { QuotationPanel } from './QuotationPanel'
 import { useResource } from '../quotation/api'
 import { State } from '../quotation/ui'
-import { labels, dateLabel } from '../quotation/format'
+import { labels, dateLabel, money } from '../quotation/format'
 import type { Demand, Opportunity, Page, Proposal } from '../quotation/types'
 import type { Issue } from '../issues/types'
 import { useOrganization } from '../organization/useOrganization'
 import type { Period, Metric } from './types'
 import './Dashboard.css'
 
-type Total = { total: number }
 export function DashboardPage() {
   const { profile } = useAuth(); const navigate = useNavigate(); const org = useOrganization()
   const { query } = useOutletContext<AppLayoutContext>()
@@ -32,21 +31,18 @@ export function DashboardPage() {
   }
   const live = useResource<Page<Demand | Opportunity>>(path(carrier ? 'opportunities' : 'demands', 'page_size=1'))
   const proposals = useResource<Page<Proposal>>(carrier ? path('me/proposals', 'page_size=1') : null)
-  const contracts = useResource<Total>(path('contracts', 'status=ACTIVE&page_size=1'))
-  const documents = useResource<Total>(path('ctes', `page_size=1${carrier ? '' : '&has_divergence=true'}`))
-  const invoices = useResource<Total>(path('invoices', `page_size=1&status=${carrier ? 'SUBMITTED' : 'UNDER_AUDIT'}`))
+  const summary = useResource<Record<string, number | string>>(path('dashboard/summary'))
+  const metric = (key: string) => summary.data ? String(summary.data[key] ?? '—') : '—'
   const issues = useResource<{ items: Issue[]; total: number }>(path('issues', 'status=OPEN&page_size=4'))
-  const value = (r: { data?: Total }) => r.data ? String(r.data.total) : '—'
   const detail = (r: { error?: string; loading: boolean }) => r.error ? 'Indisponível • tente atualizar' : r.loading ? 'Carregando…' : 'Total atual da operação'
   if (!profile || profile.profile_type === 'ADMIN') return null
-  const metrics: Metric[] = [
-    { label: carrier ? 'Oportunidades abertas' : 'Demandas em cotação', value: live.data ? String(live.data.counts[carrier ? 'OPEN' : 'QUOTATION'] ?? 0) : '—', detail: detail(live), tone: 'info' },
-    ...(carrier ? [{ label: 'Propostas enviadas', value: value(proposals), detail: detail(proposals), tone: 'neutral' as const }, { label: 'Propostas selecionadas', value: proposals.data ? String(proposals.data.counts.SELECTED ?? 0) : '—', detail: detail(proposals), tone: 'success' as const }] : []),
-    { label: 'Contratos ativos', value: value(contracts), detail: detail(contracts), tone: 'success' },
-    { label: carrier ? 'Documentos / CT-es' : 'CT-es com divergência', value: value(documents), detail: detail(documents), tone: 'neutral' },
-    { label: carrier ? 'Cobranças enviadas' : 'Faturas em auditoria', value: value(invoices), detail: detail(invoices), tone: 'info' },
-    { label: 'Pendências abertas', value: value(issues), detail: detail(issues), tone: 'warning' },
+  const specifications = carrier ? [
+    ['Oportunidades abertas','opportunities'], ['Propostas enviadas','proposals'], ['Propostas selecionadas','selected_proposals'], ['Contratos ativos','active_contracts'], ['Documentos / CT-es','ctes'], ['Cobranças enviadas','sent_invoices'], ['Faturas divergentes','divergent_invoices'], ['Pendências abertas','open_issues'],
+  ] : [
+    ['Demandas abertas','open_demands'], ['Bids ativos','active_bids'], ['Propostas recebidas','received_proposals'], ['Contratos ativos','active_contracts'], ['CT-es','ctes'], ['CT-es com divergência','divergent_ctes'], ['Faturas aguardando auditoria','invoices_pending_audit'], ['Faturas divergentes','divergent_invoices'], ['Pendências abertas','open_issues'], ['Pendências críticas','critical_issues'],
   ]
+  const metrics: Metric[] = specifications.map(([label,key]) => ({ label, value: metric(key), detail: detail(summary), tone: key.includes('divergent') || key.includes('critical') ? 'warning' : 'info' }))
+  if (!carrier) metrics.push({ label:'Valor em faturas divergentes', value:summary.data ? money(String(summary.data.value_in_divergent_invoices)) : '—', detail:'Total das faturas • não representa somente a diferença', tone:'warning' })
   const hour = Number(new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }).format(new Date()))
   const greeting = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'
   const counts = carrier ? proposals.data?.counts : live.data?.counts

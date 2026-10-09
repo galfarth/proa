@@ -46,10 +46,10 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
     for (const width of [1440, 1600, 1366, 1024, 768]) {
       await page.setViewportSize({ width, height: 900 })
       await page.evaluate(() => document.fonts.ready)
-      await expect(page.locator('.dashboard-kpi')).toHaveCount(role === 'CARRIER' ? 7 : 5)
+      await expect(page.locator('.dashboard-kpi')).toHaveCount(role === 'CARRIER' ? 8 : 11)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       expect(await page.locator('img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))).toBe(true)
-      await page.screenshot({ path: `../docs/validation/master-data/dashboard/${role.toLowerCase()}/implementation-${width}.png`, fullPage: false })
+      await page.screenshot({ path: `../docs/validation/final-dashboard/${role.toLowerCase()}/implementation-${width}.png`, fullPage: false })
     }
     await page.getByRole('button', { name: 'Abrir menu' }).click()
     await expect(page.getByRole('button', { name: 'Recolher menu' })).toBeFocused()

@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from fastapi import HTTPException
 from sqlalchemy import func, select
 
+from app.models.administration import CompanyDetails, CompanyVehicleType
 from app.models.company import Company
 from app.models.contract import Contract
 from app.models.quotation import Bid, BidCarrier, Demand, Proposal
@@ -46,12 +47,6 @@ def prospect(db, profile, filters):
             Proposal.loading_availability <= filters.available_on,
             Proposal.validity_date >= filters.available_on,
         )
-    if filters.state:
-        # Historical route text, not an assertion of registered coverage.
-        query = query.where(
-            Demand.origin.icontains("/" + filters.state, autoescape=True)
-            | Demand.destination.icontains("/" + filters.state, autoescape=True)
-        )
     grouped = {}
     for proposal, demand in db.execute(query):
         row = grouped.setdefault(
@@ -61,10 +56,47 @@ def prospect(db, profile, filters):
         row["proposals"].append(proposal.id)
         row["routes"].add(f"{demand.origin} → {demand.destination}")
         row["capacity"] = max(row["capacity"], proposal.available_capacity)
+    # Registered coverage is public commercial data, never another shipper's history.
+    if not any(
+        [
+            filters.origin,
+            filters.destination,
+            filters.product_id,
+            filters.capacity_min,
+            filters.available_on,
+        ]
+    ):
+        registered = (
+            select(CompanyDetails)
+            .join(Company)
+            .where(Company.is_active.is_(True), Company.company_type == "CARRIER")
+        )
+        if filters.vehicle_type_id:
+            registered = registered.where(
+                CompanyDetails.company_id.in_(
+                    select(CompanyVehicleType.company_id).where(
+                        CompanyVehicleType.vehicle_type_id == filters.vehicle_type_id
+                    )
+                )
+            )
+        for details in db.scalars(registered):
+            if details.coverage_states:
+                grouped.setdefault(
+                    details.company_id,
+                    {"proposals": [], "routes": set(), "capacity": None},
+                )
     results = []
     for carrier_id, row in grouped.items():
         company = db.get(Company, carrier_id)
         if not company or not company.is_active:
+            continue
+        details = db.get(CompanyDetails, carrier_id)
+        coverage = details.coverage_states if details else []
+        if (
+            filters.state
+            and filters.state not in coverage
+            and not any("/" + filters.state in route for route in row["routes"])
+        ):
             continue
         count = db.scalar(
             select(func.count())
@@ -82,9 +114,14 @@ def prospect(db, profile, filters):
                 "carrier_name": company.trade_name,
                 "proposal_count": len(row["proposals"]),
                 "contract_count": count,
-                "historical_capacity": str(row["capacity"]),
+                "historical_capacity": str(row["capacity"])
+                if row["capacity"] is not None
+                else None,
+                "coverage_states": coverage,
                 "routes": sorted(row["routes"]),
-                "explanation": f"{count} contrato(s) no histórico da filial.",
+                "explanation": f"{count} contrato(s) no histórico da filial."
+                if row["proposals"]
+                else "Cobertura cadastrada; sem histórico nesta filial.",
                 "availability_note": "Capacidade histórica; confirmar na cotação.",
             }
         )

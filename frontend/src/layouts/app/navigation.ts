@@ -5,13 +5,13 @@ export type DashboardRole = 'SHIPPER' | 'CARRIER'
 export type NavigationItem = { label: string; icon: AppIconName; alert?: boolean; to?: string }
 export type NavigationGroup = { id: string; label: string; icon: AppIconName; items: NavigationItem[] }
 export const adminNavigation: NavigationItem[] = [
-  { label: 'Usuários', icon: 'admin-users' },
-  { label: 'Perfis e permissões', icon: 'admin-permissions' },
-  { label: 'Empresas e filiais', icon: 'company' },
+  { label: 'Usuários', icon: 'admin-users', to: '/admin/users' },
+  { label: 'Perfis e permissões', icon: 'admin-permissions', to: '/admin/permissions' },
+  { label: 'Empresas e filiais', icon: 'company', to: '/admin/companies' },
   { label: 'Config. operacional', icon: 'admin-settings', to: '/admin' },
-  { label: 'Integrações', icon: 'admin-integrations' },
-  { label: 'Logs', icon: 'admin-logs' },
-  { label: 'Ajuda', icon: 'admin-help' },
+  { label: 'Integrações', icon: 'admin-integrations', to: '/admin/integrations' },
+  { label: 'Logs', icon: 'admin-logs', to: '/admin/logs' },
+  { label: 'Ajuda', icon: 'admin-help', to: '/admin/help' },
 ]
 export const shipperGroups: NavigationGroup[] = [
   { id: 'overview', label: 'Visão geral', icon: 'dashboard', items: [
@@ -43,7 +43,7 @@ export const shipperGroups: NavigationGroup[] = [
 export const carrierNavigation: NavigationItem[] = [
   { label: 'Dashboard', icon: 'dashboard', to: '/carrier' }, { label: 'Oportunidades', icon: 'opportunities', to: '/carrier/opportunities' },
   { label: 'Minhas propostas', icon: 'proposals', to: '/carrier/proposals' }, { label: 'Contratos', icon: 'contracts', to: '/carrier/contracts' },
-  { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Faturamento', icon: 'invoices', to: '/carrier/invoices' }, { label: 'Pendências', icon: 'issues', to: '/carrier/issues' }, { label: 'Empresa', icon: 'company' },
+  { label: 'Documentos', icon: 'documents', to: '/carrier/documents' }, { label: 'Faturamento', icon: 'invoices', to: '/carrier/invoices' }, { label: 'Pendências', icon: 'issues', to: '/carrier/issues' }, { label: 'Empresa', icon: 'company', to: '/carrier/company' },
 ]
 
 export const carrierGroups: NavigationGroup[] = [

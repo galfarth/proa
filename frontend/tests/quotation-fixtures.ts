@@ -19,6 +19,7 @@ export async function mockQuotation(page: BrowserPage, role: 'SHIPPER' | 'CARRIE
     const body = route.request().postDataJSON() as Record<string, unknown> | null
     let json: unknown; let status = 200
     if (path === '/me/memberships') json = [membership]
+    else if (path === '/dashboard/summary') json = { open_demands: saved ? 1 : 0, active_bids: quote?.status === 'OPEN' ? 1 : 0, received_proposals: sent ? 1 : 0, active_contracts: 0, ctes: 0, divergent_ctes: 0, invoices_pending_audit: 0, divergent_invoices: 0, value_in_divergent_invoices: '0.00', open_issues: 0, critical_issues: 0, opportunities: quote?.status === 'OPEN' ? 1 : 0, proposals: sent ? 1 : 0, selected_proposals: 0, sent_invoices: 0 }
     else if (path === '/quotation/carriers') json = [{ id: carrierCompany, name: 'Transportadora de teste' }]
     else if (path === '/quotation/responsibles') json = [{ id: member, name: 'Teste SHIPPER' }]
     else if (path === '/quotation/shippers') json = [{ id: shipperCompany, name: 'Embarcador de teste' }]

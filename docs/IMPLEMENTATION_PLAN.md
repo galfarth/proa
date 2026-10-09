@@ -373,9 +373,9 @@ e divergências impeditivas bloqueiam aprovação conforme DOMAIN.md.
 - [x] Bloco B: DTOs de divergência, orientação, impacto e bloqueio explicado.
 - [x] Bloco C: Pendências por perfil, histórico e reauditoria explícita; testes.
 - [ ] Aceite real SHIPPER/CARRIER do ciclo de Pendências e aprovação final.
-- [ ] Bloco E: iniciado levantamento; bloqueado por ausência de TCC/dataset/modelo.
-- [ ] ANTT: obter regra/tabela adotada no trabalho antes do cálculo definitivo.
-- [ ] Prospecção, Chatbot, Empresa, administração restante e dashboards reais.
+- [x] Infraestrutura preditiva implementada; treinamento final aguarda CSV real.
+- [x] ANTT: Portaria SUROC 22/2026, coeficientes oficiais e cálculo Decimal.
+- [x] Prospecção, Chatbot, Empresa CARRIER, administração essencial e agregados reais.
 - [ ] Revisão integral e E2E final.
 
 Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_STATUS.md).
@@ -389,12 +389,11 @@ Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_ST
 - [x] Revisão dos módulos implementados e preservação dos campos Material,
   permissões, confirmações e unsaved changes guard.
 - [x] Capturas 1600 e verificações 1366/1024/768 em `validation/visual-2/`.
-- [ ] Inteligência funcional: ainda depende de dataset/modelo e referência ANTT.
+- [x] Inteligência funcional; somente treinamento final depende do dataset.
 
 O registro de 06/10 que inclui dashboards reais como pendentes foi superado para
 os indicadores disponíveis; agregados não expostos pela API não são inventados.
-Administração ainda sem rotas operacionais e Empresa CARRIER permanecem futuras;
-itens indisponíveis não aparecem como navegação acessível.
+Administração essencial e Empresa CARRIER têm rotas operacionais desde 09/10.
 
 ## Fechamento obrigatório — 08/10/2026
 
@@ -407,8 +406,17 @@ Prospecção, Chatbot, Empresa, Administração, Dashboard ou E2E.
 - [x] Testes e revisão visual da integração ANTT/Preditiva (aceite real pendente).
 - [x] Prospecção e convite persistente para Bid; testes de isolamento.
 - [x] Chatbot com intents autorizados; testes das perguntas mínimas.
-- [ ] Empresa CARRIER e administração essencial.
-- [ ] Agregados finais e E2E integral.
+- [x] Empresa CARRIER e administração essencial (contas existentes, empresas/filiais, perfil, integrações, logs, permissões efetivas e catálogos).
+- [x] Agregados finais por empresa/filial, sem fixtures na aplicação.
+- [ ] E2E integral com contas reais e regularização da cobrança.
 - [ ] Treinamento e avaliação final com CSV real.
 
 Detalhes e limites em `INTELLIGENCE.md`.
+
+## Administração e indicadores — 09/10/2026
+
+Migration 20261008_0014 aplicada após teste transacional de upgrade/downgrade;
+head local/remoto iguais e `alembic check` sem drift. Usuários existentes podem
+ser editados/bloqueados e vinculados; provisionamento de novas contas Auth por
+convite não está implementado. Perfis fixos: SHIPPER/CARRIER/ADMIN, sem concessão
+arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.

@@ -518,3 +518,14 @@ sem dataset gerado e sem ajuste de transformadores fora de TRAIN.
 encaminha intents para serviços existentes. Sem SQL produzido por LLM.
 Frontend usa componentes existentes e loading compartilhado; autenticação
 mantém o mesmo AuthLayout/hero do login. Sem atraso artificial ou nova biblioteca.
+
+## Administração e agregados finais
+
+Migration 20261008_0014 adiciona company_details, company_vehicle_types e
+activity_logs; FKs, chave composta de veículos, timestamps e índices de logs.
+RLS habilitada e grants anon/authenticated revogados; acesso operacional via API.
+GET/PUT companies/{id}/details, administração em /admin/{companies,users,logs,
+integrations,permissions}, filiais e memberships subordinados, PATCH /me/profile.
+Logs registram ator/recurso/evento, sem tokens, senhas ou payload externo bruto.
+GET /dashboard/summary reutiliza os escopos autorizados dos módulos e agrega
+contagens/Decimal, sem carregar listas completas no navegador.

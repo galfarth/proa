@@ -679,3 +679,17 @@ outros clientes nem garante capacidade atual com base no histórico.
 Convite é idempotente e permitido em Bid DRAFT/OPEN ainda no prazo.
 Chatbot usa intents determinísticos e os mesmos serviços autorizados; nunca SQL
 livre. Trocar contexto limpa o histórico da sessão. Não é um agente de decisão.
+
+## Empresa e administração essencial (09/10/2026)
+
+CARRIER mantém endereço, contato, cobertura por UF e tipos de veículo por FK da
+empresa autorizada. Identificação jurídica/CNPJ e filiais são mantidos por ADMIN.
+Cadastros inativos continuam referenciados no histórico. ADMIN gerencia contas
+existentes e vínculos compatíveis com o perfil; não pode bloquear a própria conta
+nem o último administrador. Meu perfil altera somente nome. Não há troca livre
+SHIPPER/CARRIER nem papel de auditor inventado a partir do protótipo.
+
+Dashboard apresenta totais do contexto autorizado. “Valor em faturas divergentes”
+é o valor integral dessas faturas, não uma estimativa do impacto das diferenças.
+Pendências abertas incluem OPEN e IN_PROGRESS. Demandas abertas incluem rascunhos
+e demandas em cotação; decisões encerradas não entram nesse indicador.
