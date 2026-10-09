@@ -1,7 +1,8 @@
+import { Loading } from '../../components/feedback/Loading'
 import { useOrganization } from './useOrganization'
 export function OrganizationSelector() {
   const org = useOrganization()
-  if (org.loading) return <p className="app-organization-message" role="status">Carregando empresas…</p>
+  if (org.loading) return <Loading compact title="Carregando empresas…" message="" />
   if (org.error) return <div className="app-organization-message" role="alert">{org.error}<button type="button" onClick={org.reload}>Tentar novamente</button></div>
   if (!org.companies.length) return <p className="app-organization-message">Sem vínculo empresarial ativo</p>
   return <div className="app-organization">

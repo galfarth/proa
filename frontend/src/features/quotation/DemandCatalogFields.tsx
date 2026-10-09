@@ -1,3 +1,4 @@
+import { Loading } from '../../components/feedback/Loading'
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SearchableSelect } from '../master-data/SearchableSelect'
@@ -70,7 +71,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm }: { 
     <SearchableSelect resource="vehicle-types" label="Tipo de veículo (opcional)" value={form.vehicle_type_id} onChange={r => set('vehicle_type_id', r)} />
     <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r) }} />
     {(productNotice || routeNotice || routeBusy || routeInfo.data?.distance_km) && <div className="md-autofill md-caption" role="status">
-      {productNotice && <p>{productNotice}</p>}{routeBusy ? <p>Consultando os locais da rota…</p> : routeNotice && <p>{routeNotice}</p>}
+      {productNotice && <p>{productNotice}</p>}{routeBusy ? <Loading compact title="Consultando os locais da rota…" message="" /> : routeNotice && <p>{routeNotice}</p>}
       {routeInfo.data?.distance_km && <p>Distância cadastrada da rota: {quantity(routeInfo.data.distance_km)} km.</p>}
     </div>}
   </>

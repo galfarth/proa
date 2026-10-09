@@ -1,3 +1,4 @@
+import { Loading } from '../../../components/feedback/Loading'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import { normalizeCnpj, normalizePostalCode, validCnpj, validPostalCode } from '../../integrations/identifiers'
@@ -22,10 +23,10 @@ export function AddressLookup({ values, applyAuto }: FieldsProps) {
   if (!brazil) return null
   const data = company.data?.tax_id === tax ? company.data : undefined
   return <div className="md-autofill">
-    <p className="md-caption" role="status">{postal.isFetching ? 'Consultando CEP…' : postal.error ? lookupError(postal.error) : postal.data ? `Endereço consultado via ${postal.data.provider}. Campos preenchidos permanecem editáveis; alterações manuais foram preservadas.` : cep && !validPostalCode(cep) ? 'Informe um CEP brasileiro completo de 8 dígitos para consultar.' : 'Ao completar o CEP, consultaremos o endereço. Número e complemento são manuais.'}</p>
+    {postal.isFetching && <Loading compact title="Consultando CEP…" message="" />}<p className="md-caption" role="status">{postal.isFetching ? '' : postal.error ? lookupError(postal.error) : postal.data ? `Endereço consultado via ${postal.data.provider}. Campos preenchidos permanecem editáveis; alterações manuais foram preservadas.` : cep && !validPostalCode(cep) ? 'Informe um CEP brasileiro completo de 8 dígitos para consultar.' : 'Ao completar o CEP, consultaremos o endereço. Número e complemento são manuais.'}</p>
     {postal.error && <Button variant="outline" disabled={postal.isFetching} onClick={() => { void postal.refetch() }}>Consultar CEP novamente</Button>}
     {tax.length >= 14 && !validCnpj(tax) && <p className="md-caption">CNPJ inválido para consulta. Confira os dígitos; os campos continuam disponíveis.</p>}
-    {company.isFetching && <p className="md-caption" role="status">Consultando CNPJ…</p>}
+    {company.isFetching && <Loading compact title="Consultando CNPJ…" message="" />}
     {company.error && <p className="md-caption" role="status">CNPJ: {lookupError(company.error)}</p>}
     {company.error && <Button variant="outline" disabled={company.isFetching} onClick={() => { void company.refetch() }}>Consultar CNPJ novamente</Button>}
     {data && <div className="md-lookup-preview"><strong>Dados sugeridos pelo CNPJ</strong><p>{data.legal_name}{data.trade_name ? ` • ${data.trade_name}` : ''}</p><p>{[data.street, data.number, data.complement, data.district, data.city, data.state, data.postal_code].filter(Boolean).join(' • ')}</p>
