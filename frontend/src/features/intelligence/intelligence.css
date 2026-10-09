@@ -8,3 +8,7 @@
 .intelligence-result p { font-size: 13px; line-height: 1.65; color: var(--app-secondary); }
 .intelligence-result .quote-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 1100px) { .intelligence-grid { grid-template-columns: minmax(0, 1fr); } }
+.proa-chat-history { max-height: 520px; overflow:auto; margin-bottom:24px; }
+.proa-chat-history article { padding:16px 0; border-bottom:1px solid var(--proa-border); overflow-wrap:anywhere; }
+.proa-chat-history article > strong { color:var(--proa-blue); }
+.intelligence-grid > aside > .button { margin-bottom:10px; width:100%; white-space:normal; height:auto; min-height:40px; }

@@ -1,6 +1,5 @@
 import { Navigate, useLocation } from 'react-router'
-import { AuthFlowLayout } from '../components/AuthFlowLayout'
-import { AuthStepHeader } from '../components/AuthStepHeader'
+import { AuthLayout } from '../../../layouts/AuthLayout'
 import { AuthLoadingState } from '../components/AuthLoadingState'
 import { useAuth } from '../hooks/useAuth'
 import { profileRoutes } from '../types'
@@ -15,11 +14,11 @@ export function AuthLoadingPage() {
     return <Navigate to={safe ? returnTo : fallback} replace />
   }
   if (status !== 'loading') return <Navigate to="/login" replace />
-  return <AuthFlowLayout appearance="editorial" className="auth-flow--state auth-flow--loading" demonstration={false}>
+  return <AuthLayout>
     <div className="auth-flow__body">
-      <AuthStepHeader title="Preparando seu ambiente" description="Estamos carregando as informações e permissões do seu perfil." />
+      <h2>Preparando seu ambiente</h2><p>Estamos carregando as informações e permissões do seu perfil.</p>
       <AuthLoadingState />
       <p className="auth-flow__security-note">Conexão segura • Não feche esta janela</p>
     </div>
-  </AuthFlowLayout>
+  </AuthLayout>
 }

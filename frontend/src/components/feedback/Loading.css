@@ -1,0 +1,12 @@
+.proa-loading { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; min-height:240px; padding:32px; text-align:center; color:#122033; }
+.proa-loading strong { font-size:18px; font-weight:600; }
+.proa-loading p { margin:8px 0 0; color:#617385; font-size:13px; line-height:1.6; }
+.proa-loading__orbit { display:grid; place-items:center; width:56px; height:56px; border:3px solid #e3edf6; border-top-color:#0872d6; border-right-color:#00a8cf; border-radius:50%; animation:proa-orbit 1.1s linear infinite; }
+.proa-loading__orbit > span { width:18px; height:18px; border-radius:5px; background:#0872d6; transform:rotate(45deg); }
+.proa-loading--compact { min-height:72px; padding:16px; flex-direction:row; gap:16px; text-align:left; }
+.proa-loading--compact .proa-loading__orbit { width:32px; height:32px; flex-shrink:0; }
+.proa-loading--compact .proa-loading__orbit > span { width:10px; height:10px; }
+.proa-loading--compact strong { font-size:13px; }
+.proa-loading--compact p { margin-top:4px; font-size:12px; }
+@keyframes proa-orbit { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .proa-loading__orbit { animation:none; } }

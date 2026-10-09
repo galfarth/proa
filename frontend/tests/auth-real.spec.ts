@@ -62,6 +62,8 @@ test('loading acompanha a autenticação em andamento, sem delay artificial', as
   await login(page, 'SHIPPER')
   await expect(page).toHaveURL(/\/auth\/loading$/)
   await expect(page.getByRole('heading', { name: 'Preparando seu ambiente' })).toBeVisible()
+  await expect(page.locator('.auth-layout .auth-hero')).toBeVisible()
+  await expect(page.locator('.proa-loading[aria-busy=true]')).toBeVisible()
   await expect(page.getByText(/Demonstração local/)).toHaveCount(0)
   await expect(page).toHaveURL(/\/app$/)
 })

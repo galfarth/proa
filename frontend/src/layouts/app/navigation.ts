@@ -33,7 +33,7 @@ export const shipperGroups: NavigationGroup[] = [
   ] },
   { id: 'intelligence', label: 'Inteligência', icon: 'intelligence', items: [
     { label: 'Análise preditiva', icon: 'intelligence', to: '/app/intelligence/predictions' }, { label: 'Piso Mínimo ANTT', icon: 'documents', to: '/app/intelligence/antt' },
-    { label: 'Prospecção de transportadoras', icon: 'carriers' }, { label: 'Chatbot PROA', icon: 'chatbot' },
+    { label: 'Prospecção de transportadoras', icon: 'carriers', to: '/app/intelligence/prospecting' }, { label: 'Chatbot PROA', icon: 'chatbot', to: '/app/chat' },
   ] },
   { id: 'administration', label: 'Administração', icon: 'company', items: [
     { label: 'Empresas e filiais', icon: 'company' }, { label: 'Usuários', icon: 'avatar' }, { label: 'Perfis e permissões', icon: 'audits' },

@@ -18,6 +18,8 @@ cffi==2.1.1
     # via cryptography
 click==8.5.0
     # via uvicorn
+cloudpickle==3.1.2
+    # via joblib
 cryptography==50.0.1
     # via pyjwt
 fastapi==0.141.1
@@ -36,12 +38,25 @@ idna==3.20
     #   httpx
 iniconfig==2.3.0
     # via pytest
+joblib==1.6.0
+    # via
+    #   -r requirements.in
+    #   scikit-learn
 mako==1.4.1
     # via alembic
 markupsafe==3.0.3
     # via mako
+narwhals==2.26.0
+    # via scikit-learn
+numpy==2.5.3
+    # via
+    #   pandas
+    #   scikit-learn
+    #   scipy
 packaging==26.3
     # via pytest
+pandas==2.3.3
+    # via -r requirements.in
 pluggy==1.6.0
     # via pytest
 psycopg==3.3.6
@@ -65,16 +80,28 @@ pyjwt==2.14.0
     # via -r requirements.in
 pytest==9.1.1
     # via -r requirements.in
+python-dateutil==2.9.0.post0
+    # via pandas
 python-dotenv==1.2.3
     # via pydantic-settings
+pytz==2026.5
+    # via pandas
 ruff==0.16.8
     # via -r requirements.in
+scikit-learn==1.9.1
+    # via -r requirements.in
+scipy==1.18.1
+    # via scikit-learn
+six==1.17.0
+    # via python-dateutil
 sqlalchemy==2.0.54
     # via
     #   -r requirements.in
     #   alembic
 starlette==1.6.0
     # via fastapi
+threadpoolctl==3.7.0
+    # via scikit-learn
 typing-extensions==4.16.0
     # via
     #   alembic
@@ -91,5 +118,7 @@ typing-inspection==0.4.4
     #   fastapi
     #   pydantic
     #   pydantic-settings
+tzdata==2026.5
+    # via pandas
 uvicorn==0.53.0
     # via -r requirements.in

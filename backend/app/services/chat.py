@@ -1,0 +1,269 @@
+"""Deterministic intents, no arbitrary SQL or model-generated authorization."""
+
+import re
+import unicodedata
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from app.domain.antt.calculator import calculate
+from app.models.user_profile import ProfileType
+from app.schemas.audit import AuditFilters
+from app.schemas.contract import ContractFilters
+from app.schemas.cte import CteFilters
+from app.schemas.invoice import InvoiceFilters
+from app.schemas.issue import IssueFilters
+from app.schemas.prospecting import ProspectFilters
+from app.schemas.quotation import ListFilters
+from app.services import audits, contracts, ctes, invoices, issues, prospecting
+from app.services.master_data import scoped_members
+from app.services.quotation_lists import listing
+
+EXAMPLES = [
+    "Quantas demandas estão abertas?",
+    "Quais Bids vencem esta semana?",
+    "Quais contratos estão ativos?",
+    "Tenho faturas com divergência?",
+    "Quais pendências críticas estão abertas?",
+    "Qual o Piso ANTT desta operação?",
+]
+
+
+def normalize(text):
+    return "".join(
+        c
+        for c in unicodedata.normalize("NFD", text.lower())
+        if not unicodedata.combining(c)
+    )
+
+
+def respond(db, profile, payload):
+    members = scoped_members(db, profile, payload.company_id, payload.branch_id)
+    message = normalize(payload.message)
+    carrier = profile.profile_type == ProfileType.CARRIER
+    scope = dict(
+        company_id=payload.company_id, branch_id=payload.branch_id, page_size=10
+    )
+    intent, result, label = "UNKNOWN", None, ""
+    if "antt" in message or "piso" in message:
+        if payload.antt is None:
+            return dict(
+                intent="ANTT_CALCULATION",
+                answer="Informe tabela, carga, eixos, "
+                "veículo e distância confirmada no simulador ANTT.",
+                links=[{"label": "Simular Piso ANTT", "to": "/app/intelligence/antt"}]
+                if not carrier
+                else [],
+                items=[],
+                examples=EXAMPLES,
+            )
+        floor = calculate(payload.antt)
+        return dict(
+            intent="ANTT_CALCULATION",
+            answer=f"Piso regulatório: R$ {floor.floor_total}. "
+            f"{floor.parameters.distance_km} km × CCD {floor.CCD} + CC {floor.CC}. "
+            "Não é previsão de mercado.",
+            items=[floor.model_dump(mode="json")],
+            links=[],
+            examples=[],
+        )
+    if "transportadora" in message and ("rota" in message or "atend" in message):
+        if carrier:
+            return denied("CARRIER_PROSPECTING")
+        if not payload.origin or not payload.destination:
+            return dict(
+                intent="CARRIER_PROSPECTING",
+                answer="Informe origem e destino "
+                "na prospecção para consultar o histórico autorizado da sua filial.",
+                items=[],
+                links=[
+                    {
+                        "label": "Prospectar transportadoras",
+                        "to": "/app/intelligence/prospecting",
+                    }
+                ],
+                examples=[],
+            )
+        result = prospecting.prospect(
+            db,
+            profile,
+            ProspectFilters(
+                **scope, origin=payload.origin, destination=payload.destination
+            ),
+        )
+        intent, label = "CARRIER_PROSPECTING", "transportadoras no histórico filtrado"
+    elif "pendencia" in message:
+        intent, label = "ISSUE_STATUS", "pendências"
+        result = issues.listing(
+            db,
+            profile,
+            IssueFilters(
+                **scope,
+                status="OPEN",
+                severity="CRITICAL" if "critic" in message else None,
+            ),
+        )
+    elif "fatura" in message or re.search(r"fat-\d{4}-\d+", message):
+        intent, label = "INVOICE_STATUS", "faturas"
+        number = re.search(r"fat-\d{4}-\d+", message)
+        result = invoices.listing(
+            db,
+            profile,
+            InvoiceFilters(
+                **scope,
+                q=number[0].upper() if number else "",
+                status="DIVERGENT"
+                if "divergen" in message
+                else "SUBMITTED"
+                if "aguard" in message
+                else None,
+            ),
+        )
+    elif "ct-e" in message or "ctes" in message or "ct-es" in message:
+        intent, label = "CTE_STATUS", "CT-es"
+        cte_scope = dict(scope)
+        if carrier:
+            cte_scope["carrier_company_id"] = cte_scope.pop("company_id")
+        result = ctes.listing(
+            db,
+            profile,
+            CteFilters(
+                **cte_scope, has_divergence=True if "divergen" in message else None
+            ),
+        )
+    elif "contrato" in message:
+        intent, label = "CONTRACT_STATUS", "contratos"
+        contract_scope = dict(scope)
+        if carrier:
+            contract_scope["carrier_company_id"] = contract_scope.pop("company_id")
+        result = contracts.listing(
+            db,
+            profile,
+            ContractFilters(
+                **contract_scope, status="ACTIVE" if "ativ" in message else None
+            ),
+        )
+    elif "auditoria" in message:
+        if carrier:
+            return denied("AUDIT_STATUS")
+        intent, label = "AUDIT_STATUS", "auditorias"
+        result = audits.listing(
+            db,
+            profile,
+            AuditFilters(
+                **scope, status="DIVERGENT" if "divergen" in message else None
+            ),
+        )
+    elif "demanda" in message:
+        if carrier:
+            return denied("DEMAND_STATUS")
+        intent, label = "DEMAND_STATUS", "demandas"
+        result = listing(
+            db,
+            members,
+            ListFilters(**scope, status="QUOTATION" if "abert" in message else None),
+            "demands",
+        )
+    elif "bid" in message or "oportunidade" in message:
+        intent, label = "BID_STATUS", "Bids"
+        from sqlalchemy import select
+
+        from app.models.quotation import Bid, Demand
+        from app.repositories.quotation import (
+            bid_status,
+            demand_query,
+            opportunity_query,
+        )
+
+        if carrier:
+            query = opportunity_query(members)
+        else:
+            visible = (
+                demand_query(members)
+                .where(
+                    Demand.company_id == payload.company_id,
+                    Demand.branch_id == payload.branch_id,
+                )
+                .with_only_columns(Demand.id)
+            )
+            query = select(Bid).where(Bid.demand_id.in_(visible))
+        query = query.where(bid_status() == "OPEN")
+        if "semana" in message:
+            now = datetime.now(ZoneInfo("America/Sao_Paulo"))
+            end = (now + timedelta(days=7 - now.weekday())).replace(
+                hour=0, minute=0, second=0, microsecond=0
+            )
+            query = query.where(Bid.deadline >= now, Bid.deadline < end)
+        rows = db.scalars(query.order_by(Bid.deadline)).all()
+        result = {
+            "total": len(rows),
+            "items": [
+                {
+                    "id": str(r.id),
+                    "status": r.status,
+                    "deadline": r.deadline.isoformat(),
+                }
+                for r in rows[:10]
+            ],
+        }
+    elif "resumo" in message or "dashboard" in message:
+        intent, label = "DASHBOARD_SUMMARY", "registros na visão geral"
+        pending = issues.listing(db, profile, IssueFilters(**scope, status="OPEN"))[
+            "total"
+        ]
+        divergent = invoices.listing(
+            db, profile, InvoiceFilters(**scope, status="DIVERGENT")
+        )["total"]
+        return dict(
+            intent=intent,
+            answer=(
+                f"Sua operação tem {pending} pendências abertas e "
+                f"{divergent} faturas divergentes."
+            ),
+            items=[],
+            links=[
+                {"label": "Abrir visão geral", "to": "/carrier" if carrier else "/app"}
+            ],
+            examples=EXAMPLES,
+        )
+    if result is None:
+        return dict(
+            intent="UNKNOWN",
+            answer="Não consegui identificar a consulta.",
+            items=[],
+            links=[],
+            examples=EXAMPLES,
+        )
+    # Domain DTOs are already authorized; expose only a small safe summary.
+    keys = {
+        "id",
+        "code",
+        "contract_number",
+        "invoice_number",
+        "number",
+        "status",
+        "title",
+        "deadline",
+        "carrier_name",
+        "proposal_count",
+        "contract_count",
+        "explanation",
+    }
+    items = [{k: v for k, v in row.items() if k in keys} for row in result["items"]]
+    return dict(
+        intent=intent,
+        answer=f"Encontrei {result['total']} {label} no contexto "
+        "autorizado. Exibindo até 10 registros.",
+        items=items,
+        links=[],
+        examples=[],
+    )
+
+
+def denied(intent):
+    return dict(
+        intent=intent,
+        answer="Seu perfil não tem acesso a essa consulta.",
+        items=[],
+        links=[],
+        examples=[],
+    )

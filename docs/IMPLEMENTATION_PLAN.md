@@ -395,3 +395,20 @@ O registro de 06/10 que inclui dashboards reais como pendentes foi superado para
 os indicadores disponíveis; agregados não expostos pela API não são inventados.
 Administração ainda sem rotas operacionais e Empresa CARRIER permanecem futuras;
 itens indisponíveis não aparecem como navegação acessível.
+
+## Fechamento obrigatório — 08/10/2026
+
+A ausência do CSV condiciona somente o treinamento final. Não bloqueia ANTT,
+Prospecção, Chatbot, Empresa, Administração, Dashboard ou E2E.
+
+- [x] Infraestrutura ML: schema, limpeza, split temporal, baseline/RLM/SVR/MLP,
+  métricas, model card, persistência e inferência sem previsão fictícia.
+- [x] Fonte oficial ANTT 22/2026 obtida; A/B/C/D versionadas, cálculo Decimal.
+- [x] Testes e revisão visual da integração ANTT/Preditiva (aceite real pendente).
+- [x] Prospecção e convite persistente para Bid; testes de isolamento.
+- [x] Chatbot com intents autorizados; testes das perguntas mínimas.
+- [ ] Empresa CARRIER e administração essencial.
+- [ ] Agregados finais e E2E integral.
+- [ ] Treinamento e avaliação final com CSV real.
+
+Detalhes e limites em `INTELLIGENCE.md`.

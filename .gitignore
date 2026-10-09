@@ -82,3 +82,11 @@ pip-wheel-metadata/
 tmp/
 temp/
 .tmp/
+
+# Private ML datasets and trusted local trained artifacts
+backend/app/ml/data/raw/*
+!backend/app/ml/data/raw/.gitkeep
+backend/app/ml/data/processed/*
+!backend/app/ml/data/processed/.gitkeep
+backend/app/ml/artifacts/*
+!backend/app/ml/artifacts/.gitkeep

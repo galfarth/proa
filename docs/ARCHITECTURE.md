@@ -508,3 +508,13 @@ adaptadores existentes. Menus mantêm rotas protegidas e omitem itens sem tela.
 Dashboard consulta endpoints existentes, com escopo de empresa/filial e sem
 fixtures visíveis. Distribuição usa counts da API; totais não são deduzidos de
 páginas parciais. Nenhuma migration ou regra financeira mudou nesta etapa.
+
+## Inteligência e loading — 08/10/2026
+
+`domain/antt` contém JSON normativo versionado e cálculo Decimal puro.
+`ml` separa schemas/preprocessing/training/evaluation/prediction; treino é CLI,
+sem dataset gerado e sem ajuste de transformadores fora de TRAIN.
+`services/prospecting.py` consulta histórico autorizado; `services/chat.py`
+encaminha intents para serviços existentes. Sem SQL produzido por LLM.
+Frontend usa componentes existentes e loading compartilhado; autenticação
+mantém o mesmo AuthLayout/hero do login. Sem atraso artificial ou nova biblioteca.

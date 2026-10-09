@@ -108,3 +108,19 @@ caminho dos dados/TCC solicitado durante a implementação, sem fabricar previs�
 
 Validação desta revisão: build e lint aprovados; 82 testes frontend aprovados;
 106 backend aprovados, 1 teste remoto omitido; Ruff aprovado. Sem migrations novas.
+
+## Fechamento — Inteligência e loading, 08/10/2026
+
+- ANTT: coeficientes oficiais SUROC 22/2026, A/B/C/D; cálculo Decimal e memória
+  completa, frontend conectado, enquadramento confirmado pelo usuário.
+- Preditiva: infraestrutura pronta para CSV real, sem dataset fake/modelo vencedor.
+  CLI temporal, baseline/RLM/SVR/MLP, quatro métricas, model card e inferência.
+- Prospecção: histórico autorizado da filial, filtros objetivos, convite persistente.
+- Chatbot: intents determinísticos com consultas reais autorizadas e fallback.
+- Loading: mesmo AuthLayout/hero do login durante autenticação; componente
+  compartilhado animado e reduced-motion para estados de espera operacionais.
+- Checks: 113 backend aprovados, um teste remoto omitido; Ruff aprovado.
+  86 frontend aprovados; build/lint aprovados. Evidências em validation/intelligence.
+- Sem migration neste bloco. Ainda não houve aceite real destas novas telas.
+- Empresa CARRIER, Administração essencial, agregados finais e E2E integral seguem
+  em execução. Dataset condiciona somente treinamento final, nunca esses módulos.

@@ -667,3 +667,15 @@ histórico imutável de ações. CARRIER acessa somente itens atribuídos ao seu
 perfil e às empresas/filiais autorizadas. SHIPPER abre/cancela; perfil responsável
 assume/resolve. Casos ambíguos não são atribuídos automaticamente.
 Ver [estado da entrega](DELIVERY_STATUS.md) para limites e bloqueios.
+
+## Inteligência — fechamento 08/10/2026
+
+Previsão PROA, referência de mercado e piso ANTT são conceitos separados.
+ANTT exige enquadramento explícito A/B/C/D, carga, eixos e distância rodoviária
+confirmada; não classifica fertilizante sem considerar acondicionamento.
+Prospecção inicial consulta somente propostas/contratos da empresa e filial
+SHIPPER autorizadas, ordenados por contagens objetivas. Não publica preço de
+outros clientes nem garante capacidade atual com base no histórico.
+Convite é idempotente e permitido em Bid DRAFT/OPEN ainda no prazo.
+Chatbot usa intents determinísticos e os mesmos serviços autorizados; nunca SQL
+livre. Trocar contexto limpa o histórico da sessão. Não é um agente de decisão.
