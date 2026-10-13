@@ -1,5 +1,6 @@
 import re
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from hashlib import sha256
 
 from fastapi import HTTPException
@@ -14,7 +15,8 @@ from app.models.invoice import InvoiceCte
 from app.repositories.quotation import memberships, tenant_condition
 from app.schemas.cte import CteInput
 from app.services import ctes
-from app.services.contracts import owned_contract
+from app.services.audit_checks import normalized
+from app.services.contracts import owned_contract, route_reference, scoped_query
 from app.services.quotation import commit
 
 
@@ -110,7 +112,57 @@ class CteImportService:
         db.add(row)
         commit(db)
         db.refresh(row)
+        if row.status == "PENDING_ASSOCIATION":
+            candidates = self.compatible_contracts(row)
+            if len(candidates) == 1:
+                try:
+                    return self.associate(row.id, candidates[0].id)
+                except HTTPException:
+                    db.rollback()
+                    db.refresh(row)
+                    row.error = "Associação automática indisponível; revise o contrato."
+                    commit(db)
         return row
+
+    def compatible_contracts(self, row):
+        p, db = row.parsed, self.db
+        candidates = []
+        replacement = (
+            db.scalar(select(Cte).where(Cte.access_key == p.get("replaced_key")))
+            if p.get("replaced_key")
+            else None
+        )
+        for contract in db.scalars(
+            scoped_query(db, self.profile).where(
+                Contract.carrier_company_id == row.carrier_company_id,
+                Contract.carrier_branch_id == row.carrier_branch_id,
+                Contract.status.in_(["ACTIVE", "COMPLETED"]),
+            )
+        ):
+            if contract.status == "COMPLETED" and not replacement:
+                continue
+            shipper, branch = (
+                db.get(Company, contract.company_id),
+                db.get(Branch, contract.branch_id),
+            )
+            remaining = contract.contracted_volume - contract.consumed_volume
+            if replacement and replacement.contract_id == contract.id:
+                remaining += replacement.volume
+            if (
+                p["taker_tax_id"] in {tax(shipper.tax_id), tax(branch.tax_id)}
+                and contract.valid_from
+                <= date.fromisoformat(p["issue_date"])
+                <= contract.valid_until
+                and Decimal(p["volume"]) <= remaining
+                and contract.commercial_snapshot.get("unit") == "t"
+                and all(
+                    normalized(p[key])
+                    == normalized(route_reference(contract.commercial_snapshot, key))
+                    for key in ["origin", "destination"]
+                )
+            ):
+                candidates.append(contract)
+        return candidates
 
     def associate(self, identifier, contract_id):
         db = self.db

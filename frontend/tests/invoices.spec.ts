@@ -18,6 +18,7 @@ for (const carrier of [true, false]) test(`Faturamento ${carrier ? 'CARRIER' : '
       return route.fulfill({ json: row })
     }
     if (path === '/invoices') return route.fulfill({ json: { items: [row], total: 1, page: 1, page_size: 20 } })
+    if (path === '/invoices/invoice-1/corrections') return route.fulfill({ json: [] })
     if (path === '/invoices/invoice-1/audits') return route.fulfill({ json: [] })
     if (path.startsWith('/invoices/invoice-1')) {
       if (route.request().method() === 'POST') { submits++; await new Promise(r => setTimeout(r, 250)); row = { ...row, status: route.request().postDataJSON().status, submitted_at: new Date().toISOString() } }
@@ -62,4 +63,27 @@ for (const carrier of [true, false]) test(`Faturamento ${carrier ? 'CARRIER' : '
   }
   for (const width of [1600, 1366, 1024, 768]) { await page.setViewportSize({ width, height: 1000 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true) }
   await page.screenshot({ path: `../docs/validation/sprint/invoices-${role}-detail.png`, fullPage: true })
+})
+
+test('SHIPPER devolve fatura divergente com motivo e preserva histórico', async ({ page }) => {
+  await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER')
+  let status='DIVERGENT'; let reason=''
+  const invoice={id:'correction-demo',invoice_number:'FAT-DEMO',company_name:'Embarcador',carrier_name:'Transportadora',issue_date:'2026-10-09',due_date:'2026-10-30',total_value:'100.00',ctes_total:'100.00',difference:'0.00',submitted_at:'2026-10-09T12:00:00Z',cte_count:0,ctes:[],notes:''}
+  await page.route('**/api/v1/invoices/correction-demo**', async route=>{
+    const path=new URL(route.request().url()).pathname
+    if(path.endsWith('/return-for-correction')){reason=route.request().postDataJSON().reason;status='DRAFT';return route.fulfill({json:{...invoice,status}})}
+    if(path.endsWith('/corrections'))return route.fulfill({json:reason?[{id:'history',reason,created_at:'2026-10-09T12:00:00Z',resubmitted_at:null,snapshot:invoice}]:[]})
+    if(path.endsWith('/audits'))return route.fulfill({json:[]})
+    return route.fulfill({json:{...invoice,status}})
+  })
+  await login(page,'SHIPPER',true);await expect(page).toHaveURL(/\/app$/)
+  await page.goto('/app/invoices/correction-demo')
+  await page.getByRole('button',{name:'Devolver para correção',exact:true}).click()
+  const dialog=page.getByRole('alertdialog')
+  await expect(dialog.getByRole('button',{name:'Confirmar devolução'})).toBeDisabled()
+  await dialog.getByLabel('Motivo da devolução').fill('Substituir documento divergente')
+  await dialog.getByRole('button',{name:'Confirmar devolução'}).click()
+  await expect(page.getByText('Aguardando correção e reenvio pela transportadora.')).toBeVisible()
+  await page.reload();await expect(page.getByText('Substituir documento divergente')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Devolver para correção',exact:true})).toHaveCount(0)
 })

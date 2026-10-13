@@ -9,6 +9,7 @@ from app.models.company import Company
 from app.models.contract import Contract
 from app.models.cte import Cte
 from app.models.invoice import Invoice, InvoiceCte, InvoiceSequence
+from app.models.invoice_correction import InvoiceCorrection
 from app.repositories.quotation import memberships, tenant_condition
 from app.schemas.cte import CteOutput
 from app.services import ctes
@@ -269,6 +270,8 @@ def transition(db, profile, identifier, status):
         return row
     if row.status != "DRAFT" or status not in {"SUBMITTED", "CANCELLED"}:
         raise HTTPException(409, "Somente rascunho permite esta ação.")
+    if status == "CANCELLED" and row.submitted_at is not None:
+        raise HTTPException(409, "Cobrança devolvida deve ser corrigida e reenviada.")
     if status == "SUBMITTED":
         ids = [r.id for r in documents(db, row)]
         if not ids:
@@ -276,6 +279,15 @@ def transition(db, profile, identifier, status):
         rows, _ = eligible_documents(db, profile, ids, row.id)
         compose(db, row, rows)
         row.submitted_at = datetime.now(UTC)
+        correction = db.scalar(
+            select(InvoiceCorrection).where(
+                InvoiceCorrection.invoice_id == row.id,
+                InvoiceCorrection.resubmitted_at.is_(None),
+            )
+        )
+        if correction:
+            correction.resubmitted_at = row.submitted_at
+            correction.resubmitted_by = profile.id
     if status == "CANCELLED":
         # Only drafts may be cancelled; immutable snapshot retains their composition.
         db.execute(delete(InvoiceCte).where(InvoiceCte.invoice_id == row.id))

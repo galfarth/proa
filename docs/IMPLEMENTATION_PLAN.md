@@ -420,3 +420,17 @@ head local/remoto iguais e `alembic check` sem drift. Usuários existentes podem
 ser editados/bloqueados e vinculados; provisionamento de novas contas Auth por
 convite não está implementado. Perfis fixos: SHIPPER/CARRIER/ADMIN, sem concessão
 arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.
+
+## Regularização e expansão solicitada — 13/10/2026
+
+- [x] Devolução de fatura divergente, motivo, autoria e snapshot preservado.
+- [x] Reenvio registra conclusão da correção; aprovação continua condicionada à auditoria.
+- [x] Teste integrado de XML substituto: divergência R$ 80,00 → correção documental → aprovação, preservando evidência anterior.
+- [x] Regularização real FAT-2026-000002: XML substituto, reenvio, pendência resolvida e aprovação por R$ 51.840,00 em 13/10/2026.
+- [ ] Padronização global de códigos e ampliação de catálogo/frota.
+- [ ] Dashboards analíticos, exportações e comparativos por período.
+- [ ] Integração opcional OpenAI e assistente flutuante autorizado.
+- [ ] Revisão regulatória ANTT e simplificação de campos.
+- [ ] Validação integral das ampliações e treinamento com CSV real quando disponível.
+
+Os testes automatizados não substituem o aceite operacional real pendente.

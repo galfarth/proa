@@ -529,3 +529,13 @@ integrations,permissions}, filiais e memberships subordinados, PATCH /me/profile
 Logs registram ator/recurso/evento, sem tokens, senhas ou payload externo bruto.
 GET /dashboard/summary reutiliza os escopos autorizados dos módulos e agrega
 contagens/Decimal, sem carregar listas completas no navegador.
+
+## Regularização documental — 13/10/2026
+
+Migration `20261009_0015` acrescenta `invoice_corrections`, FKs de fatura/atores,
+snapshot JSONB, timestamps e índice UNIQUE parcial para correção ainda não
+reenviada. RLS mantém acesso somente pela API. Não reescreve migrations anteriores.
+`GET /invoices/{id}/corrections` respeita o escopo da fatura;
+`POST /invoices/{id}/return-for-correction` exige SHIPPER, motivo e lock da fatura.
+O envio fecha a correção na mesma transação da transição para SUBMITTED.
+Histórico de auditoria e documentos fiscais permanecem preservados.

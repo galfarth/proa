@@ -8,6 +8,7 @@ from sqlalchemy import select
 from app.models.bid_selection import BidSelection
 from app.models.contract import Contract
 from app.models.invoice import InvoiceCte
+from app.services.contracts import route_reference
 
 
 def normalized(value):
@@ -117,8 +118,12 @@ def evaluate(db, invoice, documents):
         route_ok = bool(imported) and all(
             bool(normalized(imported.get(k)))
             and normalized(imported.get(k))
-            == normalized(contract.commercial_snapshot.get(k))
+            == normalized(route_reference(contract.commercial_snapshot, k))
             for k in ["origin", "destination"]
+        )
+        expected_origin = route_reference(contract.commercial_snapshot, "origin")
+        expected_destination = route_reference(
+            contract.commercial_snapshot, "destination"
         )
         check(
             "ROUTE",
@@ -126,8 +131,8 @@ def evaluate(db, invoice, documents):
             f"XML: {imported.get('origin') or 'não informado'} → "
             f"{imported.get('destination') or 'não informado'}. "
             "Contrato: "
-            f"{contract.commercial_snapshot.get('origin') or 'não informado'} → "
-            f"{contract.commercial_snapshot.get('destination') or 'não informado'}.",
+            f"{expected_origin or 'não informado'} → "
+            f"{expected_destination or 'não informado'}.",
             doc,
         )
         selection = db.get(BidSelection, contract.bid_selection_id)

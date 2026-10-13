@@ -3,8 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.routes.quotation import DB, Carrier, Current, no_cache
+from app.api.routes.quotation import DB, Carrier, Current, Shipper, no_cache
 from app.schemas.invoice import (
+    InvoiceCorrectionInput,
     InvoiceFilters,
     InvoiceInput,
     InvoiceOutput,
@@ -39,3 +40,21 @@ def status(invoice_id: UUID, payload: InvoiceTransition, db: DB, profile: Carrie
 @router.patch("/invoices/{invoice_id}", response_model=InvoiceOutput)
 def update(invoice_id: UUID, payload: InvoiceInput, db: DB, profile: Carrier):
     return service.view(db, service.update(db, profile, invoice_id, payload))
+
+
+@router.get("/invoices/{invoice_id}/corrections")
+def correction_history(invoice_id: UUID, db: DB, profile: Current):
+    from app.services.invoice_corrections import history
+
+    return history(db, profile, invoice_id)
+
+
+@router.post(
+    "/invoices/{invoice_id}/return-for-correction", response_model=InvoiceOutput
+)
+def return_for_correction(
+    invoice_id: UUID, payload: InvoiceCorrectionInput, db: DB, profile: Shipper
+):
+    from app.services.invoice_corrections import return_for_correction as perform
+
+    return service.view(db, perform(db, profile, invoice_id, payload.reason))

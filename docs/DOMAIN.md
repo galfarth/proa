@@ -693,3 +693,24 @@ Dashboard apresenta totais do contexto autorizado. “Valor em faturas divergent
 é o valor integral dessas faturas, não uma estimativa do impacto das diferenças.
 Pendências abertas incluem OPEN e IN_PROGRESS. Demandas abertas incluem rascunhos
 e demandas em cotação; decisões encerradas não entram nesse indicador.
+
+## Devolução e regularização de cobrança — 13/10/2026
+
+SHIPPER pode devolver exclusivamente uma fatura DIVERGENT, com motivo obrigatório.
+A cobrança retorna a DRAFT (apresentada como “Em correção”), mantendo submitted_at
+para continuar visível ao Embarcador. Uma única correção fica aberta por fatura.
+A composição anterior, ator e instante são preservados em invoice_corrections;
+o reenvio registra seu ator e instante. Cobrança já enviada não pode ser cancelada
+como um rascunho nunca enviado. A devolução não altera XML, contrato ou auditoria.
+
+CARRIER pode retirar o documento incorreto da composição e importar seu XML
+substituto externo. A substituição preserva o CT-e anterior como SUBSTITUTED e
+recalcula o consumo contratual. A nova composição é calculada pelo servidor.
+Reenviar sem corrigir não supera bloqueios: uma nova auditoria e aprovação
+explícita continuam obrigatórias. Resolver pendência também não aprova a fatura.
+
+Associação automática ocorre somente com um contrato compatível autorizado
+(empresa, filial, emitente, tomador, vigência, rota, unidade e saldo). Ambiguidade
+ou ausência de contrato mantém PENDING_ASSOCIATION. Novos snapshots contratuais
+preservam município/UF separadamente do nome amigável do local; históricos
+existentes não são reescritos.

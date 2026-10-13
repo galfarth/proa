@@ -8,6 +8,7 @@ from sqlalchemy import and_, case, func, or_, select
 from app.models.bid_selection import BidSelection
 from app.models.company import Company
 from app.models.contract import Contract
+from app.models.master_data import Location
 from app.models.quotation import Demand, Proposal
 from app.repositories.quotation import memberships, tenant_condition
 from app.services.quotation import commit, owned_bid
@@ -161,6 +162,14 @@ def from_selection(db, profile, selection_id):
         payment_terms=demand.payment_terms,
         adjustment=demand.adjustment,
     )
+    for key in ["origin", "destination"]:
+        location = (
+            db.get(Location, getattr(demand, key + "_location_id"))
+            if getattr(demand, key + "_location_id")
+            else None
+        )
+        if location and location.city and location.state:
+            snap[key + "_municipality"] = f"{location.city}/{location.state}"
     identifier = uuid4()
     row = Contract(
         id=identifier,
@@ -233,3 +242,7 @@ def cancel(db, profile, contract_id, reason):
     row.status, row.cancellation_reason = "CANCELLED", reason
     commit(db)
     return row
+
+
+def route_reference(snapshot, key):
+    return snapshot.get(key + "_municipality") or snapshot.get(key, "")

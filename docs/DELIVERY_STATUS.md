@@ -125,3 +125,13 @@ Validação desta revisão: build e lint aprovados; 82 testes frontend aprovados
   verificados em transação revertida antes da aplicação definitiva.
 - Não declarar aceite final antes do E2E real. Novos convites de contas Auth não
   fazem parte da manutenção de contas existentes entregue nesta rodada.
+
+## Atualização — 13/10/2026
+
+Ciclo financeiro de demonstração regularizado com contas reais e XML substituto
+sanitizado: FAT-2026-000002 APPROVED_FOR_PAYMENT, R$ 51.840,00, pendência original
+RESOLVED. Auditoria anterior de R$ 80,00 e composição original preservadas.
+Evidências: [validação financeira](validation/final-e2e/README.md).
+A aprovação não realiza pagamento. Este aceite não conclui as ampliações do
+prompt mestre: códigos globais, frota, BI analítico e revisão ANTT continuam
+pendentes até suas implementações e validações específicas.

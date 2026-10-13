@@ -61,3 +61,7 @@ class InvoiceOutput(BaseModel):
     ctes: list[CteOutput]
     created_at: datetime
     updated_at: datetime
+
+
+class InvoiceCorrectionInput(Input):
+    reason: str = Field(min_length=3, max_length=4000)
