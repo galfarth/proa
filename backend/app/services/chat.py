@@ -153,6 +153,27 @@ def respond(db, profile, payload):
                 **scope, status="DIVERGENT" if "divergen" in message else None
             ),
         )
+    elif "proposta" in message:
+        if not carrier:
+            return dict(
+                intent="PROPOSAL_STATUS",
+                answer="Abra o Bid para consultar e comparar as propostas autorizadas.",
+                items=[],
+                links=[{"label": "Demandas e Bids", "to": "/app/demands"}],
+                examples=[],
+            )
+        intent, label = "PROPOSAL_STATUS", "propostas próprias"
+        result = listing(
+            db,
+            members,
+            ListFilters(
+                **scope,
+                status="SELECTED"
+                if "selecion" in message or "venced" in message
+                else None,
+            ),
+            "proposals",
+        )
     elif "demanda" in message:
         if carrier:
             return denied("DEMAND_STATUS")

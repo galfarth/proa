@@ -75,3 +75,27 @@ Empresa CARRIER mantém cobertura por UF e veículos por ID. Prospecção combin
 esses dados comerciais declarados com histórico autorizado da filial. Sem
 histórico, não inventa capacidade nem número de operações; filtros de rota,
 produto, capacidade e disponibilidade exigem evidência operacional existente.
+
+## Assistente opcional OpenAI — 13/10/2026 (em validação)
+
+O modo padrão consulta serviços locais autorizados. Para dúvidas não reconhecidas,
+a opção explícita “Usar OpenAI” envia somente a mensagem atual à Responses API;
+nenhum registro empresarial, identificador de contexto ou histórico é anexado.
+Consultas operacionais reconhecidas permanecem locais mesmo com a opção marcada.
+O modelo não recebe ferramentas de mutação nem acesso SQL. A resposta externa é
+identificada como orientação da IA, sujeita a revisão humana.
+
+Configuração backend: OPENAI_API_KEY, OPENAI_MODEL, OPENAI_MAX_OUTPUT_TOKENS (600),
+OPENAI_TIMEOUT_SECONDS (7), OPENAI_REQUESTS_PER_MINUTE (5 por usuário) e
+OPENAI_DAILY_REQUEST_LIMIT (100). Chave/modelo ausentes desativam a integração.
+Mensagem limitada a 1500 caracteres; sem retry automático pago. Logs não incluem
+prompt, resposta, identificadores, chaves ou detalhes de erro do provedor.
+
+Limites em memória são por processo e reiniciam com o servidor: múltiplos workers
+exigem contador compartilhado e limites de gasto configurados no projeto OpenAI.
+Limites de chamadas/tokens não equivalem a teto monetário. Histórico do navegador
+restrito às últimas 30 interações, sem persistência; troca de contexto o limpa.
+`store:false` desabilita recuperação da resposta pela API, sem prometer retenção
+zero pelo provedor. Testes simulam respostas; validação externa depende de chave
+e modelo autorizados. Referência oficial consultada:
+[Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses).

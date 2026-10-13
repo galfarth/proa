@@ -1,3 +1,4 @@
+import { ChatLauncher } from '../../features/intelligence/ChatLauncher'
 import { useOrganization } from '../../features/organization/useOrganization'
 import { NavigationGuard } from '../../features/safety/NavigationGuard'
 import { useEffect, useRef, useState } from 'react'
@@ -45,6 +46,7 @@ export function AppLayout() {
     <div className="app-workspace" inert={mobileOpen || undefined}>
       <Topbar profile={profile} query={query} onQuery={setQuery} onUnavailable={notifyUnavailable} onToggle={() => setMobileOpen(!mobileOpen)} mobileOpen={mobileOpen} />
       <main id="app-main" tabIndex={-1}><Outlet key={organization.scopeKey} context={{ query, notifyUnavailable } satisfies AppLayoutContext} /></main>
+      <ChatLauncher key={organization.scopeKey} />
     </div>
     {(notice || error) && <div className="app-notice" role={error ? 'alert' : 'status'}><p>{error || notice}</p><button className="app-icon-button" aria-label="Fechar aviso" onClick={() => setNotice('')}><AppIcon name="close" /></button></div>}
   </div>

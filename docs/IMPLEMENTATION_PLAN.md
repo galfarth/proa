@@ -434,3 +434,7 @@ arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.
 - [ ] Validação integral das ampliações e treinamento com CSV real quando disponível.
 
 Os testes automatizados não substituem o aceite operacional real pendente.
+
+- [x] Assistente flutuante por perfil, conversa de sessão, consultas reais e opção OpenAI explícita.
+- [x] Adapter Responses API com timeout, limites, configuração server-only e testes de privacidade.
+- [ ] Executar chamada OpenAI real após configurar chave/modelo; sem envio automático de registros empresariais.

@@ -539,3 +539,12 @@ reenviada. RLS mantém acesso somente pela API. Não reescreve migrations anteri
 `POST /invoices/{id}/return-for-correction` exige SHIPPER, motivo e lock da fatura.
 O envio fecha a correção na mesma transação da transição para SUBMITTED.
 Histórico de auditoria e documentos fiscais permanecem preservados.
+
+## Assistente contextual e OpenAI opcional
+
+`services/chat.py` continua responsável por consultas autorizadas. Somente
+UNKNOWN com use_ai explícito usa `services/chat_ai.py`, via HTTP backend para
+Responses API, sem enviar resultados do banco. Modelo, timeout e limites ficam
+em Settings; chave SecretStr. Não existem ferramentas de mutação/SQL para o LLM.
+ChatPage é carregada sob demanda; ChatLauncher reutiliza a mesma conversa por
+contexto. Retenção, proteção de custos e limitações em `INTELLIGENCE.md`.

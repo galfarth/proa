@@ -1,0 +1,14 @@
+.proa-chat-launcher { position:fixed; right:24px; bottom:20px; z-index:35; display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+.proa-chat-popup { width:min(560px,calc(100vw - 32px)); max-height:min(760px,calc(100dvh - 130px)); overflow:auto; background:var(--app-bg,#f7f9fc); border:1px solid var(--app-border); border-radius:16px; box-shadow:0 8px 24px #06172720; }
+.proa-chat-popup > header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:white; position:sticky; top:0; z-index:1; border-bottom:1px solid var(--app-border); }
+.proa-chat-popup .quote-page { padding:16px; }
+.proa-chat-popup .intelligence-grid { grid-template-columns:minmax(0,1fr); }
+.proa-chat-popup .proa-chat-history { max-height:230px; }
+.proa-chat-consent { display:flex; gap:8px; align-items:flex-start; margin:16px 0; font-size:12px; line-height:1.5; color:var(--app-secondary); }
+.proa-chat-consent input { flex-shrink:0; margin-top:3px; }
+@media(max-width:768px) { .proa-chat-launcher { right:12px; bottom:12px; } }
+/* Reserve the bottom action area for the launcher; feedback stays actionable. */
+.app-shell:has(.proa-chat-launcher) .quote-success,
+.app-shell:has(.proa-chat-launcher) .app-notice { bottom:88px; z-index:40; }
+.proa-chat-popup > header > .button { width:auto; min-width:0; flex:none; }
+.proa-chat-launcher > .button { width:auto; }
