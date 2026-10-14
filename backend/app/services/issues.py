@@ -44,7 +44,7 @@ def view(db, row, profile):
     # The DTO is an allowlist: never expose selection snapshots or other carriers.
     return dict(
         id=row.id,
-        code=f"PEN-{row.created_at.year}-{str(row.id)[:8].upper()}",
+        code=row.code,
         audit_id=audit.id,
         audit_item_id=item.id,
         invoice_id=invoice.id,

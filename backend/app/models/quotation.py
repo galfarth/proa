@@ -17,10 +17,12 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.models.commercial_code import automatic
 from app.models.company import Record
 
 
 class Demand(Record, Base):
+    code: Mapped[str] = mapped_column(String(40), unique=True, default=automatic("DEM"))
     __tablename__ = "demands"
     __table_args__ = (
         *[
@@ -105,6 +107,7 @@ class Demand(Record, Base):
 
 
 class Bid(Record, Base):
+    code: Mapped[str] = mapped_column(String(40), unique=True, default=automatic("BID"))
     __tablename__ = "bids"
     __table_args__ = (
         UniqueConstraint("demand_id", "round_number", name="uq_bid_round"),
@@ -163,6 +166,9 @@ class BidCarrier(Record, Base):
 
 
 class Proposal(Record, Base):
+    code: Mapped[str] = mapped_column(
+        String(40), unique=True, default=automatic("PROP")
+    )
     __tablename__ = "proposals"
     __table_args__ = (
         ForeignKeyConstraint(

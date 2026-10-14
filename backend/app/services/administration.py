@@ -35,7 +35,9 @@ def company_access(db, profile, company_id):
 
 def company_view(db, profile, company_id):
     company = company_access(db, profile, company_id)
-    result = fields(company, "id legal_name trade_name tax_id company_type is_active")
+    result = fields(
+        company, "id code legal_name trade_name tax_id company_type is_active"
+    )
     details = db.get(CompanyDetails, company_id)
     result["details"] = (
         fields(
@@ -83,9 +85,13 @@ def save_details(db, profile, company_id, payload):
             )
         )
     )
-    existing = set(db.scalars(select(CompanyVehicleType.vehicle_type_id).where(
-        CompanyVehicleType.company_id == company_id
-    )))
+    existing = set(
+        db.scalars(
+            select(CompanyVehicleType.vehicle_type_id).where(
+                CompanyVehicleType.company_id == company_id
+            )
+        )
+    )
     if not requested.issubset(active | existing):
         raise HTTPException(422, "Tipo de veículo inválido ou inativo.")
     row = db.get(CompanyDetails, company_id)

@@ -548,3 +548,8 @@ Responses API, sem enviar resultados do banco. Modelo, timeout e limites ficam
 em Settings; chave SecretStr. Não existem ferramentas de mutação/SQL para o LLM.
 ChatPage é carregada sob demanda; ChatLauncher reutiliza a mesma conversa por
 contexto. Retenção, proteção de custos e limitações em `INTELLIGENCE.md`.
+
+
+## Códigos comerciais — 14/10/2026
+
+`commercial_sequences` usa UPSERT/RETURNING transacional e bigint. Constraints UNIQUE e triggers PostgreSQL protegem unicidade e imutabilidade; faturas mantêm seu contador existente. Migrations 0016/0017 preservam UUIDs, relações e códigos legados. Consulte [CODES.md](CODES.md).

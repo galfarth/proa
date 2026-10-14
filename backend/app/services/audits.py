@@ -57,7 +57,7 @@ def view(db, row):
     latest_row = latest(db, invoice.id)
     return dict(
         id=row.id,
-        code=f"AUD-{row.created_at.year}-{str(row.id)[:8].upper()}",
+        code=row.code,
         invoice_id=invoice.id,
         invoice_number=invoice.invoice_number,
         carrier_name=db.get(Company, invoice.carrier_company_id).trade_name,

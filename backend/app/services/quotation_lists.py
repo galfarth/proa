@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, time, timedelta
 
-from sqlalchemy import String, cast, func, or_, select
+from sqlalchemy import func, or_, select
 
 from app.models.quotation import Bid, Demand, Proposal
 from app.repositories.quotation import (
@@ -34,14 +34,7 @@ def filtered(query, filters, kind):
             )
     if filters.q:
         model = {"demands": Demand, "opportunities": Bid, "proposals": Proposal}[kind]
-        prefix = {"demands": "DEM", "opportunities": "BID", "proposals": "PROP"}[kind]
-        display_code = (
-            prefix
-            + "-"
-            + cast(func.extract("year", model.created_at), String)
-            + "-"
-            + func.upper(func.substr(cast(model.id, String), 1, 6))
-        )
+        display_code = model.code
         query = query.where(
             or_(
                 display_code.icontains(filters.q, autoescape=True),

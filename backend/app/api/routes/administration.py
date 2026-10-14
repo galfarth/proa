@@ -46,13 +46,14 @@ def companies(
     query = select(Company)
     if q:
         query = query.where(
-            Company.trade_name.icontains(q, autoescape=True)
+            Company.code.icontains(q, autoescape=True)
+            | Company.trade_name.icontains(q, autoescape=True)
             | Company.legal_name.icontains(q, autoescape=True)
         )
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     return {
         "items": [
-            fields(r, "id legal_name trade_name tax_id company_type is_active")
+            fields(r, "id code legal_name trade_name tax_id company_type is_active")
             for r in db.scalars(
                 query.order_by(Company.trade_name).offset((page - 1) * 20).limit(20)
             )

@@ -714,3 +714,8 @@ Associação automática ocorre somente com um contrato compatível autorizado
 ou ausência de contrato mantém PENDING_ASSOCIATION. Novos snapshots contratuais
 preservam município/UF separadamente do nome amigável do local; históricos
 existentes não são reescritos.
+
+
+## Códigos comerciais — 14/10/2026
+
+Códigos comerciais são independentes dos UUIDs. Novos registros usam sequência global por prefixo/ano; EMP/TRA não reiniciam. Códigos legados e fiscais são preservados. Política e inventário em [CODES.md](CODES.md).

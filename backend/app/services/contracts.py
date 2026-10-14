@@ -6,6 +6,7 @@ from fastapi import HTTPException
 from sqlalchemy import and_, case, func, or_, select
 
 from app.models.bid_selection import BidSelection
+from app.models.commercial_code import allocate
 from app.models.company import Company
 from app.models.contract import Contract
 from app.models.master_data import Location
@@ -173,7 +174,7 @@ def from_selection(db, profile, selection_id):
     identifier = uuid4()
     row = Contract(
         id=identifier,
-        contract_number=f"CTR-{datetime.now(UTC).year}-{identifier.hex[:12].upper()}",
+        contract_number=allocate(db.connection(), "CTR"),
         company_id=demand.company_id,
         branch_id=demand.branch_id,
         carrier_company_id=UUID(snap["carrier_company_id"]),

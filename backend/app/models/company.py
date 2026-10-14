@@ -17,6 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.models.commercial_code import company_code
 
 
 class Record:
@@ -32,6 +33,7 @@ class Record:
 
 
 class Company(Record, Base):
+    code: Mapped[str] = mapped_column(String(40), unique=True, default=company_code)
     __tablename__ = "companies"
     __table_args__ = (
         CheckConstraint(

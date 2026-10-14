@@ -21,7 +21,7 @@ def fields(row, names):
 
 
 def code(prefix, row):
-    return f"{prefix}-{row.created_at.year}-{str(row.id)[:6].upper()}"
+    return row.code
 
 
 def bid_view(bid):
