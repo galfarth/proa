@@ -719,3 +719,10 @@ existentes não são reescritos.
 ## Códigos comerciais — 14/10/2026
 
 Códigos comerciais são independentes dos UUIDs. Novos registros usam sequência global por prefixo/ano; EMP/TRA não reiniciam. Códigos legados e fiscais são preservados. Política e inventário em [CODES.md](CODES.md).
+
+
+## Capacidades e frota — 15/10/2026
+
+Capacidade comercial sem placa e veículo individual são entidades separadas.
+Catálogos existentes preservados, implementos mantidos pelo ADMIN, FK composta
+protege o vínculo à empresa. Regras, APIs e limites em [FLEET.md](FLEET.md).

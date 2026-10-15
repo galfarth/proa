@@ -19,7 +19,7 @@ type Props = { resource: MasterDataResource; companyId?: string; record?: Master
 const fields: Record<MasterDataResource, string[]> = {
   locations: ['location_type', 'tax_id', 'postal_code', 'street', 'number', 'complement', 'district', 'city', 'state', 'country', 'latitude', 'longitude', 'contact_name', 'contact_phone'],
   products: ['description', 'default_unit_id', 'default_packaging_id'], packagings: ['description'],
-  routes: ['origin_location_id', 'destination_location_id', 'distance_km'], units: ['symbol', 'measurement_dimension', 'decimal_precision'], 'vehicle-types': ['description'],
+  routes: ['origin_location_id', 'destination_location_id', 'distance_km'], units: ['symbol', 'measurement_dimension', 'decimal_precision'], 'vehicle-types': ['description'], 'vehicle-implements': [],
 }
 export function FormDrawer({ resource, companyId, record, initialName = '', onClose, onSaved }: Props) {
   const org = useOrganization()

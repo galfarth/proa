@@ -9,6 +9,7 @@ from app.api.routes.contracts import router as contracts_router
 from app.api.routes.cte_imports import router as imports_router
 from app.api.routes.ctes import router as ctes_router
 from app.api.routes.dashboard import router as dashboard_router
+from app.api.routes.fleet import router as fleet_router
 from app.api.routes.health import router as health_router
 from app.api.routes.integrations import router as integrations_router
 from app.api.routes.intelligence import router as intelligence_router
@@ -29,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type"],
     )
+    application.include_router(fleet_router, prefix=config.api_v1_prefix)
     application.include_router(dashboard_router, prefix=config.api_v1_prefix)
     application.include_router(administration_router, prefix=config.api_v1_prefix)
     application.include_router(chat_router, prefix=config.api_v1_prefix)

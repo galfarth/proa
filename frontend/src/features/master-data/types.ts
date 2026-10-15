@@ -1,4 +1,4 @@
-export type MasterDataResource = 'locations' | 'products' | 'packagings' | 'units' | 'vehicle-types' | 'routes'
+export type MasterDataResource = 'locations' | 'products' | 'packagings' | 'units' | 'vehicle-types' | 'vehicle-implements' | 'routes'
 export type LocationType = 'CUSTOMER' | 'WAREHOUSE' | 'FACTORY' | 'PORT' | 'FARM' | 'BRANCH' | 'OTHER'
 export type MasterDataRecord = {
   id: string
@@ -42,9 +42,10 @@ export const catalogLabels: Record<MasterDataResource, { title: string; singular
   products: { title: 'Produtos', singular: 'produto', description: 'Mantenha os produtos e suas preferências de carga.' },
   packagings: { title: 'Embalagens', singular: 'embalagem', description: 'Padronize as embalagens utilizadas nas demandas.' },
   units: { title: 'Unidades', singular: 'unidade', description: 'Consulte as unidades de medida disponíveis no PROA.' },
+  'vehicle-implements': { title: 'Implementos', singular: 'implemento', description: 'Catálogo controlado de implementos, separado dos tipos de veículo.' },
   'vehicle-types': { title: 'Tipos de veículo', singular: 'tipo de veículo', description: 'Consulte os tipos de veículo disponíveis no PROA.' },
   routes: { title: 'Rotas', singular: 'rota', description: 'Reutilize trajetos entre locais cadastrados da empresa.' },
 }
 export const locationTypeLabels: Record<LocationType, string> = { CUSTOMER: 'Cliente', WAREHOUSE: 'Armazém', FACTORY: 'Fábrica', PORT: 'Porto', FARM: 'Fazenda', BRANCH: 'Filial', OTHER: 'Outro' }
-export function isGlobalResource(resource: MasterDataResource) { return resource === 'units' || resource === 'vehicle-types' }
+export function isGlobalResource(resource: MasterDataResource) { return resource === 'units' || resource === 'vehicle-types' || resource === 'vehicle-implements' }
 export function recordLabel(record: MasterDataRecord) { return `${record.code} • ${record.name}` }

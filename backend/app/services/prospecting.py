@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from app.models.administration import CompanyDetails, CompanyVehicleType
 from app.models.company import Company
 from app.models.contract import Contract
+from app.models.fleet import FleetCapability
 from app.models.quotation import Bid, BidCarrier, Demand, Proposal
 from app.models.user_profile import ProfileType
 from app.repositories.quotation import demand_query
@@ -85,6 +86,33 @@ def prospect(db, profile, filters):
                     details.company_id,
                     {"proposals": [], "routes": set(), "capacity": None},
                 )
+    declared = {}
+    if not any([filters.origin, filters.destination, filters.product_id]):
+        capabilities = select(FleetCapability).where(
+            FleetCapability.is_active.is_(True)
+        )
+        if filters.vehicle_type_id:
+            capabilities = capabilities.where(
+                FleetCapability.vehicle_type_id == filters.vehicle_type_id
+            )
+        if filters.capacity_min:
+            capabilities = capabilities.where(
+                FleetCapability.capacity_t >= filters.capacity_min
+            )
+        if filters.available_on:
+            # Unknown availability is not treated as a promise of availability.
+            capabilities = capabilities.where(
+                FleetCapability.available_from <= filters.available_on,
+                FleetCapability.available_until >= filters.available_on,
+            )
+        for capability in db.scalars(capabilities):
+            declared[capability.company_id] = max(
+                declared.get(capability.company_id, 0), capability.capacity_t
+            )
+            grouped.setdefault(
+                capability.company_id,
+                {"proposals": [], "routes": set(), "capacity": None},
+            )
     results = []
     for carrier_id, row in grouped.items():
         company = db.get(Company, carrier_id)
@@ -117,10 +145,15 @@ def prospect(db, profile, filters):
                 "historical_capacity": str(row["capacity"])
                 if row["capacity"] is not None
                 else None,
+                "declared_capacity": str(declared[carrier_id])
+                if carrier_id in declared
+                else None,
                 "coverage_states": coverage,
                 "routes": sorted(row["routes"]),
                 "explanation": f"{count} contrato(s) no histórico da filial."
                 if row["proposals"]
+                else "Capacidade comercial declarada; sem histórico nesta filial."
+                if carrier_id in declared
                 else "Cobertura cadastrada; sem histórico nesta filial.",
                 "availability_note": "Capacidade histórica; confirmar na cotação.",
             }

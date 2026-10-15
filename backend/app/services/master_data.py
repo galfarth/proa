@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.company import Branch
+from app.models.fleet import VehicleImplement
 from app.models.master_data import (
     Location,
     Packaging,
@@ -26,6 +27,7 @@ MODELS = {
     "routes": Route,
     "units": Unit,
     "vehicle-types": VehicleType,
+    "vehicle-implements": VehicleImplement,
 }
 PRIVATE = {"locations", "products", "packagings", "routes"}
 

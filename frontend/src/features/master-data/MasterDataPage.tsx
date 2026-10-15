@@ -40,7 +40,7 @@ function CatalogPage({ resource, companyId, companyName, userId, loadingOrganiza
   function refresh() { void cache.invalidateQueries({ queryKey: ['catalog', userId, companyId, resource] }) }
   async function changeActive() { if (!confirm || busy) return; setBusy(true); setError(''); try { await saveCatalog(resource, { is_active: !confirm.is_active }, confirm.id); setMessage(confirm.is_active ? 'Cadastro inativado. O histórico foi preservado.' : 'Cadastro ativado.'); setConfirm(null); refresh() } catch (e) { setError(catalogError(e)) } finally { setBusy(false) } }
   return <section className="md-page">
-    {admin && <nav className="md-resource-nav" aria-label="Catálogos globais"><NavLink to="/admin" end>Unidades</NavLink><NavLink to="/admin/vehicle-types">Tipos de veículo</NavLink></nav>}
+    {admin && <nav className="md-resource-nav" aria-label="Catálogos globais"><NavLink to="/admin" end>Unidades</NavLink><NavLink to="/admin/vehicle-types">Tipos de veículo</NavLink><NavLink to="/admin/vehicle-implements">Implementos</NavLink></nav>}
     <PageHeader title={catalogLabels[resource].title} subtitle={admin ? resource === 'units' ? 'Mantenha as unidades de medida disponíveis no PROA.' : 'Mantenha os tipos de veículo disponíveis no PROA.' : catalogLabels[resource].description}>{canManage && <Button onClick={() => setEditing('new')}>Cadastrar {catalogLabels[resource].singular}</Button>}</PageHeader>
     <p className="md-caption">{global ? 'Catálogo global • manutenção pela Administração' : companyName ?? 'Selecione uma empresa na barra superior.'}</p>
     {loadingOrganization && <Loading compact title="Carregando contexto…" message="" />}

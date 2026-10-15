@@ -82,6 +82,7 @@ for resource, name in [
     ("packagings", "Packaging"),
     ("units", "Unit"),
     ("vehicle-types", "VehicleType"),
+    ("vehicle-implements", "VehicleImplement"),
     ("routes", "Route"),
 ]:
     register(

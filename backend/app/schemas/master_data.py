@@ -128,3 +128,11 @@ class CatalogPage[T](BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class VehicleImplementInput(NamedInput):
+    pass
+
+
+class VehicleImplementOutput(VehicleImplementInput, Output):
+    pass

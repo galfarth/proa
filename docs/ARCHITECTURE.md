@@ -553,3 +553,10 @@ contexto. Retenção, proteção de custos e limitações em `INTELLIGENCE.md`.
 ## Códigos comerciais — 14/10/2026
 
 `commercial_sequences` usa UPSERT/RETURNING transacional e bigint. Constraints UNIQUE e triggers PostgreSQL protegem unicidade e imutabilidade; faturas mantêm seu contador existente. Migrations 0016/0017 preservam UUIDs, relações e códigos legados. Consulte [CODES.md](CODES.md).
+
+
+## Capacidades e frota — 15/10/2026
+
+Capacidade comercial sem placa e veículo individual são entidades separadas.
+Catálogos existentes preservados, implementos mantidos pelo ADMIN, FK composta
+protege o vínculo à empresa. Regras, APIs e limites em [FLEET.md](FLEET.md).

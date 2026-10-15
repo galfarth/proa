@@ -428,7 +428,8 @@ arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.
 - [x] Teste integrado de XML substituto: divergência R$ 80,00 → correção documental → aprovação, preservando evidência anterior.
 - [x] Regularização real FAT-2026-000002: XML substituto, reenvio, pendência resolvida e aprovação por R$ 51.840,00 em 13/10/2026.
 - [x] Códigos comerciais atômicos, imutáveis e compatíveis com registros legados (0016/0017).
-- [ ] Ampliação de catálogo e gestão de frota.
+- [x] Catálogo ampliado, implementos ADMIN, capacidades comerciais e frota individual, migration 0018 e testes.
+- [ ] Aceite manual CARRIER da nova frota; sessão solicitada.
 - [ ] Dashboards analíticos, exportações e comparativos por período.
 - [x] Integração opcional OpenAI e assistente flutuante autorizado (chamada externa depende de configuração).
 - [x] Revisão da fonte ANTTlegis e simplificação do simulador base A/B/C/D; memória expansível.
