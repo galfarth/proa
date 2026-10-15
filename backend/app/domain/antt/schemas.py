@@ -13,7 +13,7 @@ class FloorRequest(BaseModel):
     distance_km: Decimal = Field(gt=0, le=100000, max_digits=10, decimal_places=3)
     operation_date: date
     distance_source: Literal["CONFIRMED_ROUTE", "MANUAL_CONFIRMED"]
-    vehicle_type: str = Field(min_length=1, max_length=160)
+    vehicle_type: str = Field(default="", max_length=160)
     classification_confirmed: Literal[True]
 
 

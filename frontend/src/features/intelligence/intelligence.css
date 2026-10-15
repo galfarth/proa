@@ -12,3 +12,7 @@
 .proa-chat-history article { padding:16px 0; border-bottom:1px solid var(--proa-border); overflow-wrap:anywhere; }
 .proa-chat-history article > strong { color:var(--proa-blue); }
 .intelligence-grid > aside > .button { margin-bottom:10px; width:100%; white-space:normal; height:auto; min-height:40px; }
+
+.intelligence-result details { margin: 16px 0; }
+.intelligence-result summary { cursor: pointer; color: var(--app-blue); font-size: 13px; font-weight: 600; padding: 8px 0; }
+.intelligence-result summary:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 3px; }

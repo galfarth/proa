@@ -19,6 +19,7 @@ const catalogs: [Selection, MasterDataResource, string][] = [
 ]
 export function IntelligencePage({ floor = false }: { floor?: boolean }) {
   const org = useOrganization()
+  if (org.loading) return <Loading title="Carregando contexto da operação" />
   return <IntelligenceForm key={`${floor}:${org.scopeKey}`} floor={floor} companyId={org.activeCompany?.id} companyName={org.activeCompany?.name} />
 }
 function IntelligenceForm({ floor, companyId, companyName }: { floor: boolean; companyId?: string; companyName?: string }) {
@@ -31,13 +32,13 @@ function IntelligenceForm({ floor, companyId, companyName }: { floor: boolean; c
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const coefficients = useResource<{ tables: Record<string, { cargo_type: string }[]> }>('/intelligence/antt/coefficients')
-  const model = useResource<PredictionResult>('/intelligence/predictions/status')
+  const model = useResource<PredictionResult>(floor ? null : '/intelligence/predictions/status')
   function invalidate() { controller.current?.abort(); setBusy(false); setResult(undefined); setPrediction(undefined); setError('') }
   async function calculate() {
     controller.current?.abort(); const pending = new AbortController(); controller.current = pending
     setBusy(true); setError('')
     try {
-      const calculated = await request<FloorResult>('/intelligence/antt/calculate', { table, cargo_type: cargo, axle_count: Number(axles), distance_km: distance, operation_date: date, distance_source: selected.route && String(selected.route.distance_km) === distance ? 'CONFIRMED_ROUTE' : 'MANUAL_CONFIRMED', vehicle_type: selected.vehicle?.name, classification_confirmed: confirmed }, 'POST', pending.signal)
+      const calculated = await request<FloorResult>('/intelligence/antt/calculate', { table, cargo_type: cargo, axle_count: Number(axles), distance_km: distance, operation_date: date, distance_source: selected.route && String(selected.route.distance_km) === distance ? 'CONFIRMED_ROUTE' : 'MANUAL_CONFIRMED', vehicle_type: selected.vehicle?.name ?? '', classification_confirmed: confirmed }, 'POST', pending.signal)
       if (pending.signal.aborted) return
       setResult(calculated)
       if (!floor) {
@@ -63,10 +64,10 @@ function IntelligenceForm({ floor, companyId, companyName }: { floor: boolean; c
         <h2>Informações da carga e da rota</h2>
         <p className="quote-caption">{companyName ?? 'Selecione uma empresa na barra superior.'}</p>
         <div className="quote-grid">
-          {catalogs.map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} value={selected[key]?.id ?? ''} required={key !== 'route'} onChange={row => select(key, row)} />)}
-          <Field label="Volume (t)" type="number" min="0.001" step="0.001" required value={volume} onChange={event => setVolume(event.target.value)} />
+          {catalogs.filter(([key]) => !floor || key === 'route').map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} value={selected[key]?.id ?? ''} required={key !== 'route'} onChange={row => select(key, row)} />)}
+          {!floor && <Field label="Volume (t)" type="number" min="0.001" step="0.001" required value={volume} onChange={event => setVolume(event.target.value)} />}
           <Field label="Data prevista" type="date" required value={date} onChange={event => setDate(event.target.value)} />
-          <Field label="Distância (km)" type="number" min="0.1" step="0.1" required value={distance} onChange={event => setDistance(event.target.value)} /><Field label="Número de eixos" type="number" min="2" max="20" step="1" required value={axles} onChange={event => setAxles(event.target.value)} />
+          <Field label="Distância (km)" type="number" min="0.1" step="0.1" required value={distance} onChange={event => setDistance(event.target.value)} /><Field label="Número de eixos" type="number" min="2" max="9" step="1" required value={axles} onChange={event => setAxles(event.target.value)} />
           <Field label="Tabela ANTT"><select required value={table} onChange={e => { setTable(e.target.value); setCargo('') }}><option value="">Selecione o enquadramento</option><option value="A">A — Composição / caminhão simples</option><option value="B">B — Somente unidade de tração</option><option value="C">C — Alto desempenho, composição</option><option value="D">D — Alto desempenho, somente tração</option></select></Field>
           <Field label="Tipo de carga ANTT"><select required value={cargo} onChange={e => setCargo(e.target.value)}><option value="">Selecione a carga</option>{Array.from(new Set((coefficients.data?.tables[table] ?? []).map(r => r.cargo_type))).map(c => <option key={c}>{c}</option>)}</select></Field>
         </div>
@@ -78,7 +79,7 @@ function IntelligenceForm({ floor, companyId, companyName }: { floor: boolean; c
       <aside className="quote-panel intelligence-result" aria-live="polite">
         {busy && <Loading title="Calculando referências" compact />}
         {error && <p role="alert">{error} Confira também se a combinação de carga/eixos consta na tabela selecionada.</p>}
-        <IntelligenceResults floor={result} prediction={prediction ?? model.data} />
+        <IntelligenceResults floor={result} prediction={prediction ?? model.data} floorOnly={floor} />
       </aside>
     </div>
   </section>

@@ -22,6 +22,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
   for (const mode of ['predictions', 'antt']) {
     await page.goto(`/app/intelligence/${mode}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mode === 'antt' ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes')
+    if (mode === 'predictions') {
     await expect(page.getByText('Modelo aguardando histórico suficiente para treinamento.', { exact: true })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Origem', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Calcular', exact: true })).toBeEnabled()
@@ -31,6 +32,11 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await selectCatalog(page, 'Embalagem', 'BAG', 'BAG')
     await selectCatalog(page, 'Tipo de veículo', 'Carreta', 'CARRETA')
     await page.getByLabel('Volume (t)', { exact: true }).fill('40')
+    } else {
+      await expect(page.getByRole('combobox', { name: 'Origem', exact: true })).toHaveCount(0)
+      await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Previsão PROA' })).toHaveCount(0)
+    }
     await page.getByLabel('Data prevista', { exact: true }).fill('2026-10-09')
     {
       await page.getByLabel('Distância (km)', { exact: true }).fill('840')
@@ -41,6 +47,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await page.getByRole('checkbox').check()
     await page.getByRole('button', { name: 'Calcular', exact: true }).click()
     await expect(page.getByRole('link', { name: 'Consultar fonte oficial ANTT' })).toBeVisible()
+    await page.getByText('Memória de cálculo e parâmetros', { exact: true }).click()
     await expect(page.locator('.intelligence-result')).toContainText('840 km')
     for (const width of [1440, 1024, 768, 390]) {
       await page.setViewportSize({ width, height: 1000 })

@@ -431,7 +431,7 @@ arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.
 - [ ] Ampliação de catálogo e gestão de frota.
 - [ ] Dashboards analíticos, exportações e comparativos por período.
 - [x] Integração opcional OpenAI e assistente flutuante autorizado (chamada externa depende de configuração).
-- [ ] Revisão regulatória ANTT e simplificação de campos.
+- [x] Revisão da fonte ANTTlegis e simplificação do simulador base A/B/C/D; memória expansível.
 - [ ] Validação integral das ampliações e treinamento com CSV real quando disponível.
 
 Os testes automatizados não substituem o aceite operacional real pendente.

@@ -112,3 +112,11 @@ def test_intelligence_api_authorization():
         profile.profile_type = ProfileType.CARRIER
         assert client.get("/api/v1/intelligence/antt/coefficients").status_code == 403
         assert client.get("/api/v1/intelligence/predictions/status").status_code == 403
+
+
+def test_floor_needs_no_commercial_vehicle_or_product():
+    payload = parameters().model_dump()
+    payload.pop("vehicle_type")
+    result = calculate(FloorRequest.model_validate(payload))
+    assert result.floor_total == Decimal("8244.11")
+    assert result.parameters.vehicle_type == ""
