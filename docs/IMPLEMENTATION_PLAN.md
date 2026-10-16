@@ -440,3 +440,15 @@ Os testes automatizados não substituem o aceite operacional real pendente.
 - [x] Assistente flutuante por perfil, conversa de sessão, consultas reais e opção OpenAI explícita.
 - [x] Adapter Responses API com timeout, limites, configuração server-only e testes de privacidade.
 - [ ] Executar chamada OpenAI real após configurar chave/modelo; sem envio automático de registros empresariais.
+
+### Evolução analítica — 15/10/2026
+
+- [x] Painel operacional por período, coorte anterior, valores contratuais e faturados.
+- [x] Distribuições de estados, conversão observada e frota individual atual.
+- [x] Exportação CSV/Excel autorizada e detalhamento com navegação às faturas.
+- [x] Capacidade comercial validada pela conta CARRIER no banco real após refresh.
+- [ ] Ampliar painel administrativo e filtros analíticos de interface.
+- [ ] Encerrar validação real do painel SHIPPER e E2E integral final.
+
+Fórmulas e limites em `ANALYTICS.md`; não considerar o escopo analítico inteiro
+concluído por estes incrementos.

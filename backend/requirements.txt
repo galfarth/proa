@@ -22,6 +22,8 @@ cloudpickle==3.1.2
     # via joblib
 cryptography==50.0.1
     # via pyjwt
+et-xmlfile==2.0.0
+    # via openpyxl
 fastapi==0.141.1
     # via -r requirements.in
 h11==0.16.0
@@ -53,6 +55,8 @@ numpy==2.5.3
     #   pandas
     #   scikit-learn
     #   scipy
+openpyxl==3.1.5
+    # via -r requirements.in
 packaging==26.3
     # via pytest
 pandas==2.3.3

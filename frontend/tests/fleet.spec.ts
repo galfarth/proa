@@ -14,7 +14,7 @@ test('Frota: capacidade sem placa, veículo separado e persistência',async({pag
   if(r.request().method()==='POST'){const body=r.request().postDataJSON();rows.push({...body,id:`id-${rows.length}`,code:'VEI-2026-000001',vehicle_type_name:'Carreta'});return r.fulfill({status:201,json:rows.at(-1)})}
   return r.fulfill({json:{items:rows}})
  })
- await login(page,'CARRIER',true);await page.goto('/carrier/company')
+ await login(page,'CARRIER',true);await expect(page).toHaveURL('/carrier');await page.goto('/carrier/company')
  await page.getByRole('button',{name:'Nova capacidade'}).click()
  await expect(page.getByLabel('Placa',{exact:true})).toHaveCount(0)
  await selectCatalog(page,'Tipo de veículo','Carreta','CARRETA')

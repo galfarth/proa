@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
+const AnalyticsPanel = lazy(() => import('../analytics/AnalyticsPanel'))
 import { Link, useNavigate, useOutletContext } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { PageHeader } from '../../components/layout/PageHeader'
@@ -20,6 +21,7 @@ export function DashboardPage() {
   const { profile } = useAuth(); const navigate = useNavigate(); const org = useOrganization()
   const { query } = useOutletContext<AppLayoutContext>()
   const carrier = profile?.profile_type === 'CARRIER'; const base = carrier ? '/carrier' : '/app'
+  const [analyticsOpen, setAnalyticsOpen] = useState(false)
   const [period, setPeriod] = useState<Period>(30)
   const ready = !!org.activeCompany && !!org.activeBranch
   const scope = new URLSearchParams({ company_id: org.activeCompany?.id ?? '', branch_id: org.activeBranch?.id ?? '' })
@@ -52,6 +54,8 @@ export function DashboardPage() {
     <PageHeader title={`${greeting}, ${profile.display_name.split(' ')[0]}`} subtitle="Veja o resumo da sua operação."><Button onClick={() => navigate(carrier ? '/carrier/opportunities' : '/app/demands/new')} disabled={!ready}>{carrier ? 'Ver oportunidades' : 'Nova demanda'}</Button></PageHeader>
     <div className="proa-dashboard-context"><span>{carrier ? 'Painel da transportadora' : 'Visão operacional'}</span><time dateTime={new Date().toISOString()}>{new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: 'America/Sao_Paulo' }).format(new Date())}</time><span>Dados atuais da API</span></div>
     <div className="dashboard-metrics" aria-label="Indicadores da operação">{metrics.map(metric => <KpiCard key={metric.label} metric={metric} />)}</div>
+    <Button variant="outline" disabled={!ready} onClick={()=>setAnalyticsOpen(v=>!v)}>{analyticsOpen?'Ocultar análise por período':'Abrir análise por período'}</Button>
+    {analyticsOpen && ready && <Suspense fallback={<State loading />}><AnalyticsPanel key={org.scopeKey} companyId={org.activeCompany!.id} branchId={org.activeBranch!.id} carrier={carrier}/></Suspense>}
     <div className="proa-section-heading"><h2>Operação recente</h2><label className="dashboard-period"><span className="sr-only">Período das operações</span><select value={period} onChange={event => setPeriod(Number(event.target.value) as Period)}><option value={7}>Últimos 7 dias</option><option value={30}>Últimos 30 dias</option><option value={90}>Últimos 90 dias</option></select></label></div>
     <div className="dashboard-panels"><QuotationPanel carrier={carrier} query={query} period={period} /><section className="dashboard-panel dashboard-priorities"><h2>Pendências abertas</h2><p className="dashboard-panel__subtitle">Acompanhe as solicitações que precisam de tratamento.</p>{issues.loading || issues.error ? <State loading={issues.loading} error={issues.error} retry={issues.reload} /> : issues.data?.items.length ? <ul className="dashboard-priorities__list">{issues.data.items.map(i => <li key={i.id}><Link className={`dashboard-priority${i.severity === 'CRITICAL' ? ' dashboard-priority--urgent' : ''}`} to={`${base}/issues/${i.id}`}><span><strong>{i.title}</strong><small>{i.code} • {i.due_date ? dateLabel(i.due_date) : 'Prazo não definido'}</small></span><Badge status={i.severity}>{({ CRITICAL: 'Crítica', HIGH: 'Alta', MEDIUM: 'Média', LOW: 'Baixa' } as Record<string, string>)[i.severity]}</Badge></Link></li>)}</ul> : <State>Nenhuma pendência aberta no contexto selecionado.</State>}<Link className="dashboard-link" to={`${base}/issues`}>Ver pendências →</Link></section></div>
     <section className="dashboard-panel proa-distribution"><h2>{carrier ? 'Propostas por status' : 'Demandas por status'}</h2><p className="dashboard-panel__subtitle">Distribuição atual • independente do período da lista</p>{distribution.length ? <dl>{distribution.map(([status, value]) => <div key={status}><dt>{labels[status] || status}</dt><dd><span className="proa-bar"><span style={{ width: `${value / max * 100}%` }} /></span><strong>{value}</strong></dd></div>)}</dl> : <p className="quote-caption">Sem dados disponíveis para apresentar a distribuição.</p>}</section>

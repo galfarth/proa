@@ -1,0 +1,6 @@
+.analytics-panel { margin-top: 24px; min-width: 0; }
+.analytics-panel .quote-panel { margin: 20px 0; }
+.analytics-trend { display: block; width: 100%; max-height: 280px; color: var(--app-secondary); }
+.analytics-panel .dashboard-panels { align-items: start; }
+.analytics-panel summary { cursor: pointer; font-weight: 600; }
+.analytics-panel li { line-height: 1.6; margin-top: 8px; }

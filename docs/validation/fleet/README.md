@@ -15,3 +15,14 @@ o teste; os dois testes de cotação passaram na repetição. Frota passou novam
 
 Migration 0018 aplicada após ensaio transacional, head local/remoto iguais,
 alembic check sem drift. Validação manual CARRIER pendente de login solicitado.
+
+## Validação real — 15/10/2026
+
+Com a conta CARRIER autenticada pelo usuário, foi criada pela interface uma
+capacidade comercial Carreta, 32 t, 6 eixos, sem placa. O campo de restrições
+identifica explicitamente o registro como DEMO, sem oferta comercial real.
+O diálogo de confirmação salvou pela API real; após recarregar a página,
+a capacidade permaneceu disponível para edição. Evidência:
+`real-carrier-1600.png`. Nenhum dado empresarial foi substituído pelas
+sugestões externas de CNPJ/CEP. O cadastro individual de veículo continua
+validado por teste automatizado; não foi inventada uma placa real.

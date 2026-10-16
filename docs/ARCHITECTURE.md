@@ -560,3 +560,10 @@ contexto. Retenção, proteção de custos e limitações em `INTELLIGENCE.md`.
 Capacidade comercial sem placa e veículo individual são entidades separadas.
 Catálogos existentes preservados, implementos mantidos pelo ADMIN, FK composta
 protege o vínculo à empresa. Regras, APIs e limites em [FLEET.md](FLEET.md).
+
+### Analytics por período
+
+`services/analytics.py` centraliza coortes financeiras autorizadas e delega
+agregações operacionais a `analytics_operations.py`. Os mesmos resultados
+alimentam JSON e exportações CSV/XLSX (`analytics_export.py`). O frontend
+carrega o painel e seus gráficos SVG sob demanda. Não há nova migration.

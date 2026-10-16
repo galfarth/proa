@@ -1,0 +1,51 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Button } from '../../components/ui/Button'
+import { apiRequest } from '../../services/api'
+import { useResource, errorMessage } from '../quotation/api'
+import { Field, State } from '../quotation/ui'
+import { invoiceStatuses } from '../invoices/types'
+import { contractStatuses } from '../contracts/types'
+import { money, quantity, labels } from '../quotation/format'
+import { KpiCard } from '../dashboard/components/KpiCard'
+import './analytics.css'
+type Operations = { demands:Record<string,number>; bids:Record<string,number>; proposals:Record<string,number>; proposal_success_percent:string|null; fleet:{registered:number;available:number}|null; scope_note:string }
+type Report = { operations?:Operations; current:Record<string,string|number|null>;previous:Record<string,string|number|null>;monthly:{month:string;contracted:string;invoiced:string}[];contract_status:Record<string,number>;invoice_status:Record<string,number>;issue_severity:Record<string,number>;financial_difference:string;average_resolution_hours:number|null;carriers:{id:string;name:string;contracts:number;value:string}[];invoice_details:{id:string;number:string;status:string;value:string;difference:string|null}[];limitations:string[] }
+function dateString(date:Date){return date.toISOString().slice(0,10)}
+export default function AnalyticsPanel({companyId,branchId,carrier}:{companyId:string;branchId:string;carrier:boolean}){
+ const [filters,setFilters]=useState(()=>({date_from:dateString(new Date(Date.now()-29*86400000)),date_to:dateString(new Date()),origin:'',destination:'',pricing_basis:''}))
+ const [applied,setApplied]=useState(filters)
+ const params=new URLSearchParams({company_id:companyId,branch_id:branchId,...Object.fromEntries(Object.entries(applied).filter(([,v])=>v))})
+ const data=useResource<Report>(`/dashboard/analytics?${params}`)
+ const [exporting,setExporting]=useState(false),[error,setError]=useState('')
+ async function download(format:'csv'|'xlsx'){
+  setExporting(true);setError('')
+  try{const r=await apiRequest(`/dashboard/analytics/export/${format}?${params}`);const url=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=url;a.download=`proa-analytics.${format}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){setError(errorMessage(e))}finally{setExporting(false)}
+ }
+ const report=data.data?.current?data.data:undefined
+ const base=carrier?'/carrier':'/app'
+ return <section className="analytics-panel"><h2>Análise por período</h2><p className="quote-caption">Empresa e filial ativas. Período pela data de criação; situação atual dos registros. Comparação com o intervalo anterior de mesma duração.</p>
+ <form className="quote-panel" onSubmit={e=>{e.preventDefault();setApplied({...filters})}}><div className="quote-grid">
+ <Field label="Análise — início" type="date" required value={filters.date_from} onChange={e=>setFilters(f=>({...f,date_from:e.target.value}))}/><Field label="Análise — fim" type="date" required min={filters.date_from} value={filters.date_to} onChange={e=>setFilters(f=>({...f,date_to:e.target.value}))}/>
+ <Field label="Origem dos contratos" value={filters.origin} onChange={e=>setFilters(f=>({...f,origin:e.target.value}))}/><Field label="Destino dos contratos" value={filters.destination} onChange={e=>setFilters(f=>({...f,destination:e.target.value}))}/>
+ <Field label="Base de preço dos contratos"><select value={filters.pricing_basis} onChange={e=>setFilters(f=>({...f,pricing_basis:e.target.value}))}><option value="">Todas</option><option value="TOTAL">Total</option><option value="PER_TON">Por tonelada</option><option value="PER_TRIP">Por viagem</option></select></Field></div>
+ <p className="quote-caption">Filtros de rota e base de preço afetam contratos. Faturas preservam sua composição integral.</p><div className="quote-actions"><Button type="submit">Aplicar período</Button><Button variant="outline" onClick={data.reload}>Atualizar análise</Button>{(['csv','xlsx'] as const).map(format=><Button key={format} variant="outline" disabled={!report||exporting} onClick={()=>void download(format)}>Exportar {format==='xlsx'?'Excel':'CSV'}</Button>)}</div></form>
+ {error&&<p role="alert">{error}</p>}
+ {data.loading||data.error||!report?<State loading={data.loading} error={data.error} retry={data.reload}>Sem dados analíticos disponíveis.</State>:<>
+ <div className="dashboard-metrics">{[['contracted_freight','Frete contratado','money'],['invoiced_value','Valor faturado','money'],['contracted_volume_t','Volume contratado (t)','number'],['average_per_ton','Custo contratado por tonelada','money']].map(([key,label,type])=><KpiCard key={key} metric={{label,value:report.current[key]==null?'Indisponível':type==='money'?money(String(report.current[key])):quantity(String(report.current[key])),detail:`Anterior: ${report.previous[key]==null?'indisponível':type==='money'?money(String(report.previous[key])):quantity(String(report.previous[key]))}`,tone:'info'}}/>)}<KpiCard metric={{label:'Diferença nas últimas auditorias',value:money(report.financial_difference),detail:'Diferenças absolutas; sem somar reanálises antigas',tone:'warning'}}/></div>
+ {report.operations&&<section aria-label="Indicadores operacionais"><h3>Operação e propostas</h3><p className="quote-caption">{report.operations.scope_note}</p><p>Propostas selecionadas / enviadas no período: <strong>{report.operations.proposal_success_percent==null?'Sem propostas':`${quantity(report.operations.proposal_success_percent)}%`}</strong>. A proporção pode mudar com decisões posteriores.</p>{report.operations.fleet&&<p>Frota cadastrada no sistema: {report.operations.fleet.registered} veículos ativos; {report.operations.fleet.available} disponíveis. Inclui os vínculos declarados pela empresa.</p>}<div className="dashboard-panels">{!carrier&&<><Distribution title="Demandas por situação" values={report.operations.demands}/><Distribution title="Bids por situação" values={report.operations.bids}/></>}<Distribution title="Propostas por situação" values={report.operations.proposals}/><Distribution title="Pendências por severidade" values={report.issue_severity} translations={{LOW:'Baixa',MEDIUM:'Média',HIGH:'Alta',CRITICAL:'Crítica'}}/></div></section>}
+ <section className="quote-panel"><h3>Evolução mensal dos valores</h3><p className="quote-caption">Contratos aceitos e faturas enviadas por mês de criação. Não representa conciliação entre documentos.</p><Trend rows={report.monthly}/></section>
+ <div className="dashboard-panels"><Distribution title="Contratos por situação" values={report.contract_status} translations={contractStatuses}/><Distribution title="Faturas por situação" values={report.invoice_status} translations={invoiceStatuses}/></div>
+ <section className="quote-panel"><h3>{carrier?'Meus contratos no período':'Transportadoras por valor contratado'}</h3><p className="quote-caption">Ordenação objetiva por valor; não indica qualidade ou recomendação.</p>{report.carriers.length?<div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Transportadora</th><th>Contratos</th><th>Valor aceito</th></tr></thead><tbody>{report.carriers.map(r=><tr key={r.id}><td>{r.name}</td><td>{r.contracts}</td><td>{money(r.value)}</td></tr>)}</tbody></table></div>:<p>Sem contratos aceitos neste período.</p>}</section>
+ <section className="quote-panel"><h3>Detalhamento financeiro</h3><p>Tempo médio de resolução: {report.average_resolution_hours==null?'sem pendências resolvidas na coorte':`${quantity(String(report.average_resolution_hours))} horas`}</p>{report.invoice_details.length?<div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Fatura</th><th>Situação</th><th>Valor</th><th>Diferença auditada</th></tr></thead><tbody>{report.invoice_details.map(r=><tr key={r.id}><td><Link to={`${base}/invoices/${r.id}`}>{r.number}</Link></td><td>{invoiceStatuses[r.status]??r.status}</td><td>{money(r.value)}</td><td>{r.difference==null?'Não auditada':money(r.difference)}</td></tr>)}</tbody></table></div>:<p>Nenhuma fatura no período e contexto selecionados.</p>}</section>
+ <details className="quote-panel"><summary>Critérios e indicadores indisponíveis</summary><ul>{report.limitations.map(text=><li key={text}>{text}</li>)}</ul></details>
+ </>}
+ </section>
+}
+function Distribution({title,values,translations=labels}:{title:string;values:Record<string,number>;translations?:Record<string,string>}){const max=Math.max(1,...Object.values(values));return <section className="quote-panel proa-distribution"><h3>{title}</h3>{Object.keys(values).length?<dl>{Object.entries(values).map(([key,value])=><div key={key}><dt>{translations[key]??key}</dt><dd><span className="proa-bar"><span style={{width:`${value/max*100}%`}}/></span><strong>{value}</strong></dd></div>)}</dl>:<p>Sem registros neste período.</p>}</section>}
+function Trend({rows}:{rows:Report['monthly']}){
+ if(!rows.length)return <p>Sem valores contratados ou faturados no período.</p>
+ const max=Math.max(1,...rows.flatMap(r=>[Number(r.contracted),Number(r.invoiced)]))
+ const points=(key:'contracted'|'invoiced')=>rows.map((r,i)=>`${40+i*(520/Math.max(1,rows.length-1))},${170-Number(r[key])/max*130}`).join(' ')
+ return <>{rows.length>1&&<svg className="analytics-trend" viewBox="0 0 600 210" role="img" aria-label="Evolução mensal. Valores exatos na tabela abaixo."><line x1="40" y1="170" x2="560" y2="170" stroke="currentColor" opacity=".2"/><polyline points={points('contracted')} fill="none" stroke="var(--app-blue)" strokeWidth="3"/><polyline points={points('invoiced')} fill="none" stroke="var(--proa-cyan, #008fa1)" strokeWidth="3"/>{rows.map((r,i)=><g key={r.month}><circle cx={40+i*(520/Math.max(1,rows.length-1))} cy={170-Number(r.contracted)/max*130} r="4" fill="var(--app-blue)"><title>{r.month} • Contratado {money(r.contracted)}</title></circle><text x={40+i*(520/Math.max(1,rows.length-1))} y="198" textAnchor="middle" fontSize="10">{r.month}</text></g>)}</svg>}<div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Mês</th><th>Contratado</th><th>Faturado</th></tr></thead><tbody>{rows.map(r=><tr key={r.month}><td>{r.month}</td><td>{money(r.contracted)}</td><td>{money(r.invoiced)}</td></tr>)}</tbody></table></div></>
+}

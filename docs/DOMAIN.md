@@ -726,3 +726,11 @@ Códigos comerciais são independentes dos UUIDs. Novos registros usam sequênci
 Capacidade comercial sem placa e veículo individual são entidades separadas.
 Catálogos existentes preservados, implementos mantidos pelo ADMIN, FK composta
 protege o vínculo à empresa. Regras, APIs e limites em [FLEET.md](FLEET.md).
+
+### Indicadores analíticos
+
+As fórmulas, datas de inclusão e limitações estão em `ANALYTICS.md`.
+Valor contratado, valor faturado e pagamento são conceitos distintos.
+O painel não atribui economia ou desempenho logístico sem dados comparáveis.
+A proporção de propostas selecionadas reflete o estado atual da coorte;
+não constitui recomendação de transportadora.
