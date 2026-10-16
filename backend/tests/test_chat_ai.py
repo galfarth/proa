@@ -15,8 +15,7 @@ from app.services import chat_ai
 def configured(**kwargs):
     return Settings(
         _env_file=None,
-        openai_api_key="test-placeholder",
-        openai_model="configured-model",
+        groq_api_key="test-placeholder",
         **kwargs,
     )
 
@@ -54,35 +53,42 @@ def test_optional_ai_never_called_without_consent_or_for_operational_data(world)
         external.assert_not_called()
 
 
-@pytest.mark.parametrize("effort", [None, "none"])
-def test_ai_request_has_no_tenant_history_tools_or_storage(effort):
+def test_ai_request_has_no_tenant_history_tools_or_storage():
     with (
         patch(
             "app.services.chat_ai.get_settings",
-            return_value=configured(openai_reasoning_effort=effort),
+            return_value=configured(),
         ),
         patch("app.services.chat_ai.httpx.Client") as client,
     ):
         response = client.return_value.__enter__.return_value.post.return_value
         response.json.return_value = {
-            "status": "completed",
-            "output": [
+            "choices": [
                 {
-                    "type": "message",
-                    "role": "assistant",
-                    "content": [{"type": "output_text", "text": "Orientação geral."}],
+                    "finish_reason": "stop",
+                    "message": {
+                        "role": "assistant",
+                        "content": "Orientação geral.",
+                        "reasoning": "private-reasoning-not-for-display",
+                    },
                 }
-            ],
+            ]
         }
         result = chat_ai.guidance(uuid4(), "Explique logística reversa")
         assert result["intent"] == "AI_GUIDANCE"
         args = client.return_value.__enter__.return_value.post.call_args.kwargs["json"]
-        assert args["store"] is False and args["max_output_tokens"] == 600
-        assert args["input"] == "Explique logística reversa"
-        assert args.get("reasoning") == ({"effort": effort} if effort else None)
-        assert (
-            not {"tools", "conversation", "previous_response_id", "metadata"}
-            & args.keys()
+        assert result["source"] == "GROQ"
+        assert result["answer"] == "Orientação geral."
+        assert args["model"] == "openai/gpt-oss-20b"
+        assert args["max_completion_tokens"] == 1024
+        assert args["messages"] == [
+            {"role": "system", "content": chat_ai.INSTRUCTIONS},
+            {"role": "user", "content": "Explique logística reversa"},
+        ]
+        assert args["include_reasoning"] is False
+        assert not {"tools", "conversation", "metadata", "user", "store"} & args.keys()
+        assert client.return_value.__enter__.return_value.post.call_args.args[0] == (
+            "https://api.groq.com/openai/v1/chat/completions"
         )
 
 
@@ -102,8 +108,68 @@ def test_ai_unavailable_timeout_and_limit_are_safe():
         assert "secret-provider-detail" not in result["answer"]
         assert result["intent"] == "AI_UNAVAILABLE"
     user = uuid4()
-    settings = configured(openai_requests_per_minute=1)
+    settings = configured(groq_requests_per_minute=1)
     chat_ai.reserve(user, settings)
     with pytest.raises(HTTPException) as error:
         chat_ai.reserve(user, settings)
     assert error.value.status_code == 429
+
+
+@pytest.mark.parametrize("status", [401, 403, 429, 500])
+def test_groq_failure_has_no_paid_fallback_or_secret_leak(status, caplog):
+    with (
+        patch("app.services.chat_ai.get_settings", return_value=configured()),
+        patch("app.services.chat_ai.httpx.Client") as client,
+    ):
+        post = client.return_value.__enter__.return_value.post
+        post.return_value = httpx.Response(
+            status,
+            json={"error": "secret-detail"},
+            request=httpx.Request(
+                "POST", "https://api.groq.com/openai/v1/chat/completions"
+            ),
+        )
+        result = chat_ai.guidance(uuid4(), "Pergunta geral")
+        assert result["intent"] == "AI_UNAVAILABLE"
+        assert post.call_count == 1
+        assert "secret-detail" not in result["answer"] + caplog.text
+        assert "test-placeholder" not in caplog.text
+        if status == 429:
+            assert "limite" in result["answer"]
+
+
+@pytest.mark.parametrize(
+    "choices",
+    [
+        [],
+        [
+            {
+                "finish_reason": "length",
+                "message": {"role": "assistant", "content": "Resposta incompleta"},
+            }
+        ],
+        [{"finish_reason": "stop", "message": {"role": "assistant", "content": None}}],
+    ],
+)
+def test_groq_incomplete_response_falls_back(choices):
+    with (
+        patch("app.services.chat_ai.get_settings", return_value=configured()),
+        patch("app.services.chat_ai.httpx.Client") as client,
+    ):
+        response = client.return_value.__enter__.return_value.post.return_value
+        response.json.return_value = {"choices": choices}
+        assert chat_ai.guidance(uuid4(), "Pergunta")["intent"] == "AI_UNAVAILABLE"
+
+
+def test_openai_key_does_not_enable_paid_fallback():
+    with (
+        patch(
+            "app.services.chat_ai.get_settings",
+            return_value=Settings(
+                _env_file=None, openai_api_key="legacy-secret", openai_model="legacy"
+            ),
+        ),
+        patch("app.services.chat_ai.httpx.Client") as client,
+    ):
+        assert chat_ai.guidance(uuid4(), "Pergunta")["intent"] == "AI_UNAVAILABLE"
+        client.assert_not_called()

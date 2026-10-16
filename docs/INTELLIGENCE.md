@@ -76,39 +76,35 @@ esses dados comerciais declarados com histórico autorizado da filial. Sem
 histórico, não inventa capacidade nem número de operações; filtros de rota,
 produto, capacidade e disponibilidade exigem evidência operacional existente.
 
-## Assistente opcional OpenAI — 13/10/2026 (em validação)
+## Assistente opcional Groq — 16/10/2026
 
-O modo padrão consulta serviços locais autorizados. Para dúvidas não reconhecidas,
-a opção explícita “Usar OpenAI” envia somente a mensagem atual à Responses API;
-nenhum registro empresarial, identificador de contexto ou histórico é anexado.
-Consultas operacionais reconhecidas permanecem locais mesmo com a opção marcada.
-O modelo não recebe ferramentas de mutação nem acesso SQL. A resposta externa é
-identificada como orientação da IA, sujeita a revisão humana.
+Groq é o provedor externo principal, com `openai/gpt-oss-20b`. A opção explícita
+“Usar Groq” envia somente a mensagem atual para orientação geral. Consultas
+operacionais reconhecidas continuam nos serviços internos autorizados, mesmo
+com a opção marcada. Nenhum registro, contexto de empresa ou histórico é anexado.
+A IA não recebe SQL, ferramentas de mutação ou acesso ao banco.
 
-Configuração backend: OPENAI_API_KEY, OPENAI_MODEL, OPENAI_MAX_OUTPUT_TOKENS (600),
-OPENAI_TIMEOUT_SECONDS (7), OPENAI_REQUESTS_PER_MINUTE (5 por usuário) e
-OPENAI_DAILY_REQUEST_LIMIT (100). Chave/modelo ausentes desativam a integração.
-Mensagem limitada a 1500 caracteres; sem retry automático pago. Logs não incluem
-prompt, resposta, identificadores, chaves ou detalhes de erro do provedor.
+Configuração exclusiva do backend: `GROQ_API_KEY` no `backend/.env` ignorado pelo
+Git; `GROQ_MODEL=openai/gpt-oss-20b`, `GROQ_MAX_COMPLETION_TOKENS=1024`,
+`GROQ_TIMEOUT_SECONDS=7`, `GROQ_REQUESTS_PER_MINUTE=5` por usuário e
+`GROQ_DAILY_REQUEST_LIMIT=100` por processo. Limites em memória reiniciam com o
+servidor; múltiplos workers exigem contador compartilhado. Mensagens limitadas a
+1500 caracteres. Histórico local de até 30 interações, limpo ao trocar contexto.
 
-Limites em memória são por processo e reiniciam com o servidor: múltiplos workers
-exigem contador compartilhado e limites de gasto configurados no projeto OpenAI.
-Limites de chamadas/tokens não equivalem a teto monetário. Histórico do navegador
-restrito às últimas 30 interações, sem persistência; troca de contexto o limpa.
-`store:false` desabilita recuperação da resposta pela API, sem prometer retenção
-zero pelo provedor. Testes simulam respostas; validação externa depende de chave
-e modelo autorizados. Referência oficial consultada:
-[Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+Não há retry automático, fallback OpenAI ou configuração de cobrança automática.
+Chave ausente, timeout, autenticação recusada, limite HTTP 429 e respostas
+incompletas retornam orientação amigável; consultas internas permanecem disponíveis.
+Logs não incluem chave, prompt, resposta ou corpo do erro externo. Não se promete
+retenção zero pelo provedor. A franquia gratuita é controlada pela conta Groq.
 
-## Configuração externa — 16/10/2026
+Referências oficiais: [Chat completions](https://console.groq.com/docs/api-reference)
+e [modelo GPT OSS 20B](https://console.groq.com/docs/model/openai/gpt-oss-20b).
 
-Chave instalada somente no `.env` local, ignorado pelo Git. Autenticação real
-confirmada em `/v1/models` (HTTP 200). Modelo local: `gpt-6-luna`, presente na
-lista da conta, com `OPENAI_REASONING_EFFORT=none` para orientação breve.
-O parâmetro de esforço é opcional; modelos sem suporte podem deixá-lo vazio.
-Fonte: https://developers.openai.com/api/docs/models/gpt-6-luna.
+Validação: 13 testes específicos; suíte backend 140 aprovados e 1 ignorado;
+frontend 95 aprovados; build, lint e Ruff aprovados. A chamada real permanece
+pendente de uma nova chave configurada localmente, pois a chave enviada no chat
+deve ser revogada e não foi utilizada. Não há sucesso externo declarado.
 
-A chamada real de geração retornou HTTP 429, código `credit_balance_exhausted`.
-Portanto, a geração externa **não está validada**: depende de saldo no projeto
-OpenAI. Não foram enviados dados operacionais, documentos ou histórico. O
-chatbot local permanece disponível. Nenhuma recarga automática foi configurada.
+Histórico: a tentativa anterior com OpenAI retornou HTTP 429
+`credit_balance_exhausted`. Essa integração foi substituída pelo Groq e não é
+utilizada como fallback, mesmo que variáveis OPENAI legadas existam no ambiente.

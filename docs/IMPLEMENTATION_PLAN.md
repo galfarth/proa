@@ -464,3 +464,11 @@ concluído por estes incrementos.
 
 - [x] Recuperação de falha transitória de perfil sem redigitar senha; validada na sessão SHIPPER real.
 - [x] Deduplicação de eventos da mesma sessão para preservar telas/formulários.
+
+## Chatbot Groq — 16/10/2026
+
+- Implementado Groq como provedor externo principal (`openai/gpt-oss-20b`), com consentimento por mensagem e consultas internas preservadas.
+- Chave exclusivamente no backend; timeout, limites locais, mensagens de falha e nenhum fallback pago.
+- Validação: backend 140 aprovados/1 ignorado; frontend 95 aprovados; build/lint/Ruff aprovados. Sem migration.
+- Pendente: chamada real com nova chave local após revogação da chave exposta no chat. Nenhuma resposta externa bem-sucedida declarada.
+- Detalhes e configuração em `docs/INTELLIGENCE.md`. Substitui a configuração OpenAI ativa documentada anteriormente.

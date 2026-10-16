@@ -14,6 +14,14 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    groq_api_key: SecretStr | None = None
+    groq_model: Literal["openai/gpt-oss-20b"] = "openai/gpt-oss-20b"
+    groq_max_completion_tokens: int = Field(default=1024, ge=64, le=2048)
+    groq_timeout_seconds: float = Field(default=7, gt=0, le=8)
+    groq_requests_per_minute: int = Field(default=5, ge=1, le=30)
+    groq_daily_request_limit: int = Field(default=100, ge=1, le=10000)
+
+    # Legacy configuration retained; the chatbot never falls back to OpenAI.
     openai_api_key: SecretStr | None = None
     openai_model: str = ""
     openai_reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
