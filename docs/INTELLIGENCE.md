@@ -101,9 +101,11 @@ Referências oficiais: [Chat completions](https://console.groq.com/docs/api-refe
 e [modelo GPT OSS 20B](https://console.groq.com/docs/model/openai/gpt-oss-20b).
 
 Validação: 13 testes específicos; suíte backend 140 aprovados e 1 ignorado;
-frontend 95 aprovados; build, lint e Ruff aprovados. A chamada real permanece
-pendente de uma nova chave configurada localmente, pois a chave enviada no chat
-deve ser revogada e não foi utilizada. Não há sucesso externo declarado.
+frontend 95 aprovados; build, lint e Ruff aprovados. Chamada real em 16/10/2026 via serviço `guidance`: HTTP 200,
+`AI_GUIDANCE`, fonte `GROQ`, modelo `openai/gpt-oss-20b`. Foi enviada apenas
+pergunta genérica sobre embarcador e transportadora, sem registros empresariais.
+Nenhum erro de autenticação ou limite nessa tentativa; isso não determina a
+franquia restante da conta. Nenhuma cobrança automática foi configurada.
 
 Histórico: a tentativa anterior com OpenAI retornou HTTP 429
 `credit_balance_exhausted`. Essa integração foi substituída pelo Groq e não é
