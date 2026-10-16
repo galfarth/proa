@@ -59,6 +59,11 @@ def guidance(user_id, message):
                 json={
                     "model": settings.openai_model,
                     "store": False,
+                    **(
+                        {"reasoning": {"effort": settings.openai_reasoning_effort}}
+                        if settings.openai_reasoning_effort
+                        else {}
+                    ),
                     "max_output_tokens": settings.openai_max_output_tokens,
                     "instructions": (
                         "Você é o assistente logístico PROA. Responda em "

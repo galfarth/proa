@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -15,6 +16,7 @@ class Settings(BaseSettings):
 
     openai_api_key: SecretStr | None = None
     openai_model: str = ""
+    openai_reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
     openai_max_output_tokens: int = Field(default=600, ge=64, le=2000)
     openai_timeout_seconds: float = Field(default=7, gt=0, le=8)
     openai_requests_per_minute: int = Field(default=5, ge=1, le=30)

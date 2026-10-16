@@ -54,9 +54,13 @@ def test_optional_ai_never_called_without_consent_or_for_operational_data(world)
         external.assert_not_called()
 
 
-def test_ai_request_has_no_tenant_history_tools_or_storage():
+@pytest.mark.parametrize("effort", [None, "none"])
+def test_ai_request_has_no_tenant_history_tools_or_storage(effort):
     with (
-        patch("app.services.chat_ai.get_settings", return_value=configured()),
+        patch(
+            "app.services.chat_ai.get_settings",
+            return_value=configured(openai_reasoning_effort=effort),
+        ),
         patch("app.services.chat_ai.httpx.Client") as client,
     ):
         response = client.return_value.__enter__.return_value.post.return_value
@@ -75,6 +79,7 @@ def test_ai_request_has_no_tenant_history_tools_or_storage():
         args = client.return_value.__enter__.return_value.post.call_args.kwargs["json"]
         assert args["store"] is False and args["max_output_tokens"] == 600
         assert args["input"] == "Explique logística reversa"
+        assert args.get("reasoning") == ({"effort": effort} if effort else None)
         assert (
             not {"tools", "conversation", "previous_response_id", "metadata"}
             & args.keys()

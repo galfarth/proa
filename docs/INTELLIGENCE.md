@@ -99,3 +99,16 @@ restrito às últimas 30 interações, sem persistência; troca de contexto o li
 zero pelo provedor. Testes simulam respostas; validação externa depende de chave
 e modelo autorizados. Referência oficial consultada:
 [Responses API](https://developers.openai.com/api/docs/guides/migrate-to-responses).
+
+## Configuração externa — 16/10/2026
+
+Chave instalada somente no `.env` local, ignorado pelo Git. Autenticação real
+confirmada em `/v1/models` (HTTP 200). Modelo local: `gpt-6-luna`, presente na
+lista da conta, com `OPENAI_REASONING_EFFORT=none` para orientação breve.
+O parâmetro de esforço é opcional; modelos sem suporte podem deixá-lo vazio.
+Fonte: https://developers.openai.com/api/docs/models/gpt-6-luna.
+
+A chamada real de geração retornou HTTP 429, código `credit_balance_exhausted`.
+Portanto, a geração externa **não está validada**: depende de saldo no projeto
+OpenAI. Não foram enviados dados operacionais, documentos ou histórico. O
+chatbot local permanece disponível. Nenhuma recarga automática foi configurada.
