@@ -40,3 +40,13 @@ na sidebar; o contexto da topbar agora diz Administração.
 Backend completo após resumo administrativo: **132 aprovados, 1 ignorado**;
 Ruff passou. A navegação de Configuração permanece ativa nos seus catálogos,
 mas não nas páginas de Usuários/Empresas/Logs.
+
+## Validação real SHIPPER — 16/10/2026
+
+Sessão autenticada pelo usuário. Painel consultado com FastAPI e Supabase reais.
+Filtro `APPROVED_FOR_PAYMENT` retornou somente FAT-2026-000002, R$ 51.840,00.
+A exportação Excel foi baixada pela interface e aberta com openpyxl: apenas a
+fatura filtrada estava presente. Rascunhos privados CARRIER não aparecem.
+Capturas `shipper-real-{1600,1366,1024,768}.png`, sem overflow horizontal.
+Testes específicos de backend (2) e frontend (1), build, lint e Ruff passaram.
+Nenhuma migration ou alteração de documento financeiro foi necessária.

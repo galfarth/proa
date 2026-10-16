@@ -46,6 +46,8 @@ def analytics(db, profile, filters):
     )
     if filters.carrier_company_id:
         cq = cq.where(Contract.carrier_company_id == filters.carrier_company_id)
+    if filters.contract_status:
+        cq = cq.where(contracts.contract_status() == filters.contract_status)
     if filters.vehicle_type_id:
         cq = cq.where(Contract.vehicle_type_id == filters.vehicle_type_id)
     if filters.pricing_basis:
@@ -65,6 +67,8 @@ def analytics(db, profile, filters):
     )
     if filters.carrier_company_id:
         iq = iq.where(Invoice.carrier_company_id == filters.carrier_company_id)
+    if filters.invoice_status:
+        iq = iq.where(Invoice.status == filters.invoice_status)
     # Operational filters affect contracts; invoices retain their complete composition.
     contract_rows = rows(
         db, cq.where(Contract.created_at >= prior, Contract.created_at < end)

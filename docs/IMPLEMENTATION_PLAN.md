@@ -455,3 +455,7 @@ concluído por estes incrementos.
 
 - [x] Resumo administrativo com contagens reais e eventos persistidos, restrito a ADMIN.
 - [ ] Convites/criação de contas e telemetria administrativa não entregues por este resumo.
+
+- [x] Painel SHIPPER validado no banco real com filtro de fatura aprovada e Excel.
+- [x] Filtros analíticos de veículo por ID e estados de contrato/fatura; limpar preserva período.
+- [ ] Filtro analítico de transportadora na interface e demais métricas avançadas do escopo mestre.

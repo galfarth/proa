@@ -33,6 +33,22 @@ def test_analytics_values_scope_period_and_exports(world):  # noqa: F811
     assert data["previous"]["contracts"] == 0
     assert (
         client.get(
+            path,
+            headers=shipper["headers"],
+            params={**params, "contract_status": "CANCELLED"},
+        ).json()["current"]["contracts"]
+        == 0
+    )
+    assert (
+        client.get(
+            path,
+            headers=shipper["headers"],
+            params={**params, "contract_status": "INVALID"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.get(
             path, headers=world["other_shipper"]["headers"], params=params
         ).status_code
         == 403

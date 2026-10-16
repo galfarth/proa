@@ -38,3 +38,8 @@ por tipo de recurso nos últimos 30 dias. Não agrega valores financeiros
 privados das operações. Aparece na tela de Usuários, com atualização explícita.
 Logs não equivalem a telemetria de uso ou erros; convites e último acesso
 continuam indisponíveis para indicadores.
+
+Filtros adicionais: `contract_status` usa a expiração efetiva do contrato;
+`invoice_status` restringe faturas e suas auditorias/pendências relacionadas.
+A interface oferece seleção de veículo por ID (incluindo inativos históricos),
+situação dos contratos e das faturas. Limpar filtros preserva o período escolhido.
