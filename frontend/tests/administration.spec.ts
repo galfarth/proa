@@ -42,3 +42,19 @@ test('Admin: salvar vínculo preserva alterações do usuário', async ({ page }
   await page.setViewportSize({ width: 1600, height: 1000 })
   await page.screenshot({ path: '../docs/validation/administration/users-1600.png', fullPage: true })
 })
+
+test('Admin: resumo real da API, distribuição e responsividade', async ({page})=>{
+ await mockAuth(page,'ADMIN');await mockMasterData(page)
+ await page.route('**/api/v1/admin/users?**',r=>r.fulfill({json:{items:[],total:0}}))
+ await page.route('**/api/v1/admin/analytics',r=>r.fulfill({json:{companies:{active:7,inactive:2},users:{active:12,inactive:3},profiles:{ADMIN:1,CARRIER:8,SHIPPER:6},recorded_events:{Company:4},event_period_days:30,limitations:['Eventos não representam acessos.']}}))
+ await login(page,'ADMIN',true);await expect(page).toHaveURL('/admin')
+ await page.goto('/admin/users')
+ await expect(page.getByRole('region',{name:'Resumo administrativo'})).toContainText('Empresas ativas')
+ await page.getByText('Perfis e eventos registrados',{exact:true}).click()
+ await expect(page.getByText('Eventos não representam acessos.',{exact:true})).toBeVisible()
+ for(const width of [1600,1366,1024,768]){
+  await page.setViewportSize({width,height:1000})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  await page.screenshot({path:`../docs/validation/analytics/admin-${width}.png`,fullPage:true})
+ }
+})

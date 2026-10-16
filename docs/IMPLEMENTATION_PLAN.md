@@ -452,3 +452,6 @@ Os testes automatizados não substituem o aceite operacional real pendente.
 
 Fórmulas e limites em `ANALYTICS.md`; não considerar o escopo analítico inteiro
 concluído por estes incrementos.
+
+- [x] Resumo administrativo com contagens reais e eventos persistidos, restrito a ADMIN.
+- [ ] Convites/criação de contas e telemetria administrativa não entregues por este resumo.

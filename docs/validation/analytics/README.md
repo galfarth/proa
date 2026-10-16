@@ -26,3 +26,17 @@ comparável. Não há alegação de BI completo nesta etapa.
 
 Reexecução completa após correção: **92 testes frontend aprovados**.
 Teste adicional de exportação comprova neutralização de fórmulas CSV/Excel.
+
+## Resumo administrativo
+
+Referência LIVE 145:7658 consultada com contexto e screenshot. Cards reutilizam
+KpiCard do PROA. Testes backend verificam contagens e 403 para SHIPPER/CARRIER.
+Os três testes frontend administrativos passaram, incluindo preservação de
+alterações de usuário e responsividade. Capturas `admin-*.png` usam respostas
+controladas de teste; não são evidências de uma conta ADMIN real.
+Na revisão visual, corrigido estado ativo simultâneo de Configuração e Usuários
+na sidebar; o contexto da topbar agora diz Administração.
+
+Backend completo após resumo administrativo: **132 aprovados, 1 ignorado**;
+Ruff passou. A navegação de Configuração permanece ativa nos seus catálogos,
+mas não nas páginas de Usuários/Empresas/Logs.

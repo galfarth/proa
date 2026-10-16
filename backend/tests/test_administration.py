@@ -166,3 +166,18 @@ def test_admin_company_branch_crud_and_duplicates(world, identity):  # noqa: F81
         ).status_code
         == 409
     )
+
+
+def test_admin_analytics_restricts_profile_and_counts_records(world, identity):  # noqa: F811
+    _, headers = admin(world, identity)
+    client = world["client"]
+    path = "/api/v1/admin/analytics"
+    for role in ["shipper", "carrier"]:
+        assert client.get(path, headers=world[role]["headers"]).status_code == 403
+    response = client.get(path, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["profiles"]["ADMIN"] == 1
+    assert data["companies"]["active"] >= 4
+    assert "financial" not in data
+    assert data["event_period_days"] == 30

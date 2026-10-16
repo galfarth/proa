@@ -29,3 +29,12 @@ indisponíveis sem base comparável confiável.
 
 O painel é carregado sob demanda e usa SVG nativo. Não adiciona biblioteca
 pesada de gráficos às páginas operacionais. CSV/Excel são gerados no backend.
+
+## Administração
+
+`GET /admin/analytics` é restrito a ADMIN: total atual de empresas e usuários
+ativos/inativos, distribuição dos usuários por perfil e eventos persistidos
+por tipo de recurso nos últimos 30 dias. Não agrega valores financeiros
+privados das operações. Aparece na tela de Usuários, com atualização explícita.
+Logs não equivalem a telemetria de uso ou erros; convites e último acesso
+continuam indisponíveis para indicadores.

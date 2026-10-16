@@ -25,7 +25,7 @@ export function Topbar({ profile, query, onQuery, onToggle, mobileOpen }: Props)
   }, [open])
   return <header className="app-topbar">
     <button type="button" className="app-icon-button app-mobile-toggle" aria-label="Abrir menu" aria-expanded={mobileOpen} aria-controls="app-navigation" onClick={onToggle}><AppIcon name="dashboard" /></button>
-    {profile.profile_type === 'ADMIN' ? <span className="app-topbar__context">Configuração operacional</span> : <OrganizationSelector />}
+    {profile.profile_type === 'ADMIN' ? <span className="app-topbar__context">Administração</span> : <OrganizationSelector />}
     <label className="app-search"><AppIcon name="search" /><span className="sr-only">{profile.profile_type === 'ADMIN' ? 'Buscar nos catálogos' : 'Buscar operações'}</span><input value={query} onChange={event => onQuery(event.target.value)} placeholder={profile.profile_type === 'ADMIN' ? 'Buscar unidade, veículo...' : 'Buscar operação, contrato...'} type="search" /></label>
     {profile.profile_type === 'SHIPPER' && org.activeCompany && org.activeBranch && <Button className="app-new-demand" onClick={() => navigate('/app/demands/new')}><AppIcon name="plus" />Nova demanda</Button>}
     <button type="button" className="app-icon-button app-notifications" aria-label="Notificações" onClick={() => navigate(`${profileRoutes[profile.profile_type]}/notifications`)}><AppIcon name="notifications" /></button>

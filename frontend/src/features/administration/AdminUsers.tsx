@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { AdminSummary } from './AdminSummary'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Field, Heading, State } from '../quotation/ui'
@@ -11,7 +12,7 @@ type User = { id: string; display_name: string; email: string; profile_type: str
 export function AdminUsers() {
   const [q, setQ] = useState(''), [page, setPage] = useState(1), [editing, setEditing] = useState<User>()
   const data = useResource<{ items: User[]; total: number }>(`/admin/users?q=${encodeURIComponent(q)}&page=${page}`)
-  return <section className="quote-page"><Heading title="Usuários" subtitle="Gerencie contas existentes, situação e vínculos empresariais." /><Field label="Buscar usuário ou e-mail" type="search" value={q} onChange={e => { setQ(e.target.value); setPage(1) }} />
+  return <section className="quote-page"><Heading title="Usuários" subtitle="Gerencie contas existentes, situação e vínculos empresariais." />{!editing&&<AdminSummary/>}<Field label="Buscar usuário ou e-mail" type="search" value={q} onChange={e => { setQ(e.target.value); setPage(1) }} />
     {editing ? <UserEditor key={editing.id} user={editing} onClose={() => { setEditing(undefined); data.reload() }} /> : data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhum usuário encontrado.</State> : <div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ação</th></tr></thead><tbody>{data.data.items.map(user => <tr key={user.id}><td>{user.display_name}</td><td>{user.email}</td><td>{user.profile_type}</td><td><Badge status={user.is_active ? 'ACTIVE' : 'CANCELLED'}>{user.is_active ? 'Ativo' : 'Inativo'}</Badge></td><td><Button variant="outline" onClick={() => setEditing(user)}>Editar usuário</Button></td></tr>)}</tbody></table><div className="quote-actions"><Button disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</Button><span>Página {page}</span><Button disabled={page * 20 >= data.data.total} onClick={() => setPage(p => p + 1)}>Próxima</Button></div></div>}
   </section>
 }

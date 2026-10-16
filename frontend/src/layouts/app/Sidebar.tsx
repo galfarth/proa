@@ -26,7 +26,11 @@ export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onN
   const active = (item: NavigationItem) => item.to && (pathname === item.to || (item.to !== '/app' && item.to !== '/carrier' && pathname.startsWith(item.to + '/')))
   const itemNode = (item: NavigationItem) => {
     const content = <><AppIcon name={item.icon} /><span className="app-nav-label">{item.label}</span></>
-    return item.to ? <NavLink key={item.label} to={item.to} onClick={() => { setFlyout(null); onNavigate() }} end={item.to === '/app' || item.to === '/carrier'} className={({ isActive }) => `app-nav-item${isActive ? ' app-nav-item--active' : ''}`} title={item.label}>{content}</NavLink>
+    if(item.to === '/admin') {
+      const current = ['/admin','/admin/vehicle-types','/admin/vehicle-implements'].includes(pathname)
+      return <Link key={item.label} to={item.to} onClick={onNavigate} aria-current={current?'page':undefined} className={`app-nav-item${current?' app-nav-item--active':''}`} title={item.label}>{content}</Link>
+    }
+    return item.to ? <NavLink key={item.label} to={item.to} onClick={() => { setFlyout(null); onNavigate() }} end={item.to === '/app' || item.to === '/carrier' || item.to === '/admin'} className={({ isActive }) => `app-nav-item${isActive ? ' app-nav-item--active' : ''}`} title={item.label}>{content}</NavLink>
       : <button key={item.label} type="button" className="app-nav-item" aria-label={item.label} title={`${item.label} — em breve`} onClick={() => onUnavailable(item.label)}>{content}</button>
   }
   return <aside className="app-sidebar" aria-label={`Menu ${profileLabels[role]}`}>

@@ -211,3 +211,10 @@ def permissions(profile: Admin):
         ],
         "editable": False,
     }
+
+
+@router.get("/admin/analytics")
+def administrative_analytics(db: DB, profile: Admin):
+    from app.services.admin_analytics import summary
+
+    return summary(db)
