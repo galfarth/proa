@@ -8,5 +8,7 @@ export type AuthContextValue = {
   error: string | null
   signIn: (email: string, password: string, remember: boolean) => Promise<void>
   signOut: () => Promise<void>
+  canRetryProfile: boolean
+  retryProfile: () => void
 }
 export const AuthContext = createContext<AuthContextValue | null>(null)

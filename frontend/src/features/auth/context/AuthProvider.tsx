@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { ApiError, apiRequest } from '../../../services/api'
@@ -9,6 +9,7 @@ import { isUserProfile } from '../types'
 import type { UserProfile } from '../types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const acceptedSession = useRef<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [status, setStatus] = useState<AuthStatus>(supabase ? 'loading' : 'error')
   const [profile, setProfile] = useState<UserProfile | null>(null)
@@ -18,6 +19,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!supabase) return
     // No awaited Supabase calls inside this callback: avoid the SDK's auth lock.
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      // Supabase can repeat SIGNED_IN when a tab regains focus. An unchanged
+      // session must not unmount operational forms or restart profile loading.
+      const signature = next ? `${next.user.id}:${next.access_token}` : null
+      if (signature && acceptedSession.current === signature) return
+      acceptedSession.current = signature
       setSession(next ? { ...next } : null)
       setProfile(null)
       setStatus(next ? 'loading' : 'anonymous')
@@ -34,12 +40,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data: unknown = await response.json()
         if (!isUserProfile(data) || data.auth_user_id !== session.user.id) throw new ApiError(403)
         if (!controller.signal.aborted) {
+          acceptedSession.current = `${session.user.id}:${session.access_token}`
           setProfile(data)
           setError(null)
           setStatus('authenticated')
         }
       } catch (failure) {
         if (controller.signal.aborted) return
+        acceptedSession.current = null
         setProfile(null)
         if (failure instanceof ApiError && failure.status === 403) {
           setError('Seu usuário está sem perfil de acesso ou está inativo. Contate o administrador.')
@@ -59,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string, remember: boolean) => {
     if (!supabase) return
+    acceptedSession.current = null
     setSession(null)
     setError(null)
     setProfile(null)
@@ -93,6 +102,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const value = useMemo(() => ({ status, profile, error, signIn, signOut }), [status, profile, error, signIn, signOut])
+  const canRetryProfile = status === 'error' && !!session
+  const retryProfile = useCallback(() => {
+    if (!session || status !== 'error') return
+    setError(null)
+    setStatus('loading')
+    setSession({ ...session })
+  }, [session, status])
+
+  const value = useMemo(() => ({ status, profile, error, signIn, signOut, canRetryProfile, retryProfile }), [status, profile, error, signIn, signOut, canRetryProfile, retryProfile])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

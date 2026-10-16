@@ -567,3 +567,11 @@ protege o vínculo à empresa. Regras, APIs e limites em [FLEET.md](FLEET.md).
 agregações operacionais a `analytics_operations.py`. Os mesmos resultados
 alimentam JSON e exportações CSV/XLSX (`analytics_export.py`). O frontend
 carrega o painel e seus gráficos SVG sob demanda. Não há nova migration.
+
+### Recuperação de autenticação
+
+Eventos Supabase repetidos com o mesmo usuário/token não reiniciam a consulta
+já validada de `/auth/me` nem desmontam formulários. Mudança de token/usuário
+continua exigindo validação. Falhas transitórias permitem repetir a consulta
+com a sessão existente; 401/403 continuam bloqueando acesso. Permissões de
+cada operação permanecem verificadas no backend.

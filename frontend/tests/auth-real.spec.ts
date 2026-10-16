@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { login, mockAuth } from './auth-fixtures'
+import { mockQuotation } from './quotation-fixtures'
 const destinations = { SHIPPER: '/app', CARRIER: '/carrier', ADMIN: '/admin' }
 
 for (const role of ['SHIPPER', 'CARRIER', 'ADMIN'] as const) {
@@ -82,4 +83,34 @@ test('falha na API não libera perfil nem usa metadata como autorização', asyn
   await login(page, 'SHIPPER')
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('status')).toContainText('Não foi possível consultar seu perfil')
+})
+
+test('sessão repetida preserva formulário e não refaz autorização já concluída',async({page})=>{
+ await mockAuth(page,'SHIPPER');await mockQuotation(page,'SHIPPER')
+ await login(page,'SHIPPER',true);await expect(page).toHaveURL('/app')
+ await page.goto('/app/demands/new')
+ await expect(page.getByRole('heading',{name:'Nova demanda',exact:true})).toBeVisible()
+ let profileRequests=0
+ page.on('request',request=>{if(request.url().endsWith('/api/v1/auth/me'))profileRequests++})
+ await page.evaluate(async()=>{
+  // A real SDK refresh publishes a session event. The fixture returns the same
+  // token, reproducing duplicate SIGNED_IN/TOKEN_REFRESHED without private APIs.
+  const path='/src/services/supabase.ts'
+  const {supabase}=await import(path)
+  await supabase.auth.refreshSession()
+ })
+ await expect(page).toHaveURL('/app/demands/new')
+ expect(profileRequests).toBe(0)
+})
+
+test('falha transitória de perfil permite repetir sem redigitar senha',async({page})=>{
+ await mockAuth(page,'SHIPPER')
+ let unavailable=true
+ await page.route('**/api/v1/auth/me',route=>unavailable?route.fulfill({status:503,json:{detail:'Indisponível'}}):route.fallback())
+ await login(page,'SHIPPER',true)
+ await expect(page.getByRole('button',{name:'Tentar consultar perfil novamente'})).toBeVisible()
+ await expect(page).toHaveURL('/login')
+ unavailable=false
+ await page.getByRole('button',{name:'Tentar consultar perfil novamente'}).click()
+ await expect(page).toHaveURL('/app')
 })

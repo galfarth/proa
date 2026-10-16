@@ -461,3 +461,6 @@ concluído por estes incrementos.
 - [ ] Filtro analítico de transportadora na interface e demais métricas avançadas do escopo mestre.
 
 - [x] Filtro analítico por transportadora vinculada a contratos/faturas autorizados.
+
+- [x] Recuperação de falha transitória de perfil sem redigitar senha; validada na sessão SHIPPER real.
+- [x] Deduplicação de eventos da mesma sessão para preservar telas/formulários.

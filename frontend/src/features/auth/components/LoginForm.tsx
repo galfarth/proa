@@ -11,9 +11,10 @@ type LoginFormProps = {
   onSubmit: (email: string, password: string, remember: boolean) => Promise<void>
   onRecover: () => void
   notice: string
+  onRetryProfile?: () => void
 }
 
-export function LoginForm({ onSubmit, onRecover, notice }: LoginFormProps) {
+export function LoginForm({ onSubmit, onRecover, notice, onRetryProfile }: LoginFormProps) {
   const [rememberMe, setRememberMe] = useState(false)
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -45,6 +46,7 @@ export function LoginForm({ onSubmit, onRecover, notice }: LoginFormProps) {
         <img src={truckIcon} width="22" height="22" alt="" />
         <span>Acessar como transportadora</span>
       </Button>
+      {onRetryProfile && <Button type="button" variant="outline" onClick={onRetryProfile}>Tentar consultar perfil novamente</Button>}
       <div className="login-form__notice" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
       <footer className="login-form__security">
         <p><img src={secureIcon} alt="" width="22" height="22" /><span>Acesso seguro e criptografado</span></p>
