@@ -3,7 +3,7 @@
 .dashboard-heading h1 { font-size: 30px; font-weight: 700; line-height: 36px; letter-spacing: -.6px; }
 .dashboard-heading > div > p { font-size: 14px; line-height: 18px; color: var(--app-secondary); margin-top: 8px; }
 .dashboard-heading__actions { display: flex; align-items: center; gap: 30px; padding-top: 4px; flex: none; }
-.dashboard-period select { appearance: none; padding: 11px 16px; border: 0; border-radius: 10px; color: #fff; background: #6b38b8; font-size: 14px; font-weight: 600; line-height: 18px; cursor: pointer; }
+.dashboard-period select { appearance: none; padding: 11px 16px; border: 1px solid var(--app-border, #dde4ec); border-radius: 10px; color: var(--app-text, #122033); background: var(--app-surface, #fff); font-size: 14px; font-weight: 600; line-height: 18px; cursor: pointer; }
 .dashboard-primary.button { min-height: 48px; height: 48px; width: 220px; padding: 0 24px; gap: 8px; border-radius: 10px; background: var(--app-blue); font-size: 14px; font-weight: 600; }
 .dashboard-primary.button:hover { background: #075cad; }
 .dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; padding-right: 22px; }
@@ -96,3 +96,7 @@
   .dashboard-operation__status { grid-column: 2; grid-row: 1 / 3; max-width: 96px; }
   .dashboard-operations, .dashboard-priorities { padding-inline: 16px; }
 }
+
+.dashboard-period select { appearance: auto; min-height: 42px; padding-right: 12px; box-shadow: 0 1px 2px rgb(18 32 51 / 3%); }
+.dashboard-period select:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 3px; }
+.dashboard > .button { width: fit-content; min-height: 40px; margin-top: 18px; padding: 8px 14px; color: var(--app-blue); border-color: var(--app-border); font-size: 13px; font-weight: 600; }
