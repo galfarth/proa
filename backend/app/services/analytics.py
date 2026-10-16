@@ -5,7 +5,7 @@ from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import or_, select
 
 from app.models.audit import Audit
 from app.models.company import Company
@@ -44,6 +44,7 @@ def analytics(db, profile, filters):
         (Contract.carrier_branch_id if carrier else Contract.branch_id)
         == filters.branch_id,
     )
+    carrier_contract_ids = cq.with_only_columns(Contract.carrier_company_id)
     if filters.carrier_company_id:
         cq = cq.where(Contract.carrier_company_id == filters.carrier_company_id)
     if filters.contract_status:
@@ -64,6 +65,19 @@ def analytics(db, profile, filters):
         == filters.company_id,
         (Invoice.carrier_branch_id if carrier else Invoice.branch_id)
         == filters.branch_id,
+    )
+    carrier_invoice_ids = iq.with_only_columns(Invoice.carrier_company_id)
+    carrier_options = list(
+        db.execute(
+            select(Company.id, Company.code, Company.trade_name)
+            .where(
+                or_(
+                    Company.id.in_(carrier_contract_ids),
+                    Company.id.in_(carrier_invoice_ids),
+                )
+            )
+            .order_by(Company.trade_name, Company.id)
+        )
     )
     if filters.carrier_company_id:
         iq = iq.where(Invoice.carrier_company_id == filters.carrier_company_id)
@@ -170,6 +184,10 @@ def analytics(db, profile, filters):
         else {}
     )
     return {
+        "carrier_options": [
+            {"id": str(id), "code": code, "name": name}
+            for id, code, name in carrier_options
+        ],
         "operations": operations(db, members, carrier, filters, start, end),
         "period": {
             "from": str(filters.date_from),

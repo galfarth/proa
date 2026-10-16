@@ -459,3 +459,5 @@ concluído por estes incrementos.
 - [x] Painel SHIPPER validado no banco real com filtro de fatura aprovada e Excel.
 - [x] Filtros analíticos de veículo por ID e estados de contrato/fatura; limpar preserva período.
 - [ ] Filtro analítico de transportadora na interface e demais métricas avançadas do escopo mestre.
+
+- [x] Filtro analítico por transportadora vinculada a contratos/faturas autorizados.

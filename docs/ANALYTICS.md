@@ -43,3 +43,8 @@ Filtros adicionais: `contract_status` usa a expiração efetiva do contrato;
 `invoice_status` restringe faturas e suas auditorias/pendências relacionadas.
 A interface oferece seleção de veículo por ID (incluindo inativos históricos),
 situação dos contratos e das faturas. Limpar filtros preserva o período escolhido.
+
+O seletor de Transportadora usa IDs derivados exclusivamente dos contratos e
+faturas autorizados no contexto ativo. Não consulta um catálogo global de
+concorrentes. As opções permanecem estáveis ao aplicar filtros de período ou
+situação; CARRIER não recebe o seletor de outras transportadoras.

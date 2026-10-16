@@ -31,6 +31,20 @@ def test_analytics_values_scope_period_and_exports(world):  # noqa: F811
     assert Decimal(data["current"]["contracted_volume_t"]) == Decimal("96")
     assert Decimal(data["current"]["average_per_ton"]) == Decimal("540")
     assert data["previous"]["contracts"] == 0
+    assert [r["id"] for r in data["carrier_options"]] == [
+        world["carrier"]["company_id"]
+    ]
+    assert (
+        client.get(
+            path,
+            headers=shipper["headers"],
+            params={
+                **params,
+                "carrier_company_id": world["other_carrier"]["company_id"],
+            },
+        ).json()["current"]["contracts"]
+        == 0
+    )
     assert (
         client.get(
             path,
