@@ -173,3 +173,128 @@ def test_openai_key_does_not_enable_paid_fallback():
     ):
         assert chat_ai.guidance(uuid4(), "Pergunta")["intent"] == "AI_UNAVAILABLE"
         client.assert_not_called()
+
+
+def test_interpreted_query_reuses_authorized_services(world):
+    c = world["client"]
+    shipper = world["shipper"]
+    payload = {
+        "company_id": shipper["company_id"],
+        "branch_id": shipper["branch_id"],
+        "message": "Como estão meus acordos vigentes?",
+        "use_ai": True,
+    }
+    with patch(
+        "app.services.chat_ai.guidance",
+        return_value=chat_ai.reply(
+            "AI_GUIDANCE", '{"query":"CONTRACTS_ACTIVE","answer":""}'
+        ),
+    ) as provider:
+        r = c.post("/api/v1/chat/messages", headers=shipper["headers"], json=payload)
+        assert r.status_code == 200
+        assert r.json()["intent"] == "CONTRACT_STATUS"
+        assert r.json()["source"] == "PROA"
+        assert r.json()["items"] == []
+        assert provider.call_args.args[1] == payload["message"]
+        assert "company_id" not in str(provider.call_args)
+        provider.reset_mock()
+        r = c.post(
+            "/api/v1/chat/messages",
+            headers=world["other_shipper"]["headers"],
+            json=payload,
+        )
+        assert r.status_code == 403
+        provider.assert_not_called()
+
+
+def test_model_cannot_grant_carrier_shipper_permissions(world):
+    carrier = world["carrier"]
+    with patch(
+        "app.services.chat_ai.guidance",
+        return_value=chat_ai.reply(
+            "AI_GUIDANCE", '{"query":"DEMANDS_OPEN","answer":""}'
+        ),
+    ):
+        r = world["client"].post(
+            "/api/v1/chat/messages",
+            headers=carrier["headers"],
+            json={
+                "company_id": carrier["company_id"],
+                "branch_id": carrier["branch_id"],
+                "message": "Liste necessidades de frete privadas",
+                "use_ai": True,
+            },
+        )
+        assert r.status_code == 200
+        assert "não tem acesso" in r.json()["answer"]
+        assert r.json()["items"] == []
+
+
+@pytest.mark.parametrize(
+    "plan",
+    [
+        '{"query":"DELETE_ALL","answer":""}',
+        '{"query":"CONTRACTS_ACTIVE","answer":"","company_id":"other"}',
+        '{"query":[],"answer":""}',
+        "[]",
+        "invalid",
+    ],
+)
+def test_invalid_model_plan_never_executes_query(plan):
+    from app.services.chat_routing import interpret
+
+    with patch(
+        "app.services.chat_ai.guidance", return_value=chat_ai.reply("AI_GUIDANCE", plan)
+    ):
+        query, result = interpret(uuid4(), "Dúvida")
+        assert query is None
+        assert result["intent"] == "UNKNOWN"
+
+
+def test_financial_summary_uses_real_scoped_analytics(world):
+    shipper = world["shipper"]
+    r = world["client"].post(
+        "/api/v1/chat/messages",
+        headers=shipper["headers"],
+        json={
+            "company_id": shipper["company_id"],
+            "branch_id": shipper["branch_id"],
+            "message": "Resumo financeiro deste mês",
+        },
+    )
+    assert r.status_code == 200
+    assert r.json()["intent"] == "FINANCIAL_SUMMARY"
+    assert "R$ 0,00" in r.json()["answer"]
+    assert "não representam pagamentos" in r.json()["answer"]
+
+
+def test_invoice_explanation_is_local_and_scoped(world):
+    from test_audits import run, submitted_invoice
+
+    invoice = submitted_invoice(world)
+    assert run(world, invoice).status_code == 200
+    question = f"Por que a fatura {invoice['invoice_number']} está divergente?"
+    with patch("app.services.chat_ai.guidance") as external:
+        for role in ["shipper", "carrier", "other_shipper", "other_carrier"]:
+            actor = world[role]
+            r = world["client"].post(
+                "/api/v1/chat/messages",
+                headers=actor["headers"],
+                json={
+                    "company_id": actor["company_id"],
+                    "branch_id": actor["branch_id"],
+                    "message": question,
+                    "use_ai": True,
+                },
+            )
+            assert r.status_code == 200
+            result = r.json()
+            if role.startswith("other"):
+                assert result["items"] == [] and result["links"] == []
+            elif role == "shipper":
+                assert result["items"]
+                assert any("/audits/" in link["to"] for link in result["links"])
+            else:
+                assert result["items"] == []
+                assert not any("/audits/" in link["to"] for link in result["links"])
+        external.assert_not_called()

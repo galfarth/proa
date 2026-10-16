@@ -1,3 +1,20 @@
+# Estado atual — 16/10/2026
+
+Este resumo prevalece sobre as notas históricas abaixo.
+
+- Ciclo financeiro real: FAT-2026-000002 aprovada para pagamento, R$ 51.840,00,
+  pendência resolvida e histórico de R$ 80,00 preservado.
+- Códigos, frota/capacidades, painéis analíticos e exportações implementados.
+- Chatbot Groq contextual validado na conta SHIPPER real, sem SQL livre ou
+  envio de registros ao provedor. Dashboard com filtros compactos responsivos.
+- 149 testes backend locais e 1 PostgreSQL transacional; 95 frontend.
+  Build/lint/Ruff aprovados; Alembic local/remoto 20261015_0018.
+- Pendências do escopo mestre: CSV/treinamento ML, criação/convite de contas,
+  matching detalhado demanda/frota e métricas sem dados suficientes.
+  Não declarar o escopo mestre integralmente concluído.
+
+## Histórico de entregas
+
 # PROA — entrega final em andamento
 
 Atualizado em 09/10/2026. Não confundir testes controlados com aceite real.

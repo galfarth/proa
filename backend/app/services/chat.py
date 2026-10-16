@@ -3,6 +3,7 @@
 import re
 import unicodedata
 from datetime import datetime, timedelta
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.domain.antt.calculator import calculate
@@ -44,6 +45,46 @@ def respond(db, profile, payload):
         company_id=payload.company_id, branch_id=payload.branch_id, page_size=10
     )
     intent, result, label = "UNKNOWN", None, ""
+    if "resumo financeiro" in message:
+        from app.schemas.analytics import AnalyticsFilters
+        from app.services.analytics import analytics
+
+        today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+        report = analytics(
+            db,
+            profile,
+            AnalyticsFilters(
+                company_id=payload.company_id,
+                branch_id=payload.branch_id,
+                date_from=today.replace(day=1),
+                date_to=today,
+            ),
+        )
+        current = report["current"]
+
+        def brl(value):
+            return (
+                f"{Decimal(str(value)):,.2f}".replace(",", "_")
+                .replace(".", ",")
+                .replace("_", ".")
+            )
+
+        return dict(
+            intent="FINANCIAL_SUMMARY",
+            answer="Neste mês, no contexto ativo: "
+            f"R$ {brl(current['contracted_freight'])} "
+            f"em fretes contratados e R$ {brl(current['invoiced_value'])} faturados. "
+            "Período pela criação dos registros. Valores contratados e faturados "
+            "não representam pagamentos realizados.",
+            items=[],
+            links=[
+                {
+                    "label": "Abrir análise por período",
+                    "to": "/carrier" if carrier else "/app",
+                }
+            ],
+            examples=[],
+        )
     if "antt" in message or "piso" in message:
         if payload.antt is None:
             return dict(
@@ -111,13 +152,30 @@ def respond(db, profile, payload):
             InvoiceFilters(
                 **scope,
                 q=number[0].upper() if number else "",
-                status="DIVERGENT"
+                status=None
+                if number
+                else "DIVERGENT"
                 if "divergen" in message
                 else "SUBMITTED"
                 if "aguard" in message
                 else None,
             ),
         )
+        if number and any(
+            word in message for word in ("por que", "porque", "explique", "motivo")
+        ):
+            exact = next(
+                (
+                    row
+                    for row in result["items"]
+                    if row["invoice_number"] == number[0].upper()
+                ),
+                None,
+            )
+            if exact is not None:
+                from app.services.chat_invoice import explain_invoice
+
+                return explain_invoice(db, profile, exact)
     elif "ct-e" in message or "ctes" in message or "ct-es" in message:
         intent, label = "CTE_STATUS", "CT-es"
         cte_scope = dict(scope)

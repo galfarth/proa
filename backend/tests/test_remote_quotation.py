@@ -9,6 +9,8 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
@@ -66,7 +68,9 @@ def test_remote_transactional_flow():
             ) as db:
                 assert (
                     db.scalar(text("select version_num from alembic_version"))
-                    == "20261005_0013"
+                    == ScriptDirectory.from_config(
+                        Config("alembic.ini")
+                    ).get_current_head()
                 )
                 profiles = []
                 for auth_id in [

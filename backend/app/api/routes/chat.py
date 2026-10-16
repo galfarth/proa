@@ -12,9 +12,16 @@ def message(payload: ChatInput, db: DB, profile: Current):
     try:
         result = respond(db, profile, payload)
         if result["intent"] == "UNKNOWN" and payload.use_ai:
-            from app.services.chat_ai import guidance
+            from app.services.chat_routing import interpret
 
-            return guidance(profile.id, payload.message)
+            query, fallback = interpret(profile.id, payload.message)
+            if query is None:
+                return fallback
+            # Never accept tenant, identifiers, SQL or permissions from the model.
+            result = respond(db, profile, payload.model_copy(update={"message": query}))
+            result["source"] = "PROA"
+            result["interpreted_query"] = query
+            return result
         return result
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None

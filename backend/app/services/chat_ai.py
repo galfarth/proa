@@ -48,7 +48,7 @@ INSTRUCTIONS = (
 )
 
 
-def guidance(user_id, message):
+def guidance(user_id, message, *, instructions=INSTRUCTIONS):
     settings = get_settings()
     if not settings.groq_api_key:
         return reply(
@@ -70,7 +70,7 @@ def guidance(user_id, message):
                 json={
                     "model": settings.groq_model,
                     "messages": [
-                        {"role": "system", "content": INSTRUCTIONS},
+                        {"role": "system", "content": instructions},
                         {"role": "user", "content": message},
                     ],
                     "max_completion_tokens": settings.groq_max_completion_tokens,

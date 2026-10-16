@@ -16,3 +16,6 @@
 .intelligence-result details { margin: 16px 0; }
 .intelligence-result summary { cursor: pointer; color: var(--app-blue); font-size: 13px; font-weight: 600; padding: 8px 0; }
 .intelligence-result summary:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 3px; }
+
+.proa-chat-history article > a { display: inline-flex; margin: 8px 16px 8px 0; }
+.proa-chat-history article > small { display: block; margin-bottom: 10px; }

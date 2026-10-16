@@ -575,3 +575,10 @@ já validada de `/auth/me` nem desmontam formulários. Mudança de token/usuári
 continua exigindo validação. Falhas transitórias permitem repetir a consulta
 com a sessão existente; 401/403 continuam bloqueando acesso. Permissões de
 cada operação permanecem verificadas no backend.
+
+### Chatbot contextual — 16/10/2026
+
+`chat_routing` interpreta perguntas em uma allowlist com consentimento.
+`chat.respond` executa serviços usando empresa/filial da requisição autorizada.
+`chat_invoice` explica composição e auditoria localmente. Groq recebe somente
+a mensagem, nunca os resultados do banco. Não há SQL gerado ou escrita pelo chat.

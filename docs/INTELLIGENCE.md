@@ -110,3 +110,26 @@ franquia restante da conta. Nenhuma cobrança automática foi configurada.
 Histórico: a tentativa anterior com OpenAI retornou HTTP 429
 `credit_balance_exhausted`. Essa integração foi substituída pelo Groq e não é
 utilizada como fallback, mesmo que variáveis OPENAI legadas existam no ambiente.
+
+## Consultas contextuais — 16/10/2026
+
+Groq interpreta mensagens não reconhecidas quando o usuário marca o consentimento.
+Retorna código de consulta permitido ou orientação geral. O backend rejeita
+planos malformados/campos adicionais e reutiliza serviços autorizados. Empresa,
+filial e permissões nunca vêm do modelo. Não há SQL livre, operações de escrita
+ou chamada de retorno com registros da empresa ao modelo.
+
+Cobertura: demandas abertas, Bids da semana, contratos ativos, faturas divergentes
+ou aguardando auditoria, CT-es divergentes, pendências críticas, propostas
+selecionadas, resumo operacional/financeiro mensal e direcionamento ANTT/prospecção.
+Parâmetros regulatórios e rota exigem informação explícita. Não promete responder
+a consultas fora dessa cobertura. A interface identifica a consulta interpretada.
+
+“Explique a fatura FAT-...” consulta composição e, para SHIPPER, evidências da
+última auditoria. CARRIER não recebe auditoria interna. Resumo financeiro usa
+o serviço do dashboard e não confunde faturado com pago.
+
+Validação real: pergunta sobre acordos vigentes interpretada pelo Groq retornou
+dois contratos autorizados; FAT-2026-000002: R$ 51.840,00, diferença zero e
+última auditoria sem verificações reprovadas. Captura em
+`validation/intelligence/chat-contextual-real.png`; API, Auth e banco reais.

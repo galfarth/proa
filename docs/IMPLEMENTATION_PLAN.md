@@ -429,8 +429,8 @@ arbitrária. Ajuda e alertas são funcionais e derivados de dados disponíveis.
 - [x] Regularização real FAT-2026-000002: XML substituto, reenvio, pendência resolvida e aprovação por R$ 51.840,00 em 13/10/2026.
 - [x] Códigos comerciais atômicos, imutáveis e compatíveis com registros legados (0016/0017).
 - [x] Catálogo ampliado, implementos ADMIN, capacidades comerciais e frota individual, migration 0018 e testes.
-- [ ] Aceite manual CARRIER da nova frota; sessão solicitada.
-- [ ] Dashboards analíticos, exportações e comparativos por período.
+- [x] Capacidade comercial validada com CARRIER após refresh (15/10).
+- [x] Dashboards analíticos, exportações e comparativos por período.
 - [x] Integração opcional OpenAI e assistente flutuante autorizado (chamada externa depende de configuração).
 - [x] Revisão da fonte ANTTlegis e simplificação do simulador base A/B/C/D; memória expansível.
 - [ ] Validação integral das ampliações e treinamento com CSV real quando disponível.
@@ -439,7 +439,7 @@ Os testes automatizados não substituem o aceite operacional real pendente.
 
 - [x] Assistente flutuante por perfil, conversa de sessão, consultas reais e opção OpenAI explícita.
 - [x] Adapter Responses API com timeout, limites, configuração server-only e testes de privacidade.
-- [ ] Executar chamada OpenAI real após configurar chave/modelo; sem envio automático de registros empresariais.
+- [x] Chamada externa real: Groq HTTP 200 substitui OpenAI sem crédito.
 
 ### Evolução analítica — 15/10/2026
 
@@ -447,7 +447,7 @@ Os testes automatizados não substituem o aceite operacional real pendente.
 - [x] Distribuições de estados, conversão observada e frota individual atual.
 - [x] Exportação CSV/Excel autorizada e detalhamento com navegação às faturas.
 - [x] Capacidade comercial validada pela conta CARRIER no banco real após refresh.
-- [ ] Ampliar painel administrativo e filtros analíticos de interface.
+- [x] Resumo administrativo e filtros analíticos de interface.
 - [ ] Encerrar validação real do painel SHIPPER e E2E integral final.
 
 Fórmulas e limites em `ANALYTICS.md`; não considerar o escopo analítico inteiro
@@ -458,7 +458,7 @@ concluído por estes incrementos.
 
 - [x] Painel SHIPPER validado no banco real com filtro de fatura aprovada e Excel.
 - [x] Filtros analíticos de veículo por ID e estados de contrato/fatura; limpar preserva período.
-- [ ] Filtro analítico de transportadora na interface e demais métricas avançadas do escopo mestre.
+- [x] Filtro analítico de transportadora na interface. Métricas sem base confiável seguem indisponíveis.
 
 - [x] Filtro analítico por transportadora vinculada a contratos/faturas autorizados.
 
@@ -472,3 +472,18 @@ concluído por estes incrementos.
 - Validação: backend 140 aprovados/1 ignorado; frontend 95 aprovados; build/lint/Ruff aprovados. Sem migration.
 - Chamada real validada em 16/10/2026: HTTP 200, `AI_GUIDANCE`, fonte `GROQ`, modelo `openai/gpt-oss-20b`; pergunta genérica sem dados empresariais. Sem erro de autenticação ou limite nessa chamada; franquia restante não verificada.
 - Detalhes e configuração em `docs/INTELLIGENCE.md`. Substitui a configuração OpenAI ativa documentada anteriormente.
+
+## Fechamento incremental — 16/10/2026
+
+- [x] Chatbot contextual Groq com consultas autorizadas, sem SQL livre.
+- [x] Explicação de fatura/auditoria e resumo financeiro local.
+- [x] Dashboard com filtros compactos e critérios adicionais recolhidos.
+- [x] SHIPPER real: contratos via chatbot e fatura regularizada conferidos.
+- [x] 149 testes backend locais e PostgreSQL transacional aprovado separadamente.
+- [x] 95 testes frontend; build/lint/Ruff; revisão 1600/1366/1024/768.
+- [x] Alembic local/remoto 20261015_0018; nenhuma migration nova.
+- [ ] Treinamento final: CSV real ausente.
+- [ ] Criação/convite de contas Auth: integração administrativa e envio pendentes.
+- [ ] Matching detalhado demanda/frota por implemento, eixos e restrições.
+
+Essas pendências não são consideradas concluídas pelo fechamento deste incremento.

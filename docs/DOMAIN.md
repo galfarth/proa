@@ -734,3 +734,9 @@ Valor contratado, valor faturado e pagamento são conceitos distintos.
 O painel não atribui economia ou desempenho logístico sem dados comparáveis.
 A proporção de propostas selecionadas reflete o estado atual da coorte;
 não constitui recomendação de transportadora.
+
+### Respostas operacionais no chatbot
+
+Consultas são somente leitura, com o mesmo contexto/perfil das telas. Auditoria
+interna é exclusiva do SHIPPER autorizado. CARRIER consulta composição própria
+e pendências compartilhadas. Contratado/faturado não significa pagamento.
