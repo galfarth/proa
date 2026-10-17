@@ -7,7 +7,7 @@ import { AppIcon } from '../../components/ui/AppIcon'
 import { Button } from '../../components/ui/Button'
 import { useOrganization } from '../organization/useOrganization'
 import { useResource } from '../quotation/api'
-import { money } from '../quotation/format'
+import { dateLabel, money } from '../quotation/format'
 import { Heading, State } from '../quotation/ui'
 import { AuditFilters } from './AuditFilters'
 import { type AuditPage, auditStatuses } from './types'
@@ -29,11 +29,11 @@ export function AuditList() {
         <article className="audit-metric audit-metric--info"><h2>Em análise<AppIcon name="kpi-info" /></h2><strong>{data.summary.under_review}</strong><p>Conforme os filtros aplicados</p></article>
         <article className="audit-metric audit-metric--danger"><h2>Risco financeiro<img src={dangerIcon} width="24" height="24" alt="" /></h2><strong>{money(data.summary.financial_impact)}</strong><p>{data.summary.divergent} com divergência • {data.summary.unknown_impact} sem cálculo</p></article>
         <article className="audit-metric audit-metric--success"><h2>Aprovadas no mês<AppIcon name="kpi-success" /></h2><strong>{data.summary.approved_month}</strong><p>Conforme os filtros aplicados</p></article>
-        <article className="audit-metric audit-metric--sla"><h2>SLA DE AUDITORIA</h2><strong>Não definido</strong><p>Prazo de análise ainda não configurado</p></article>
+        <article className="audit-metric audit-metric--sla"><h2>Auditorias no período</h2><strong>{data.total}</strong><p>Análise mais recente de cada fatura filtrada</p></article>
       </div>
       <div className="quote-table-wrap audit-table">{!data.items.length ? <State>{Object.keys(filters).length ? 'Nenhuma auditoria corresponde aos filtros.' : 'Nenhuma auditoria iniciada. Abra uma fatura enviada para iniciar a análise.'}</State> : <>
-        <table className="quote-table"><thead><tr>{['Auditoria / fatura', 'Transportadora', 'Valor faturado', 'Divergência', 'Responsável', 'SLA', 'Status'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{data.items.map(row => <tr key={row.id} className={row.status === 'DIVERGENT' ? 'audit-row--danger' : row.status === 'UNDER_REVIEW' ? 'audit-row--info' : ''}>
-          <td><Link className="quote-link" to={`/app/audits/${row.id}`}>{row.code}</Link><small>{row.invoice_number}</small></td><td>{row.carrier_name}</td><td>{money(row.charged_value)}</td><td>{row.difference === null ? 'Não calculável' : money(row.difference)}</td><td>{row.responsible_name}</td><td>Não definido</td><td><span className={`quote-badge audit-status--${row.status.toLowerCase()}`}>{auditStatuses[row.status]}</span></td>
+        <table className="quote-table"><thead><tr>{['Auditoria / fatura', 'Transportadora', 'Valor faturado', 'Divergência', 'Responsável', 'Iniciada em', 'Status'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{data.items.map(row => <tr key={row.id} className={row.status === 'DIVERGENT' ? 'audit-row--danger' : row.status === 'UNDER_REVIEW' ? 'audit-row--info' : ''}>
+          <td><Link className="quote-link" to={`/app/audits/${row.id}`}>{row.code}</Link><small>{row.invoice_number}</small></td><td>{row.carrier_name}</td><td>{money(row.charged_value)}</td><td>{row.difference === null ? 'Não calculável' : money(row.difference)}</td><td>{row.responsible_name}</td><td>{dateLabel(row.created_at)}</td><td><span className={`quote-badge audit-status--${row.status.toLowerCase()}`}>{auditStatuses[row.status]}</span></td>
         </tr>)}</tbody></table>
         <footer className="quote-pagination">{data.total} auditoria(s) • análise mais recente por fatura<div className="quote-actions"><Button variant="outline" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</Button><span>Página {page}</span><Button variant="outline" disabled={page * data.page_size >= data.total} onClick={() => setPage(p => p + 1)}>Próxima</Button></div></footer>
       </>}</div>

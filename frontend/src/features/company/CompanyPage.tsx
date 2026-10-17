@@ -22,7 +22,7 @@ function CompanyForm({ initial }: { initial: CompanyView }) {
   const [form, setForm] = useState<Record<string, string>>(values), [coverage, setCoverage] = useState((initial.details.coverage_states as string[] ?? []).join(', ')), [vehicles, setVehicles] = useState(initial.vehicle_types.map(v => v.id))
   const [review, setReview] = useState(false), [saved, setSaved] = useState(false)
   const touched = useRef(new Set<string>())
-  const catalogs = useResource<{ items: { id: string; name: string; code: string }[] }>('/vehicle-types?is_active=true&page_size=100')
+  const catalogs = useResource<{ items: { id: string; name: string; code: string }[] }>('/vehicle-types?active=true&page_size=100')
   const guard = useUnsavedChangesGuard({ form, coverage, vehicles })
   function set(key: string, value: string) { touched.current.add(key); setForm(f => ({ ...f, [key]: value })); setSaved(false) }
   const applyAuto = useCallback((suggestions: MasterDataPayload) => setForm(current => { const next = { ...current }; for (const [key,value] of Object.entries(suggestions)) if (key !== 'name' && !touched.current.has(key) && !next[key] && value != null) next[key] = String(value); return next }), [])

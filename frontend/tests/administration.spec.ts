@@ -5,6 +5,7 @@ import { mockMasterData } from './master-data-fixtures'
 
 test('Empresa CARRIER: confirmação, persistência e revisão responsiva', async ({ page }) => {
   await mockAuth(page, 'CARRIER'); await mockQuotation(page, 'CARRIER'); await mockMasterData(page)
+  page.on('request', req => { if (new URL(req.url()).pathname === '/api/v1/vehicle-types') { const params = new URL(req.url()).searchParams; expect(params.has('is_active')).toBe(false); expect(params.get('active')).toBe('true') } })
   let details = { city: 'Santos', state: 'SP', contact_name: '', coverage_states: ['SP'] }
   await page.route('**/api/v1/companies/*', route => route.fulfill({ json: { id: 'company', legal_name: 'Transportadora de teste', trade_name: 'Transportadora de teste', tax_id: null, company_type: 'CARRIER', is_active: true, details, branches: [], vehicle_types: [] } }))
   await page.route('**/api/v1/companies/*/details', async route => { details = route.request().postDataJSON(); await route.fulfill({ json: { details } }) })
