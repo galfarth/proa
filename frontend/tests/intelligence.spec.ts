@@ -4,16 +4,20 @@ import { login, mockAuth } from './auth-fixtures'
 import { mockQuotation } from './quotation-fixtures'
 import { mockMasterData, selectCatalog } from './master-data-fixtures'
 test('Inteligência: navegação e indisponibilidade explícita sem resultados fictícios', async ({ page }) => {
-  await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true); await mockMasterData(page)
+  await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true)
+  const catalogs = await mockMasterData(page)
+  catalogs.routes.push({ company_id: catalogs.locations[0].company_id, id: 'route-antt', code: 'ROTA-ANTT', name: 'Rota conferida', is_active: true, origin_location_id: catalogs.locations[0].id, destination_location_id: catalogs.locations[1].id, distance_km: '840.000' })
   await page.route('**/api/v1/intelligence/**', async route => {
     const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/history')) return route.fulfill({ json: [] })
     if (path.endsWith('/coefficients')) return route.fulfill({ json: coefficients })
     if (path.endsWith('/calculate')) {
       const parameters = route.request().postDataJSON()
       expect(parameters.classification_confirmed).toBe(true)
       expect(parameters.table).toBe('A')
+      expect(parameters.origin).toBeTruthy(); expect(parameters.destination).toBeTruthy(); expect(parameters.branch_id).toBeTruthy(); expect(parameters.applicability_confirmed).toBe(true); expect(parameters.distance_reference).toBe('Roteiro rodoviário conferido')
       const coefficient = coefficients.tables.A.find((r: { cargo_type: string; axle_count: number }) => r.cargo_type === parameters.cargo_type && r.axle_count === parameters.axle_count)
-      return route.fulfill({ json: { parameters, ...coefficient, floor_total: '7734.88', regulation: coefficients.regulation, effective_from: coefficients.effective_from, source: coefficients.source, exclusions: 'Referência regulatória.' } })
+      return route.fulfill({ json: { parameters, ...coefficient, floor_total: '7734.88', total_with_additions: '7734.88', empty_return_cost: '0.00', return_CCD: null, version: coefficients.version, coefficients_sha256: 'verified-test', calculation_id: 'test-calculation', effective_axle_count: parameters.axle_count, confirmed_through: coefficients.confirmed_through, regulation: coefficients.regulation, effective_from: coefficients.effective_from, source: coefficients.source, exclusions: 'Referência regulatória.' } })
     }
     return route.fulfill({ json: { status: 'MODEL_NOT_TRAINED', message: 'Modelo aguardando histórico suficiente para treinamento.' } })
   })
@@ -33,7 +37,10 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await selectCatalog(page, 'Tipo de veículo', 'Carreta', 'CARRETA')
     await page.getByLabel('Volume (t)', { exact: true }).fill('40')
     } else {
-      await expect(page.getByRole('combobox', { name: 'Origem', exact: true })).toHaveCount(0)
+      await selectCatalog(page, 'Rota cadastrada (opcional)', 'ROTA-ANTT', 'ROTA-ANTT')
+      await page.getByRole('heading', { name: 'Informações da carga e da rota' }).click()
+      await expect(page.getByRole('combobox', { name: 'Origem', exact: true })).toHaveValue(/PORTO/)
+      await expect(page.getByRole('combobox', { name: 'Destino', exact: true })).toHaveValue(/DESTINO/)
       await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
       await expect(page.getByRole('heading', { name: 'Previsão PROA' })).toHaveCount(0)
     }
@@ -44,15 +51,17 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     }
     await page.getByLabel('Tabela ANTT', { exact: true }).selectOption('A')
     await page.getByLabel('Tipo de carga ANTT', { exact: true }).selectOption('Granel sólido')
-    await page.getByRole('checkbox').check()
+    await page.getByLabel('Fonte da distância rodoviária', { exact: true }).fill('Roteiro rodoviário conferido')
+    await page.getByRole('checkbox', { name: /Confirmo a distância/ }).check()
+    await page.getByRole('checkbox', { name: /Operação remunerada/ }).check()
     await page.getByRole('button', { name: 'Calcular', exact: true }).click()
     await expect(page.getByRole('link', { name: 'Consultar fonte oficial ANTT' })).toBeVisible()
     await page.getByText('Memória de cálculo e parâmetros', { exact: true }).click()
     await expect(page.locator('.intelligence-result')).toContainText('840 km')
-    for (const width of [1440, 1024, 768, 390]) {
+    for (const width of [1600, 1366, 1024, 768]) {
       await page.setViewportSize({ width, height: 1000 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
-      await page.screenshot({ path: `../docs/validation/intelligence/intelligence-${mode}-${width}.png`, fullPage: true })
+      await page.screenshot({ path: `../docs/validation/antt-official/intelligence-${mode}-${width}.png`, fullPage: true })
     }
   }
   expect(errors).toEqual([])

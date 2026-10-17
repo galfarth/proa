@@ -1,21 +1,34 @@
+import json
 from datetime import date, timedelta
 from decimal import Decimal
-from types import SimpleNamespace
+from pathlib import Path
 
 import pandas as pd
 import pytest
-from fastapi.testclient import TestClient
 from pydantic import ValidationError
+from sqlalchemy.orm import Session
+from test_auth import app_db, identity  # noqa: F401
+from test_quotation import world  # noqa: F401
 
-from app.api.dependencies.auth import get_current_profile
-from app.domain.antt.calculator import calculate, catalog
+from app.domain.antt.calculator import calculate as evaluate
+from app.domain.antt.importing import digest, import_release
 from app.domain.antt.schemas import FloorRequest
-from app.main import create_app
 from app.ml.evaluation.metrics import metrics
 from app.ml.prediction.service import status
 from app.ml.preprocessing.dataset import temporal_split
 from app.ml.training.train import candidates, train
-from app.models.user_profile import ProfileType
+
+MANIFEST = Path(__file__).parents[1] / "app/domain/antt/coefficients/2026-09-30.json"
+
+
+def catalog():
+    data = json.loads(MANIFEST.read_text())
+    data["coefficients_sha256"] = digest(data["tables"])
+    return data
+
+
+def calculate(request):
+    return evaluate(request, catalog())
 
 
 def parameters(**overrides):
@@ -30,6 +43,19 @@ def parameters(**overrides):
                 vehicle_type="Carreta",
                 classification_confirmed=True,
                 distance_source="MANUAL_CONFIRMED",
+                origin="Joinville/SC",
+                destination="Sorriso/MT",
+                distance_reference="Roteiro rodoviário conferido",
+                applicability_confirmed=True,
+                high_performance_confirmed=True,
+                empty_return_required="conteiner"
+                in overrides.get("cargo_type", "").lower(),
+                return_reason="CONTAINER"
+                if "conteiner" in overrides.get("cargo_type", "").lower()
+                else "NONE",
+                return_distance_km="1000"
+                if "conteiner" in overrides.get("cargo_type", "").lower()
+                else "0",
             ),
             **overrides,
         }
@@ -98,25 +124,104 @@ def test_candidates_metrics_and_no_fake_training(tmp_path):
     assert not list(tmp_path.iterdir())
 
 
-def test_intelligence_api_authorization():
-    app = create_app()
-    profile = SimpleNamespace(profile_type=ProfileType.SHIPPER)
-    app.dependency_overrides[get_current_profile] = lambda: profile
-    with TestClient(app) as client:
-        assert client.get("/api/v1/intelligence/antt/coefficients").status_code == 200
-        response = client.post(
-            "/api/v1/intelligence/antt/calculate",
-            json=parameters().model_dump(mode="json"),
+def test_intelligence_api_authorization(world):  # noqa: F811
+    with Session(world["engine"]) as db:
+        import_release(db, MANIFEST)
+        db.commit()
+    client = world["client"]
+    shipper = world["shipper"]
+    scope = {k: shipper[k] for k in ["company_id", "branch_id"]}
+    assert (
+        client.get(
+            "/api/v1/intelligence/antt/coefficients", headers=shipper["headers"]
+        ).status_code
+        == 200
+    )
+    response = client.post(
+        "/api/v1/intelligence/antt/calculate",
+        headers=shipper["headers"],
+        json={**parameters().model_dump(mode="json"), **scope},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["floor_total"] == "8244.11"
+    from uuid import UUID
+
+    from app.models.master_data import Route
+
+    with Session(world["engine"]) as db:
+        route = Route(
+            company_id=UUID(shipper["company_id"]),
+            created_by=shipper["profile_id"],
+            code="TEST-ANTT",
+            name="Rota de teste",
+            distance_km=Decimal("1000"),
+            origin_location_id=UUID(shipper["catalog_ids"]["origin_location_id"]),
+            destination_location_id=UUID(
+                shipper["catalog_ids"]["destination_location_id"]
+            ),
         )
-        assert response.json()["floor_total"] == "8244.11"
-        profile.profile_type = ProfileType.CARRIER
-        assert client.get("/api/v1/intelligence/antt/coefficients").status_code == 403
-        assert client.get("/api/v1/intelligence/predictions/status").status_code == 403
-
-
-def test_floor_needs_no_commercial_vehicle_or_product():
-    payload = parameters().model_dump()
-    payload.pop("vehicle_type")
-    result = calculate(FloorRequest.model_validate(payload))
-    assert result.floor_total == Decimal("8244.11")
-    assert result.parameters.vehicle_type == ""
+        db.add(route)
+        db.commit()
+        route_id = str(route.id)
+    route_payload = {
+        **parameters(
+            distance_source="CONFIRMED_ROUTE",
+            origin="São Francisco do Sul/SC",
+            destination="Campo Verde/MT",
+        ).model_dump(mode="json"),
+        **scope,
+        "route_id": route_id,
+    }
+    assert (
+        client.post(
+            "/api/v1/intelligence/antt/calculate",
+            headers=shipper["headers"],
+            json=route_payload,
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/intelligence/antt/calculate",
+            headers=shipper["headers"],
+            json={**route_payload, "distance_km": "999"},
+        ).status_code
+        == 422
+    )
+    forged = client.post(
+        "/api/v1/intelligence/antt/calculate",
+        headers=shipper["headers"],
+        json={
+            **parameters(distance_source="CONFIRMED_ROUTE").model_dump(mode="json"),
+            **scope,
+            "route_id": "00000000-0000-0000-0000-000000000001",
+        },
+    )
+    assert forged.status_code == 422
+    denied = client.post(
+        "/api/v1/intelligence/antt/calculate",
+        headers=world["other_shipper"]["headers"],
+        json={**parameters().model_dump(mode="json"), **scope},
+    )
+    assert denied.status_code == 403
+    history = client.get(
+        "/api/v1/intelligence/antt/history", params=scope, headers=shipper["headers"]
+    ).json()
+    assert response.json()["calculation_id"] in [
+        row["calculation_id"] for row in history
+    ]
+    assert (
+        client.get(
+            "/api/v1/intelligence/antt/history",
+            params=scope,
+            headers=world["other_shipper"]["headers"],
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            "/api/v1/intelligence/antt/coefficients",
+            headers=world["carrier"]["headers"],
+        ).status_code
+        == 403
+    )

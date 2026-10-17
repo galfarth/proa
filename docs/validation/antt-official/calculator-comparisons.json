@@ -1,0 +1,56 @@
+{
+  "source": "https://calculadorafrete.antt.gov.br/?Length=4",
+  "checked_at": "2026-10-16",
+  "scenarios": [
+    {
+      "table": "A",
+      "cargo": "Granel sólido",
+      "axles": "6",
+      "distance": "1000",
+      "composition": true,
+      "high": false,
+      "ret": false,
+      "officialResult": "Informações de cálculo conforme parâmetros informados:\nOperação de Transporte:Tabela A - Transporte Rodoviário de Carga e Lotação\nDistância: 1000 Km\nCoeficiente de custo de deslocamento (CCD): 7,5641\nCoeficiente de custo de carga e descarga (CC): 680,01\nValor de ida = (Distância x CCD)+CC: 8.244,11\nValor do retorno vazio (caso exista) = 0,92 x Distância x CCD: 0,00\n\nVALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 8.244,11\nVALOR TABELA ANTT OFICIAL\n\n\n\n"
+    },
+    {
+      "table": "B",
+      "cargo": "Granel sólido",
+      "axles": "9",
+      "distance": "2434",
+      "composition": false,
+      "high": false,
+      "ret": false,
+      "officialResult": "Informações de cálculo conforme parâmetros informados:\nOperação de Transporte:Tabela B - Operações em que Haja a Contratação Apenas do Veículo Automotor de Cargas\nDistância: 2434 Km\nCoeficiente de custo de deslocamento (CCD): 8,0379\nCoeficiente de custo de carga e descarga (CC): 773,22\nValor de ida = (Distância x CCD)+CC: 20.337,47\nValor do retorno vazio (caso exista) = 0,92 x Distância x CCD: 0,00\n\nVALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 20.337,47\nVALOR TABELA ANTT OFICIAL\n\n\n\n"
+    },
+    {
+      "table": "C",
+      "cargo": "Carga Geral",
+      "axles": "3",
+      "distance": "250",
+      "composition": true,
+      "high": true,
+      "ret": false,
+      "officialResult": "Informações de cálculo conforme parâmetros informados:\nOperação de Transporte:Tabela C - Transporte Rodoviário de Carga Lotação de Alto Desempenho\nDistância: 250 Km\nCoeficiente de custo de deslocamento (CCD): 4,4341\nCoeficiente de custo de carga e descarga (CC): 195,81\nValor de ida = (Distância x CCD)+CC: 1.304,34\nValor do retorno vazio (caso exista) = 0,92 x Distância x CCD: 0,00\n\nVALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 1.304,34\nVALOR TABELA ANTT OFICIAL\n\n\n\n"
+    },
+    {
+      "table": "D",
+      "cargo": "Granel líquido",
+      "axles": "7",
+      "distance": "840",
+      "composition": false,
+      "high": true,
+      "ret": false,
+      "officialResult": "Informações de cálculo conforme parâmetros informados:\nOperação de Transporte:Tabela D - Operações em que Haja a Contratação Apenas do Veículo Automotor de Cargas de Alto Desempenho\nDistância: 840 Km\nCoeficiente de custo de deslocamento (CCD): 6,1718\nCoeficiente de custo de carga e descarga (CC): 248,80\nValor de ida = (Distância x CCD)+CC: 5.433,11\nValor do retorno vazio (caso exista) = 0,92 x Distância x CCD: 0,00\n\nVALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 5.433,11\nVALOR TABELA ANTT OFICIAL\n\n\n\n"
+    },
+    {
+      "table": "B",
+      "cargo": "Conteinerizada",
+      "axles": "6",
+      "distance": "500",
+      "composition": false,
+      "high": false,
+      "ret": true,
+      "officialResult": "Informações de cálculo conforme parâmetros informados:\nOperação de Transporte:Tabela B - Operações em que Haja a Contratação Apenas do Veículo Automotor de Cargas\nDistância: 500 Km\nCoeficiente de custo de deslocamento (CCD): 6,7863\nCoeficiente de custo de carga e descarga (CC): 608,99\nValor de ida = (Distância x CCD)+CC: 4.002,14\nValor do retorno vazio (caso exista) = 0,92 x Distância x CCD: 3.121,70\n\nVALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 7.123,84\nVALOR TABELA ANTT OFICIAL\n\n\n\n"
+    }
+  ]
+}

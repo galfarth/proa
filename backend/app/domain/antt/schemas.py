@@ -1,20 +1,56 @@
 from datetime import date
 from decimal import Decimal
 from typing import Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class FloorRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     table: Literal["A", "B", "C", "D"]
     cargo_type: str = Field(min_length=1, max_length=100)
-    axle_count: int = Field(ge=2, le=9)
+    axle_count: int = Field(ge=2, le=20)
+    origin: str = Field(min_length=2, max_length=250)
+    destination: str = Field(min_length=2, max_length=250)
     distance_km: Decimal = Field(gt=0, le=100000, max_digits=10, decimal_places=3)
+    distance_reference: str = Field(min_length=5, max_length=500)
     operation_date: date
     distance_source: Literal["CONFIRMED_ROUTE", "MANUAL_CONFIRMED"]
     vehicle_type: str = Field(default="", max_length=160)
     classification_confirmed: Literal[True]
+    applicability_confirmed: Literal[True]
+    high_performance_confirmed: bool = False
+    empty_return_required: bool = False
+    return_distance_km: Decimal = Field(
+        default=Decimal("0"), ge=0, le=100000, max_digits=10, decimal_places=3
+    )
+    return_reason: Literal["NONE", "CONTAINER", "DEDICATED_CERTIFIED"] = "NONE"
+    toll_value: Decimal = Field(
+        default=Decimal("0"), ge=0, max_digits=14, decimal_places=2
+    )
+
+    @model_validator(mode="after")
+    def operation(self):
+        if self.table in {"C", "D"} and not self.high_performance_confirmed:
+            raise ValueError("Confirme os requisitos contratuais de alto desempenho.")
+        if self.empty_return_required and (
+            self.return_distance_km <= 0 or self.return_reason == "NONE"
+        ):
+            raise ValueError("Informe motivo e distância contratual do retorno vazio.")
+        if not self.empty_return_required and (
+            self.return_distance_km or self.return_reason != "NONE"
+        ):
+            raise ValueError("Retorno informado sem enquadramento obrigatório.")
+        if "conteiner" in self.cargo_type.lower() and not self.empty_return_required:
+            raise ValueError("Carga conteinerizada exige retorno vazio obrigatório.")
+        return self
+
+
+class FloorInput(FloorRequest):
+    company_id: UUID
+    branch_id: UUID
+    route_id: UUID | None = None
 
 
 class FloorResult(BaseModel):
@@ -23,8 +59,17 @@ class FloorResult(BaseModel):
     CC: Decimal
     displacement_cost: Decimal
     floor_total: Decimal
+    effective_axle_count: int
+    empty_return_cost: Decimal
+    return_CCD: Decimal | None
+    total_with_additions: Decimal
+    version: str
+    coefficients_sha256: str
+    calculation_id: UUID | None = None
     regulation: str
     effective_from: date
+    effective_until: date | None
+    confirmed_through: date
     source: str
     diesel_reference_price: Decimal
     exclusions: str

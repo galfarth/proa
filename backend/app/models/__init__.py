@@ -3,6 +3,7 @@ from app.models.administration import (  # noqa: F401
     CompanyDetails,
     CompanyVehicleType,
 )
+from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion  # noqa: F401
 from app.models.audit import Audit, AuditItem  # noqa: F401
 from app.models.bid_selection import BidSelection  # noqa: F401
 from app.models.contract import Contract  # noqa: F401

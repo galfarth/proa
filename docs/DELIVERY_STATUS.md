@@ -1,4 +1,4 @@
-# Estado atual — 16/10/2026
+# Estado atual — 17/10/2026
 
 Este resumo prevalece sobre as notas históricas abaixo.
 
@@ -7,8 +7,11 @@ Este resumo prevalece sobre as notas históricas abaixo.
 - Códigos, frota/capacidades, painéis analíticos e exportações implementados.
 - Chatbot Groq contextual validado na conta SHIPPER real, sem SQL livre ou
   envio de registros ao provedor. Dashboard com filtros compactos responsivos.
-- 149 testes backend locais e 1 PostgreSQL transacional; 95 frontend.
-  Build/lint/Ruff aprovados; Alembic local/remoto 20261015_0018.
+- 156 testes backend locais e 1 PostgreSQL transacional; 95 frontend.
+  Build/lint/Ruff aprovados; Alembic local/remoto 20261016_0019.
+- ANTT persistida: 272 pares oficiais, cinco conferências oficiais e histórico real.
+  Vigência confirmada até 17/10; atualização exige revisão, distância exige conferência
+  humana. Evidências em `docs/validation/antt-official/REPORT.md`.
 - Pendências do escopo mestre: CSV/treinamento ML, criação/convite de contas,
   matching detalhado demanda/frota e métricas sem dados suficientes.
   Não declarar o escopo mestre integralmente concluído.

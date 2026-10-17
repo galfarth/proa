@@ -6,7 +6,6 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from app.domain.antt.calculator import calculate
 from app.models.user_profile import ProfileType
 from app.schemas.audit import AuditFilters
 from app.schemas.contract import ContractFilters
@@ -16,6 +15,7 @@ from app.schemas.issue import IssueFilters
 from app.schemas.prospecting import ProspectFilters
 from app.schemas.quotation import ListFilters
 from app.services import audits, contracts, ctes, invoices, issues, prospecting
+from app.services.antt import calculate_stored
 from app.services.master_data import scoped_members
 from app.services.quotation_lists import listing
 
@@ -97,10 +97,14 @@ def respond(db, profile, payload):
                 items=[],
                 examples=EXAMPLES,
             )
-        floor = calculate(payload.antt)
+        floor = calculate_stored(
+            db, profile, payload.antt, payload.company_id, payload.branch_id
+        )
         return dict(
             intent="ANTT_CALCULATION",
-            answer=f"Piso regulatório: R$ {floor.floor_total}. "
+            answer=f"Piso com parcelas informadas: R$ {floor.total_with_additions}. "
+            f"Ida: R$ {floor.floor_total}; retorno: R$ {floor.empty_return_cost}; "
+            f"pedágio: R$ {floor.parameters.toll_value}. "
             f"{floor.parameters.distance_km} km × CCD {floor.CCD} + CC {floor.CC}. "
             "Não é previsão de mercado.",
             items=[floor.model_dump(mode="json")],

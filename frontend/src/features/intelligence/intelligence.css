@@ -19,3 +19,12 @@
 
 .proa-chat-history article > a { display: inline-flex; margin: 8px 16px 8px 0; }
 .proa-chat-history article > small { display: block; margin-bottom: 10px; }
+
+.antt-confirmations { display: grid; gap: 12px; margin-block: 16px; }
+.antt-confirmations label { display: flex; align-items: flex-start; gap: 8px; }
+.antt-additions { margin-block: 16px; }
+.antt-additions summary { cursor: pointer; color: var(--color-primary, #0872d6); margin-bottom: 16px; }
+.intelligence-result .quote-caption { overflow-wrap: anywhere; }
+
+.antt-history ul { list-style: none; display: grid; gap: 8px; padding: 0; }
+.antt-history .button { width: 100%; height: auto; min-height: 40px; text-align: left; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }

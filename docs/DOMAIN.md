@@ -740,3 +740,11 @@ não constitui recomendação de transportadora.
 Consultas são somente leitura, com o mesmo contexto/perfil das telas. Auditoria
 interna é exclusiva do SHIPPER autorizado. CARRIER consulta composição própria
 e pendências compartilhadas. Contratado/faturado não significa pagamento.
+
+## ANTT — 17/10/2026
+
+Referência regulatória com versões persistidas e confirmadas por data. Origem,
+destino, fonte/distância rodoviária e enquadramento são obrigatórios. Retorno
+obrigatório e pedágio discriminados; previsão de mercado é separada. Memória
+imutável por empresa/filial/ator preserva a consulta. Datas sem cobertura confirmada
+são rejeitadas. Regras/limitações: `backend/app/domain/antt/README.md`.

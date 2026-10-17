@@ -1,0 +1,2 @@
+# Official source evidence must retain original bytes and whitespace for SHA-256.
+backend/app/domain/antt/sources/*.html -text -whitespace

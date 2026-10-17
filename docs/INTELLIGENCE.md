@@ -133,3 +133,11 @@ Validação real: pergunta sobre acordos vigentes interpretada pelo Groq retorno
 dois contratos autorizados; FAT-2026-000002: R$ 51.840,00, diferença zero e
 última auditoria sem verificações reprovadas. Captura em
 `validation/intelligence/chat-contextual-real.png`; API, Auth e banco reais.
+
+## ANTT — revisão oficial de 17/10/2026
+
+Coeficientes no PostgreSQL, SUROC 22/2026 integral, cinco cenários confrontados
+com a calculadora oficial. Origem/destino, contexto, data e fonte rodoviária
+obrigatórios; memória/histórico com versão/hash. Confirmação até 17/10/2026.
+Importação, limites de vigência, DOU e atualização documentados em
+`backend/app/domain/antt/README.md` e `docs/validation/antt-official/REPORT.md`.

@@ -487,3 +487,17 @@ concluído por estes incrementos.
 - [ ] Matching detalhado demanda/frota por implemento, eixos e restrições.
 
 Essas pendências não são consideradas concluídas pelo fechamento deste incremento.
+
+## Integração oficial ANTT — 17/10/2026
+
+- [x] 272 pares A/B/C/D oficiais, documento integral/hash e metadados persistidos.
+- [x] Migration 20261016_0019 testada/aplicada; head local = remoto.
+- [x] Decimal por vigência, origem/destino, fonte rodoviária, retorno e pedágio.
+- [x] Memória imutável, histórico por filial, cinco conferências oficiais e fluxo real.
+- [x] Catálogo CARRIER corrigido; indicador vazio de SLA substituído por dado real.
+- [x] Atualização controlada com falha segura, sem publicar automaticamente atos novos.
+- [ ] Versões anteriores a 30/09/2026 não importadas; datas sem cobertura bloqueadas.
+- [ ] Atos futuros exigem revisão/importação; confirmação atual até 17/10.
+- [ ] Sem validação automática do trajeto: distância requer conferência humana.
+
+Evidências: `docs/validation/antt-official/REPORT.md`. Não é homologação ANTT.

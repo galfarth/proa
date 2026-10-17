@@ -582,3 +582,14 @@ cada operação permanecem verificadas no backend.
 `chat.respond` executa serviços usando empresa/filial da requisição autorizada.
 `chat_invoice` explica composição e auditoria localmente. Groq recebe somente
 a mensagem, nunca os resultados do banco. Não há SQL gerado ou escrita pelo chat.
+
+## ANTT persistida — 20261016_0019
+
+`antt_versions` → `antt_coefficients` e `antt_calculations`: Numeric, hashes,
+vigências e snapshots. RLS sem acesso direto anon/authenticated; FastAPI valida
+membership empresa/filial. Triggers impedem UPDATE/DELETE de coeficientes/memórias.
+CLI `app.domain.antt.update` descobre atos oficiais e importa manifestos revisados
+em transação serializada. Erro preserva a versão sem prorrogar vigência.
+API: GET `/intelligence/antt/coefficients?operation_date=...`, POST
+`/intelligence/antt/calculate`, GET `/intelligence/antt/history?company_id=...&branch_id=...`.
+O serviço usa o banco; os arquivos oficiais alimentam apenas a importação.
