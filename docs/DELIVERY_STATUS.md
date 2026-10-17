@@ -163,3 +163,11 @@ pendentes até suas implementações e validações específicas.
 - Validação: backend 140 aprovados/1 ignorado; frontend 95 aprovados; build/lint/Ruff aprovados. Sem migration.
 - Chamada real validada em 16/10/2026: HTTP 200, `AI_GUIDANCE`, fonte `GROQ`, modelo `openai/gpt-oss-20b`; pergunta genérica sem dados empresariais. Sem erro de autenticação ou limite nessa chamada; franquia restante não verificada.
 - Detalhes e configuração em `docs/INTELLIGENCE.md`. Substitui a configuração OpenAI ativa documentada anteriormente.
+
+## Contas — 17/10/2026
+
+Infraestrutura de convites e aceitação implementada, com escopo empresa/filial,
+revogação e histórico. 164 testes backend, 11 frontend focados e um fluxo
+PostgreSQL transacional passaram; build/lint/Ruff aprovados; head 0020.
+Entrega SMTP e aceitação reais ainda pendentes da chave administrativa.
+Ver `validation/invitations/REPORT.md`. Não representa aceite integral.

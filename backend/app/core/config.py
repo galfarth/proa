@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     app_name: str = "proa-api"
     api_v1_prefix: str = Field(default="/api/v1", pattern=r"^/[^\s]*[^/\s]$")
     database_url: SecretStr | None = None
+    supabase_service_role_key: SecretStr | None = None
+    invitation_redirect_url: str = "http://127.0.0.1:5173/first-access"
     supabase_url: str | None = None
     supabase_publishable_key: SecretStr | None = None
     # Retained for compatibility with existing local configuration.

@@ -1,41 +1,65 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { TextField } from '../../../components/forms/TextField'
+import { PasswordInput } from '../../../components/forms/PasswordInput'
 import { Button } from '../../../components/ui/Button'
+import { apiRequest } from '../../../services/api'
+import { supabase } from '../../../services/supabase'
 import { AuthFlowLayout } from '../components/AuthFlowLayout'
 import { AuthStepHeader } from '../components/AuthStepHeader'
-import { formatCpf } from '../validation'
+import { validatePassword } from '../validation'
 
 export function FirstAccessPage() {
-  const [invitation, setInvitation] = useState('')
-  const [cpf, setCpf] = useState('')
-  const [errors, setErrors] = useState<{ invitation?: string; cpf?: string }>({})
+  const [invitation] = useState(() => new URLSearchParams(location.search).get('invitation_id'))
+  const [ready, setReady] = useState(false)
+  const [password, setPassword] = useState(''), [confirmation, setConfirmation] = useState('')
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false)
+  const started = useRef(false)
   const navigate = useNavigate()
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const invitationError = invitation.trim() ? undefined : 'Informe o código do convite.'
-    const cpfError = cpf.replace(/\D/g, '').length === 11 ? undefined : 'Informe os 11 dígitos do CPF.'
-    setErrors({ invitation: invitationError, cpf: cpfError })
-    if (invitationError || cpfError) {
-      document.getElementById(invitationError ? 'invitation' : 'cpf')?.focus()
-      return
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    const hash = new URLSearchParams(location.hash.slice(1))
+    const access = hash.get('access_token'), refresh = hash.get('refresh_token')
+    // Remove credentials immediately, including from the browser history entry.
+    history.replaceState(null, '', location.pathname + location.search)
+    async function prepare() {
+      if (!supabase || !invitation || hash.has('error')) throw new Error('invalid')
+      if (access && refresh) {
+        const result = await supabase.auth.setSession({ access_token: access, refresh_token: refresh })
+        if (result.error) throw result.error
+      }
+      const result = await supabase.auth.getUser()
+      if (result.error || !result.data.user) throw new Error('invalid')
+      await apiRequest(`/auth/invitations/${encodeURIComponent(invitation)}`)
+      setReady(true)
     }
-    // Format validation only; no identity or company affiliation is asserted.
-    setInvitation(''); setCpf('')
-    navigate('/activation-complete')
+    void prepare().catch(() => setError('Abra o link de convite recebido por e-mail. Se expirou, solicite outro ao administrador.'))
+  }, [invitation])
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const validation = validatePassword(password)
+    if (validation || password !== confirmation) { setError(validation || 'As senhas devem ser iguais.'); return }
+    if (!ready || !supabase || !invitation) return
+    setBusy(true); setError('')
+    try {
+      const result = await supabase.auth.updateUser({ password })
+      if (result.error) throw result.error
+      await apiRequest(`/auth/invitations/${encodeURIComponent(invitation)}/accept`, { method: 'POST' })
+      setPassword(''); setConfirmation('')
+      await supabase.auth.signOut({ scope: 'local' })
+      navigate('/activation-complete', { replace: true, state: { invitationAccepted: true } })
+    } catch { setError('Não foi possível ativar a conta. Confira o convite e a política de senha ou contate o administrador.') }
+    finally { setBusy(false) }
   }
-  return <AuthFlowLayout appearance="editorial" requiredNote="* Campos obrigatórios">
+  return <AuthFlowLayout demonstration={false} appearance="editorial" requiredNote="* Campos obrigatórios">
     <div className="auth-flow__body">
-      <AuthStepHeader title="Primeiro acesso" description="Valide seu convite para ativar a conta e continuar a configuração de acesso." />
-      <form className="auth-flow__form" onSubmit={submit} noValidate>
-        <TextField id="invitation" name="invitation" label="Código do convite *" required autoComplete="off" placeholder="PROA-2026-8F3K"
-          helper="Código recebido no convite da empresa" error={errors.invitation} value={invitation}
-          onChange={event => { setInvitation(event.target.value); setErrors(current => ({ ...current, invitation: undefined })) }} />
-        <TextField id="cpf" name="cpf" label="CPF *" inputMode="numeric" required autoComplete="off" placeholder="000.000.000-00"
-          helper="Usado apenas para validar o vínculo do convite" error={errors.cpf} value={cpf}
-          onChange={event => { setCpf(formatCpf(event.target.value)); setErrors(current => ({ ...current, cpf: undefined })) }} />
-        <Button type="submit">Validar convite</Button>
+      <AuthStepHeader title="Primeiro acesso" description="Confirme seu convite e defina uma senha. O acesso à empresa foi definido pelo administrador." />
+      <form className="auth-flow__form" onSubmit={submit}>
+        {error && <p role="alert">{error}</p>}
+        <PasswordInput id="invitation-password" name="password" label="Nova senha *" autoComplete="new-password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} />
+        <PasswordInput id="invitation-confirmation" name="confirmation" label="Confirmar senha *" autoComplete="new-password" required value={confirmation} onChange={e => setConfirmation(e.target.value)} />
+        <Button type="submit" disabled={!ready || busy}>{busy ? 'Ativando conta…' : 'Ativar conta'}</Button>
         <Link className="auth-flow__back" to="/login">← Voltar ao login</Link>
       </form>
     </div>

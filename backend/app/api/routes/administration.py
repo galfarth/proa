@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, select, text
 
-from app.api.dependencies.auth import require_profile_types
+from app.api.dependencies.auth import get_auth_user_id, require_profile_types
 from app.api.routes.quotation import DB, Current, no_cache
 from app.core.config import get_settings
 from app.models.administration import ActivityLog
@@ -18,6 +18,7 @@ from app.schemas.administration import (
     ProfilePatch,
     UserPatch,
 )
+from app.schemas.invitation import InvitationInput
 from app.services import administration as service
 from app.services.quotation import commit
 from app.services.quotation_views import fields
@@ -166,6 +167,12 @@ def integrations(db: DB, profile: Admin):
                 "name": "Supabase Auth",
                 "status": "Configurado" if settings.supabase_url else "Não configurado",
             },
+            {
+                "name": "Convites de contas",
+                "status": "Configurado; validar entrega SMTP"
+                if settings.supabase_service_role_key
+                else "Chave administrativa ausente",
+            },
             {"name": "CEP • BrasilAPI / ViaCEP", "status": "Disponível com fallback"},
             {"name": "CNPJ • BrasilAPI", "status": "Disponível sob consulta"},
             {"name": "Importação XML CT-e", "status": "Disponível"},
@@ -218,3 +225,55 @@ def administrative_analytics(db: DB, profile: Admin):
     from app.services.admin_analytics import summary
 
     return summary(db)
+
+
+@router.get("/admin/invitations")
+def invitations_list(db: DB, profile: Admin, page: int = Query(1, ge=1)):
+    from app.models.invitation import AccountInvitation
+    from app.services.invitations import view
+
+    query = select(AccountInvitation).order_by(
+        AccountInvitation.created_at.desc(), AccountInvitation.id
+    )
+    return {
+        "items": [
+            view(row) for row in db.scalars(query.offset((page - 1) * 20).limit(20))
+        ],
+        "total": db.scalar(select(func.count()).select_from(AccountInvitation)),
+    }
+
+
+@router.post("/admin/invitations", status_code=201)
+def invite_account(body: InvitationInput, db: DB, profile: Admin):
+    from app.services.invitations import create
+
+    return create(db, profile, body)
+
+
+@router.post("/admin/invitations/{invitation_id}/revoke")
+def revoke_invitation(invitation_id: UUID, db: DB, profile: Admin):
+    from app.services.invitations import revoke
+
+    return revoke(db, profile, invitation_id)
+
+
+@router.post("/auth/invitations/{invitation_id}/accept")
+def accept_invitation(
+    invitation_id: UUID,
+    db: DB,
+    auth_user_id: Annotated[UUID, Depends(get_auth_user_id)],
+):
+    from app.services.invitations import accept
+
+    return accept(db, auth_user_id, invitation_id)
+
+
+@router.get("/auth/invitations/{invitation_id}")
+def preview_invitation(
+    invitation_id: UUID,
+    db: DB,
+    auth_user_id: Annotated[UUID, Depends(get_auth_user_id)],
+):
+    from app.services.invitations import preview
+
+    return preview(db, auth_user_id, invitation_id)

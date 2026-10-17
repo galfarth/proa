@@ -593,3 +593,15 @@ em transação serializada. Erro preserva a versão sem prorrogar vigência.
 API: GET `/intelligence/antt/coefficients?operation_date=...`, POST
 `/intelligence/antt/calculate`, GET `/intelligence/antt/history?company_id=...&branch_id=...`.
 O serviço usa o banco; os arquivos oficiais alimentam apenas a importação.
+
+### Convites de contas
+
+`account_invitations` (migration 0020) mantém escopo definido por ADMIN, identidade
+retornada por Supabase Auth e histórico de estado. FK composta protege filial/
+empresa e índice único parcial impede convites abertos concorrentes ao mesmo
+email normalizado. RLS bloqueia acesso direto anon/authenticated. Somente FastAPI
+usa a chave administrativa, por `SUPABASE_SERVICE_ROLE_KEY`. Envio tem timeout,
+sem retry automático; falhas do provedor não expõem resposta/segredo nos logs.
+Endpoints: GET/POST `/admin/invitations`, POST `/{id}/revoke`, GET
+`/auth/invitations/{id}` e POST `/{id}/accept`. Aceitação usa JWT verificado e lock
+do convite, não perfil ativo prévio. Sem SQL livre, sem papéis em user_metadata.

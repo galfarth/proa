@@ -501,3 +501,13 @@ Essas pendências não são consideradas concluídas pelo fechamento deste incre
 - [ ] Sem validação automática do trajeto: distância requer conferência humana.
 
 Evidências: `docs/validation/antt-official/REPORT.md`. Não é homologação ANTT.
+
+### Fechamento adicional — contas (17/10/2026)
+
+- [x] Infraestrutura de convites, escopo empresa/filial e bloqueio de escalada.
+- [x] Primeiro acesso real por identidade Supabase, sem ativação demonstrativa.
+- [x] Migration 0020, teste transacional PostgreSQL e aplicação em desenvolvimento.
+- [x] Testes automatizados de criação, aceitação, revogação e isolamento.
+- [ ] Entrega e aceitação reais do convite: chave administrativa/SMTP a configurar.
+- [ ] Compatibilidade detalhada demanda/frota na cotação (próximo bloco).
+- [ ] Treinamento final: `backend/app/ml/data/raw/fretes_historicos.csv` ausente.

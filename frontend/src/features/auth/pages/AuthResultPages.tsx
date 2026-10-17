@@ -1,16 +1,16 @@
-import { useNavigate } from 'react-router'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { Button } from '../../../components/ui/Button'
 import { StatePanel } from '../../../components/feedback/StatePanel'
 import { AuthFlowLayout } from '../components/AuthFlowLayout'
 import { AuthStepHeader } from '../components/AuthStepHeader'
 import { useAuthFlow } from '../hooks/useAuthFlow'
 
-type SuccessScreenProps = { title: string; description: string; panelTitle: string; message: string; action: string }
+type SuccessScreenProps = { title: string; description: string; panelTitle: string; message: string; action: string; demonstration?: boolean }
 
-function SuccessScreen({ title, description, panelTitle, message, action }: SuccessScreenProps) {
+function SuccessScreen({ title, description, panelTitle, message, action, demonstration = true }: SuccessScreenProps) {
   const navigate = useNavigate()
   const { setRecoveryEmail, setLoginNotice } = useAuthFlow()
-  return <AuthFlowLayout appearance="editorial" className="auth-flow--state">
+  return <AuthFlowLayout demonstration={demonstration} appearance="editorial" className="auth-flow--state">
     <div className="auth-flow__body">
       <AuthStepHeader title={title} description={description} />
       <StatePanel type="success" title={panelTitle} message={message} />
@@ -24,5 +24,7 @@ export function PasswordChangedPage() {
 }
 
 export function ActivationCompletePage() {
-  return <SuccessScreen title="Conta ativada" description="Seu acesso ao PROA foi configurado com sucesso." panelTitle="Bem-vindo" message="Sua conta está pronta para acessar o ambiente liberado." action="Ir para o login" />
+  const location = useLocation()
+  if (!location.state?.invitationAccepted) return <Navigate to="/first-access" replace />
+  return <SuccessScreen demonstration={false} title="Conta ativada" description="Seu acesso ao PROA foi configurado com sucesso." panelTitle="Bem-vindo" message="Sua conta está pronta para acessar o ambiente liberado." action="Ir para o login" />
 }

@@ -748,3 +748,13 @@ destino, fonte/distância rodoviária e enquadramento são obrigatórios. Retorn
 obrigatório e pedágio discriminados; previsão de mercado é separada. Memória
 imutável por empresa/filial/ator preserva a consulta. Datas sem cobertura confirmada
 são rejeitadas. Regras/limitações: `backend/app/domain/antt/README.md`.
+
+### Convites de contas (17/10/2026)
+
+ADMIN pode convidar novos usuários SHIPPER/CARRIER para uma empresa ativa compatível,
+com filial específica ou todas as filiais. Convite não concede ADMIN. Somente a
+identidade Supabase vinculada ao envio pode aceitar; perfil e membership surgem
+juntos na aceitação, antes disso não há acesso operacional. Convites expiram em
+24h e podem ser revogados; histórico de envio/falha/aceitação é preservado.
+Contas existentes continuam pelo fluxo de manutenção de vínculos. SMTP/entrega
+real pendentes conforme `docs/validation/invitations/REPORT.md`.
