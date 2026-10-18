@@ -25,6 +25,7 @@ from app.ml.preprocessing.dataset import (
     load_dataset,
     temporal_split,
 )
+from app.ml.preprocessing.review import review
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "data/raw/fretes_historicos.csv"
@@ -75,6 +76,9 @@ def candidates():
 def train(path=DATASET, artifacts=ROOT / "artifacts"):
     if not path.exists():
         return {"status": "MODEL_NOT_TRAINED"}
+    preflight = review(path)
+    if preflight["status"] != "READY_FOR_TRAINING":
+        return preflight
     frame, cleaning = load_dataset(path)
     try:
         train_set, validation, test = temporal_split(frame)
@@ -101,6 +105,7 @@ def train(path=DATASET, artifacts=ROOT / "artifacts"):
         "model_version": version,
         "model": winner,
         "dataset_hash": digest,
+        "provenance": preflight["provenance"],
         "sample_count": len(frame),
         "training_period": period(train_set),
         "validation_period": period(validation),

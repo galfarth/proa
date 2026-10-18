@@ -141,3 +141,29 @@ com a calculadora oficial. Origem/destino, contexto, data e fonte rodoviária
 obrigatórios; memória/histórico com versão/hash. Confirmação até 17/10/2026.
 Importação, limites de vigência, DOU e atualização documentados em
 `backend/app/domain/antt/README.md` e `docs/validation/antt-official/REPORT.md`.
+
+### Verificação de procedência antes do treinamento (17/10/2026)
+
+O arquivo `backend/app/ml/data/raw/fretes_historicos.csv` continua ausente. Sua
+chegada condiciona somente o treinamento/avaliação final, não os demais módulos.
+Antes de treinar, executar no backend:
+
+```
+.venv/bin/python -m app.ml.preprocessing.review
+.venv/bin/python -m app.ml.training.train
+```
+
+Além do CSV, fornecer `fretes_historicos.source.json` no mesmo diretório, com:
+`dataset_sha256`, `source_description`, `source_reference`, `usage_authorization`,
+`reviewed_by`, `reviewed_at` (ISO), `observation_unit: "SHIPMENT"`, `synthetic: false`.
+A declaração deve refletir revisão humana real; não preenchemos uma procedência
+fictícia. O hash vincula a revisão aos bytes efetivamente usados. O pipeline não
+treina com procedência ausente/divergente, linhas inválidas, datas históricas
+futuras ou histórico temporal insuficiente. O relatório lista números de linhas,
+contagem de duplicatas e partições, sem imprimir registros empresariais.
+
+Publicações agregadas da Conab ou de outras fontes podem servir como referência
+de mercado, mas não equivalem automaticamente a viagens individuais com volume,
+eixos e características exigidas pelo schema. Não inferir campos ausentes para
+forçar treinamento. `READY_FOR_TRAINING` é resultado do preflight, não significa
+modelo treinado; somente o model card persistido após treino contém `READY`.
