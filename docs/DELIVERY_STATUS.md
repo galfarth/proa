@@ -171,3 +171,31 @@ revogação e histórico. 164 testes backend, 11 frontend focados e um fluxo
 PostgreSQL transacional passaram; build/lint/Ruff aprovados; head 0020.
 Entrega SMTP e aceitação reais ainda pendentes da chave administrativa.
 Ver `validation/invitations/REPORT.md`. Não representa aceite integral.
+
+## Fechamento adicional — 17/10/2026
+
+Esta atualização prevalece sobre os contadores históricos acima.
+
+| Módulo | Situação comprovada | Pendência | Commit |
+|---|---|---|---|
+| Convites | Escopo, aceitação, revogação e testes implementados; migration 0020 aplicada | Chave administrativa ausente; envio/aceitação reais não executados | 803658f |
+| Demanda/frota | Restrições estruturadas, avaliação na cotação e snapshot; consulta autenticada CARRIER retornou PARTIAL com conferência obrigatória | Repetir E2E integral das novas exigências com ambos os perfis | 9953686 |
+| Preditiva | Preflight de schema, qualidade, procedência e split temporal; treinamento bloqueado sem dados auditáveis | CSV real e declaração de procedência ausentes; nenhum modelo treinado nesta rodada | 566e938 |
+| ANTT | Origem/destino por rota, versões e memória persistidas; 272 coeficientes conferidos novamente contra o ato oficial | Cobertura confirmada 30/09–17/10; versões anteriores não importadas, datas sem cobertura bloqueadas | 503ba05 |
+| Indicadores/financeiro | API CARRIER real respondeu; FAT-2026-000002 permanece APPROVED_FOR_PAYMENT, auditoria final sem diferença | E2E integral novo ainda não repetido | d7893bc e histórico financeiro |
+
+Qualidade: 174 testes backend passaram (1 PostgreSQL opt-in separado), 100 testes
+frontend passaram, build/lint/Ruff passaram. Teste PostgreSQL final: primeira
+execução falhou com erro SQLAlchemy sem traceback detalhado; repetição com
+traceback passou em 6,65s, sem mudança de código. Head local/remoto: 20261017_0021.
+
+A sessão real disponível estava autenticada como Transportadora; uma segunda
+janela foi aberta para o Embarcador. Após atualizar a página, os KPIs CARRIER
+carregaram sem o estado de indisponibilidade. Não substituir esse teste de leitura
+pela alegação de um novo E2E completo. Nenhum deploy ou push foi realizado.
+
+Para treinamento: fornecer `backend/app/ml/data/raw/fretes_historicos.csv` e
+`fretes_historicos.source.json`, conforme `INTELLIGENCE.md`. Para convites:
+configurar `SUPABASE_SERVICE_ROLE_KEY` somente no backend/.env, redirects e SMTP
+conforme `validation/invitations/REPORT.md`; depois validar entrega e aceitação
+com o novo destinatário autorizado. Nenhum convite foi enviado nesta rodada.

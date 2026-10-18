@@ -72,3 +72,14 @@ data de início existente. Nenhum prazo foi inventado.
 - Distância de rota ou fonte manual confirmada: sem provedor que confira
   automaticamente a geometria do percurso. Exige conferência operacional.
 - Implementação não é homologada/certificada pela ANTT.
+
+## Revalidação de fechamento — 17/10/2026
+
+O ato oficial foi baixado novamente e interpretado pelo importador controlado.
+Os 272 pares CCD/CC por categoria/carga/eixos corresponderam exatamente aos
+registros PostgreSQL da versão SUROC-22-2026 (comparação Decimal). O banco possui
+uma versão, 272 coeficientes e seis cálculos históricos. A consulta ao índice
+ANTTLegis não identificou ato posterior de atualização dos pisos nesta conferência.
+A cobertura confirmada permanece de 30/09 a 17/10/2026. Esta rodada confrontou
+o texto normativo; as conferências anteriores com a calculadora permanecem
+registradas acima, sem alegação de uma nova execução da calculadora nesta rodada.
