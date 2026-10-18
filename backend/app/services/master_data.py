@@ -215,7 +215,9 @@ def save_record(db, profile, resource, values, row=None):
     return row
 
 
+
 DEMAND_REFERENCES = {
+    "required_implement_id": (VehicleImplement, None),
     "origin_location_id": (Location, "origin"),
     "destination_location_id": (Location, "destination"),
     "product_id": (Product, "product"),

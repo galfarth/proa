@@ -42,6 +42,9 @@ class BidDetailOutput(BidOutput):
 
 
 class OperationOutput(BaseModel):
+    required_implement_id: UUID | None = None
+    minimum_vehicle_capacity_t: str | None = None
+    maximum_axle_count: int | None = None
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None
@@ -86,6 +89,8 @@ class DemandOutput(OperationOutput):
 
 
 class ProposalOutput(BaseModel):
+    fleet_capability_id: UUID | None = None
+    compatibility_snapshot: dict | None = None
     vehicle_type_id: UUID | None = None
     id: UUID
     code: str

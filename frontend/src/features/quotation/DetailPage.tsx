@@ -6,7 +6,7 @@ import { Back, Badge, Heading, State } from './ui'
 import { dateLabel, money } from './format'
 import './quotation.css'
 export function OperationFacts({ demand, deadline }: { demand: Operation; deadline?: string }) {
-  return <dl className="quote-facts">{[['Origem', demand.origin], ['Destino', demand.destination], ['Produto / embalagem', `${demand.product} • ${demand.packaging}`], ['Volume', `${Number(demand.volume).toLocaleString('pt-BR')} ${demand.unit}`], ['Janela de carregamento', `${dateLabel(demand.loading_date)} a ${dateLabel(demand.loading_end_date)}`], ['Prazo do Bid', dateLabel(deadline)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+  return <dl className="quote-facts">{[['Origem', demand.origin], ['Destino', demand.destination], ['Produto / embalagem', `${demand.product} • ${demand.packaging}`], ['Volume', `${Number(demand.volume).toLocaleString('pt-BR')} ${demand.unit}`], ['Janela de carregamento', `${dateLabel(demand.loading_date)} a ${dateLabel(demand.loading_end_date)}`], ['Prazo do Bid', dateLabel(deadline)], ['Implemento exigido', demand.catalog_references?.required_implement_id?.name || 'Sem exigência específica'], ['Capacidade mínima por veículo', demand.minimum_vehicle_capacity_t ? `${Number(demand.minimum_vehicle_capacity_t).toLocaleString('pt-BR')} t` : 'Sem exigência específica'], ['Limite operacional de eixos', demand.maximum_axle_count ? String(demand.maximum_axle_count) : 'Sem limite informado']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 }
 export function DetailPage({ carrier = false }: { carrier?: boolean }) {
   const { id } = useParams()

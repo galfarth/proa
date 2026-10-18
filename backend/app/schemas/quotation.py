@@ -16,6 +16,11 @@ class Input(BaseModel):
 
 
 class DemandInput(Input):
+    required_implement_id: UUID | None = None
+    minimum_vehicle_capacity_t: Decimal | None = Field(
+        default=None, gt=0, max_digits=12, decimal_places=3
+    )
+    maximum_axle_count: int | None = Field(default=None, ge=1, le=30)
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None
@@ -51,6 +56,11 @@ class DemandInput(Input):
 
 
 class DemandPatch(Input):
+    required_implement_id: UUID | None = None
+    minimum_vehicle_capacity_t: Decimal | None = Field(
+        default=None, gt=0, max_digits=12, decimal_places=3
+    )
+    maximum_axle_count: int | None = Field(default=None, ge=1, le=30)
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None
@@ -93,6 +103,8 @@ class BidInput(Input):
 
 
 class ProposalInput(Input):
+    fleet_capability_id: UUID | None = None
+    compatibility_acknowledged: bool = False
     vehicle_type_id: UUID | None = None
     membership_id: UUID
     carrier_branch_id: UUID

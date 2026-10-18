@@ -758,3 +758,13 @@ juntos na aceitação, antes disso não há acesso operacional. Convites expiram
 24h e podem ser revogados; histórico de envio/falha/aceitação é preservado.
 Contas existentes continuam pelo fluxo de manutenção de vínculos. SMTP/entrega
 real pendentes conforme `docs/validation/invitations/REPORT.md`.
+
+### Compatibilidade na cotação (17/10/2026)
+
+A demanda pode exigir implemento, capacidade mínima por veículo e limite de eixos
+operacional. A proposta vincula capacidade da própria transportadora e recebe
+avaliação objetiva COMPATIBLE/PARTIAL/INCOMPATIBLE. Violação conhecida bloqueia
+envio no backend; dados desconhecidos/texto livre exigem conferência explícita
+quando aplicável, sem inferência regulatória. Não comparar volume total da demanda
+à capacidade de um veículo. Evidência fica salva na proposta e seleção; alterações
+posteriores da frota não reescrevem essa análise. Ver relatório de compatibilidade.

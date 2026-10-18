@@ -42,7 +42,8 @@ def demand_view(db: Session, row: Demand, private=True):
         row,
         "id company_id branch_id origin destination product packaging "
         "volume unit loading_date loading_end_date delivery_information "
-        "vehicle_requirements quotation_model minimum_validity_days "
+        "vehicle_requirements required_implement_id minimum_vehicle_capacity_t "
+        "maximum_axle_count quotation_model minimum_validity_days "
         "payment_terms adjustment created_at updated_at",
     )
     data["catalog_references"] = {}
@@ -94,7 +95,8 @@ def proposal_view(db: Session, row: Proposal):
         row,
         "id bid_id carrier_company_id carrier_branch_id freight_value "
         "price_per_ton available_capacity vehicle_type vehicle_type_id validity_date "
-        "loading_availability notes status created_at updated_at",
+        "loading_availability notes status created_at updated_at "
+        "fleet_capability_id compatibility_snapshot",
     )
     bid = db.get(Bid, row.bid_id)
     data.update(

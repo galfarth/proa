@@ -59,3 +59,17 @@ def update_vehicle(
     company_id: UUID, identifier: UUID, body: VehicleInput, db: DB, profile: Current
 ):
     return service.save(db, profile, company_id, body, FleetVehicle, identifier)
+
+
+@router.get("/vehicle-implements")
+def implement_catalog(db: DB, profile: Current):
+    return {
+        "items": [
+            fields(r, "id code name is_active")
+            for r in db.scalars(
+                select(VehicleImplement)
+                .where(VehicleImplement.is_active.is_(True))
+                .order_by(VehicleImplement.name)
+            )
+        ]
+    }

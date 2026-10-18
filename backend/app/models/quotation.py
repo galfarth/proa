@@ -3,6 +3,7 @@ from decimal import Decimal
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     CheckConstraint,
     Date,
     DateTime,
@@ -64,6 +65,14 @@ class Demand(Record, Base):
         CheckConstraint("unit IN ('t','kg','un')", name="ck_demand_unit"),
         CheckConstraint("volume > 0", name="ck_demand_volume"),
         CheckConstraint(
+            "minimum_vehicle_capacity_t IS NULL OR minimum_vehicle_capacity_t > 0",
+            name="ck_demand_vehicle_capacity",
+        ),
+        CheckConstraint(
+            "maximum_axle_count IS NULL OR maximum_axle_count BETWEEN 1 AND 30",
+            name="ck_demand_max_axles",
+        ),
+        CheckConstraint(
             "target_value IS NULL OR target_value > 0", name="ck_demand_target"
         ),
         CheckConstraint(
@@ -95,6 +104,11 @@ class Demand(Record, Base):
     loading_date: Mapped[date] = mapped_column(Date, index=True)
     loading_end_date: Mapped[date] = mapped_column(Date)
     delivery_information: Mapped[str] = mapped_column(Text, default="")
+    required_implement_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("vehicle_implements.id", name="fk_demand_required_implement")
+    )
+    minimum_vehicle_capacity_t: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
+    maximum_axle_count: Mapped[int | None] = mapped_column(Integer)
     vehicle_requirements: Mapped[str] = mapped_column(Text, default="")
     operational_notes: Mapped[str] = mapped_column(Text, default="")
     commercial_notes: Mapped[str] = mapped_column(Text, default="")
@@ -172,6 +186,11 @@ class Proposal(Record, Base):
     __tablename__ = "proposals"
     __table_args__ = (
         ForeignKeyConstraint(
+            ["fleet_capability_id", "carrier_company_id"],
+            ["fleet_capabilities.id", "fleet_capabilities.company_id"],
+            name="fk_proposal_fleet_company",
+        ),
+        ForeignKeyConstraint(
             ["bid_id", "carrier_company_id"],
             ["bid_carriers.bid_id", "bid_carriers.carrier_company_id"],
             name="fk_proposal_invitation",
@@ -210,6 +229,8 @@ class Proposal(Record, Base):
     vehicle_type_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("vehicle_types.id", ondelete="RESTRICT"), index=True
     )
+    fleet_capability_id: Mapped[UUID | None] = mapped_column()
+    compatibility_snapshot: Mapped[dict | None] = mapped_column(JSON)
     validity_date: Mapped[date] = mapped_column(Date)
     loading_availability: Mapped[date] = mapped_column(Date)
     notes: Mapped[str] = mapped_column(Text, default="")

@@ -133,6 +133,7 @@ def select_proposal(db: Session, profile, proposal_id: UUID, payload):
     demand = db.get(Demand, bid.demand_id)
     snapshot.update(
         proposal_id=str(proposal.id),
+        compatibility=proposal.compatibility_snapshot,
         carrier_name=db.get(Company, proposal.carrier_company_id).trade_name,
         vehicle_type=proposal.vehicle_type,
         unit=demand.unit,

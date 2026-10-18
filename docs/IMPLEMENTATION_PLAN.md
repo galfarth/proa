@@ -509,5 +509,15 @@ Evidências: `docs/validation/antt-official/REPORT.md`. Não é homologação AN
 - [x] Migration 0020, teste transacional PostgreSQL e aplicação em desenvolvimento.
 - [x] Testes automatizados de criação, aceitação, revogação e isolamento.
 - [ ] Entrega e aceitação reais do convite: chave administrativa/SMTP a configurar.
-- [ ] Compatibilidade detalhada demanda/frota na cotação (próximo bloco).
+- [x] Compatibilidade detalhada demanda/frota na cotação (implementação abaixo).
 - [ ] Treinamento final: `backend/app/ml/data/raw/fretes_historicos.csv` ausente.
+
+### Compatibilidade e preditiva — progresso de 17/10/2026
+
+- [x] Compatibilidade detalhada demanda/frota integrada à cotação, com restrições
+  explícitas, casos parciais, bloqueio de violações conhecidas e snapshot.
+- [x] Migration 0021 revisada/testada/aplicada em desenvolvimento.
+- [x] Testes backend/frontend de compatível/parcial/incompatível e isolamento.
+- [ ] Validação autenticada das novas exigências no E2E real final.
+- [x] Preflight de dataset com schema, qualidade, hash e declaração de procedência.
+- [ ] Treinamento final RLM/SVR/MLP: CSV real continua ausente.

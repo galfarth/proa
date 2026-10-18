@@ -605,3 +605,12 @@ sem retry automático; falhas do provedor não expõem resposta/segredo nos logs
 Endpoints: GET/POST `/admin/invitations`, POST `/{id}/revoke`, GET
 `/auth/invitations/{id}` e POST `/{id}/accept`. Aceitação usa JWT verificado e lock
 do convite, não perfil ativo prévio. Sem SQL livre, sem papéis em user_metadata.
+
+### Avaliação de frota na proposta
+
+Migration 0021 adiciona requisitos opcionais na demanda e vínculo composto
+`(fleet_capability_id, carrier_company_id)` da proposta para capacidade da mesma
+empresa, além de `compatibility_snapshot`. O serviço `fleet_compatibility` atende
+prévia POST `/opportunities/{id}/compatibility` e revalida no envio. Resultado não
+é score, recomendação nem substituto do cálculo ANTT. API de implementos global
+somente leitura autenticada; manutenção permanece administrativa.

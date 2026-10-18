@@ -246,7 +246,22 @@ def submit_proposal(
     )
     if value is not None and (value <= 0 or value >= Decimal("1000000000000")):
         raise HTTPException(422, "Preço por tonelada fora dos limites monetários.")
-    proposal_values = payload.model_dump(exclude={"membership_id"})
+    from app.services.fleet_compatibility import assess
+
+    assessment = assess(db, profile, bid_id, payload)
+    if assessment["status"] == "INCOMPATIBLE":
+        raise HTTPException(422, "Frota incompatível com os requisitos da operação.")
+    if assessment["requires_acknowledgment"] and not payload.compatibility_acknowledged:
+        raise HTTPException(
+            422, "Confirme a conferência das restrições não verificadas."
+        )
+    assessment["acknowledged_by"] = (
+        str(profile.id) if payload.compatibility_acknowledged else None
+    )
+    proposal_values = payload.model_dump(
+        exclude={"membership_id", "compatibility_acknowledged"}
+    )
+    proposal_values["compatibility_snapshot"] = assessment
     proposal_values["vehicle_type"] = (
         reference(db, VehicleType, payload.vehicle_type_id).name
         if payload.vehicle_type_id

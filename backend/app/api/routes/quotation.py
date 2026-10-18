@@ -257,3 +257,12 @@ def select_proposal(proposal_id: UUID, payload: SelectInput, db: DB, profile: Sh
 @router.post("/bids/{bid_id}/selection/reverse", response_model=SelectionOutput)
 def reverse_selection(bid_id: UUID, payload: ReverseInput, db: DB, profile: Shipper):
     return decisions.reverse_selection(db, profile, bid_id, payload)
+
+
+@router.post("/opportunities/{bid_id}/compatibility")
+def evaluate_compatibility(
+    bid_id: UUID, payload: ProposalInput, db: DB, profile: Carrier
+):
+    from app.services.fleet_compatibility import assess
+
+    return assess(db, profile, bid_id, payload)
