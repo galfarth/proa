@@ -199,3 +199,14 @@ Para treinamento: fornecer `backend/app/ml/data/raw/fretes_historicos.csv` e
 configurar `SUPABASE_SERVICE_ROLE_KEY` somente no backend/.env, redirects e SMTP
 conforme `validation/invitations/REPORT.md`; depois validar entrega e aceitação
 com o novo destinatário autorizado. Nenhum convite foi enviado nesta rodada.
+
+## Sessões reais — 18/10/2026
+
+Nova Demanda→Bid→Proposta com conferência obrigatória→Seleção→Contrato ACTIVE
+validada pelas APIs autenticadas dos dois perfis. CARRIER bloqueada na comparação
+(403); envio sem conferência bloqueado (422). Contrato conferido nas duas telas
+após navegação. Evidências em `validation/closure-2026-10-18/REPORT.md`.
+Novo trecho financeiro não repetido: este cenário possui referências municipais
+incompletas para gerar o XML coerente. Dados não foram inventados. Fatura anterior
+reconsultada e ainda aprovada, com histórico preservado. Convite real e treinamento
+continuam dependentes das configurações/dados externos já documentados.
