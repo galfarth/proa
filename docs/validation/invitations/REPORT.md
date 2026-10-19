@@ -149,3 +149,22 @@ autorizada, para CARRIER da empresa/filial de desenvolvimento existentes:
 abertura, aceitação e primeiro login ainda aguardam confirmação**. Nenhum token,
 senha ou link de autenticação consta nas evidências. O teste real deixa de estar
 bloqueado por credencial; passa a aguardar ação do destinatário.
+
+
+### Convite real concluído — 19/10/2026, 21:46 UTC
+
+**APROVADO:** convite `88c0928f-8432-4c97-b0fd-a208484f1034` aceito às
+21:46:30 UTC; login posterior registrado pelo Supabase às 21:46:47 UTC.
+Destinatário confirmou acesso. E-mail confirmado, perfil CARRIER ativo, exatamente
+um membership ativo na empresa e filial indicadas no convite, um evento de
+aceitação registrado. Evidência sanitizada: `real-acceptance-20261019.json`.
+
+Emissão e aceitação ocorreram via fluxo real. Recebimento/abertura são corroborados
+pela confirmação do destinatário e conclusão do fluxo; não há screenshot do
+e-mail nem do link. Navegador automatizado estava sem abas nesta conferência,
+portanto não se alega inspeção visual da sessão final. Casos negativos de
+expiração, repetição e acesso indevido permanecem comprovados pelos testes
+automatizados anteriores, não por expiração forçada de convite real.
+
+A pendência de credencial/entrega/aceite/primeiro login está encerrada. Isso não
+altera a ausência de autorização de deploy ou de promoção do modelo.

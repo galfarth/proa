@@ -173,3 +173,21 @@ exploratória, usar o relatório com suas limitações; não é necessário decl
 produção pronta. A liberação produtiva é um aceite separado e não autorizado.
 
 Frontend incremental: `npm run test:e2e -- tests/invitations.spec.ts --reporter=line`: **2 passed (2.6s)**, com API interceptada, não entrega de e-mail real.
+
+
+### Encerramento do onboarding real — 19/10/2026
+
+Convite real aceito, conta CARRIER ativa, único vínculo correto de empresa/filial,
+log de aceitação e primeiro login posterior confirmados em PostgreSQL/Supabase.
+Evidência: `docs/validation/invitations/real-acceptance-20261019.json` (raiz do repositório).
+Esta atualização encerra a ressalva de onboarding descrita nas seções anteriores.
+
+- A. Aceite funcional do escopo demonstrado: **APROVADO**.
+- B. Financeiro e autenticação, incluindo convite real: **APROVADO**, preservados os limites das evidências documentadas.
+- C. ANTT: **APROVADO apenas para 30/09–19/10/2026**.
+- D. ML: **experimento exploratório validado**, sem homologação operacional.
+- E. Produção: **NÃO LIBERADA**, sem deploy ou promoção de modelo.
+
+Sem repetição das suítes extensas; esta rodada confirmou estado persistido e
+login real. Testes negativos de convites e isolamento continuam sendo os
+automatizados já registrados. Nenhum pagamento realizado.

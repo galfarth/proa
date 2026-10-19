@@ -233,3 +233,21 @@ Esta seção atualiza os estados históricos anteriores. Relatório e matriz de 
 - **E — Produção:** não liberada e deploy não autorizado.
 
 Suporte às chaves modernas SUPABASE_SECRET_KEY e legadas implementado/testado; SMTP/template/expiração/redirect remotos dependem de acesso ao painel. Nesta continuação: 32 testes backend direcionados + 2 frontend passaram, Ruff aprovado; suíte completa anterior preservada, sem repetição. Ver adendo do [relatório](validation/final-acceptance-2026-10-19/REPORT.md).
+
+
+### Encerramento do onboarding real — 19/10/2026
+
+Convite real aceito, conta CARRIER ativa, único vínculo correto de empresa/filial,
+log de aceitação e primeiro login posterior confirmados em PostgreSQL/Supabase.
+Evidência: `docs/validation/invitations/real-acceptance-20261019.json` (raiz do repositório).
+Esta atualização encerra a ressalva de onboarding descrita nas seções anteriores.
+
+- A. Aceite funcional do escopo demonstrado: **APROVADO**.
+- B. Financeiro e autenticação, incluindo convite real: **APROVADO**, preservados os limites das evidências documentadas.
+- C. ANTT: **APROVADO apenas para 30/09–19/10/2026**.
+- D. ML: **experimento exploratório validado**, sem homologação operacional.
+- E. Produção: **NÃO LIBERADA**, sem deploy ou promoção de modelo.
+
+Sem repetição das suítes extensas; esta rodada confirmou estado persistido e
+login real. Testes negativos de convites e isolamento continuam sendo os
+automatizados já registrados. Nenhum pagamento realizado.
