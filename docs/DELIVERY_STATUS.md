@@ -210,3 +210,15 @@ Novo trecho financeiro não repetido: este cenário possui referências municipa
 incompletas para gerar o XML coerente. Dados não foram inventados. Fatura anterior
 reconsultada e ainda aprovada, com histórico preservado. Convite real e treinamento
 continuam dependentes das configurações/dados externos já documentados.
+
+
+## Encerramento técnico — 19/10/2026 (estado mais recente)
+
+Esta seção atualiza os estados históricos anteriores. Relatório e matriz de aceite: [validação final](validation/final-acceptance-2026-10-19/REPORT.md).
+
+- E2E financeiro novo **APROVADO em desenvolvimento real**: FAT-2026-000003, divergência R$ 80, devolução, substituição XML, reenvio R$ 51.840, pendência resolvida e aprovação para pagamento; FAT-2026-000002 preservada.
+- Convites implementados/testados automaticamente; envio/aceite real **BLOQUEADO** por ausência de SUPABASE_SERVICE_ROLE_KEY.
+- CSV CONAB e procedência recebidos: 868 linhas, 846 aceitas, 22 rejeitadas; baseline/RLM/SVR/MLP treinados exploratoriamente, sem promoção a produção. RLM melhor na validação; produção **BLOQUEADA** por limites de cobertura.
+- ANTT: 272 coeficientes oficiais conferidos; cobertura confirmada 30/09–19/10/2026; outras datas bloqueadas.
+- Checks novos: backend 187 passed + 1 skipped; PostgreSQL opt-in 1 passed; frontend 100 passed; build/lint/Ruff aprovados; Alembic local/remoto 20261017_0021, sem migration nova.
+- Aceite integral **BLOQUEADO**, não 100% concluído; sem deploy, pagamento ou emissão fiscal.

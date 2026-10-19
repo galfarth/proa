@@ -37,9 +37,9 @@ RULES = {
         "Total da fatura divergente",
         "CARRIER",
         (
-            "Revise a composição da fatura e o total cobrado. Cobranças "
-            "enviadas não permitem edição nesta versão; a regularização exige "
-            "um fluxo autorizado que preserve o histórico."
+            "Revise a composição e o total cobrado. Para faturas divergentes, "
+            "o Embarcador pode devolver para correção com motivo; a "
+            "Transportadora corrige e reenvia, preservando o histórico."
         ),
     ),
     "CONTRACT": (
@@ -136,6 +136,24 @@ RULES = {
             "condições de contratos ativos nem presume rateio."
         ),
     ),
+}
+
+
+PASSED_TITLES = {
+    "VALUE": "Valor do frete conforme",
+    "ROUTE": "Rota compatível",
+    "CARRIER": "Transportadora compatível",
+    "DOCUMENT_SUM": "Total da fatura conforme",
+    "CONTRACT": "Contrato válido",
+    "VALIDITY": "Emissão dentro da vigência",
+    "DOCUMENT_STATUS": "Situação documental válida",
+    "DUPLICATE": "Sem duplicidade de CT-e",
+    "BILLING_LINK": "Vínculo de faturamento válido",
+    "COMPANY": "Empresa e filial compatíveis",
+    "UNIT": "Unidade de medida compatível",
+    "VOLUME": "Volume compatível com o contrato",
+    "ACCEPTED_PROPOSAL": "Condição comercial preservada",
+    "PRICING_BASIS": "Condição de cobrança definida",
 }
 
 
@@ -275,6 +293,9 @@ def explain(audit, item):
         if item.actual_value is not None and item.expected_value is not None
         else None
     )
+    if item.passed:
+        title = PASSED_TITLES[item.rule]
+        guidance = "Verificação conforme; nenhuma correção necessária neste item."
     return dict(
         classification=classification,
         title=title,

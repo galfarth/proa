@@ -1,0 +1,9 @@
+{
+  "environment": "development",
+  "documents": 2,
+  "sum_matches_invoice": true,
+  "company_branch_and_contract_links_consistent": true,
+  "service_role_configured": false,
+  "invitation_real_send": "BLOCKED_BY_CREDENTIAL",
+  "test_data_retention": "Demo financial records retained; no deletion of fiscal/audit history; no production writes"
+}

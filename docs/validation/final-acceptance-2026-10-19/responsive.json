@@ -1,0 +1,29 @@
+{
+  "auditChecks": [
+    {
+      "width": 1600,
+      "url": "http://127.0.0.1:5173/app/audits/a71c7757-79aa-4cd5-a427-2fb12b4ffa72",
+      "overflow": false,
+      "positiveLabel": true
+    },
+    {
+      "width": 1366,
+      "url": "http://127.0.0.1:5173/app/audits/a71c7757-79aa-4cd5-a427-2fb12b4ffa72",
+      "overflow": false,
+      "positiveLabel": true
+    },
+    {
+      "width": 1024,
+      "url": "http://127.0.0.1:5173/app/audits/a71c7757-79aa-4cd5-a427-2fb12b4ffa72",
+      "overflow": false,
+      "positiveLabel": true
+    },
+    {
+      "width": 768,
+      "url": "http://127.0.0.1:5173/app/audits/a71c7757-79aa-4cd5-a427-2fb12b4ffa72",
+      "overflow": false,
+      "positiveLabel": true
+    }
+  ],
+  "pageErrors": []
+}

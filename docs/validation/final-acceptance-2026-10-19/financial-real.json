@@ -1,0 +1,141 @@
+{
+  "label": "DEMO FINAL 2026-10-19",
+  "method": "Authenticated browser API; real FastAPI/Supabase/PostgreSQL; sanitized XML fixtures, no fiscal issuance",
+  "demand_id": "d53ed9e6-47db-46ea-8456-b11dbba47f33",
+  "bid_id": "085867c5-b310-438a-a47a-cd1ce31b9228",
+  "proposal_id": "099dd921-7971-4b78-8991-780770ee4582",
+  "selection_id": "156ca9c2-bed7-4c85-a367-9cd7bfb18b21",
+  "contract_id": "ec9e536f-748e-4e2f-84a3-02a96fe24e2a",
+  "invoice_id": "826d17ff-a0a7-429c-92f5-ea623f3f0fd2",
+  "invoice_number": "FAT-2026-000003",
+  "original_ctes": [
+    "cb135f41-3123-453b-9975-ad8c6b4120e7",
+    "54ca2bb6-5eb4-450d-8c8b-23d203ca233e"
+  ],
+  "replacement_cte": "d141c781-8148-4d79-bf99-e24382a5b1d8",
+  "original_audit": "3cf0d8ed-385f-43e2-9a29-02eb47b0c2e4",
+  "corrected_audit": "a71c7757-79aa-4cd5-a427-2fb12b4ffa72",
+  "issue_id": "703d3472-94e5-4aeb-96f5-03d33446611e",
+  "original_value": "51920.00",
+  "final_value": "51840.00",
+  "final_status": "APPROVED_FOR_PAYMENT",
+  "issue_status": "RESOLVED",
+  "old_document_status": "SUBSTITUTED",
+  "old_document_value": "26000.00",
+  "original_audit_status": "DIVERGENT",
+  "original_audit_difference": "80.00",
+  "corrected_difference": "0.00",
+  "approval_blocked_before_correction": true,
+  "corrections": [
+    {
+      "id": "dc5da253-4d8c-4bfd-a963-64b7fbd49a83",
+      "reason": "DEMO — XML 901901 cobra R$26.000 para 48t, contratado R$25.920. Substituir documento preservando histórico.",
+      "returned_by": "3f6d8ee7-47ba-48dd-9aaa-10ffb39fd22b",
+      "created_at": "2026-10-19T08:59:23.035354+00:00",
+      "snapshot": {
+        "id": "826d17ff-a0a7-429c-92f5-ea623f3f0fd2",
+        "ctes": [
+          {
+            "id": "54ca2bb6-5eb4-450d-8c8b-23d203ca233e",
+            "unit": "t",
+            "number": "901902",
+            "origin": "Joinville/SC",
+            "series": "999",
+            "status": "REGISTERED",
+            "volume": "48.000",
+            "access_key": "42261012345678000195579990009019021876543213",
+            "created_at": "2026-10-19T08:58:36.828169Z",
+            "issue_date": "2026-10-19",
+            "updated_at": "2026-10-19T08:59:01.124370Z",
+            "contract_id": "ec9e536f-748e-4e2f-84a3-02a96fe24e2a",
+            "destination": "Itajaí/SC",
+            "carrier_name": "PROA Desenvolvimento — Transportadora",
+            "company_name": "PROA Desenvolvimento — Embarcador",
+            "freight_value": "25920.00",
+            "has_divergence": false,
+            "contract_number": "CTR-2026-000002",
+            "validation_status": "VALID",
+            "carrier_company_id": "74f56967-5f59-5de9-b901-ff189ed13df9",
+            "origin_location_id": "da41ee57-9554-4f7b-ad55-c7df9ed1e945",
+            "shipper_company_id": "3435ca1d-2d45-555e-937f-5a797c9d7f37",
+            "destination_location_id": "d38200c7-b783-48b5-a9b1-a73216f8b518"
+          },
+          {
+            "id": "cb135f41-3123-453b-9975-ad8c6b4120e7",
+            "unit": "t",
+            "number": "901901",
+            "origin": "Joinville/SC",
+            "series": "999",
+            "status": "REGISTERED",
+            "volume": "48.000",
+            "access_key": "42261012345678000195579990009019011876543216",
+            "created_at": "2026-10-19T08:58:36.060309Z",
+            "issue_date": "2026-10-19",
+            "updated_at": "2026-10-19T08:59:01.124370Z",
+            "contract_id": "ec9e536f-748e-4e2f-84a3-02a96fe24e2a",
+            "destination": "Itajaí/SC",
+            "carrier_name": "PROA Desenvolvimento — Transportadora",
+            "company_name": "PROA Desenvolvimento — Embarcador",
+            "freight_value": "26000.00",
+            "has_divergence": true,
+            "contract_number": "CTR-2026-000002",
+            "validation_status": "DIVERGENT",
+            "carrier_company_id": "74f56967-5f59-5de9-b901-ff189ed13df9",
+            "origin_location_id": "da41ee57-9554-4f7b-ad55-c7df9ed1e945",
+            "shipper_company_id": "3435ca1d-2d45-555e-937f-5a797c9d7f37",
+            "destination_location_id": "d38200c7-b783-48b5-a9b1-a73216f8b518"
+          }
+        ],
+        "notes": "DEMO FINAL 19/10 — teste documental com diferença proposital de R$80 no XML, sem cobrança real.",
+        "status": "DIVERGENT",
+        "due_date": "2026-11-10",
+        "branch_id": "2d509742-e4ab-5a2c-8a1d-1dc04939c49b",
+        "cte_count": 2,
+        "company_id": "3435ca1d-2d45-555e-937f-5a797c9d7f37",
+        "created_at": "2026-10-19T08:59:00.009775Z",
+        "ctes_total": "51920.00",
+        "difference": "0.00",
+        "issue_date": "2026-10-19",
+        "updated_at": "2026-10-19T08:59:01.124370Z",
+        "total_value": "51920.00",
+        "carrier_name": "PROA Desenvolvimento — Transportadora",
+        "company_name": "PROA Desenvolvimento — Embarcador",
+        "submitted_at": "2026-10-19T08:59:00.764445Z",
+        "invoice_number": "FAT-2026-000003",
+        "carrier_branch_id": "f0cf52b6-f4c2-5a6a-96b8-4be89ff76a20",
+        "carrier_company_id": "74f56967-5f59-5de9-b901-ff189ed13df9"
+      },
+      "resubmitted_at": "2026-10-19T09:01:12.868930+00:00",
+      "resubmitted_by": "69931b6e-4c65-43b0-b92c-b61daf857cdd"
+    }
+  ],
+  "issue_events": [
+    {
+      "id": "81a4ff18-b0cb-4eea-b9d8-5fe6a0a4a103",
+      "action": "CREATE",
+      "message": "Pendência aberta a partir da divergência da auditoria.",
+      "created_at": "2026-10-19T08:59:22.449802Z",
+      "actor": "Embarcador"
+    },
+    {
+      "id": "8a29df91-8e42-4511-aac3-7923d1aeb188",
+      "action": "ASSUME",
+      "message": "DEMO — responsável pela substituição documental.",
+      "created_at": "2026-10-19T09:01:13.364951Z",
+      "actor": "Transportadora"
+    },
+    {
+      "id": "3c490fc0-0e97-4b1f-a2cf-bc23e2161ac4",
+      "action": "RESOLVE",
+      "message": "DEMO — XML 901901 substituído pelo 901903, 48t × R$540 = R$25.920; fatura reenviada.",
+      "created_at": "2026-10-19T09:01:13.717162Z",
+      "actor": "Transportadora"
+    }
+  ],
+  "profile_checks": {
+    "carrier_comparison": 403,
+    "carrier_audit": 403,
+    "carrier_shipper_membership": 403
+  },
+  "original_scenario": "APPROVED_FOR_PAYMENT"
+}
