@@ -1,0 +1,14 @@
+{
+  "pairs_matched": 272,
+  "coverage": {
+    "A": 78,
+    "B": 58,
+    "C": 78,
+    "D": 58
+  },
+  "confirmed_through": "2026-10-19",
+  "effective_from": "2026-09-30",
+  "version": "SUROC-22-2026",
+  "source": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7817&cod_modulo=161&link=S&numeroAto=00000022&orgao=SUROC%2FANTT%2FMT&seqAto=000&tipo=POR&valorAno=2026",
+  "coefficients_sha256": "93a20ea4fd38a61505971c273609378344ddb43e832b12c3f0e1aa210c32c493"
+}

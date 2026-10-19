@@ -68,7 +68,7 @@ def test_required_context_and_special_cases():
         with pytest.raises(ValidationError):
             parameters(**change)
     assert calculate(parameters(axle_count=8)).effective_axle_count == 7
-    for day in ["2026-09-29", "2026-10-18"]:
+    for day in ["2026-09-29", "2026-10-20"]:
         with pytest.raises(ValueError):
             calculate(parameters(operation_date=day))
 
@@ -103,7 +103,7 @@ def test_import_integrity_and_idempotence(world, tmp_path):  # noqa: F811
             import_release(db, candidate)
         assert catalog(db, date(2026, 10, 16))["version"] == "SUROC-22-2026"
         with pytest.raises(HTTPException):
-            catalog(db, date(2026, 10, 18))
+            catalog(db, date(2026, 10, 20))
         assert db.scalar(select(func.count()).select_from(AnttVersion)) == 1
 
 
@@ -119,3 +119,11 @@ def test_discovery_failure_and_external_redirect():
     ) as client:
         with pytest.raises(ValueError, match="não autorizada"):
             fetch_official(client, "https://anttlegis.antt.gov.br/")
+
+
+def test_confirmed_coverage_boundaries():
+    for day in ["2026-09-30", "2026-10-18", "2026-10-19"]:
+        assert calculate(parameters(operation_date=day)).floor_total > 0
+    for day in ["2026-09-29", "2026-10-20", "2027-01-01"]:
+        with pytest.raises(ValueError):
+            calculate(parameters(operation_date=day))

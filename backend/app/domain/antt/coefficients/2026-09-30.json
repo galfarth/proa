@@ -1651,14 +1651,14 @@
   "act_number": "22/2026",
   "publication_date": "2026-09-29",
   "effective_until": null,
-  "confirmed_through": "2026-10-17",
+  "confirmed_through": "2026-10-19",
   "document": "portaria-22-2026.html",
   "adapter": "ANTTLEGIS_SUROC_22_2026",
   "verification": {
-    "checked_on": "2026-10-17",
+    "checked_on": "2026-10-19",
     "registry": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirResenhaAnoAto&cod_menu=7782&cod_modulo=421",
     "dou": "https://pesquisa.in.gov.br/imprensa/jsp/visualiza/index.jsp?data=29%2F09%2F2026&jornal=600&pagina=1&totalArquivos=3",
-    "dou_access": "HTTP 502; ANTTlegis and official ANTT publication consulted",
-    "note": "No later coefficient act identified in reviewed official registry. Not ANTT certification."
+    "dou_access": "DOU request RemoteProtocolError; ANTTlegis acts and official implementation timeline reviewed",
+    "note": "No later coefficient act identified in official registry reviewed 19/10, covering requested cutoff 18/10. Evidence docs/validation/final-acceptance-2026-10-19/antt-review.json. Not certification."
   }
 }

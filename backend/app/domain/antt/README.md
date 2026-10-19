@@ -2,7 +2,7 @@
 
 O simulador consulta **PostgreSQL**, nunca coeficientes embutidos no algoritmo.
 A importação inicial é a Portaria SUROC 22/2026, publicada em 29/09/2026,
-vigente em 30/09/2026, diesel S10 R$ 7,33. Revisão normativa em 17/10/2026:
+vigente em 30/09/2026, diesel S10 R$ 7,33. Revisão normativa em 19/10/2026:
 não foi identificado ato posterior de coeficientes nas fontes oficiais consultadas.
 Isso não garante vigência futura nem representa homologação da ANTT.
 
@@ -64,7 +64,7 @@ automática isolada não confirma inexistência de norma posterior.
   sanitária/certificação exige confirmação do operador. Tributos, lucro e demais
   parcelas negociadas não são inventados. Não é previsão de mercado.
 - Data sem versão confirmada é bloqueada. Atualmente intervalo confirmado:
-  **30/09/2026 a 17/10/2026**; períodos anteriores não têm tabela importada.
+  **30/09/2026 a 19/10/2026**; períodos anteriores não têm tabela importada.
 
 `antt_versions` preserva metadados; `antt_coefficients` usa Numeric(14,4)/(14,2);
 `antt_calculations` mantém snapshot, ator, empresa/filial, versão e hash. Triggers
