@@ -83,3 +83,7 @@ ANTTLegis não identificou ato posterior de atualização dos pisos nesta confer
 A cobertura confirmada permanece de 30/09 a 17/10/2026. Esta rodada confrontou
 o texto normativo; as conferências anteriores com a calculadora permanecem
 registradas acima, sem alegação de uma nova execução da calculadora nesta rodada.
+
+## Consulta oficial adicional — 19/10/2026
+
+Foram reabertas as páginas oficiais ANTT [Etapas de Implementação](https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete/etapas-de-implementacao) e [notícia da atualização SUROC 22/2026](https://www.gov.br/antt/pt-br/assuntos/noticias-defeso-eleitoral/antt-atualiza-coeficientes-do-piso-minimo-do-frete-e-divulga-novo-preco-de-referencia-do-diesel). A página de etapas, atualizada em 08/10/2026, lista SUROC 22/2026 como reajuste de setembro; a notícia confirma publicação em 29/09, vigência em 30/09/2026 e diesel S10 de R$ 7,33/l. Nenhum ato posterior de alteração dos coeficientes apareceu nessas páginas na consulta de 19/10. Isso não é varredura exaustiva de todo DOU/ANTTLegis nem garante ausência de ato não indexado; o DOU direto teve falha de acesso documentada acima. A cobertura aplicada no PROA continua encerrando em 19/10/2026 e datas posteriores permanecem bloqueadas até nova revisão e importação.
