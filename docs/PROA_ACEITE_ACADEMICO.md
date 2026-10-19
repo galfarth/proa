@@ -1,6 +1,6 @@
 # PROA — Aceite acadêmico e limites
 
-**Data:** 19/10/2026. Este parecer técnico não substitui avaliação da banca. Não foi encontrada no repositório uma rubrica institucional completa que enumere todos os critérios de aceite do TCC.
+**Data:** 19/10/2026. Referência acadêmica: `TCC2_Gabriel_Alfarth - v3.docx`. As telas/prints antigos do documento foram ignorados por orientação do autor e não contam como evidência funcional. Este parecer técnico não substitui avaliação da banca. Não foi encontrada no repositório uma rubrica institucional completa que enumere todos os critérios de aceite do TCC.
 
 ## Decisões independentes
 
@@ -11,7 +11,7 @@
 | ANTT | **VALIDADO COM JANELA LIMITADA** | Versão oficial SUROC 22/2026 auditada para 30/09–19/10/2026, 272 coeficientes e comparações oficiais registradas. Não usar fora da janela confirmada; a distância é confirmada por usuário. Não homologado pela ANTT. |
 | Experimento científico de predição | **EXECUTADO, EXPLORATÓRIO** | Comparação baseline/RLM/SVR/MLP e métricas reais em dataset CONAB; a interface agora expõe o resumo retrospectivo. RLM teve menor erro no split temporal principal, mas o diagnóstico de rotas inéditas e a disponibilidade dos dados impedem alegação de previsão operacional. |
 | Homologação preditiva operacional | **NÃO APROVADA / objetivo parcialmente atendido** | Sem modelo promovido; nova operação retorna `MODEL_NOT_TRAINED`. Dataset é pesquisa de preços CONAB, não fretes realizados; datas de disponibilidade não constam e teste de rotas inéditas tem maior erro. |
-| Avaliação de usabilidade com usuários logísticos | **PENDENTE** | O TCC registra entrevistas de descoberta, mas não foi localizada evidência de avaliação pós-implementação com usuários, tarefas, instrumento e resultados. |
+| Avaliação de usabilidade com usuários logísticos | **PENDENTE** | A v3 registra entrevistas de descoberta, mas não foi localizada evidência de avaliação pós-implementação com usuários, tarefas, instrumento e resultados. O parágrafo que introduz as respostas do Apêndice A menciona microsserviços/FHIR e referências cruzadas quebradas; deve ser revisado pelo autor por aparente incongruência com o PROA. |
 | Liberação para produção | **NÃO LIBERADA** | Nenhum deploy autorizado ou realizado. Faltam checklist de ambiente, segurança independente, operação e autorização explícita. |
 
 ## Aderência acadêmica demonstrável

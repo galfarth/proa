@@ -6,7 +6,7 @@
 
 Inventariados frontend React/TypeScript/Vite, backend FastAPI/SQLAlchemy, rotas, modelos, serviços, migrations Alembic, testes, documentação e evidências de integração. Foram executados os testes completos, build e verificações estáticas descritos em [PROA_RELATORIO_DE_TESTES.md](PROA_RELATORIO_DE_TESTES.md). Banco de desenvolvimento PostgreSQL foi validado no teste opt-in. Não houve escrita em produção, pagamento, emissão fiscal, envio adicional de convite ou deploy.
 
-A rastreabilidade compara o código com os objetivos, RF/RNF e regras registrados em `TCC2_Gabriel_Alfarth - v2.docx`; as correspondências são detalhadas em [TCC2_RASTREABILIDADE.md](TCC2_RASTREABILIDADE.md). Não foi encontrada evidência no workspace de uma rubrica adicional de avaliação da banca.
+A rastreabilidade compara o código com os objetivos, RF/RNF e regras registrados em `TCC2_Gabriel_Alfarth - v3.docx`; as correspondências são detalhadas em [TCC2_RASTREABILIDADE.md](TCC2_RASTREABILIDADE.md). As telas/prints antigos presentes nessa versão foram ignorados, conforme orientação do autor. Não foi encontrada evidência no workspace de uma rubrica adicional de avaliação da banca.
 
 ## Matriz integral por módulo
 
@@ -42,7 +42,7 @@ Os status usam exclusivamente a taxonomia solicitada. “Evidência” aponta pa
 | Empresa CARRIER | Dados empresariais, cobertura e capacidades | CONCLUÍDO E VALIDADO | `docs/validation/fleet-compatibility/REPORT.md`; testes e telas | Homologação documental formal não existe | P2 |
 | Administração | Usuários, empresas/filiais, integrações e logs | CONCLUÍDO E VALIDADO | Telas/rotas e sessão ADMIN de desenvolvimento documentada | Configuração de integrações externas depende do operador | P2 |
 | Administração | Ajuda e notificações | PARCIAL | Ajuda informativa e agregados/alertas existentes | Não há inbox completo com estado lido/não lido | P3 |
-| Avaliação acadêmica | Usabilidade com usuários do contexto logístico | PARCIAL | TCC2 v2 tem entrevista de descoberta, mas não foi localizada avaliação pós-implementação | OE específico: coletar tarefas e avaliação real por usuários logísticos, documentar protocolo e resultados | P1 |
+| Avaliação acadêmica | Usabilidade com usuários do contexto logístico | PARCIAL | TCC2 v3 documenta entrevistas de descoberta, mas não foi localizada avaliação pós-implementação da solução. O texto introdutório do Apêndice A contém menção incongruente a FHIR/microsserviços e referências quebradas | OE específico: coletar tarefas e avaliação real por usuários logísticos, documentar protocolo e resultados; revisar o trecho incongruente antes da entrega | P1 |
 | Avaliação acadêmica | Qualidade das estimativas | PARCIAL | Experimento offline avaliado e métricas expostas na UI; não estima nova operação | OE específico: documentar limites e, para previsão operacional, obter base point-in-time e validar externamente | P1 |
 | UI global | Navegação, loading, formulários e responsividade principal | CONCLUÍDO E VALIDADO | 100 E2E frontend; evidências visuais arquivadas em `docs/validation/` | Não foi feita inspeção manual de cada combinação página/viewport nesta execução | P2 |
 | E-mail | Convites reais | CONCLUÍDO E VALIDADO | Convite emitido, aceite, conta ativa e login real corroborados | SMTP/redirect de eventual ambiente de produção deve ser configurado | — |
