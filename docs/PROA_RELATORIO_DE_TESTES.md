@@ -36,6 +36,14 @@ Inventário cobriu **22 módulos**, com **31 funcionalidades** avaliadas na matr
 - O build é válido, mas o aviso de chunk grande permanece como melhoria de performance.
 - Duas warnings de backend são avisos, não falhas.
 
+## Validação da demonstração preditiva — continuação acadêmica
+
+- Backend: `.venv/bin/pytest tests/test_intelligence.py -q --tb=short` — **5 passed**; verifica autenticação SHIPPER, bloqueio CARRIER, resumo experimental, contagens/métrica RLM e ausência de valor de previsão operacional.
+- Frontend: `npm run test:e2e -- tests/intelligence.spec.ts --reporter=line` — **1 passed**; verifica que o painel retrospectivo e o estado sem previsão aparecem na interface, sem número predito fictício.
+- `.venv/bin/ruff check app tests` — aprovado; `npm run typecheck`, `npm run lint` e `npm run build` — aprovados. O aviso existente de chunk grande permanece.
+- A suíte completa de 196/1 e os 100 E2E não foram repetidos, pois a mudança foi restrita ao resumo experimental da tela de inteligência e seu endpoint autenticado.
+- O teste frontend usa API interceptada. A validação do conteúdo veio dos resultados CONAB auditados e versionados; não representa nova chamada de produção ou promoção de artefato.
+
 ## Reprodução local
 
 Backend, de dentro de `backend/`:

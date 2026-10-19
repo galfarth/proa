@@ -6,7 +6,7 @@
 
 Inventariados frontend React/TypeScript/Vite, backend FastAPI/SQLAlchemy, rotas, modelos, serviços, migrations Alembic, testes, documentação e evidências de integração. Foram executados os testes completos, build e verificações estáticas descritos em [PROA_RELATORIO_DE_TESTES.md](PROA_RELATORIO_DE_TESTES.md). Banco de desenvolvimento PostgreSQL foi validado no teste opt-in. Não houve escrita em produção, pagamento, emissão fiscal, envio adicional de convite ou deploy.
 
-O projeto não contém uma especificação formal completa da banca/TCC. A matriz compara o código e a documentação atuais com os requisitos acadêmicos e operacionais registrados no PROA; a banca é a autoridade final sobre o escopo acadêmico.
+A rastreabilidade compara o código com os objetivos, RF/RNF e regras registrados em `TCC2_Gabriel_Alfarth - v2.docx`; as correspondências são detalhadas em [TCC2_RASTREABILIDADE.md](TCC2_RASTREABILIDADE.md). Não foi encontrada evidência no workspace de uma rubrica adicional de avaliação da banca.
 
 ## Matriz integral por módulo
 
@@ -28,13 +28,13 @@ Os status usam exclusivamente a taxonomia solicitada. “Evidência” aponta pa
 | Frota | Catálogo e compatibilidade da operação | CONCLUÍDO E VALIDADO | `docs/validation/fleet-compatibility/REPORT.md`; cenários compatible/partial/incompatible e bloqueio API | Capacidades são declaradas, não certificadas; matching de disponibilidade real é limitado | P2 |
 | Contratos | Geração por seleção, estado, saldo e acesso | CONCLUÍDO E VALIDADO | E2E financeiro: contrato persistido e ativo; API e testes | Assinatura/execução jurídica fora do escopo implementado | P3 |
 | CT-e | Importação XML, vínculo, duplicidade e substituição | CONCLUÍDO E VALIDADO | Parser e fluxo financeiro real com fixtures sanitizadas; testes | Integração SEFAZ não implementada; XML demo não é fiscal | P2 |
-| CT-e | Evento fiscal de cancelamento | PARCIAL | Parser trata estados suportados; modelo bloqueia documento cancelado | Recepção/consulta automatizada de eventos SEFAZ não implementada | P1* |
+| CT-e | Evento fiscal de cancelamento | PARCIAL | Parser trata estados suportados; modelo bloqueia documento cancelado | Recepção/consulta automatizada de eventos SEFAZ não implementada; não consta como RF aprovado no TCC consultado | P2 |
 | Faturas | Composição com múltiplos CT-es e envio/devolução | CONCLUÍDO E VALIDADO | FAT-2026-000003 real em ambiente dev; histórico e evidência financeira | Não há pagamento real | — |
 | Auditoria | Conferência, divergência, bloqueio, reauditoria e aprovação | CONCLUÍDO E VALIDADO | E2E financeiro; API real e trilha de auditoria preservada | Aprovação é “para pagamento”; integração bancária fora do escopo | — |
 | Pendências | Criação, atribuição, tratamento e histórico | CONCLUÍDO E VALIDADO | E2E e testes de permissões/transições | SLA não configurado é indicado, sem inventar prazo | — |
-| ANTT | Coeficientes oficiais, cálculo e memória | CONCLUÍDO E VALIDADO | 272 coeficientes/5 cenários comparados; `docs/validation/antt-official/REPORT.md` | Cobertura comprovada somente 30/09–19/10/2026; distância exige confirmação | P1 para uso fora do período; P2 no período |
+| ANTT | Coeficientes oficiais, cálculo e memória | CONCLUÍDO E VALIDADO | 272 coeficientes/5 cenários comparados; `docs/validation/antt-official/REPORT.md` | Cobertura comprovada somente 30/09–19/10/2026; distância exige confirmação; fora da cobertura bloqueia corretamente | P2 |
 | Preditiva | Pipeline, validação e treinamento exploratório CONAB | CONCLUÍDO E VALIDADO | CSV real, 846 aceitos/22 rejeitados; métricas e diagnósticos em `docs/validation/final-acceptance-2026-10-19/REPORT.md` | Não representa CT-e nem garante previsão operacional | P2 |
-| Preditiva | Previsão operacional integrada e modelo promovido | PARCIAL | API/UI existem, mas sem `current.json` o serviço retorna `MODEL_NOT_TRAINED` | Não promover RLM sem dados as-of, cobertura e validação operacional suficientes | P1* |
+| Preditiva | Previsão operacional integrada e modelo promovido | PARCIAL | UI exibe resultados retrospectivos reais; API de nova operação mantém `MODEL_NOT_TRAINED` | RF34–35: dados não sustentam previsão operacional nem comparação ANTT numérica coincidente | P1 |
 | Chatbot | Consultas internas autenticadas e isolamento | CONCLUÍDO E VALIDADO | `backend/app/api/routes/chat.py`; testes por perfil e relatório de validação | Responde apenas intents suportadas; sem SQL arbitrário | P2 |
 | Chatbot | Assistência Groq | CONCLUÍDO E VALIDADO | Integração server-side; chamada real HTTP 200 documentada em `docs/INTELLIGENCE.md`/`docs/DELIVERY_STATUS.md` | Disponibilidade e limites dependem do provedor | P2 |
 | Prospecção | Pesquisa objetiva de transportadoras e convite ao Bid | CONCLUÍDO E VALIDADO | Rotas/services de prospecting e testes; evidência em `docs/IMPLEMENTATION_PLAN.md` | Indicadores refletem apenas histórico existente | P2 |
@@ -42,11 +42,11 @@ Os status usam exclusivamente a taxonomia solicitada. “Evidência” aponta pa
 | Empresa CARRIER | Dados empresariais, cobertura e capacidades | CONCLUÍDO E VALIDADO | `docs/validation/fleet-compatibility/REPORT.md`; testes e telas | Homologação documental formal não existe | P2 |
 | Administração | Usuários, empresas/filiais, integrações e logs | CONCLUÍDO E VALIDADO | Telas/rotas e sessão ADMIN de desenvolvimento documentada | Configuração de integrações externas depende do operador | P2 |
 | Administração | Ajuda e notificações | PARCIAL | Ajuda informativa e agregados/alertas existentes | Não há inbox completo com estado lido/não lido | P3 |
+| Avaliação acadêmica | Usabilidade com usuários do contexto logístico | PARCIAL | TCC2 v2 tem entrevista de descoberta, mas não foi localizada avaliação pós-implementação | OE específico: coletar tarefas e avaliação real por usuários logísticos, documentar protocolo e resultados | P1 |
+| Avaliação acadêmica | Qualidade das estimativas | PARCIAL | Experimento offline avaliado e métricas expostas na UI; não estima nova operação | OE específico: documentar limites e, para previsão operacional, obter base point-in-time e validar externamente | P1 |
 | UI global | Navegação, loading, formulários e responsividade principal | CONCLUÍDO E VALIDADO | 100 E2E frontend; evidências visuais arquivadas em `docs/validation/` | Não foi feita inspeção manual de cada combinação página/viewport nesta execução | P2 |
 | E-mail | Convites reais | CONCLUÍDO E VALIDADO | Convite emitido, aceite, conta ativa e login real corroborados | SMTP/redirect de eventual ambiente de produção deve ser configurado | — |
 | Produção | Deploy, monitoração e operação | BLOQUEADO POR DEPENDÊNCIA EXTERNA | Nenhum deploy executado; decisão separada do aceite acadêmico | Requer autorização do usuário e preparação de ambiente | P3 |
-
-\* P1 apenas se o requisito acadêmico exigir explicitamente previsão operacional integrada ou consumo de eventos de cancelamento. A especificação formal da banca não está no repositório; confirmar antes de tratar como bloqueador acadêmico definitivo.
 
 ## Arquitetura observada
 
@@ -62,7 +62,7 @@ Frontend React + TypeScript + Vite consome API centralizada. FastAPI organiza en
 
 ## Contagem da matriz
 
-Contagem conferida automaticamente na tabela acima: **22 módulos e 31 funcionalidades — 24 CONCLUÍDO E VALIDADO, 5 PARCIAL, 1 IMPLEMENTADO MAS NÃO VALIDADO, 1 BLOQUEADO POR DEPENDÊNCIA EXTERNA e 0 NÃO IMPLEMENTADO**. Nenhuma linha está marcada FORA DO ESCOPO ACADÊMICO. Linhas P1* são condicionais ao escopo formal da banca. Não converter estes números em percentual de conclusão.
+Contagem conferida automaticamente na tabela acima: **23 módulos e 33 funcionalidades — 24 CONCLUÍDO E VALIDADO, 7 PARCIAL, 1 IMPLEMENTADO MAS NÃO VALIDADO, 1 BLOQUEADO POR DEPENDÊNCIA EXTERNA e 0 NÃO IMPLEMENTADO**. Nenhuma linha está marcada FORA DO ESCOPO ACADÊMICO. Cancelamento/eventos SEFAZ é P2, não bloqueador acadêmico identificado nos RF aprovados. Não converter estes números em percentual de conclusão.
 
 ## Evidências principais
 

@@ -130,6 +130,28 @@ def test_intelligence_api_authorization(world):  # noqa: F811
         db.commit()
     client = world["client"]
     shipper = world["shipper"]
+    prediction_status = client.get(
+        "/api/v1/intelligence/predictions/status", headers=shipper["headers"]
+    )
+    assert prediction_status.status_code == 200
+    status_payload = prediction_status.json()
+    experiment = status_payload["experimental_evaluation"]
+    assert status_payload["status"] == "MODEL_NOT_TRAINED"
+    assert experiment["status"] == "EXPLORATORY_RETROSPECTIVE"
+    assert experiment["records"] == {"input": 868, "used": 846, "rejected": 22}
+    assert experiment["models"]["RLM"]["test"]["MAE"] == 26.82
+    assert (
+        experiment["antt_comparison"]["status"]
+        == "NOT_COMPARABLE_FOR_THIS_EXPERIMENT"
+    )
+    assert "freight_per_ton" not in status_payload
+    assert (
+        client.get(
+            "/api/v1/intelligence/predictions/status",
+            headers=world["carrier"]["headers"],
+        ).status_code
+        == 403
+    )
     scope = {k: shipper[k] for k in ["company_id", "branch_id"]}
     assert (
         client.get(

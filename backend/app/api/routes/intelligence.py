@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.api.dependencies.auth import require_profile_types
 from app.api.routes.quotation import DB, no_cache
 from app.domain.antt.schemas import FloorInput, FloorRequest, FloorResult
+from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.prediction.service import predict, status
 from app.ml.schemas.dataset import FreightFeatures
 from app.models.user_profile import ProfileType, UserProfile
@@ -43,6 +44,7 @@ def floor(request: FloorInput, profile: Shipper, db: DB):
 @router.get("/predictions/status")
 def model_status(profile: Shipper):
     result = status()
+    result["experimental_evaluation"] = load_experiment_summary()
     return {
         k: v for k, v in result.items() if k not in {"categories", "numeric_ranges"}
     }
@@ -51,6 +53,7 @@ def model_status(profile: Shipper):
 @router.post("/predictions")
 def prediction(request: FreightFeatures, profile: Shipper):
     result = predict(request)
+    result["experimental_evaluation"] = load_experiment_summary()
     return {
         k: v for k, v in result.items() if k not in {"categories", "numeric_ranges"}
     }

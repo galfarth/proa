@@ -25,6 +25,16 @@
 .antt-additions { margin-block: 16px; }
 .antt-additions summary { cursor: pointer; color: var(--color-primary, #0872d6); margin-bottom: 16px; }
 .intelligence-result .quote-caption { overflow-wrap: anywhere; }
+.conab-experiment { margin-block: 18px; padding: 16px; border: 1px solid var(--app-border); border-radius: 10px; background: #f8fbff; }
+.conab-experiment h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.experiment-badge { border-radius: 999px; padding: 4px 9px; background: #e8f1ff; color: #1557a0; font-size: 11px; font-weight: 700; }
+.experiment-table-scroll { max-width: 100%; overflow-x: auto; }
+.conab-experiment table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+.conab-experiment caption { padding: 8px; text-align: left; color: var(--app-secondary); }
+.conab-experiment th, .conab-experiment td { padding: 8px; border-bottom: 1px solid var(--app-border); text-align: right; }
+.conab-experiment th:first-child, .conab-experiment td:first-child { text-align: left; }
+.conab-experiment details { margin-top: 12px; }
+.conab-experiment li { margin-block: 6px; }
 
 .antt-history ul { list-style: none; display: grid; gap: 8px; padding: 0; }
 .antt-history .button { width: 100%; height: auto; min-height: 40px; text-align: left; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }

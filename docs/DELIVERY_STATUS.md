@@ -268,13 +268,17 @@ contadores anteriores, sem apagá-los.
   pagamento. Nenhum pagamento executado; XMLs sanitizados.
 - ANTT validada somente entre 30/09 e 19/10/2026; fora da janela, bloqueia.
 - Treinamento exploratório CONAB reproduzível; sem modelo operacional promovido.
-- Matriz da auditoria: 31 funcionalidades — 24 concluídas/validadas, 5 parciais,
-  1 implementada mas não validada, 1 bloqueada externamente, nenhuma ausente.
-- Sem P0 identificado. Aceite funcional demonstrado aprovado com ressalvas;
-  veredito “100% pronto para entrega acadêmica” é **NÃO afirmável** até cotejar
-  a rubrica da banca com previsão operacional e ingestão de eventos de cancelamento
-  CT-e. Produção não liberada e deploy não executado.
+- Matriz TCC atualizada: `docs/TCC2_RASTREABILIDADE.md`; 23 módulos e 33
+  funcionalidades avaliados — 24 concluídas/validadas, 7 parciais, 1
+  implementada mas não validada, 1 bloqueada externamente, nenhuma ausente.
+- Sem P0 identificado. O TCC explicita objetivos OE2 e OE4: previsão operacional
+  permanece parcial e avaliação pós-implementação com usuários logísticos não foi
+  encontrada. Cancelamento automático CT-e/SEFAZ não é requisito dos RF aprovados
+  consultados e não é bloqueador acadêmico. Produção não liberada.
+- Painel acadêmico agora exibe métricas do experimento retrospectivo real; API
+  segue `MODEL_NOT_TRAINED` para não gerar previsão para entrada atual. Mudança
+  validada: 5 testes backend, 1 E2E frontend, Ruff, TypeScript, lint e build.
 - A documentação detalhada, evidências, comandos e limitações está em
   `PROA_AUDITORIA_GERAL.md`, `PROA_PENDENCIAS_FINAIS.md`,
   `PROA_RELATORIO_DE_TESTES.md`, `PROA_ACEITE_ACADEMICO.md` e
-  `PROA_GUIA_DE_DEMONSTRACAO.md`.
+  `PROA_GUIA_DE_DEMONSTRACAO.md`, mais `TCC2_RASTREABILIDADE.md`.

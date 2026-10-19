@@ -12,7 +12,10 @@ def status(artifacts=ROOT / "artifacts"):
     if not manifest.exists():
         return {
             "status": "MODEL_NOT_TRAINED",
-            "message": "Modelo aguardando histórico suficiente para treinamento.",
+            "message": (
+                "Previsão para esta operação indisponível: o experimento histórico "
+                "é exploratório e não foi promovido para uso operacional."
+            ),
         }
     version = json.loads(manifest.read_text())["version"]
     directory = (artifacts / version).resolve()

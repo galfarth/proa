@@ -9,6 +9,8 @@
 > [pendências](docs/PROA_PENDENCIAS_FINAIS.md), [testes](docs/PROA_RELATORIO_DE_TESTES.md)
 > e [guia de demonstração](docs/PROA_GUIA_DE_DEMONSTRACAO.md). Essas evidências
 > datadas prevalecem sobre contadores e pendências dos registros históricos abaixo.
+> A matriz dos objetivos específicos, requisitos RF/RN e implementação está em
+> [TCC2_RASTREABILIDADE.md](docs/TCC2_RASTREABILIDADE.md).
 
 Sistema de gestão de fretes desenvolvido para um Trabalho de Conclusão de Curso
 (TCC). Centraliza o fluxo de Demanda → Bid → Propostas → Contratação → CT-es →

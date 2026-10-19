@@ -215,3 +215,9 @@ Não são intervalos de confiança. Preprocessing só no treino, sem target/font
 como feature. Publicações retrospectivas impedem alegar backtest point-in-time
 sem datas de disponibilidade dos registros. Aceite acadêmico do experimento e
 homologação produtiva são distintos; nenhuma promoção foi realizada.
+
+## Painel acadêmico retrospectivo — 19/10/2026
+
+A tela de análise preditiva agora exibe métricas validadas do experimento CONAB enquanto o serviço de estimativa por operação continua retornando `MODEL_NOT_TRAINED`. O resumo versionado em `backend/app/ml/evaluation/conab_experiment_summary.json` contém contagens, partições temporais, métricas dos quatro candidatos, diagnóstico de rotas inéditas e limitações. Não contém linhas de teste individuais e não habilita inferência.
+
+A comparação numérica com o piso ANTT não é apresentada: o conjunto de teste tem competências até agosto/2026, mas a tabela persistida confirmada começa em 30/09/2026; também faltam classificação ANTT e eixos no levantamento CONAB. A interface calcula o piso para a operação atual separadamente e explica por que a diferença entre valores não é metodologicamente válida. Métricas retrospectivas não são previsão do preço da operação digitada.

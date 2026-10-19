@@ -19,7 +19,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
       const coefficient = coefficients.tables.A.find((r: { cargo_type: string; axle_count: number }) => r.cargo_type === parameters.cargo_type && r.axle_count === parameters.axle_count)
       return route.fulfill({ json: { parameters, ...coefficient, floor_total: '7734.88', total_with_additions: '7734.88', empty_return_cost: '0.00', return_CCD: null, version: coefficients.version, coefficients_sha256: 'verified-test', calculation_id: 'test-calculation', effective_axle_count: parameters.axle_count, confirmed_through: coefficients.confirmed_through, regulation: coefficients.regulation, effective_from: coefficients.effective_from, source: coefficients.source, exclusions: 'Referência regulatória.' } })
     }
-    return route.fulfill({ json: { status: 'MODEL_NOT_TRAINED', message: 'Modelo aguardando histórico suficiente para treinamento.' } })
+    return route.fulfill({ json: { status: 'MODEL_NOT_TRAINED', message: 'Previsão para esta operação indisponível: o experimento histórico é exploratório e não foi promovido para uso operacional.', experimental_evaluation: { status: 'EXPLORATORY_RETROSPECTIVE', model_version: 'conab-exploratory-20261019-reviewed', source: 'CONAB', unit: 'BRL_PER_TON', records: { input: 868, used: 846, rejected: 22 }, period: ['2023-11', '2026-08'], partitions: { train: { rows: 454, periods: ['2023-11', '2025-10'] }, validation: { rows: 171, periods: ['2025-11', '2025-12'] }, test: { rows: 221, periods: ['2026-01', '2026-08'] } }, selection: 'Seleção pela validação.', models: { BASELINE: { validation: { MAE: 71.86, RMSE: 93.86, MAPE: 36.86, R2: -0.0216 }, test: { MAE: 80.11, RMSE: 110.15, MAPE: 32.38, R2: -0.1403 } }, RLM: { validation: { MAE: 15.58, RMSE: 19.73, MAPE: 7.75, R2: 0.9549 }, test: { MAE: 26.82, RMSE: 33.38, MAPE: 10.88, R2: 0.8953 } }, SVR: { validation: { MAE: 19.93, RMSE: 25, MAPE: 9.92, R2: 0.9275 }, test: { MAE: 28.74, RMSE: 34.82, MAPE: 14.69, R2: 0.8861 } }, MLP: { validation: { MAE: 17.85, RMSE: 23.5, MAPE: 8.36, R2: 0.936 }, test: { MAE: 58.16, RMSE: 64.76, MAPE: 28.37, R2: 0.6059 } } }, unseen_route_diagnostic: { RLM_MAE_min: 38.63, RLM_MAE_max: 42.37 }, limitations: ['Pesquisa mensal, não frete contratado.'], antt_comparison: { status: 'NOT_COMPARABLE_FOR_THIS_EXPERIMENT', reason: 'Período e variáveis não permitem comparação correspondente.' }, evidence: 'docs/validation/final-acceptance-2026-10-19/REPORT.md' } } })
   })
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await login(page, 'SHIPPER'); await expect(page).toHaveURL(/\/app$/)
@@ -27,7 +27,9 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await page.goto(`/app/intelligence/${mode}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mode === 'antt' ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes')
     if (mode === 'predictions') {
-    await expect(page.getByText('Modelo aguardando histórico suficiente para treinamento.', { exact: true })).toBeVisible()
+    await expect(page.getByText(/experimento histórico é exploratório/)).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Experimento histórico CONAB' })).toBeVisible()
+    await expect(page.getByRole('row', { name: /RLM \(candidata\).*26,82.*33,38/ })).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'Origem', exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Calcular', exact: true })).toBeEnabled()
     await selectCatalog(page, 'Origem', 'PORTO', 'PORTO')

@@ -1,0 +1,36 @@
+{
+  "status": "EXPLORATORY_RETROSPECTIVE",
+  "model_version": "conab-exploratory-20261019-reviewed",
+  "source": "CONAB monthly logistics price bulletins",
+  "observation_unit": "MONTHLY_PRICE_SURVEY",
+  "target": "freight_per_ton",
+  "unit": "BRL_PER_TON",
+  "dataset_hash": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+  "records": {"input": 868, "used": 846, "rejected": 22},
+  "period": ["2023-11", "2026-08"],
+  "partitions": {
+    "train": {"rows": 454, "periods": ["2023-11", "2025-10"]},
+    "validation": {"rows": 171, "periods": ["2025-11", "2025-12"]},
+    "test": {"rows": 221, "periods": ["2026-01", "2026-08"]}
+  },
+  "selection": "Menor MAE na validação; desempate por RMSE. Teste não usado para selecionar o modelo.",
+  "models": {
+    "BASELINE": {"validation": {"MAE": 71.86, "RMSE": 93.86, "MAPE": 36.86, "R2": -0.0216}, "test": {"MAE": 80.11, "RMSE": 110.15, "MAPE": 32.38, "R2": -0.1403}},
+    "RLM": {"validation": {"MAE": 15.58, "RMSE": 19.73, "MAPE": 7.75, "R2": 0.9549}, "test": {"MAE": 26.82, "RMSE": 33.38, "MAPE": 10.88, "R2": 0.8953}},
+    "SVR": {"validation": {"MAE": 19.93, "RMSE": 25.00, "MAPE": 9.92, "R2": 0.9275}, "test": {"MAE": 28.74, "RMSE": 34.82, "MAPE": 14.69, "R2": 0.8861}},
+    "MLP": {"validation": {"MAE": 17.85, "RMSE": 23.50, "MAPE": 8.36, "R2": 0.9360}, "test": {"MAE": 58.16, "RMSE": 64.76, "MAPE": 28.37, "R2": 0.6059}}
+  },
+  "unseen_route_diagnostic": {"RLM_MAE_min": 38.63, "RLM_MAE_max": 42.37, "seeds": [42, 43, 44], "test_rows": [38, 50, 49]},
+  "limitations": [
+    "Levantamento mensal de preços de referência, não embarques nem fretes contratados.",
+    "Somente 11 competências observadas, com lacunas temporais; não há data de disponibilidade/publicação para backtest point-in-time.",
+    "Produto, embalagem, volume, veículo e eixos ausentes; não foram imputados nem fabricados.",
+    "Rotas de teste já ocorrem no treino no split temporal principal; diagnóstico separado de rotas inéditas tem erro maior.",
+    "Sem intervalo de previsão calibrado; não homologado para previsão operacional."
+  ],
+  "antt_comparison": {
+    "status": "NOT_COMPARABLE_FOR_THIS_EXPERIMENT",
+    "reason": "As competências do conjunto de teste terminam em 2026-08; os coeficientes ANTT persistidos e confirmados começam em 2026-09-30. O levantamento também não contém classificação da carga, tabela operacional ou eixos para aplicar retroativamente o piso. Não calcular diferença entre períodos/enquadramentos incompatíveis."
+  },
+  "evidence": "docs/validation/final-acceptance-2026-10-19/REPORT.md"
+}
