@@ -38,20 +38,24 @@ def validate_scope(db, company_id, branch_id, profile_type):
 
 def send_email(email: str, invitation_id: UUID) -> UUID:
     settings = get_settings()
-    if not settings.supabase_url or not settings.supabase_service_role_key:
+    if not settings.supabase_url or not settings.supabase_admin_key:
         raise HTTPException(
             503,
             "Envio não configurado. Configure a chave administrativa no backend.",
         )
     # Only a configured redirect is used; callers cannot supply an external URL.
     redirect = f"{settings.invitation_redirect_url}?invitation_id={invitation_id}"
-    key = settings.supabase_service_role_key.get_secret_value()
+    key = settings.supabase_admin_key.get_secret_value()
+    headers = {"apikey": key}
+    # Opaque secret keys are not JWTs. Only legacy keys use Bearer auth.
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = f"Bearer {key}"
     try:
         with httpx.Client(timeout=10, follow_redirects=False) as client:
             response = client.post(
                 settings.supabase_url.rstrip("/") + "/auth/v1/invite",
                 params={"redirect_to": redirect},
-                headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                headers=headers,
                 json={"email": email},
             )
         if response.status_code == 429:
@@ -75,7 +79,7 @@ def send_email(email: str, invitation_id: UUID) -> UUID:
 
 def create(db: Session, actor: UserProfile, body: InvitationInput):
     settings = get_settings()
-    if not settings.supabase_service_role_key:
+    if not settings.supabase_admin_key:
         raise HTTPException(503, "Envio de convites não configurado no backend.")
     validate_scope(db, body.company_id, body.branch_id, body.profile_type)
     if db.scalar(

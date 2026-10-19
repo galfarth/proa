@@ -51,3 +51,80 @@ perfil exigem análise administrativa; o sistema não as apropria automaticament
 
 **Pendente:** chave administrativa ausente; entrega e aceitação de e-mail reais
 não executadas. O módulo NÃO é considerado concluído ponta a ponta.
+
+## Revisão complementar — 19/10/2026: chaves modernas e homologação
+
+Variáveis locais necessárias:
+
+| Variável | Uso |
+|---|---|
+| `SUPABASE_URL` | URL HTTPS do projeto Supabase existente |
+| `SUPABASE_SECRET_KEY` | Chave administrativa moderna `sb_secret_...`, somente backend; preferida |
+| `SUPABASE_SERVICE_ROLE_KEY` | Alternativa legada `service_role`; aceita também secret para compatibilidade com configuração anterior |
+| `INVITATION_REDIRECT_URL` | `http://127.0.0.1:5173/first-access` no ambiente local |
+| `DATABASE_URL` | PostgreSQL existente para convite, perfil, membership e histórico |
+
+Não é necessário configurar ambas as chaves administrativas. Se ambas existirem,
+`SUPABASE_SECRET_KEY` tem precedência. A chave opaca segue somente em `apikey`;
+JWT legado segue em `apikey` e Bearer. Frontend permanece com a chave pública
+já configurada, nunca uma chave administrativa. Configuração do estado da
+integração agora reconhece ambas as opções.
+
+### Configuração segura no Mac
+
+1. Abra `backend/.env` no editor local (por exemplo, `open -e backend/.env`, a partir da raiz).
+2. No painel do projeto Supabase → Settings → API Keys, copie a chave secret para
+   `SUPABASE_SECRET_KEY` **diretamente no editor**, ou configure a chave legada na
+   variável alternativa. Não usar chat, terminal com `echo`, screenshot ou prefixo `VITE_`.
+3. Salve e reinicie o processo FastAPI para invalidar o cache de configuração.
+   `.env` permanece ignorado pelo Git; nunca use `git add -f` nesse arquivo.
+4. Em Auth → URL Configuration, confira Site URL do ambiente e autorize o callback
+   acima. O link enviado contém `?invitation_id=<UUID>`: confirme que a allowlist
+   aceita esse callback com query, sem redirecionar para a página inicial. Não
+   autorize domínios arbitrários nem altere URLs de produção para realizar teste local.
+5. Em Auth → Email Templates → Invite user, mantenha `{{ .ConfirmationURL }}` como
+   destino do botão. Não substituir por um link direto ao frontend que ignore a
+   verificação Auth. Não registrar a URL real recebida.
+6. Em Auth → SMTP, conferir habilitação, host/porta, usuário, senha privada, remetente
+   e domínio verificado. SMTP padrão tem restrições de destinatários e limites;
+   verificar se a caixa de teste é permitida. Não contratar serviço ou habilitar
+   cobrança automaticamente.
+7. Conferir expiração do link no painel Auth. PROA impõe 24h ao convite; a validade
+   efetiva é o menor prazo entre o link Auth e o convite. O prazo remoto não foi
+   presumido nem alterado.
+
+A configuração remota de SMTP/template/allowlist/expiração não está exposta pelas
+ferramentas disponíveis nesta sessão e não foi verificada no painel. A ausência de
+chave local não prova ausência de SMTP remoto. Acesso administrativo ao painel ou
+confirmação dessas configurações pelo proprietário continua necessário.
+
+### Resultado executado e roteiro real restante
+
+- 32 testes backend direcionados passaram: convites, transporte de chaves, erros
+  de provedor, administração, adaptador CONAB e diagnóstico. Ruff aprovado.
+- Testes de convites existentes cobrem expirado, revogado, repetido, e-mail
+  existente, perfil/empresa/filial inválidos, tentativa por perfil sem acesso,
+  identidade errada, aceitação idempotente e isolamento da membership.
+- Testes novos verificam secret/legada, precedência, ausência de Bearer para
+  secret e mensagens sanitizadas para 401/422/429/500. HTTP é mockado; nenhuma
+  dessas respostas representa uma chamada real ao Supabase.
+- Verificação local: ambas as variáveis administrativas ausentes. Envio real não
+  tentado; recebimento, abertura, senha, aceite e primeiro login não comprovados.
+
+Após configurar: ADMIN envia apenas à caixa já autorizada `gabrielalfarth@gmail.com`;
+registrar ID/status/data do convite, confirmação de recebimento sem URL, aceite,
+ID do perfil/membership e primeiro login. Conferir bloqueio de outra empresa.
+Não reatribuir conta existente. Para repetido/expirado usar casos de teste separados:
+repetição deve ser negada; expirado não cria membership. Não alterar relógio ou
+expiração de registros reais para forçar o teste. Os casos automatizados já
+cobrem essas transições, mas não substituem a prova de entrega/aceite real.
+
+Fontes oficiais consultadas:
+- https://supabase.com/docs/guides/getting-started/api-keys
+- https://supabase.com/docs/guides/auth/auth-smtp
+- https://supabase.com/docs/guides/auth/auth-email-templates
+- https://supabase.com/docs/guides/auth/redirect-urls
+- https://supabase.com/changelog/cbc-tls-ciphers-deprecated (mudança futura de TLS;
+  nenhuma desativação de verificação TLS foi realizada).
+
+Frontend incremental: `npm run test:e2e -- tests/invitations.spec.ts --reporter=line`: **2 passed (2.6s)**, com API interceptada, não entrega de e-mail real.

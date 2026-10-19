@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     app_name: str = "proa-api"
     api_v1_prefix: str = Field(default="/api/v1", pattern=r"^/[^\s]*[^/\s]$")
     database_url: SecretStr | None = None
+    supabase_secret_key: SecretStr | None = None
     supabase_service_role_key: SecretStr | None = None
     invitation_redirect_url: str = "http://127.0.0.1:5173/first-access"
     supabase_url: str | None = None
@@ -42,6 +43,10 @@ class Settings(BaseSettings):
     # Retained for compatibility with existing local configuration.
     supabase_anon_key: SecretStr | None = None
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+    @property
+    def supabase_admin_key(self) -> SecretStr | None:
+        return self.supabase_secret_key or self.supabase_service_role_key
 
 
 @lru_cache

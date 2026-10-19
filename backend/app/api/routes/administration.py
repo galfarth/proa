@@ -170,7 +170,7 @@ def integrations(db: DB, profile: Admin):
             {
                 "name": "Convites de contas",
                 "status": "Configurado; validar entrega SMTP"
-                if settings.supabase_service_role_key
+                if settings.supabase_admin_key
                 else "Chave administrativa ausente",
             },
             {"name": "CEP • BrasilAPI / ViaCEP", "status": "Disponível com fallback"},
