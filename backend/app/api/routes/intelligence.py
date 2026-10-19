@@ -1,17 +1,32 @@
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.api.dependencies.auth import require_profile_types
 from app.api.routes.quotation import DB, no_cache
-from app.domain.antt.schemas import FloorInput, FloorRequest, FloorResult
+from app.domain.antt.schemas import (
+    FloorCategoryCurve,
+    FloorDistanceCurve,
+    FloorInput,
+    FloorRequest,
+    FloorResult,
+)
 from app.ml.evaluation.experiment_summary import load_experiment_summary
+from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
+from app.ml.evaluation.interactive_backtest import run_backtest
 from app.ml.prediction.service import predict, status
 from app.ml.schemas.dataset import FreightFeatures
 from app.models.user_profile import ProfileType, UserProfile
-from app.services.antt import calculate_stored, catalog, history
+from app.services.antt import (
+    calculate_stored,
+    catalog,
+    category_curve,
+    distance_curve,
+    history,
+    version_history,
+)
 
 router = APIRouter(
     prefix="/intelligence", tags=["intelligence"], dependencies=[Depends(no_cache)]
@@ -22,6 +37,27 @@ Shipper = Annotated[UserProfile, Depends(require_profile_types(ProfileType.SHIPP
 @router.get("/antt/coefficients")
 def coefficients(profile: Shipper, db: DB, operation_date: date | None = None):
     return catalog(db, operation_date)
+
+
+@router.get("/antt/versions")
+def antt_versions(profile: Shipper, db: DB):
+    return version_history(db)
+
+
+@router.post("/antt/distance-curve")
+def antt_distance_curve(request: FloorDistanceCurve, profile: Shipper, db: DB):
+    try:
+        return distance_curve(db, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@router.post("/antt/category-curve")
+def antt_category_curve(request: FloorCategoryCurve, profile: Shipper, db: DB):
+    try:
+        return category_curve(db, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
 @router.post("/antt/calculate", response_model=FloorResult)
@@ -48,6 +84,56 @@ def model_status(profile: Shipper):
     return {
         k: v for k, v in result.items() if k not in {"categories", "numeric_ranges"}
     }
+
+
+@router.get("/experiments/catalog")
+def experiment_options(profile: Shipper):
+    try:
+        return experiment_catalog()
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(
+            503,
+            "A base experimental revisada não está disponível no servidor.",
+        ) from exc
+
+
+@router.get("/experiments/backtest")
+def experiment_backtest(
+    profile: Shipper,
+    date_from: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+    date_to: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+    origin_city: str | None = None,
+    origin_state: str | None = None,
+    destination_city: str | None = None,
+    destination_state: str | None = None,
+    distance_min: float | None = Query(default=None, gt=0),
+    distance_max: float | None = Query(default=None, gt=0),
+):
+    try:
+        for value in (date_from, date_to):
+            if value:
+                datetime.strptime(value, "%Y-%m")
+        if date_from and date_to and date_from > date_to:
+            raise HTTPException(422, "O início do período deve anteceder o fim.")
+        if distance_min and distance_max and distance_min > distance_max:
+            raise HTTPException(422, "A distância mínima deve ser menor que a máxima.")
+        return run_backtest(
+            date_from=date_from,
+            date_to=date_to,
+            origin_city=origin_city,
+            origin_state=origin_state,
+            destination_city=destination_city,
+            destination_state=destination_state,
+            distance_min=distance_min,
+            distance_max=distance_max,
+        )
+    except ValueError as exc:
+        raise HTTPException(422, "Período inválido para análise histórica.") from exc
+    except (FileNotFoundError, OSError) as exc:
+        raise HTTPException(
+            503,
+            "A base experimental revisada não está disponível no servidor.",
+        ) from exc
 
 
 @router.post("/predictions")

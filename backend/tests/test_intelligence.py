@@ -141,8 +141,7 @@ def test_intelligence_api_authorization(world):  # noqa: F811
     assert experiment["records"] == {"input": 868, "used": 846, "rejected": 22}
     assert experiment["models"]["RLM"]["test"]["MAE"] == 26.82
     assert (
-        experiment["antt_comparison"]["status"]
-        == "NOT_COMPARABLE_FOR_THIS_EXPERIMENT"
+        experiment["antt_comparison"]["status"] == "NOT_COMPARABLE_FOR_THIS_EXPERIMENT"
     )
     assert "freight_per_ton" not in status_payload
     assert (
@@ -159,6 +158,67 @@ def test_intelligence_api_authorization(world):  # noqa: F811
         ).status_code
         == 200
     )
+    versions = client.get(
+        "/api/v1/intelligence/antt/versions", headers=shipper["headers"]
+    )
+    assert versions.status_code == 200
+    assert versions.json()[0]["coefficient_count"] == 272
+    assert versions.json()[0]["coefficients_sha256"]
+    curve = client.post(
+        "/api/v1/intelligence/antt/distance-curve",
+        headers=shipper["headers"],
+        json={
+            "operation_date": "2026-10-08",
+            "table": "A",
+            "cargo_type": "Granel sólido",
+            "axle_count": 6,
+            "distances_km": ["840", "1000"],
+        },
+    )
+    assert curve.status_code == 200, curve.text
+    assert [item["base_floor"] for item in curve.json()["points"]] == [
+        "7033.85",
+        "8244.11",
+    ]
+    category_curve = client.post(
+        "/api/v1/intelligence/antt/category-curve",
+        headers=shipper["headers"],
+        json={
+            "operation_date": "2026-10-08",
+            "cargo_type": "Granel sólido",
+            "axle_count": 6,
+            "distances_km": [840, 1000],
+        },
+    )
+    assert category_curve.status_code == 200, category_curve.text
+    assert set(category_curve.json()["series"]) == {"A", "B"}
+    assert category_curve.json()["excluded_categories"] == ["C", "D"]
+    assert "alto desempenho" in category_curve.json()["exclusion_reasons"]["C"]
+    performance_curve = client.post(
+        "/api/v1/intelligence/antt/category-curve",
+        headers=shipper["headers"],
+        json={
+            "operation_date": "2026-10-08",
+            "cargo_type": "Granel sólido",
+            "axle_count": 6,
+            "distances_km": [840, 1000],
+            "high_performance_confirmed": True,
+        },
+    )
+    assert performance_curve.status_code == 200
+    assert set(performance_curve.json()["series"]) == set("ABCD")
+    requires_high_performance = client.post(
+        "/api/v1/intelligence/antt/distance-curve",
+        headers=shipper["headers"],
+        json={
+            "operation_date": "2026-10-08",
+            "table": "C",
+            "cargo_type": catalog()["tables"]["C"][0]["cargo_type"],
+            "axle_count": catalog()["tables"]["C"][0]["axle_count"],
+            "distances_km": [840, 1000],
+        },
+    )
+    assert requires_high_performance.status_code == 422
     response = client.post(
         "/api/v1/intelligence/antt/calculate",
         headers=shipper["headers"],
@@ -246,4 +306,62 @@ def test_intelligence_api_authorization(world):  # noqa: F811
             headers=world["carrier"]["headers"],
         ).status_code
         == 403
+    )
+
+
+def test_reviewed_experiment_backtest_is_dynamic_and_shipper_only(world):  # noqa: F811
+    client = world["client"]
+    shipper = world["shipper"]
+    catalog = client.get(
+        "/api/v1/intelligence/experiments/catalog", headers=shipper["headers"]
+    )
+    assert catalog.status_code == 200
+    catalog_data = catalog.json()
+    assert catalog_data["records"] == 846
+    assert catalog_data["period"] == ["2023-11", "2026-08"]
+    assert catalog_data["forecast_horizons"]["status"] == "UNSUPPORTED"
+    assert "volume_t" in catalog_data["unavailable_attributes"]
+
+    response = client.get(
+        "/api/v1/intelligence/experiments/backtest", headers=shipper["headers"]
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["status"] == "EXPLORATORY_BACKTEST"
+    assert result["experiment_version"] == "rolling-origin-1"
+    assert result["publication_time_available"] is False
+    assert len(result["folds"]) >= 2
+    assert set(result["metrics"]) == {"RLM", "SVR", "MLP", "BASELINE"}
+    assert result["metrics"]["RLM"]["rows"] > 0
+    assert result["data_summary"]["mean"] > 0
+    assert result["data_summary"]["minimum"] <= result["data_summary"]["maximum"]
+    for fold in result["folds"]:
+        assert fold["train_months"][-1] < fold["target_month"]
+    assert result["predictions"]
+    assert all(
+        row["source_url"].startswith("https://www.gov.br/conab/")
+        for row in result["predictions"]
+    )
+    distance_filtered = client.get(
+        "/api/v1/intelligence/experiments/backtest?distance_min=1000",
+        headers=shipper["headers"],
+    )
+    assert distance_filtered.status_code == 200
+    filtered = distance_filtered.json()
+    assert filtered["data_summary"]["rows"] < result["data_summary"]["rows"]
+    assert all(row["distance_km"] >= 1000 for row in filtered["predictions"])
+
+    assert (
+        client.get(
+            "/api/v1/intelligence/experiments/backtest",
+            headers=world["carrier"]["headers"],
+        ).status_code
+        == 403
+    )
+    assert (
+        client.get(
+            "/api/v1/intelligence/experiments/backtest",
+            headers=world["other_shipper"]["headers"],
+        ).status_code
+        == 200
     )

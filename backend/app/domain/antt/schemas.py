@@ -53,6 +53,43 @@ class FloorInput(FloorRequest):
     route_id: UUID | None = None
 
 
+class FloorDistanceCurve(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    operation_date: date
+    table: Literal["A", "B", "C", "D"]
+    cargo_type: str = Field(min_length=1, max_length=100)
+    axle_count: int = Field(ge=2, le=20)
+    distances_km: list[Decimal] = Field(min_length=2, max_length=10)
+    high_performance_confirmed: bool = False
+
+    @model_validator(mode="after")
+    def validate_distances(self):
+        if self.table in {"C", "D"} and not self.high_performance_confirmed:
+            raise ValueError("Confirme o enquadramento de alto desempenho.")
+        if any(distance <= 0 or distance > 100000 for distance in self.distances_km):
+            raise ValueError("Distâncias devem estar entre 0 e 100.000 km.")
+        if len(set(self.distances_km)) != len(self.distances_km):
+            raise ValueError("Informe distâncias diferentes para comparar.")
+        return self
+
+
+class FloorCategoryCurve(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    operation_date: date
+    cargo_type: str = Field(min_length=1, max_length=100)
+    axle_count: int = Field(ge=2, le=20)
+    distances_km: list[Decimal] = Field(min_length=2, max_length=10)
+    high_performance_confirmed: bool = False
+
+    @model_validator(mode="after")
+    def validate_distances(self):
+        if any(distance <= 0 or distance > 100000 for distance in self.distances_km):
+            raise ValueError("Distâncias devem estar entre 0 e 100.000 km.")
+        if len(set(self.distances_km)) != len(self.distances_km):
+            raise ValueError("Informe distâncias diferentes para comparar.")
+        return self
+
+
 class FloorResult(BaseModel):
     parameters: FloorRequest
     CCD: Decimal

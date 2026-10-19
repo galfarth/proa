@@ -1,12 +1,14 @@
 """Database-only coefficients and tenant-scoped calculation snapshots."""
 
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 
 from app.domain.antt.calculator import calculate
+from app.domain.antt.schemas import FloorCategoryCurve, FloorDistanceCurve
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
 from app.services.master_data import scoped_members
 from app.services.quotation import commit
@@ -68,6 +70,146 @@ def catalog(db, operation_date: date | None = None):
         diesel_reference_price=str(version.diesel_reference_price),
         tables=tables,
     )
+
+
+def version_history(db):
+    """List only persisted, source-identified ANTT releases."""
+    rows = db.execute(
+        select(AnttVersion, func.count(AnttCoefficient.id))
+        .outerjoin(AnttCoefficient, AnttCoefficient.version_id == AnttVersion.id)
+        .group_by(AnttVersion.id)
+        .order_by(AnttVersion.effective_from.desc())
+    )
+    return [
+        {
+            "id": str(version.id),
+            "code": version.code,
+            "regulation": version.regulation,
+            "act_type": version.act_type,
+            "act_number": version.act_number,
+            "publication_date": version.publication_date.isoformat(),
+            "effective_from": version.effective_from.isoformat(),
+            "effective_until": version.effective_until.isoformat()
+            if version.effective_until
+            else None,
+            "confirmed_through": version.confirmed_through.isoformat(),
+            "source": version.source,
+            "source_sha256": version.source_sha256,
+            "coefficients_sha256": version.coefficients_sha256,
+            "diesel_reference_price": str(version.diesel_reference_price),
+            "coefficient_count": count,
+        }
+        for version, count in rows
+    ]
+
+
+def distance_curve(db, request: FloorDistanceCurve):
+    """Return reproducible base-formula scenarios from the applicable release."""
+    release = catalog(db, request.operation_date)
+    coefficient = next(
+        (
+            item
+            for item in release["tables"][request.table]
+            if item["cargo_type"] == request.cargo_type
+            and item["axle_count"] == request.axle_count
+        ),
+        None,
+    )
+    if coefficient is None:
+        raise HTTPException(
+            422,
+            "A versão oficial não contém essa combinação de categoria, carga e eixos.",
+        )
+    ccd, cc = Decimal(coefficient["CCD"]), Decimal(coefficient["CC"])
+    return {
+        "status": "OFFICIAL_BASE_FORMULA_SCENARIO",
+        "version": release["version"],
+        "regulation": release["regulation"],
+        "effective_from": release["effective_from"],
+        "confirmed_through": release["confirmed_through"],
+        "source": release["source"],
+        "table": request.table,
+        "cargo_type": request.cargo_type,
+        "axle_count": request.axle_count,
+        "CCD": str(ccd),
+        "CC": str(cc),
+        "formula": "distance_km × CCD + CC",
+        "exclusions": (
+            "Base da fórmula apenas; não inclui retorno vazio obrigatório, "
+            "pedágio ou outras parcelas específicas da operação."
+        ),
+        "points": [
+            {
+                "distance_km": str(distance),
+                "base_floor": str(
+                    (distance * ccd + cc).quantize(
+                        Decimal("0.01"), rounding=ROUND_HALF_UP
+                    )
+                ),
+            }
+            for distance in request.distances_km
+        ],
+    }
+
+
+def category_curve(db, request: FloorCategoryCurve):
+    """Compare only published category/axle combinations for the same release."""
+    release = catalog(db, request.operation_date)
+    series = {}
+    excluded = []
+    exclusion_reasons = {}
+    for category in "ABCD":
+        if category in {"C", "D"} and not request.high_performance_confirmed:
+            excluded.append(category)
+            exclusion_reasons[category] = (
+                "exige confirmação de enquadramento de alto desempenho"
+            )
+            continue
+        row = next(
+            (
+                item
+                for item in release["tables"][category]
+                if item["cargo_type"] == request.cargo_type
+                and item["axle_count"] == request.axle_count
+            ),
+            None,
+        )
+        if row is None:
+            excluded.append(category)
+            exclusion_reasons[category] = (
+                "a tabela oficial não contém esta combinação de carga e eixos"
+            )
+            continue
+        ccd, cc = Decimal(row["CCD"]), Decimal(row["CC"])
+        series[category] = [
+            {
+                "distance_km": str(distance),
+                "base_floor": str(
+                    (distance * ccd + cc).quantize(
+                        Decimal("0.01"), rounding=ROUND_HALF_UP
+                    )
+                ),
+            }
+            for distance in request.distances_km
+        ]
+    return {
+        "status": "OFFICIAL_CATEGORY_SCENARIO",
+        "version": release["version"],
+        "regulation": release["regulation"],
+        "effective_from": release["effective_from"],
+        "confirmed_through": release["confirmed_through"],
+        "source": release["source"],
+        "cargo_type": request.cargo_type,
+        "axle_count": request.axle_count,
+        "high_performance_confirmed": request.high_performance_confirmed,
+        "excluded_categories": excluded,
+        "exclusion_reasons": exclusion_reasons,
+        "methodology_note": (
+            "Categorias representam enquadramentos veiculares distintos; a curva "
+            "compara valores da fórmula-base e não declara equivalência operacional."
+        ),
+        "series": series,
+    }
 
 
 def calculate_stored(db, profile, request, company_id, branch_id, route_id=None):

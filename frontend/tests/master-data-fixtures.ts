@@ -43,6 +43,6 @@ export async function mockMasterData(page: Page) {
 export async function selectCatalog(page: Page, label: string, search: string, option: string) {
   const field = page.getByRole('combobox', { name: label, exact: false })
   await field.fill(search)
-  await page.getByRole('option', { name: option, exact: false }).click()
+  await page.getByRole('listbox', { name: label }).getByRole('option', { name: option, exact: false }).click()
   await field.press('Tab')
 }
