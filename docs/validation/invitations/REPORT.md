@@ -128,3 +128,24 @@ Fontes oficiais consultadas:
   nenhuma desativação de verificação TLS foi realizada).
 
 Frontend incremental: `npm run test:e2e -- tests/invitations.spec.ts --reporter=line`: **2 passed (2.6s)**, com API interceptada, não entrega de e-mail real.
+
+### Execução real posterior — 19/10/2026
+
+Credencial administrativa configurada privadamente; consulta Auth administrativa
+retornou HTTP 200. A pedido explícito do proprietário, foi criada uma conta ADMIN
+de desenvolvimento separada, com identificador técnico `admin@proa.invalid`, sem
+caixa postal e sem envio de e-mail. Não houve promoção de contas existentes.
+Perfil `ff86a19a-293d-4df6-982b-346ee71ad642`; evento
+`DEVELOPMENT_ADMIN_BOOTSTRAPPED` registrado. Senha aleatória entregue somente em
+arquivo privado fora do repositório, permissão 0600. Recuperação por e-mail não
+se aplica a essa conta. Auth confirmou login por senha e API confirmou `/auth/me`
+ADMIN e `/admin/invitations`, ambos HTTP 200. Backend local precisou ser reiniciado
+após timeout; verificações posteriores passaram.
+
+Convite real enviado pela API autenticada como ADMIN à caixa de teste já
+autorizada, para CARRIER da empresa/filial de desenvolvimento existentes:
+`88c0928f-8432-4c97-b0fd-a208484f1034`, HTTP 201, `SENT`, expira em
+20/10/2026 21:44:06 UTC. Emissão confirmada pelo provedor, **entrega na caixa,
+abertura, aceitação e primeiro login ainda aguardam confirmação**. Nenhum token,
+senha ou link de autenticação consta nas evidências. O teste real deixa de estar
+bloqueado por credencial; passa a aguardar ação do destinatário.
