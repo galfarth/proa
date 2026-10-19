@@ -251,3 +251,30 @@ Esta atualização encerra a ressalva de onboarding descrita nas seções anteri
 Sem repetição das suítes extensas; esta rodada confirmou estado persistido e
 login real. Testes negativos de convites e isolamento continuam sendo os
 automatizados já registrados. Nenhum pagamento realizado.
+
+## Auditoria geral e suíte final — 19/10/2026
+
+Esta seção e os cinco relatórios PROA em `docs/PROA_*.md` são o retrato mais
+recente; retificam explicitamente as pendências históricas de convite e os
+contadores anteriores, sem apagá-los.
+
+- Convite real aceito, CARRIER ativo e primeiro login posterior confirmados; ver
+  `validation/invitations/real-acceptance-20261019.json`.
+- Backend: 196 passed, 1 skipped; integração PostgreSQL opt-in: 1 passed.
+- Frontend: 100 passed; lint, TypeScript e build aprovados; Ruff aprovado.
+- Alembic: current/head 20261017_0021; check sem drift.
+- Financeiro real em desenvolvimento: FAT-2026-000003 divergente, devolvida,
+  corrigida por substituição documental, reenviada, reauditada e aprovada para
+  pagamento. Nenhum pagamento executado; XMLs sanitizados.
+- ANTT validada somente entre 30/09 e 19/10/2026; fora da janela, bloqueia.
+- Treinamento exploratório CONAB reproduzível; sem modelo operacional promovido.
+- Matriz da auditoria: 31 funcionalidades — 24 concluídas/validadas, 5 parciais,
+  1 implementada mas não validada, 1 bloqueada externamente, nenhuma ausente.
+- Sem P0 identificado. Aceite funcional demonstrado aprovado com ressalvas;
+  veredito “100% pronto para entrega acadêmica” é **NÃO afirmável** até cotejar
+  a rubrica da banca com previsão operacional e ingestão de eventos de cancelamento
+  CT-e. Produção não liberada e deploy não executado.
+- A documentação detalhada, evidências, comandos e limitações está em
+  `PROA_AUDITORIA_GERAL.md`, `PROA_PENDENCIAS_FINAIS.md`,
+  `PROA_RELATORIO_DE_TESTES.md`, `PROA_ACEITE_ACADEMICO.md` e
+  `PROA_GUIA_DE_DEMONSTRACAO.md`.

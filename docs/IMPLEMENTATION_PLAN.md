@@ -562,3 +562,14 @@ Esta atualização encerra a ressalva de onboarding descrita nas seções anteri
 Sem repetição das suítes extensas; esta rodada confirmou estado persistido e
 login real. Testes negativos de convites e isolamento continuam sendo os
 automatizados já registrados. Nenhum pagamento realizado.
+
+## Auditoria integral — estado definitivo verificado em 19/10/2026
+
+O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_AUDITORIA_GERAL.md), com evidências em [PROA_RELATORIO_DE_TESTES.md](PROA_RELATORIO_DE_TESTES.md), [PROA_PENDENCIAS_FINAIS.md](PROA_PENDENCIAS_FINAIS.md), [PROA_ACEITE_ACADEMICO.md](PROA_ACEITE_ACADEMICO.md) e [PROA_GUIA_DE_DEMONSTRACAO.md](PROA_GUIA_DE_DEMONSTRACAO.md). Esta seção prevalece sobre checklists históricos desatualizados anteriores, preservados como registro de progresso.
+
+- [x] Fluxo financeiro de demonstração concluído e reauditado; convite real aceito e primeiro login confirmado.
+- [x] Suítes finais desta execução: backend 196 passed/1 skipped; frontend 100; Ruff, lint, TypeScript, build e Alembic check aprovados; PostgreSQL opt-in 1 passed.
+- [x] Dataset CONAB validado e experimento baseline/RLM/SVR/MLP reproduzível; sem promoção operacional.
+- [x] Compatibilidade de frota integrada à cotação; ANTT utiliza tabela oficial persistida com bloqueio fora de 30/09–19/10/2026.
+- [ ] Fechar aceite acadêmico definitivo cotejando rubrica da banca: previsão operacional promovida e ingestão de eventos de cancelamento CT-e só são bloqueadores se fizerem parte dos requisitos obrigatórios.
+- [ ] Produção: não liberada; requer ambiente, revisão operacional/segurança e autorização explícita. Nenhum deploy feito.

@@ -1,5 +1,15 @@
 # PROA
 
+> **Estado da auditoria final (19/10/2026):** o fluxo funcional demonstrado,
+> o ciclo financeiro de desenvolvimento e o convite real foram validados. Isso
+> não equivale a liberação para produção nem a dizer que todos os requisitos de
+> qualquer rubrica acadêmica foram satisfeitos. O experimento preditivo não foi
+> promovido; ANTT só calcula para cobertura normativa confirmada. Consulte
+> [auditoria geral](docs/PROA_AUDITORIA_GERAL.md), [aceite acadêmico](docs/PROA_ACEITE_ACADEMICO.md),
+> [pendências](docs/PROA_PENDENCIAS_FINAIS.md), [testes](docs/PROA_RELATORIO_DE_TESTES.md)
+> e [guia de demonstração](docs/PROA_GUIA_DE_DEMONSTRACAO.md). Essas evidências
+> datadas prevalecem sobre contadores e pendências dos registros históricos abaixo.
+
 Sistema de gestão de fretes desenvolvido para um Trabalho de Conclusão de Curso
 (TCC). Centraliza o fluxo de Demanda → Bid → Propostas → Contratação → CT-es →
 Fatura → Auditoria → Pendência, com experiências e permissões separadas para
