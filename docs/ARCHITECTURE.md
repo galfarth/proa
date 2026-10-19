@@ -614,3 +614,11 @@ empresa, além de `compatibility_snapshot`. O serviço `fleet_compatibility` ate
 prévia POST `/opportunities/{id}/compatibility` e revalida no envio. Resultado não
 é score, recomendação nem substituto do cálculo ANTT. API de implementos global
 somente leitura autenticada; manutenção permanece administrativa.
+
+### Ingestão de pesquisa CONAB (19/10/2026)
+
+`ml/preprocessing/conab.py` é um adaptador separado do schema de viagens: preserva
+competência mensal e rastreabilidade de fonte, sem forçar atributos operacionais.
+`ml/training/conab_exploration.py` reutiliza os candidatos existentes e salva
+artefatos experimentais sem atualizar o manifesto de inferência operacional.
+A aplicação não passa a servir previsão somente pela existência desses arquivos.

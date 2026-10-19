@@ -1,0 +1,2048 @@
+{
+  "status": "EXPLORATORY_ONLY",
+  "production_status": "BLOCKED",
+  "model_version": "conab-exploratory-20261019-reviewed",
+  "quality": {
+    "input_rows": 868,
+    "accepted_rows": 846,
+    "rejected_rows": [
+      {
+        "csv_line": 47,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 51,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 113,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 117,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 197,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 202,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file"
+      },
+      {
+        "csv_line": 266,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 272,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 327,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      },
+      {
+        "csv_line": 333,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      },
+      {
+        "csv_line": 424,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file"
+      },
+      {
+        "csv_line": 430,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file"
+      },
+      {
+        "csv_line": 520,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file"
+      },
+      {
+        "csv_line": 526,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file"
+      },
+      {
+        "csv_line": 602,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 608,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 681,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 687,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf"
+      },
+      {
+        "csv_line": 753,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      },
+      {
+        "csv_line": 759,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      },
+      {
+        "csv_line": 825,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Querência/MT->Colinas/TO",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      },
+      {
+        "csv_line": 831,
+        "reasons": [
+          "UNRESOLVED_DESTINATION_MUNICIPALITY"
+        ],
+        "route_key": "Sorriso/MT->Miritituba/PA",
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+      }
+    ],
+    "mapping": {
+      "observation_date": "date",
+      "freight_per_ton_brl": "freight_per_ton"
+    },
+    "unavailable_not_imputed": [
+      "product",
+      "packaging",
+      "vehicle_type",
+      "axle_count",
+      "volume_t"
+    ],
+    "dataset_hash": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+    "municipality_registry_hash": "86ecdccdf97d72e7e5e46f0854cfcea8bacc28154cc1bc4ed0e6110e3a6c9c02",
+    "observation_unit": "MONTHLY_PRICE_SURVEY",
+    "date_resolution": "MONTH",
+    "missing_months": [
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-12",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-09",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06"
+    ]
+  },
+  "source_review": {
+    "dataset_hash": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+    "reviewed_on": "2026-10-19",
+    "observation_unit": "MONTHLY_PRICE_SURVEY",
+    "documents": [
+      {
+        "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+        "sha256": "24eb0fbb05a57c9315666a8074674c94e74fcd99b3f4ca1052b0174450fa9f4d",
+        "download_status": 200
+      },
+      {
+        "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+        "sha256": "2b03480ef66d7142e33dc31eab23c4330a478de8b54ad052ca02dd4d9e300746",
+        "download_status": 200
+      },
+      {
+        "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+        "sha256": "53466070417f1e99aad3210b186ca4c5896214d6736a2933247c6c8fc848f68c",
+        "download_status": 200
+      },
+      {
+        "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+        "sha256": "566ba9c1f046518befdf8cfff7caa9b0c5e0641b30818325bdf279f89109bf8c",
+        "download_status": 200
+      }
+    ],
+    "samples_verified": [
+      {
+        "date": "2023-11-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 520,
+        "csv_value": 520.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2024-10-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 365,
+        "csv_value": 365.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2024-11-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 380,
+        "csv_value": 380.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2025-10-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 320,
+        "csv_value": 320.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2025-11-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 320,
+        "csv_value": 320.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2025-01-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 355,
+        "csv_value": 355.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2025-12-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 320,
+        "csv_value": 320.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2026-01-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 320,
+        "csv_value": 320.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2025-08-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 320,
+        "csv_value": 320.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2026-07-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 370,
+        "csv_value": 370.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      },
+      {
+        "date": "2026-08-01",
+        "route": "Irecê/BA->São Paulo/SP",
+        "distance_km": 1835,
+        "pdf_value": 370,
+        "csv_value": 370.0,
+        "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+        "table": "Tabela 1 / Bahia",
+        "matched": true
+      }
+    ],
+    "review_scope": "11 observations of one route across four PDFs; sampled not exhaustive",
+    "user_provenance_document": {
+      "file": "PROA_FONTE_E_LIMITACOES_ATUALIZADO.md",
+      "sha256": "a9d8056971e29c6a66330159f4f5f869d01a40a864ca108a51a47e29ef3c0735",
+      "declared_date": "2026-10-18",
+      "validated_on": "2026-10-19",
+      "rows_match": true,
+      "columns_match": true,
+      "routes_match": true,
+      "months_match": true,
+      "source_document_counts": {
+        "Boletim Logístico - Dezembro/2024": 230,
+        "Boletim Logístico - Setembro/2026": 224,
+        "Boletim Logístico - Fevereiro/2026": 219,
+        "Boletim Logístico - Dezembro/2025": 195
+      },
+      "scope": "User provenance reviewed separately from PDF sample verification"
+    },
+    "municipality_source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
+  },
+  "features": [
+    "origin_city",
+    "origin_state",
+    "destination_city",
+    "destination_state",
+    "distance_km",
+    "month",
+    "year"
+  ],
+  "target": "freight_per_ton",
+  "unit": "BRL_PER_TON",
+  "seed": 42,
+  "trained_at": "2026-10-19T09:10:49.364133+00:00",
+  "sklearn_version": "1.9.1",
+  "models": {
+    "BASELINE": {
+      "validation": {
+        "MAE": 71.85856725146199,
+        "RMSE": 93.86302842813966,
+        "MAPE": 36.8595799541432,
+        "R2": -0.021606857482207698
+      },
+      "test": {
+        "MAE": 80.11359728506788,
+        "RMSE": 110.15105051690327,
+        "MAPE": 32.38470294657114,
+        "R2": -0.1402853547363223
+      }
+    },
+    "RLM": {
+      "validation": {
+        "MAE": 15.583730673026459,
+        "RMSE": 19.732130609908552,
+        "MAPE": 7.752868452742945,
+        "R2": 0.9548515715553313
+      },
+      "test": {
+        "MAE": 26.81705245561919,
+        "RMSE": 33.37817897962117,
+        "MAPE": 10.879832384411566,
+        "R2": 0.8952964183947282
+      }
+    },
+    "SVR": {
+      "validation": {
+        "MAE": 19.93347395069067,
+        "RMSE": 24.99831915404877,
+        "MAPE": 9.924793118267907,
+        "R2": 0.9275370030780342
+      },
+      "test": {
+        "MAE": 28.740308598312904,
+        "RMSE": 34.81655125003499,
+        "MAPE": 14.685955253592423,
+        "R2": 0.8860779583569911
+      }
+    },
+    "MLP": {
+      "validation": {
+        "MAE": 17.848470651874614,
+        "RMSE": 23.495527335908246,
+        "MAPE": 8.360939714032401,
+        "R2": 0.9359874587909438
+      },
+      "test": {
+        "MAE": 58.158911913516064,
+        "RMSE": 64.75520334547599,
+        "MAPE": 28.369442378473288,
+        "R2": 0.6059189036833461
+      }
+    }
+  },
+  "selected_by_validation_only": "RLM",
+  "warnings": {
+    "BASELINE": [],
+    "RLM": [],
+    "SVR": [],
+    "MLP": []
+  },
+  "selection_rule": "Lowest validation MAE, then RMSE; never test metrics",
+  "partitions": {
+    "train": {
+      "rows": 454,
+      "months": [
+        "2023-11-01",
+        "2024-10-01",
+        "2024-11-01",
+        "2025-01-01",
+        "2025-08-01",
+        "2025-10-01"
+      ],
+      "routes": 97,
+      "price_range": [
+        46.67,
+        530.0
+      ],
+      "unseen_routes_vs_train": 0
+    },
+    "validation": {
+      "rows": 171,
+      "months": [
+        "2025-11-01",
+        "2025-12-01"
+      ],
+      "routes": 94,
+      "price_range": [
+        55.33,
+        480.0
+      ],
+      "unseen_routes_vs_train": 0
+    },
+    "test": {
+      "rows": 221,
+      "months": [
+        "2026-01-01",
+        "2026-07-01",
+        "2026-08-01"
+      ],
+      "routes": 83,
+      "price_range": [
+        76.4,
+        520.0
+      ],
+      "unseen_routes_vs_train": 0
+    }
+  },
+  "group_errors": {
+    "BASELINE": {
+      "route_key": {
+        "Araçatuba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 5.778333333333326
+        },
+        "Baixa Grande do Ribeiro/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 31.555000000000007
+        },
+        "Baixa Grande do Ribeiro/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 12.148333333333332
+        },
+        "Barretos/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 32.44499999999999
+        },
+        "Bebedouro/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 39.94499999999999
+        },
+        "Bom Jesus/PI->Fortaleza/CE": {
+          "n": 3,
+          "MAE": 55.55500000000001
+        },
+        "Bom Jesus/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 36.88833333333334
+        },
+        "Bom Jesus/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 16.185000000000002
+        },
+        "Bragança Paulista/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 95.88833333333332
+        },
+        "Brasília/DF->Araguari/MG": {
+          "n": 3,
+          "MAE": 56.558333333333316
+        },
+        "Brasília/DF->Guarujá/SP": {
+          "n": 3,
+          "MAE": 138.10833333333332
+        },
+        "Brasília/DF->Imbituba/SC": {
+          "n": 3,
+          "MAE": 174.22166666666666
+        },
+        "Brasília/DF->Osvaldo Cruz/SP": {
+          "n": 3,
+          "MAE": 111.77833333333335
+        },
+        "Brasília/DF->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 140.88833333333335
+        },
+        "Brasília/DF->Santos/SP": {
+          "n": 3,
+          "MAE": 135.89166666666668
+        },
+        "Brasília/DF->Uberaba/MG": {
+          "n": 3,
+          "MAE": 28.554999999999996
+        },
+        "Campinas/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 93.23833333333333
+        },
+        "Campo Mourão/PR->Cascavel/PR": {
+          "n": 1,
+          "MAE": 27.444999999999993
+        },
+        "Campo Mourão/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 25.814999999999998
+        },
+        "Campo Mourão/PR->Ponta Grossa/PR": {
+          "n": 1,
+          "MAE": 134.445
+        },
+        "Campo Novo do Parecis/MT->Itiquira/MT": {
+          "n": 3,
+          "MAE": 17.481666666666666
+        },
+        "Campo Novo do Parecis/MT->Porto Velho/RO": {
+          "n": 3,
+          "MAE": 74.22166666666668
+        },
+        "Campo Novo do Parecis/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 27.444999999999993
+        },
+        "Campo Novo do Parecis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 297.555
+        },
+        "Catanduva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 14.071666666666667
+        },
+        "Franca/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 15.421666666666672
+        },
+        "Guaíra/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 24.944999999999993
+        },
+        "Irecê/BA->São Paulo/SP": {
+          "n": 3,
+          "MAE": 140.88833333333335
+        },
+        "Itapetininga/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 84.785
+        },
+        "Itapeva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 35.934999999999995
+        },
+        "Itararé/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 35.08833333333333
+        },
+        "Leme/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 71.58166666666666
+        },
+        "Luís Eduardo Magalhães/BA->Belo Horizonte/MG": {
+          "n": 3,
+          "MAE": 81.555
+        },
+        "Luís Eduardo Magalhães/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 11.778333333333327
+        },
+        "Luís Eduardo Magalhães/BA->Ilhéus/BA": {
+          "n": 3,
+          "MAE": 52.55500000000001
+        },
+        "Luís Eduardo Magalhães/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 123.555
+        },
+        "Luís Eduardo Magalhães/BA->Salvador/BA": {
+          "n": 3,
+          "MAE": 39.22166666666667
+        },
+        "Orlândia/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 32.44499999999999
+        },
+        "Ourinhos/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 28.778333333333325
+        },
+        "Palmital/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 23.338333333333328
+        },
+        "Paripiranga/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 97.445
+        },
+        "Paripiranga/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 14.221666666666673
+        },
+        "Paripiranga/BA->Vitória/ES": {
+          "n": 3,
+          "MAE": 10.851666666666668
+        },
+        "Piracicaba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 70.455
+        },
+        "Ponta Grossa/PR->Rio de Janeiro/RJ": {
+          "n": 3,
+          "MAE": 118.38833333333334
+        },
+        "Ponta Grossa/PR->São Paulo/SP": {
+          "n": 3,
+          "MAE": 27.518333333333334
+        },
+        "Primavera do Leste/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 89.11166666666666
+        },
+        "Primavera do Leste/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 187.55499999999998
+        },
+        "Primavera do Leste/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 9.11166666666666
+        },
+        "Primavera do Leste/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 119.11166666666666
+        },
+        "Primavera do Leste/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 197.55499999999998
+        },
+        "Primavera do Leste/MT->São Simão/GO": {
+          "n": 3,
+          "MAE": 19.185000000000002
+        },
+        "Querência/MT->Araguari/MG": {
+          "n": 3,
+          "MAE": 67.555
+        },
+        "Querência/MT->Barcarena/PA": {
+          "n": 3,
+          "MAE": 200.88833333333332
+        },
+        "Querência/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 12.444999999999993
+        },
+        "Querência/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 240.88833333333332
+        },
+        "Querência/MT->São Luís/MA": {
+          "n": 3,
+          "MAE": 244.22166666666666
+        },
+        "Rio Verde/GO->Araguari/MG": {
+          "n": 1,
+          "MAE": 101.445
+        },
+        "Rio Verde/GO->Guarujá/SP": {
+          "n": 1,
+          "MAE": 52.55500000000001
+        },
+        "Rio Verde/GO->Imbituba/SC": {
+          "n": 1,
+          "MAE": 149.555
+        },
+        "Rio Verde/GO->Paranaguá/PR": {
+          "n": 1,
+          "MAE": 107.555
+        },
+        "Rio Verde/GO->Santos/SP": {
+          "n": 1,
+          "MAE": 52.55500000000001
+        },
+        "Rio Verde/GO->São Simão/GO": {
+          "n": 1,
+          "MAE": 136.045
+        },
+        "Rio Verde/GO->Uberaba/MG": {
+          "n": 1,
+          "MAE": 100.445
+        },
+        "Rondonópolis/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 167.555
+        },
+        "Rondonópolis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 177.55499999999998
+        },
+        "Rondonópolis/MT->Uberaba/MG": {
+          "n": 3,
+          "MAE": 25.88833333333334
+        },
+        "Santa Filomena/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 61.88833333333334
+        },
+        "Sorriso/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 12.481666666666664
+        },
+        "Sorriso/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 270.8883333333333
+        },
+        "Sorriso/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 34.11166666666666
+        },
+        "Sorriso/MT->Santarém/PA": {
+          "n": 3,
+          "MAE": 177.55499999999998
+        },
+        "Sorriso/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 287.555
+        },
+        "Toledo/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 7.481666666666665
+        },
+        "Toledo/PR->Passo Fundo/RS": {
+          "n": 3,
+          "MAE": 58.55500000000001
+        },
+        "Uruçuí/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 4.481666666666665
+        },
+        "Uruçuí/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 32.44499999999999
+        },
+        "Cascavel/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 4.944999999999993
+        },
+        "Ponta Grossa/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 124.945
+        },
+        "Presidente Prudente/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 13.03500000000001
+        },
+        "Ribeirão Preto/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 16.194999999999993
+        },
+        "Sertãozinho/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 11.879999999999995
+        },
+        "Taquarivaí/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 51.86
+        }
+      },
+      "distance_band": {
+        "501–1500": {
+          "n": 115,
+          "MAE": 51.66473913043478
+        },
+        "0–500": {
+          "n": 66,
+          "MAE": 60.32681818181818
+        },
+        ">1500": {
+          "n": 40,
+          "MAE": 194.55225000000002
+        }
+      }
+    },
+    "RLM": {
+      "route_key": {
+        "Araçatuba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 9.14665908974093
+        },
+        "Baixa Grande do Ribeiro/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 24.667308588589282
+        },
+        "Baixa Grande do Ribeiro/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 25.653715916943167
+        },
+        "Barretos/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 19.83420882078316
+        },
+        "Bebedouro/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 22.33420882078316
+        },
+        "Bom Jesus/PI->Fortaleza/CE": {
+          "n": 3,
+          "MAE": 21.1605122527664
+        },
+        "Bom Jesus/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 20.275996140586653
+        },
+        "Bom Jesus/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 30.878361698278997
+        },
+        "Bragança Paulista/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 15.677812751712901
+        },
+        "Brasília/DF->Araguari/MG": {
+          "n": 3,
+          "MAE": 19.951075327867017
+        },
+        "Brasília/DF->Guarujá/SP": {
+          "n": 3,
+          "MAE": 29.69531074674323
+        },
+        "Brasília/DF->Imbituba/SC": {
+          "n": 3,
+          "MAE": 35.38919963563203
+        },
+        "Brasília/DF->Osvaldo Cruz/SP": {
+          "n": 3,
+          "MAE": 23.261739805394274
+        },
+        "Brasília/DF->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 37.25713598770469
+        },
+        "Brasília/DF->Santos/SP": {
+          "n": 3,
+          "MAE": 26.319185075291557
+        },
+        "Brasília/DF->Uberaba/MG": {
+          "n": 3,
+          "MAE": 18.00520570711608
+        },
+        "Campinas/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 5.3777948179889465
+        },
+        "Campo Mourão/PR->Cascavel/PR": {
+          "n": 1,
+          "MAE": 53.81261748090128
+        },
+        "Campo Mourão/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 59.50573980539435
+        },
+        "Campo Mourão/PR->Ponta Grossa/PR": {
+          "n": 1,
+          "MAE": 6.812617480901395
+        },
+        "Campo Novo do Parecis/MT->Itiquira/MT": {
+          "n": 3,
+          "MAE": 16.018951734955323
+        },
+        "Campo Novo do Parecis/MT->Porto Velho/RO": {
+          "n": 3,
+          "MAE": 59.332168971168876
+        },
+        "Campo Novo do Parecis/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 19.22088629019596
+        },
+        "Campo Novo do Parecis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 55.60234321330785
+        },
+        "Catanduva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 12.921794817988996
+        },
+        "Franca/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 14.500593420966851
+        },
+        "Guaíra/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 17.33420882078316
+        },
+        "Irecê/BA->São Paulo/SP": {
+          "n": 3,
+          "MAE": 19.339487747233857
+        },
+        "Itapetininga/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 13.169146085046231
+        },
+        "Itapeva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 9.47712815132229
+        },
+        "Itararé/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 37.29781275171265
+        },
+        "Leme/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 21.62647941837955
+        },
+        "Luís Eduardo Magalhães/BA->Belo Horizonte/MG": {
+          "n": 3,
+          "MAE": 25.916660571251004
+        },
+        "Luís Eduardo Magalhães/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 8.900814184586002
+        },
+        "Luís Eduardo Magalhães/BA->Ilhéus/BA": {
+          "n": 3,
+          "MAE": 12.638882793473234
+        },
+        "Luís Eduardo Magalhães/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 19.265840291249408
+        },
+        "Luís Eduardo Magalhães/BA->Salvador/BA": {
+          "n": 3,
+          "MAE": 22.416660571251015
+        },
+        "Orlândia/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 9.83420882078316
+        },
+        "Ourinhos/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 6.673680815401677
+        },
+        "Palmital/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 7.996347482068349
+        },
+        "Paripiranga/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 19.041384746094952
+        },
+        "Paripiranga/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 23.112973092771067
+        },
+        "Paripiranga/BA->Vitória/ES": {
+          "n": 3,
+          "MAE": 9.161691760197252
+        },
+        "Piracicaba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 11.823128151322313
+        },
+        "Ponta Grossa/PR->Rio de Janeiro/RJ": {
+          "n": 3,
+          "MAE": 52.00200565056772
+        },
+        "Ponta Grossa/PR->São Paulo/SP": {
+          "n": 3,
+          "MAE": 31.168672317234485
+        },
+        "Primavera do Leste/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 10.390031134958932
+        },
+        "Primavera do Leste/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 48.59017255422344
+        },
+        "Primavera do Leste/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 35.18834301171898
+        },
+        "Primavera do Leste/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 14.466684934397355
+        },
+        "Primavera do Leste/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 38.509364831373055
+        },
+        "Primavera do Leste/MT->São Simão/GO": {
+          "n": 3,
+          "MAE": 23.04044301785051
+        },
+        "Querência/MT->Araguari/MG": {
+          "n": 3,
+          "MAE": 31.506575199290467
+        },
+        "Querência/MT->Barcarena/PA": {
+          "n": 3,
+          "MAE": 11.38503165712035
+        },
+        "Querência/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 20.480992343424997
+        },
+        "Querência/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 33.39076275409847
+        },
+        "Querência/MT->São Luís/MA": {
+          "n": 3,
+          "MAE": 39.82675011890726
+        },
+        "Rio Verde/GO->Araguari/MG": {
+          "n": 1,
+          "MAE": 30.4965544288749
+        },
+        "Rio Verde/GO->Guarujá/SP": {
+          "n": 1,
+          "MAE": 16.008513818872814
+        },
+        "Rio Verde/GO->Imbituba/SC": {
+          "n": 1,
+          "MAE": 82.58906937442828
+        },
+        "Rio Verde/GO->Paranaguá/PR": {
+          "n": 1,
+          "MAE": 77.26496756999236
+        },
+        "Rio Verde/GO->Santos/SP": {
+          "n": 1,
+          "MAE": 14.564622170350702
+        },
+        "Rio Verde/GO->São Simão/GO": {
+          "n": 1,
+          "MAE": 14.96626831517571
+        },
+        "Rio Verde/GO->Uberaba/MG": {
+          "n": 1,
+          "MAE": 15.462027841823073
+        },
+        "Rondonópolis/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 44.43246106968519
+        },
+        "Rondonópolis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 37.143326223636734
+        },
+        "Rondonópolis/MT->Uberaba/MG": {
+          "n": 3,
+          "MAE": 37.128589218840865
+        },
+        "Santa Filomena/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 10.493845586099573
+        },
+        "Sorriso/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 23.041054266042647
+        },
+        "Sorriso/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 49.6959061002406
+        },
+        "Sorriso/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 17.951647762533952
+        },
+        "Sorriso/MT->Santarém/PA": {
+          "n": 3,
+          "MAE": 59.1455669380998
+        },
+        "Sorriso/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 51.500979552860564
+        },
+        "Toledo/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 59.03907313872792
+        },
+        "Toledo/PR->Passo Fundo/RS": {
+          "n": 3,
+          "MAE": 57.3724064720611
+        },
+        "Uruçuí/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 22.038232029122593
+        },
+        "Uruçuí/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 33.78279247641007
+        },
+        "Cascavel/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 39.82999087997287
+        },
+        "Ponta Grossa/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 10.170009120026918
+        },
+        "Presidente Prudente/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 32.861460317518876
+        },
+        "Ribeirão Preto/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 23.62735978832079
+        },
+        "Sertãozinho/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 2.9710396824812335
+        },
+        "Taquarivaí/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 17.91499087997302
+        }
+      },
+      "distance_band": {
+        "501–1500": {
+          "n": 115,
+          "MAE": 29.844164936304608
+        },
+        "0–500": {
+          "n": 66,
+          "MAE": 15.812584572484777
+        },
+        ">1500": {
+          "n": 40,
+          "MAE": 36.27147608082041
+        }
+      }
+    },
+    "SVR": {
+      "route_key": {
+        "Araçatuba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 16.20407243946939
+        },
+        "Baixa Grande do Ribeiro/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 25.442560576009488
+        },
+        "Baixa Grande do Ribeiro/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 21.30682442964682
+        },
+        "Barretos/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 31.317938482784953
+        },
+        "Bebedouro/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 32.989016505995224
+        },
+        "Bom Jesus/PI->Fortaleza/CE": {
+          "n": 3,
+          "MAE": 30.418380381247477
+        },
+        "Bom Jesus/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 23.709604333400005
+        },
+        "Bom Jesus/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 9.277733758891088
+        },
+        "Bragança Paulista/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 40.58699152776877
+        },
+        "Brasília/DF->Araguari/MG": {
+          "n": 3,
+          "MAE": 30.40189754011949
+        },
+        "Brasília/DF->Guarujá/SP": {
+          "n": 3,
+          "MAE": 27.569559644615214
+        },
+        "Brasília/DF->Imbituba/SC": {
+          "n": 3,
+          "MAE": 27.923460557156886
+        },
+        "Brasília/DF->Osvaldo Cruz/SP": {
+          "n": 3,
+          "MAE": 17.50588409179653
+        },
+        "Brasília/DF->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 17.884517836354423
+        },
+        "Brasília/DF->Santos/SP": {
+          "n": 3,
+          "MAE": 23.893577488326002
+        },
+        "Brasília/DF->Uberaba/MG": {
+          "n": 3,
+          "MAE": 19.1573784014561
+        },
+        "Campinas/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 44.56567365343113
+        },
+        "Campo Mourão/PR->Cascavel/PR": {
+          "n": 1,
+          "MAE": 9.213089118197104
+        },
+        "Campo Mourão/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 21.28217013866949
+        },
+        "Campo Mourão/PR->Ponta Grossa/PR": {
+          "n": 1,
+          "MAE": 79.63912345486173
+        },
+        "Campo Novo do Parecis/MT->Itiquira/MT": {
+          "n": 3,
+          "MAE": 36.17157536138114
+        },
+        "Campo Novo do Parecis/MT->Porto Velho/RO": {
+          "n": 3,
+          "MAE": 6.097897867854044
+        },
+        "Campo Novo do Parecis/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 29.38447174039995
+        },
+        "Campo Novo do Parecis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 60.112070067689025
+        },
+        "Catanduva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 28.737292023892575
+        },
+        "Franca/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 27.05430496673705
+        },
+        "Guaíra/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 36.253177241323186
+        },
+        "Irecê/BA->São Paulo/SP": {
+          "n": 3,
+          "MAE": 25.693150923546927
+        },
+        "Itapetininga/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 30.196426682910367
+        },
+        "Itapeva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 27.496476093125228
+        },
+        "Itararé/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 18.98199215334451
+        },
+        "Leme/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 39.274253384530915
+        },
+        "Luís Eduardo Magalhães/BA->Belo Horizonte/MG": {
+          "n": 3,
+          "MAE": 12.095418844963413
+        },
+        "Luís Eduardo Magalhães/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 43.38643729741315
+        },
+        "Luís Eduardo Magalhães/BA->Ilhéus/BA": {
+          "n": 3,
+          "MAE": 22.457771266682432
+        },
+        "Luís Eduardo Magalhães/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 23.183376376839874
+        },
+        "Luís Eduardo Magalhães/BA->Salvador/BA": {
+          "n": 3,
+          "MAE": 14.451881753713925
+        },
+        "Orlândia/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 15.568291676905659
+        },
+        "Ourinhos/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 35.83069309751418
+        },
+        "Palmital/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 37.469433264208334
+        },
+        "Paripiranga/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 42.72816957977991
+        },
+        "Paripiranga/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 17.11658135514702
+        },
+        "Paripiranga/BA->Vitória/ES": {
+          "n": 3,
+          "MAE": 20.236213825666983
+        },
+        "Piracicaba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 36.85063824627033
+        },
+        "Ponta Grossa/PR->Rio de Janeiro/RJ": {
+          "n": 3,
+          "MAE": 50.82931822909089
+        },
+        "Ponta Grossa/PR->São Paulo/SP": {
+          "n": 3,
+          "MAE": 14.457285567641568
+        },
+        "Primavera do Leste/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 53.49807009961953
+        },
+        "Primavera do Leste/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 23.33211829017434
+        },
+        "Primavera do Leste/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 19.853163849881923
+        },
+        "Primavera do Leste/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 48.722260562894256
+        },
+        "Primavera do Leste/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 20.389684654670514
+        },
+        "Primavera do Leste/MT->São Simão/GO": {
+          "n": 3,
+          "MAE": 12.18551616370408
+        },
+        "Querência/MT->Araguari/MG": {
+          "n": 3,
+          "MAE": 26.26762296225208
+        },
+        "Querência/MT->Barcarena/PA": {
+          "n": 3,
+          "MAE": 17.366585860797784
+        },
+        "Querência/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 46.27279072057427
+        },
+        "Querência/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 16.188711280260765
+        },
+        "Querência/MT->São Luís/MA": {
+          "n": 3,
+          "MAE": 18.85297269751057
+        },
+        "Rio Verde/GO->Araguari/MG": {
+          "n": 1,
+          "MAE": 30.39116206812895
+        },
+        "Rio Verde/GO->Guarujá/SP": {
+          "n": 1,
+          "MAE": 37.04905397874717
+        },
+        "Rio Verde/GO->Imbituba/SC": {
+          "n": 1,
+          "MAE": 101.37145571879631
+        },
+        "Rio Verde/GO->Paranaguá/PR": {
+          "n": 1,
+          "MAE": 79.68976058761231
+        },
+        "Rio Verde/GO->Santos/SP": {
+          "n": 1,
+          "MAE": 33.051697998905865
+        },
+        "Rio Verde/GO->São Simão/GO": {
+          "n": 1,
+          "MAE": 34.028827691578286
+        },
+        "Rio Verde/GO->Uberaba/MG": {
+          "n": 1,
+          "MAE": 32.952977404693115
+        },
+        "Rondonópolis/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 20.056750814908735
+        },
+        "Rondonópolis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 16.6680648274492
+        },
+        "Rondonópolis/MT->Uberaba/MG": {
+          "n": 3,
+          "MAE": 30.513056738070834
+        },
+        "Santa Filomena/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 36.14387899073413
+        },
+        "Sorriso/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 34.41708508202166
+        },
+        "Sorriso/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 44.12854088337868
+        },
+        "Sorriso/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 38.359484969334
+        },
+        "Sorriso/MT->Santarém/PA": {
+          "n": 3,
+          "MAE": 42.18928798738161
+        },
+        "Sorriso/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 51.12809349462773
+        },
+        "Toledo/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 9.738886881177544
+        },
+        "Toledo/PR->Passo Fundo/RS": {
+          "n": 3,
+          "MAE": 9.643831152647275
+        },
+        "Uruçuí/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 24.187619856940994
+        },
+        "Uruçuí/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 14.445816653419863
+        },
+        "Cascavel/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 3.968702552637552
+        },
+        "Ponta Grossa/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 64.32323942617852
+        },
+        "Presidente Prudente/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 51.95855730009738
+        },
+        "Ribeirão Preto/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 10.505022566153116
+        },
+        "Sertãozinho/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 15.490612197740418
+        },
+        "Taquarivaí/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 36.775999788297725
+        }
+      },
+      "distance_band": {
+        "501–1500": {
+          "n": 115,
+          "MAE": 25.06946134635301
+        },
+        "0–500": {
+          "n": 66,
+          "MAE": 34.26475000751625
+        },
+        ">1500": {
+          "n": 40,
+          "MAE": 30.178666122512066
+        }
+      }
+    },
+    "MLP": {
+      "route_key": {
+        "Araçatuba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 70.54842242707126
+        },
+        "Baixa Grande do Ribeiro/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 56.094080204559425
+        },
+        "Baixa Grande do Ribeiro/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 44.86758304413191
+        },
+        "Barretos/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 74.85186456761313
+        },
+        "Bebedouro/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 72.30339434734599
+        },
+        "Bom Jesus/PI->Fortaleza/CE": {
+          "n": 3,
+          "MAE": 54.34097549527428
+        },
+        "Bom Jesus/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 46.929602100297764
+        },
+        "Bom Jesus/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 27.618081437049835
+        },
+        "Bragança Paulista/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 66.10903011839851
+        },
+        "Brasília/DF->Araguari/MG": {
+          "n": 3,
+          "MAE": 61.52000504601845
+        },
+        "Brasília/DF->Guarujá/SP": {
+          "n": 3,
+          "MAE": 29.69878901231569
+        },
+        "Brasília/DF->Imbituba/SC": {
+          "n": 3,
+          "MAE": 39.76147571572856
+        },
+        "Brasília/DF->Osvaldo Cruz/SP": {
+          "n": 3,
+          "MAE": 49.223486293374265
+        },
+        "Brasília/DF->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 41.23700479467207
+        },
+        "Brasília/DF->Santos/SP": {
+          "n": 3,
+          "MAE": 41.589086873527116
+        },
+        "Brasília/DF->Uberaba/MG": {
+          "n": 3,
+          "MAE": 51.35846278390227
+        },
+        "Campinas/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 78.9532499852669
+        },
+        "Campo Mourão/PR->Cascavel/PR": {
+          "n": 1,
+          "MAE": 18.661254705596974
+        },
+        "Campo Mourão/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 26.594095697121947
+        },
+        "Campo Mourão/PR->Ponta Grossa/PR": {
+          "n": 1,
+          "MAE": 22.68648173418694
+        },
+        "Campo Novo do Parecis/MT->Itiquira/MT": {
+          "n": 3,
+          "MAE": 60.23199504501972
+        },
+        "Campo Novo do Parecis/MT->Porto Velho/RO": {
+          "n": 3,
+          "MAE": 35.843423563971896
+        },
+        "Campo Novo do Parecis/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 59.68686913048614
+        },
+        "Campo Novo do Parecis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 23.98936078828255
+        },
+        "Catanduva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 78.29039638583357
+        },
+        "Franca/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 65.76319132717141
+        },
+        "Guaíra/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 83.52741309389666
+        },
+        "Irecê/BA->São Paulo/SP": {
+          "n": 3,
+          "MAE": 29.744518669037387
+        },
+        "Itapetininga/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 53.828005233940296
+        },
+        "Itapeva/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 71.87696460242314
+        },
+        "Itararé/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 59.62729417391663
+        },
+        "Leme/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 73.00794555078966
+        },
+        "Luís Eduardo Magalhães/BA->Belo Horizonte/MG": {
+          "n": 3,
+          "MAE": 82.29775251680222
+        },
+        "Luís Eduardo Magalhães/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 85.52226093283203
+        },
+        "Luís Eduardo Magalhães/BA->Ilhéus/BA": {
+          "n": 3,
+          "MAE": 84.99180455565283
+        },
+        "Luís Eduardo Magalhães/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 80.78375277636837
+        },
+        "Luís Eduardo Magalhães/BA->Salvador/BA": {
+          "n": 3,
+          "MAE": 72.27818413490576
+        },
+        "Orlândia/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 52.67931012096258
+        },
+        "Ourinhos/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 93.69633367418908
+        },
+        "Palmital/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 84.66887936614565
+        },
+        "Paripiranga/BA->Feira de Santana/BA": {
+          "n": 3,
+          "MAE": 32.098218660862536
+        },
+        "Paripiranga/BA->Recife/PE": {
+          "n": 3,
+          "MAE": 36.882490431310515
+        },
+        "Paripiranga/BA->Vitória/ES": {
+          "n": 3,
+          "MAE": 79.38717521479259
+        },
+        "Piracicaba/SP->Santos/SP": {
+          "n": 3,
+          "MAE": 77.13467655803713
+        },
+        "Ponta Grossa/PR->Rio de Janeiro/RJ": {
+          "n": 3,
+          "MAE": 25.91769304708028
+        },
+        "Ponta Grossa/PR->São Paulo/SP": {
+          "n": 3,
+          "MAE": 10.097499127793432
+        },
+        "Primavera do Leste/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 71.24967404473405
+        },
+        "Primavera do Leste/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 34.92409245034236
+        },
+        "Primavera do Leste/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 44.79650118400583
+        },
+        "Primavera do Leste/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 63.3723712740647
+        },
+        "Primavera do Leste/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 34.74953139331649
+        },
+        "Primavera do Leste/MT->São Simão/GO": {
+          "n": 3,
+          "MAE": 31.67038082162777
+        },
+        "Querência/MT->Araguari/MG": {
+          "n": 3,
+          "MAE": 83.289885208934
+        },
+        "Querência/MT->Barcarena/PA": {
+          "n": 3,
+          "MAE": 98.90749942609598
+        },
+        "Querência/MT->Rio Verde/GO": {
+          "n": 3,
+          "MAE": 81.84038578451181
+        },
+        "Querência/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 84.17207209642386
+        },
+        "Querência/MT->São Luís/MA": {
+          "n": 3,
+          "MAE": 91.59912804167682
+        },
+        "Rio Verde/GO->Araguari/MG": {
+          "n": 1,
+          "MAE": 43.055611721474406
+        },
+        "Rio Verde/GO->Guarujá/SP": {
+          "n": 1,
+          "MAE": 33.74010494044347
+        },
+        "Rio Verde/GO->Imbituba/SC": {
+          "n": 1,
+          "MAE": 13.487867657824495
+        },
+        "Rio Verde/GO->Paranaguá/PR": {
+          "n": 1,
+          "MAE": 6.4609411960842635
+        },
+        "Rio Verde/GO->Santos/SP": {
+          "n": 1,
+          "MAE": 39.71361551583095
+        },
+        "Rio Verde/GO->São Simão/GO": {
+          "n": 1,
+          "MAE": 34.33470828400317
+        },
+        "Rio Verde/GO->Uberaba/MG": {
+          "n": 1,
+          "MAE": 33.46379777313146
+        },
+        "Rondonópolis/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 56.95657538868983
+        },
+        "Rondonópolis/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 54.07641774844617
+        },
+        "Rondonópolis/MT->Uberaba/MG": {
+          "n": 3,
+          "MAE": 64.58977494408657
+        },
+        "Santa Filomena/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 90.4600799550833
+        },
+        "Sorriso/MT->Alto Araguaia/MT": {
+          "n": 3,
+          "MAE": 68.52252187140668
+        },
+        "Sorriso/MT->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 36.65032054573506
+        },
+        "Sorriso/MT->Rondonópolis/MT": {
+          "n": 3,
+          "MAE": 66.10780255144154
+        },
+        "Sorriso/MT->Santarém/PA": {
+          "n": 3,
+          "MAE": 69.75250126504653
+        },
+        "Sorriso/MT->Santos/SP": {
+          "n": 3,
+          "MAE": 34.09931412735227
+        },
+        "Toledo/PR->Paranaguá/PR": {
+          "n": 3,
+          "MAE": 55.50604923892643
+        },
+        "Toledo/PR->Passo Fundo/RS": {
+          "n": 3,
+          "MAE": 50.59884097023136
+        },
+        "Uruçuí/PI->São Luís/MA": {
+          "n": 3,
+          "MAE": 44.736539188420835
+        },
+        "Uruçuí/PI->Teresina/PI": {
+          "n": 3,
+          "MAE": 38.2476956627051
+        },
+        "Cascavel/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 58.155856260857945
+        },
+        "Ponta Grossa/PR->Paranaguá/PR": {
+          "n": 2,
+          "MAE": 97.96091769314788
+        },
+        "Presidente Prudente/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 123.85889615639907
+        },
+        "Ribeirão Preto/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 58.83023830662778
+        },
+        "Sertãozinho/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 73.04528747494945
+        },
+        "Taquarivaí/SP->Santos/SP": {
+          "n": 2,
+          "MAE": 66.09528913794624
+        }
+      },
+      "distance_band": {
+        "501–1500": {
+          "n": 115,
+          "MAE": 55.03523667412371
+        },
+        "0–500": {
+          "n": 66,
+          "MAE": 65.6576514818708
+        },
+        ">1500": {
+          "n": 40,
+          "MAE": 54.76655793898378
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Monthly CONAB survey, not shipment or contracted freight",
+    "Temporal gaps and only 11 observed months; no operational cargo/vehicle/volume features",
+    "No calibrated uncertainty or production promotion; source review is sampled, not exhaustive"
+  ],
+  "numeric_ranges": {
+    "distance_km": [
+      78.0,
+      2242.0
+    ],
+    "month": [
+      1.0,
+      11.0
+    ],
+    "year": [
+      2023.0,
+      2025.0
+    ]
+  },
+  "categories": {
+    "origin_city": [
+      "Araçatuba",
+      "Baixa Grande do Ribeiro",
+      "Barretos",
+      "Bebedouro",
+      "Bom Jesus",
+      "Bragança Paulista",
+      "Brasília",
+      "Campinas",
+      "Campo Mourão",
+      "Campo Novo do Parecis",
+      "Cascavel",
+      "Catalão",
+      "Catanduva",
+      "Cristalina",
+      "Franca",
+      "Guaíra",
+      "Irecê",
+      "Itapetininga",
+      "Itapeva",
+      "Itararé",
+      "Leme",
+      "Luís Eduardo Magalhães",
+      "Orlândia",
+      "Ourinhos",
+      "Palmital",
+      "Paripiranga",
+      "Piracicaba",
+      "Ponta Grossa",
+      "Presidente Prudente",
+      "Primavera do Leste",
+      "Querência",
+      "Ribeirão Preto",
+      "Rio Verde",
+      "Rondonópolis",
+      "Santa Filomena",
+      "Sertãozinho",
+      "Sorriso",
+      "Taquarivaí",
+      "Toledo",
+      "Uruçuí"
+    ],
+    "origin_state": [
+      "BA",
+      "DF",
+      "GO",
+      "MT",
+      "PI",
+      "PR",
+      "SP"
+    ],
+    "destination_city": [
+      "Alto Araguaia",
+      "Araguari",
+      "Barcarena",
+      "Belo Horizonte",
+      "Cascavel",
+      "Feira de Santana",
+      "Fortaleza",
+      "Guarujá",
+      "Ilhéus",
+      "Imbituba",
+      "Itiquira",
+      "Osvaldo Cruz",
+      "Paranaguá",
+      "Passo Fundo",
+      "Ponta Grossa",
+      "Porto Velho",
+      "Recife",
+      "Rio Verde",
+      "Rio de Janeiro",
+      "Rondonópolis",
+      "Salvador",
+      "Santarém",
+      "Santos",
+      "São Luís",
+      "São Paulo",
+      "São Simão",
+      "Teresina",
+      "Uberaba",
+      "Vitória"
+    ],
+    "destination_state": [
+      "BA",
+      "CE",
+      "ES",
+      "GO",
+      "MA",
+      "MG",
+      "MT",
+      "PA",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RO",
+      "RS",
+      "SC",
+      "SP"
+    ]
+  },
+  "smoke_tests": {
+    "in_domain": {
+      "status": "EXPLORATORY_ONLY",
+      "freight_per_ton": 226.52003450277851
+    },
+    "out_of_domain": {
+      "status": "INSUFFICIENT_DATA"
+    },
+    "operational_model": {
+      "status": "MODEL_NOT_TRAINED",
+      "message": "Modelo aguardando histórico suficiente para treinamento."
+    },
+    "repeated_run_metrics_identical": true
+  }
+}

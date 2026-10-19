@@ -768,3 +768,11 @@ envio no backend; dados desconhecidos/texto livre exigem conferência explícita
 quando aplicável, sem inferência regulatória. Não comparar volume total da demanda
 à capacidade de um veículo. Evidência fica salva na proposta e seleção; alterações
 posteriores da frota não reescrevem essa análise. Ver relatório de compatibilidade.
+
+### Pesquisa de preços e evidências conformes (19/10/2026)
+
+Observação CONAB por rota/competência não equivale a viagem, contrato ou CT-e.
+O experimento usa R$/t e não deduz volume ou custo total. Sem promoção operacional.
+Na auditoria, títulos de regras conformes agora indicam conformidade; regras
+reprovadas preservam descrição de divergência. Isso não altera evidências, valores,
+classificações persistidas nem a decisão de aprovação.

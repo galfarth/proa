@@ -31,7 +31,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "data/raw/fretes_historicos.csv"
 
 
-def candidates():
+def candidates(categorical=None, numeric=None):
+    categorical = CATEGORICAL if categorical is None else categorical
+    numeric = NUMERIC if numeric is None else numeric
     estimators = {
         "BASELINE": DummyRegressor(strategy="median"),
         "RLM": LinearRegression(),
@@ -50,13 +52,13 @@ def candidates():
                     "preprocessing",
                     ColumnTransformer(
                         [
-                            ("numeric", StandardScaler(), NUMERIC),
+                            ("numeric", StandardScaler(), numeric),
                             (
                                 "categorical",
                                 OneHotEncoder(
                                     handle_unknown="ignore", sparse_output=False
                                 ),
-                                CATEGORICAL,
+                                categorical,
                             ),
                         ]
                     ),

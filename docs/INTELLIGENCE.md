@@ -167,3 +167,41 @@ de mercado, mas não equivalem automaticamente a viagens individuais com volume,
 eixos e características exigidas pelo schema. Não inferir campos ausentes para
 forçar treinamento. `READY_FOR_TRAINING` é resultado do preflight, não significa
 modelo treinado; somente o model card persistido após treino contém `READY`.
+
+## Experimento CONAB — 19/10/2026
+
+CSV real recebido e preservado sem alteração em `backend/app/ml/data/raw/fretes_historicos.csv`.
+Documento `PROA_FONTE_E_LIMITACOES_ATUALIZADO.md` copiado para a mesma pasta,
+com hash registrado. Ambos permanecem locais/ignorados pelo Git. Não são viagens:
+são pesquisas mensais de preços. `observation_date` mapeia para `date`, preservando
+a resolução mensal; `freight_per_ton_brl` mapeia para `freight_per_ton` em R$/t.
+
+Adaptador `preprocessing/conab.py` valida municípios/UF contra cópia IBGE,
+rota+competência, unidade, fonte, tipos e ranges. Das 868 linhas, 846 foram usadas
+e 22 rejeitadas por referências municipais não resolvidas (Colinas/TO e
+Miritituba/PA), sem renomear ou imputar. Arquivo bruto e notas são preservados.
+A conferência amostral independente abrangeu 11 preços da rota Irecê/BA→São Paulo/SP
+em quatro PDFs oficiais; não constitui auditoria integral das 868 transcrições.
+
+Reutiliza `training.train.candidates` para baseline mediana, RLM, SVR e MLP.
+Apenas origem/destino/UF, distância, mês e ano são features. Produto, embalagem,
+veículo, eixos e volume ausentes não foram fabricados. Split temporal: 454 treino,
+171 validação e 221 teste; preprocessing ajustado somente no treino.
+RLM teve menor MAE de validação (15,58 R$/t); no teste MAE 26,82 R$/t.
+Não há validação em rotas inéditas no teste, intervalo calibrado ou evidência de
+prontidão produtiva. MLP piorou no teste; nenhum modelo foi promovido.
+
+Execução real (a partir de backend; para repetir use outro diretório de saída):
+```sh
+.venv/bin/python -m app.ml.training.conab_exploration \
+  --dataset app/ml/data/raw/fretes_historicos.csv \
+  --municipalities app/ml/data/raw/ibge_municipalities.json \
+  --evidence ../docs/validation/final-acceptance-2026-10-19/conab-source-review.json \
+  --output app/ml/artifacts/conab-exploratory-20261019-reviewed
+```
+
+Modelos locais em `artifacts/conab-exploratory-20261019-reviewed/`, com model card,
+versão, seed, hashes, partições, métricas e erros por rota/faixa. Nenhum `current.json`
+foi criado. Serviço operacional permanece MODEL_NOT_TRAINED; CLI experimental
+retorna EXPLORATORY_ONLY, com fallback INSUFFICIENT_DATA fora do domínio.
+Resultados, procedência e limites em `validation/final-acceptance-2026-10-19/`.
