@@ -93,3 +93,83 @@ Visual: auditoria aprovada em 1600/1366/1024/768, sem overflow documentado; pend
 - Uso preditivo em produção exige histórico mais contínuo/representativo, confirmação de localidades rejeitadas e validação operacional; CSV e procedência já foram recebidos, não estão mais ausentes.
 - Normas fora do intervalo confirmado precisam de fonte/importação/revisão antes de liberar cálculo.
 - Deploy segue não autorizado e não executado.
+
+## Adendo — homologação funcional separada de produção
+
+Este adendo preserva os resultados anteriores e substitui apenas a classificação
+agregada de aceite, conforme solicitação do usuário. Limitação de ML operacional
+não bloqueia, por si só, as funcionalidades operacionais já demonstradas.
+
+| Dimensão | Status | Critério e limite |
+|---|---|---|
+| A. Sistema funcional, escopo operacional demonstrado | APROVADO COM RESSALVA | Fluxo demanda a auditoria/regularização, perfis e demais aceites existentes preservados. Ressalva explícita: onboarding de novas contas ainda sem E2E real. Não significa aceite de todos os itens sem exceção. |
+| B. Financeiro | APROVADO | Evidências reais FAT-2026-000003 e histórico anterior mantidos, sem repetir nem executar pagamento. |
+| B. Autenticação | APROVADO para contas existentes; convite BLOQUEADO | Autenticação existente preservada. Transporte de chaves/aceite/isolamento testados automaticamente; entrega e primeiro acesso por convite exigem credencial e caixa de e-mail. |
+| C. Normativa | APROVADO no intervalo 30/09–19/10/2026 | Sem extensão automática de cobertura, certificação ou novos coeficientes nesta rodada. |
+| D. Científica | APROVADO como experimento exploratório documentado | RLM permanece candidata original; novos testes mostram limites de generalização e disponibilidade histórica dos dados. Não equivale a aprovação acadêmica pela banca ou previsão operacional homologada. |
+| E. Produção | NÃO LIBERADA | Sem autorização de deploy; convite real pendente, modelo não homologado e cobertura normativa precisa acompanhar a data de uso. |
+
+### Diagnósticos científicos adicionais
+
+Módulo reproduzível `backend/app/ml/evaluation/conab_diagnostics.py`; evidência
+`ml-additional-diagnostics.json`. Nenhum artefato/model card anterior foi alterado,
+nenhum modelo promovido. Mesmas 846 observações aceitas. Diagnóstico da candidata
+RLM e baseline, sem reabrir seleção ou retunar hiperparâmetros.
+
+**Rotas inéditas:** reserva determinística de aproximadamente 20% das rotas por
+hash/seed, excluídas de todo o treino. Teste apenas nas competências posteriores
+originais, sem sobreposição de rotas. Três recortes declarados, nenhum escolhido
+pelo melhor resultado; amostras se sobrepõem entre recortes, não são três ensaios
+independentes nem intervalos de confiança.
+
+| Seed | Treino | Teste | MAE baseline R$/t | MAE RLM R$/t | RMSE RLM | R² RLM |
+|---|---:|---:|---:|---:|---:|---:|
+| 42 | 360 | 50 | 92,20 | 42,37 | 57,06 | 0,673 |
+| 43 | 360 | 38 | 114,48 | 38,63 | 44,96 | 0,892 |
+| 44 | 358 | 49 | 84,59 | 40,50 | 61,36 | 0,548 |
+
+**Estabilidade temporal:** janela expansiva por competência, sempre treina antes
+para avaliar a próxima competência disponível; não se inventam meses ausentes.
+MAE RLM: nov/2025 15,02; dez/2025 14,21; jan/2026 21,67; jul/2026 26,22; ago/2026
+18,37 R$/t. Esses ajustes são diagnósticos posteriores ao experimento original,
+não uma nova estimativa intocada de seleção de modelo.
+
+**Leakage:** zero duplicatas rota/competência; scaler e categorias conferidos
+contra treino exclusivamente; target e metadados de fonte fora das features.
+Porém treino e teste usam preços retrospectivos publicados em alguns dos mesmos
+boletins. Datas exatas de disponibilidade dos registros não existem no dataset.
+Portanto a separação por competência NÃO comprova um backtest de previsão em
+tempo real; isso exigiria datas de publicação/disponibilidade e cortes as-of.
+
+O modelo pode estudar relações de preço de levantamentos CONAB por geografia,
+distância e competência dentro desta base. Não estima com validação operacional
+custo por produto/veículo/volume, demanda, atraso, preço contratual garantido,
+intervalo de confiança ou piso regulatório.
+
+Reprodução, a partir de backend (saída deve ser um arquivo novo):
+
+```sh
+.venv/bin/python -m app.ml.evaluation.conab_diagnostics \
+  --dataset app/ml/data/raw/fretes_historicos.csv \
+  --municipalities app/ml/data/raw/ibge_municipalities.json \
+  --original-card app/ml/artifacts/conab-exploratory-20261019-reviewed/model-card.json \
+  --output /tmp/proa-conab-diagnosticos.json
+```
+
+### Validação incremental desta continuação
+
+- `.venv/bin/pytest tests/test_invitations.py tests/test_invitation_provider.py tests/test_conab.py tests/test_conab_diagnostics.py tests/test_administration.py -q --tb=short`: **32 passed**, 2 avisos preexistentes.
+- `.venv/bin/ruff check app tests`: aprovado após corrigir duas linhas longas.
+- Diagnósticos executados efetivamente sobre o CSV real; resultados no JSON.
+- Suíte completa/build/lint e E2E financeiro anteriores não repetidos: nenhuma
+  alteração frontend, schema, cálculo financeiro ou dependência nesta continuação.
+- Compatibilidade secret/legada implementada; configuração privada ausente,
+  SMTP/templates/redirect/expiração remotos não inspecionáveis nesta sessão.
+  Guia e roteiro de encerramento em `../invitations/REPORT.md`.
+
+Para encerrar a ressalva funcional, comprovar envio/recebimento/aceite/primeiro
+login e escopo do convite autorizado. Para encerrar a dimensão científica
+exploratória, usar o relatório com suas limitações; não é necessário declarar
+produção pronta. A liberação produtiva é um aceite separado e não autorizado.
+
+Frontend incremental: `npm run test:e2e -- tests/invitations.spec.ts --reporter=line`: **2 passed (2.6s)**, com API interceptada, não entrega de e-mail real.

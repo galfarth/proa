@@ -1,0 +1,243 @@
+{
+  "status": "EXPLORATORY_DIAGNOSTICS",
+  "dataset_hash": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+  "original_selection_preserved": "RLM",
+  "features": [
+    "origin_city",
+    "origin_state",
+    "destination_city",
+    "destination_state",
+    "distance_km",
+    "month",
+    "year"
+  ],
+  "route_holdouts": {
+    "42": {
+      "train_rows": 360,
+      "test_rows": 50,
+      "train_last_month": "2025-10-01",
+      "test_months": [
+        "2026-01-01",
+        "2026-07-01",
+        "2026-08-01"
+      ],
+      "train_routes": 78,
+      "test_routes": 17,
+      "route_overlap": 0,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 92.2034,
+          "RMSE": 116.92575646965042,
+          "MAPE": 31.899736584213024,
+          "R2": -0.37456307733442995
+        },
+        "RLM": {
+          "MAE": 42.36475611057298,
+          "RMSE": 57.060495637793224,
+          "MAPE": 16.461347299889574,
+          "R2": 0.6726477150220983
+        }
+      }
+    },
+    "43": {
+      "train_rows": 360,
+      "test_rows": 38,
+      "train_last_month": "2025-10-01",
+      "test_months": [
+        "2026-01-01",
+        "2026-07-01",
+        "2026-08-01"
+      ],
+      "train_routes": 78,
+      "test_routes": 16,
+      "route_overlap": 0,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 114.48236842105266,
+          "RMSE": 147.92391272293725,
+          "MAPE": 44.93297538538093,
+          "R2": -0.1726489492088421
+        },
+        "RLM": {
+          "MAE": 38.63288507088505,
+          "RMSE": 44.958338599333274,
+          "MAPE": 17.516166650602273,
+          "R2": 0.891679225936694
+        }
+      }
+    },
+    "44": {
+      "train_rows": 358,
+      "test_rows": 49,
+      "train_last_month": "2025-10-01",
+      "test_months": [
+        "2026-01-01",
+        "2026-07-01",
+        "2026-08-01"
+      ],
+      "train_routes": 78,
+      "test_routes": 18,
+      "route_overlap": 0,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 84.58571428571429,
+          "RMSE": 112.68298564140562,
+          "MAPE": 26.94620343892803,
+          "R2": -0.5235992153478617
+        },
+        "RLM": {
+          "MAE": 40.49715880027798,
+          "RMSE": 61.36287970479616,
+          "MAPE": 13.980482539125921,
+          "R2": 0.5481799344386755
+        }
+      }
+    }
+  },
+  "expanding_window": {
+    "2025-11-01": {
+      "train_rows": 454,
+      "test_rows": 94,
+      "train_last_month": "2025-10-01",
+      "test_months": [
+        "2025-11-01"
+      ],
+      "train_routes": 97,
+      "test_routes": 94,
+      "route_overlap": 94,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 71.83510638297872,
+          "RMSE": 93.60369821015098,
+          "MAPE": 39.2717857230848,
+          "R2": -0.014680121282810932
+        },
+        "RLM": {
+          "MAE": 15.020782621184113,
+          "RMSE": 19.031234753224503,
+          "MAPE": 7.438930251581835,
+          "R2": 0.9580553022293168
+        }
+      }
+    },
+    "2025-12-01": {
+      "train_rows": 548,
+      "test_rows": 77,
+      "train_last_month": "2025-11-01",
+      "test_months": [
+        "2025-12-01"
+      ],
+      "train_routes": 97,
+      "test_routes": 77,
+      "route_overlap": 77,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 71.79662337662337,
+          "RMSE": 94.31808774209047,
+          "MAPE": 33.748448952519304,
+          "R2": -0.035003394582555636
+        },
+        "RLM": {
+          "MAE": 14.213135193728208,
+          "RMSE": 17.993391883763145,
+          "MAPE": 7.11667436929313,
+          "R2": 0.9623315389432192
+        }
+      }
+    },
+    "2026-01-01": {
+      "train_rows": 625,
+      "test_rows": 77,
+      "train_last_month": "2025-12-01",
+      "test_months": [
+        "2026-01-01"
+      ],
+      "train_routes": 97,
+      "test_routes": 77,
+      "route_overlap": 77,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 78.4625974025974,
+          "RMSE": 106.24939312890092,
+          "MAPE": 34.30341351232003,
+          "R2": -0.10703906530699259
+        },
+        "RLM": {
+          "MAE": 21.671957107122676,
+          "RMSE": 27.540548265632705,
+          "MAPE": 9.238592880398,
+          "R2": 0.9256201678776816
+        }
+      }
+    },
+    "2026-07-01": {
+      "train_rows": 702,
+      "test_rows": 70,
+      "train_last_month": "2026-01-01",
+      "test_months": [
+        "2026-07-01"
+      ],
+      "train_routes": 97,
+      "test_routes": 70,
+      "route_overlap": 70,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 83.95442857142856,
+          "RMSE": 117.0401728894827,
+          "MAPE": 31.358577611626355,
+          "R2": -0.2087732308631507
+        },
+        "RLM": {
+          "MAE": 26.218694075337595,
+          "RMSE": 31.91209605623322,
+          "MAPE": 10.014032077269729,
+          "R2": 0.9101360331923505
+        }
+      }
+    },
+    "2026-08-01": {
+      "train_rows": 772,
+      "test_rows": 74,
+      "train_last_month": "2026-07-01",
+      "test_months": [
+        "2026-08-01"
+      ],
+      "train_routes": 97,
+      "test_routes": 74,
+      "route_overlap": 74,
+      "train_only_preprocessing_verified": true,
+      "metrics": {
+        "BASELINE": {
+          "MAE": 78.61581081081081,
+          "RMSE": 109.42969208336218,
+          "MAPE": 30.68443338744832,
+          "R2": -0.15987705270169328
+        },
+        "RLM": {
+          "MAE": 18.368230485755745,
+          "RMSE": 22.4049248167467,
+          "MAPE": 7.536010171176246,
+          "R2": 0.9513784741584
+        }
+      }
+    }
+  },
+  "leakage_review": {
+    "target_and_source_metadata_excluded_from_features": true,
+    "duplicate_route_months": 0,
+    "source_documents_overlap_original_train_test": [
+      "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+      "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file"
+    ],
+    "publication_time_backtest": "NOT_VALIDATED: publication timestamps absent; documents include retrospective prices",
+    "scope": "Temporal survey experiment, not a historical real-time forecasting backtest"
+  },
+  "production_promoted": false
+}

@@ -533,3 +533,14 @@ Esta seção atualiza os estados históricos anteriores. Relatório e matriz de 
 - ANTT: 272 coeficientes oficiais conferidos; cobertura confirmada 30/09–19/10/2026; outras datas bloqueadas.
 - Checks novos: backend 187 passed + 1 skipped; PostgreSQL opt-in 1 passed; frontend 100 passed; build/lint/Ruff aprovados; Alembic local/remoto 20261017_0021, sem migration nova.
 - Aceite integral **BLOQUEADO**, não 100% concluído; sem deploy, pagamento ou emissão fiscal.
+
+
+### Separação formal do aceite — continuação de 19/10/2026
+
+- **A — Funcional:** aprovado no escopo operacional demonstrado, com ressalva de onboarding por convite; limitação de ML produtivo não bloqueia funcionalidades aprovadas.
+- **B — Financeiro/autenticação:** financeiro e contas existentes aprovados; convite real ainda bloqueado por credencial/acesso e comprovação de entrega/aceite.
+- **C — Normativa:** aprovada somente na cobertura confirmada 30/09–19/10/2026.
+- **D — Científica:** experimento exploratório documentado, RLM candidata preservada; testes adicionais de rotas inéditas e estabilidade executados, sem homologação operacional.
+- **E — Produção:** não liberada e deploy não autorizado.
+
+Suporte às chaves modernas SUPABASE_SECRET_KEY e legadas implementado/testado; SMTP/template/expiração/redirect remotos dependem de acesso ao painel. Nesta continuação: 32 testes backend direcionados + 2 frontend passaram, Ruff aprovado; suíte completa anterior preservada, sem repetição. Ver adendo do [relatório](validation/final-acceptance-2026-10-19/REPORT.md).

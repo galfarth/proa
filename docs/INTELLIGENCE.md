@@ -205,3 +205,13 @@ versão, seed, hashes, partições, métricas e erros por rota/faixa. Nenhum `cu
 foi criado. Serviço operacional permanece MODEL_NOT_TRAINED; CLI experimental
 retorna EXPLORATORY_ONLY, com fallback INSUFFICIENT_DATA fora do domínio.
 Resultados, procedência e limites em `validation/final-acceptance-2026-10-19/`.
+
+### Diagnóstico complementar CONAB — 19/10/2026
+
+RLM preservada como candidata exploratória. Três testes com rotas totalmente
+excluídas do treino deram MAE 38,63–42,37 R$/t, e cinco janelas expansivas deram
+14,21–26,22 R$/t. Ver `validation/final-acceptance-2026-10-19/ml-additional-diagnostics.json`.
+Não são intervalos de confiança. Preprocessing só no treino, sem target/fonte
+como feature. Publicações retrospectivas impedem alegar backtest point-in-time
+sem datas de disponibilidade dos registros. Aceite acadêmico do experimento e
+homologação produtiva são distintos; nenhuma promoção foi realizada.
