@@ -23,6 +23,30 @@
 
 .quote-decision-dialog .button--outline{border-color:#d8e2ee;color:#485a6e;background:#fff}
 
+/* Nova demanda: orientação, navegação e validação sem balões nativos genéricos. */
+.quote-steps li{padding:0;background:transparent;border:0}
+.quote-steps li button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;padding:0 14px;border:1px solid #e8eef5;border-radius:24px;background:#fff;color:#485a6e;font:600 12px Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.quote-steps li.active button{background:#0872d6;border-color:#0872d6;color:#fff}
+.quote-steps li.done button{background:#eaf4ff;border-color:#d8eafa;color:#075cad}
+.quote-steps li button:disabled{cursor:default;opacity:1}
+.quote-steps li button:focus-visible{outline:2px solid #0872d6;outline-offset:2px}
+.quote-steps li button span{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-size:11px}
+.quote-context{padding:12px 14px;border:1px solid #e3ebf3;border-radius:10px;background:#f8fafc}
+.quote-context strong{color:#122033;font-size:13px;line-height:20px}
+.quote-context small{color:#66778a;font-size:11px;font-weight:400}
+.quote-form .quote-grid{column-gap:24px;row-gap:22px}
+.quote-carrier-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:#485a6e;font-size:12px}
+.quote-carrier-toolbar button{border:0;background:transparent;color:#075cad;font:600 12px Inter,sans-serif;cursor:pointer;padding:8px}
+.quote-carrier-toolbar button:focus-visible{outline:2px solid #0872d6;border-radius:6px}
+.quote-inline-error{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff1f1;color:#a52228;font-size:12px;line-height:18px}
+.quote-no-carriers{padding:18px 14px;margin-top:12px;border:1px dashed #cbd7e3;border-radius:10px;color:#66778a;font-size:12px;text-align:center}
+.quote-carrier-footer{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:20px}
+.quote-carrier-footer .button{font-size:12px;padding:0 14px}
+.quote-summary .quote-info{margin-top:16px}
+.quote-page .material-field[data-error="true"] input,.quote-page .material-field[data-error="true"] select{border-color:#bd3138}
+@media(max-width:800px){.quote-carrier-footer{justify-content:stretch}.quote-carrier-footer .button{flex:1}.quote-steps{width:100%}.quote-steps li,.quote-steps li:nth-child(2){min-width:0}.quote-steps li button{white-space:normal;text-align:center;padding:0 6px;font-size:10px}}
+@media(max-width:550px){.quote-steps li button{gap:0;font-size:9px}.quote-steps li button span{display:none}.quote-carrier-footer{display:grid;grid-template-columns:1fr}.quote-carrier-footer .button{width:100%}.quote-summary .quote-facts{grid-template-columns:1fr 1fr}}
+
 .quote-badge--active,.quote-badge--completed{background:#e8f7ef;color:#187a51}.contract-page .quote-toolbar>.button{margin-left:auto;display:flex;align-items:center;gap:8px}.contract-terms{grid-template-columns:1fr;gap:20px}.contract-terms>div{display:grid;grid-template-columns:110px 1fr;gap:16px}.contract-page progress{height:8px;border:0;border-radius:8px;overflow:hidden;appearance:none}.contract-page progress::-webkit-progress-bar{background:#eef2f6}.contract-page progress::-webkit-progress-value{background:#0872d6}.contract-page progress::-moz-progress-bar{background:#0872d6}
 
 .cte-divergent { background: #fff1f2; }

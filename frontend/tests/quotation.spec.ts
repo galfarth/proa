@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import { login, mockAuth } from './auth-fixtures'
 import { bid, demand, mockQuotation } from './quotation-fixtures'
 async function capture(page: Page, role: string, name: string) {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   for (const width of [1440, 1600, 1366, 1024, 768]) {
     await page.setViewportSize({ width, height: 900 })
     await page.evaluate(() => document.fonts.ready)
@@ -22,18 +23,18 @@ test('SHIPPER: criação, preservação, publicação, filtros, detalhe e propos
   for (const [label, term, option] of [['Produto', 'KCL', 'KCL'], ['Origem', 'PORTO', 'São Francisco'], ['Destino', 'DESTINO', 'Campo Verde'], ['Embalagem / tipo de carga', 'BAG', 'Big Bag'], ['Unidade', 'TON', 'Toneladas']]) await selectCatalog(page, label, term, option)
   for (const [label, value] of [['Volume total', '96'], ['Carregamento — início', '2026-12-20'], ['Carregamento — fim', '2026-12-21']]) await page.getByLabel(label, { exact: true }).fill(value)
   await capture(page, 'shipper', 'operation')
-  await page.getByRole('button', { name: 'Avançar' }).click()
+  await page.getByRole('button', { name: 'Continuar para condições' }).click()
   await page.getByLabel('Prazo para propostas (horário local)').fill('2026-12-18T18:00')
   await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias após entrega')
   await capture(page, 'shipper', 'commercial')
   await page.getByRole('button', { name: 'Voltar', exact: true }).click()
   await expect(page.getByRole('combobox', { name: /Produto/ })).toHaveValue('KCL • KCL')
-  await page.getByRole('button', { name: 'Avançar' }).click()
+  await page.getByRole('button', { name: 'Continuar para condições' }).click()
   await expect(page.getByLabel('Condição de pagamento', { exact: true })).toHaveValue('30 dias após entrega')
-  await page.getByRole('button', { name: 'Avançar' }).click()
+  await page.getByRole('button', { name: 'Escolher transportadoras' }).click()
   await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
   await capture(page, 'shipper', 'publish')
-  await page.getByRole('button', { name: 'Publicar Bid', exact: true }).click()
+  await page.getByRole('button', { name: 'Revisar e publicar', exact: true }).click()
   await page.getByRole('alertdialog', { name: 'Confirmar publicação' }).getByRole('button', { name: 'Publicar Bid', exact: true }).click()
   await expect(page.getByRole('status')).toContainText('Bid publicado')
   await page.getByRole('button', { name: 'Fechar confirmação' }).click()
@@ -56,6 +57,16 @@ test('SHIPPER: criação, preservação, publicação, filtros, detalhe e propos
   await expect(page).toHaveURL(/\/app$/)
   expect(errors).toEqual([])
 })
+test('SHIPPER: validação orientada e navegação pelas etapas sem perder os campos', async ({ page }) => {
+  await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER'); await mockMasterData(page); await login(page, 'SHIPPER')
+  await expect(page).toHaveURL(/\/app$/)
+  await page.getByRole('banner').getByRole('button', { name: 'Nova demanda' }).click()
+  await page.getByRole('button', { name: 'Continuar para condições' }).click()
+  await expect(page.getByText('Selecione um produto cadastrado.')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Produto', exact: true })).toBeFocused()
+  await expect(page.getByText('Preencha este campo.')).toHaveCount(0)
+})
+
 test('CARRIER: oportunidade, envio de proposta, filtros e sessão', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await mockAuth(page, 'CARRIER'); await mockQuotation(page, 'CARRIER', true); await mockMasterData(page); await login(page, 'CARRIER'); await expect(page).toHaveURL(/\/carrier$/)

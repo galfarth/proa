@@ -62,13 +62,21 @@ test('quick-create preserva demanda, seleciona ID e hidrata seleção', async ({
   await selectCatalog(page, 'Unidade', 'TON', 'Toneladas')
   await page.getByLabel('Carregamento — início').fill('2026-12-20')
   await page.getByLabel('Carregamento — fim').fill('2026-12-21')
-  await page.getByRole('button', { name: 'Avançar', exact: true }).click()
+  await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()
   await page.getByLabel('Prazo para propostas').fill('2026-12-18T18:00')
   await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias')
-  await page.getByRole('button', { name: 'Avançar', exact: true }).click()
+  await page.getByRole('button', { name: 'Escolher transportadoras', exact: true }).click()
+  await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
   const request = page.waitForRequest(r => r.url().endsWith('/demands') && r.method() === 'POST')
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  const draftBidRequest = page.waitForRequest(r => r.url().includes('/demands/') && r.url().endsWith('/bids') && r.method() === 'POST')
+  let published = false
+  page.on('request', outgoing => { if (outgoing.url().endsWith('/publish')) published = true })
+  await page.getByRole('button', { name: 'Salvar cotação como rascunho' }).click()
   const body = (await request).postDataJSON()
+  const bidBody = (await draftBidRequest).postDataJSON()
+  expect(bidBody.carrier_company_ids).toHaveLength(1)
+  expect(bidBody.pricing_basis).toBe('TOTAL')
+  expect(published).toBe(false)
   expect(body.product_id).toContain('created-products-')
   expect(body.company_id).toBe(shipperCompany)
   expect(body).not.toHaveProperty('product')
@@ -102,7 +110,11 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
     { id: 'm1', company_id: shipperCompany, company_name: 'Empresa A', branch_id: null,
       branches: [{ id: 'b1', name: 'Filial A1' }, { id: 'b2', name: 'Filial A2' }] },
   ] }))
-  await page.route('**/api/v1/demands/*/bids', route => route.fulfill({ status: 503, json: { detail: 'Indisponível' } }))
+  let failBidCreation = true
+  await page.route('**/api/v1/demands/*/bids', async route => {
+    if (failBidCreation) { failBidCreation = false; await route.fulfill({ status: 503, json: { detail: 'Indisponível' } }); return }
+    await route.fallback()
+  })
   const created: Record<string, unknown>[] = []
   const updated: string[] = []
   page.on('request', request => {
@@ -121,14 +133,14 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
     await page.getByLabel('Volume total').fill('96')
     await page.getByLabel('Carregamento — início').fill('2026-12-20')
     await page.getByLabel('Carregamento — fim').fill('2026-12-21')
-    await page.getByRole('button', { name: 'Avançar', exact: true }).click()
+    await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()
     await page.getByLabel('Prazo para propostas').fill('2026-12-18T18:00')
     await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias')
-    await page.getByRole('button', { name: 'Avançar', exact: true }).click()
+    await page.getByRole('button', { name: 'Escolher transportadoras', exact: true }).click()
   }
   await fillDemand()
   await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
-  await page.getByRole('button', { name: 'Publicar Bid', exact: true }).click()
+  await page.getByRole('button', { name: 'Revisar e publicar', exact: true }).click()
   await page.getByRole('alertdialog', { name: 'Confirmar publicação' }).getByRole('button', { name: 'Publicar Bid', exact: true }).click()
   await expect(page.getByRole('alertdialog').getByRole('alert')).toContainText('Não foi possível concluir')
   await page.getByRole('button', { name: 'Voltar e revisar' }).click()
@@ -141,7 +153,8 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
   await expect(page.getByLabel('Volume total')).toHaveValue('')
   await expect(page.getByRole('combobox', { name: /Produto/ })).toHaveValue('')
   await fillDemand()
-  await page.getByRole('button', { name: 'Salvar rascunho' }).click()
+  await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
+  await page.getByRole('button', { name: 'Salvar cotação como rascunho' }).click()
   await expect(page).toHaveURL(/\/app\/demands\/[^/]+$/)
   expect(created).toHaveLength(2)
   expect(created[1].branch_id).toBe('b2')

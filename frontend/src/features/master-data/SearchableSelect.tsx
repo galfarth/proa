@@ -10,8 +10,8 @@ import { useDebouncedValue } from './useDebouncedValue'
 import { FormDrawer } from './FormDrawer'
 import './master-data.css'
 
-type Props = { resource: MasterDataResource; label: string; value: string; onChange: (record: MasterDataRecord | null) => void; companyId?: string; required?: boolean; disabled?: boolean; allowCreate?: boolean; includeInactive?: boolean; filters?: CatalogParams }
-export function SearchableSelect({ resource, label, value, onChange, companyId, required, disabled, allowCreate = false, includeInactive = false, filters = {} }: Props) {
+type Props = { resource: MasterDataResource; label: string; value: string; onChange: (record: MasterDataRecord | null) => void; companyId?: string; required?: boolean; disabled?: boolean; allowCreate?: boolean; includeInactive?: boolean; filters?: CatalogParams; error?: string }
+export function SearchableSelect({ resource, label, value, onChange, companyId, required, disabled, allowCreate = false, includeInactive = false, filters = {}, error }: Props) {
   const { profile } = useAuth()
   const org = useOrganization()
   const cache = useQueryClient()
@@ -35,7 +35,7 @@ export function SearchableSelect({ resource, label, value, onChange, companyId, 
   const searching = search !== q || options.isFetching
   const items = searching ? [] : options.data?.items ?? []
   return <div className="md-select" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
-    <MaterialField htmlFor={id} label={label}>
+    <MaterialField htmlFor={id} label={label} error={error}>
     <div className="md-select__control"><input ref={input} id={id} aria-label={label} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && items[highlight] ? `${id}-${items[highlight].id}` : undefined} required={required} disabled={!enabled}
       value={open ? search : selected.data ? recordLabel(selected.data) : value ? 'Carregando seleção…' : ''} placeholder="Pesquisar código ou nome" onFocus={() => { if (!value) setOpen(true) }} onClick={() => setOpen(true)} onChange={e => { setSearch(e.target.value); setPage(1); setHighlight(0); setOpen(true) }}
       onKeyDown={e => {
