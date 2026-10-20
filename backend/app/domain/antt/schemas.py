@@ -18,28 +18,43 @@ class FloorRequest(BaseModel):
     operation_date: date
     distance_source: Literal["CONFIRMED_ROUTE", "MANUAL_CONFIRMED"]
     vehicle_type: str = Field(default="", max_length=160)
+    contracted_vehicle_unit: Literal["COMPOSITION", "TRACTOR"]
+    operation_mode: Literal["CONVENTIONAL", "HIGH_PERFORMANCE"]
     classification_confirmed: Literal[True]
     applicability_confirmed: Literal[True]
     high_performance_confirmed: bool = False
-    empty_return_required: bool = False
-    return_distance_km: Decimal = Field(
-        default=Decimal("0"), ge=0, le=100000, max_digits=10, decimal_places=3
+    empty_return_required: bool
+    return_distance_km: Decimal | None = Field(
+        gt=0, le=100000, max_digits=10, decimal_places=3
     )
-    return_reason: Literal["NONE", "CONTAINER", "DEDICATED_CERTIFIED"] = "NONE"
-    toll_value: Decimal = Field(
-        default=Decimal("0"), ge=0, max_digits=14, decimal_places=2
-    )
+    return_reason: Literal["NONE", "CONTAINER", "DEDICATED_CERTIFIED"]
+    # Must be supplied explicitly: zero is meaningful only when the user has
+    # confirmed that no toll applies to the selected operation.
+    toll_value: Decimal = Field(ge=0, max_digits=14, decimal_places=2)
 
     @model_validator(mode="after")
     def operation(self):
-        if self.table in {"C", "D"} and not self.high_performance_confirmed:
+        expected_table = {
+            ("COMPOSITION", "CONVENTIONAL"): "A",
+            ("TRACTOR", "CONVENTIONAL"): "B",
+            ("COMPOSITION", "HIGH_PERFORMANCE"): "C",
+            ("TRACTOR", "HIGH_PERFORMANCE"): "D",
+        }[(self.contracted_vehicle_unit, self.operation_mode)]
+        if self.table != expected_table:
+            raise ValueError(
+                "Tabela ANTT divergente das características da contratação."
+            )
+        if (
+            self.operation_mode == "HIGH_PERFORMANCE"
+            and not self.high_performance_confirmed
+        ):
             raise ValueError("Confirme os requisitos contratuais de alto desempenho.")
         if self.empty_return_required and (
-            self.return_distance_km <= 0 or self.return_reason == "NONE"
+            self.return_distance_km is None or self.return_reason == "NONE"
         ):
             raise ValueError("Informe motivo e distância contratual do retorno vazio.")
         if not self.empty_return_required and (
-            self.return_distance_km or self.return_reason != "NONE"
+            self.return_distance_km is not None or self.return_reason != "NONE"
         ):
             raise ValueError("Retorno informado sem enquadramento obrigatório.")
         if "conteiner" in self.cargo_type.lower() and not self.empty_return_required:
@@ -96,6 +111,7 @@ class FloorResult(BaseModel):
     CC: Decimal
     displacement_cost: Decimal
     floor_total: Decimal
+    minimum_freight: Decimal
     effective_axle_count: int
     empty_return_cost: Decimal
     return_CCD: Decimal | None

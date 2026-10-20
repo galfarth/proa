@@ -671,8 +671,9 @@ Ver [estado da entrega](DELIVERY_STATUS.md) para limites e bloqueios.
 ## Inteligência — fechamento 08/10/2026
 
 Previsão PROA, referência de mercado e piso ANTT são conceitos separados.
-ANTT exige enquadramento explícito A/B/C/D, carga, eixos e distância rodoviária
-confirmada; não classifica fertilizante sem considerar acondicionamento.
+ANTT exige características confirmadas da contratação, carga, eixos e distância
+rodoviária; o formulário deriva A/B/C/D e não classifica fertilizante sem
+considerar acondicionamento.
 Prospecção inicial consulta somente propostas/contratos da empresa e filial
 SHIPPER autorizadas, ordenados por contagens objetivas. Não publica preço de
 outros clientes nem garante capacidade atual com base no histórico.
@@ -776,3 +777,22 @@ O experimento usa R$/t e não deduz volume ou custo total. Sem promoção operac
 Na auditoria, títulos de regras conformes agora indicam conformidade; regras
 reprovadas preservam descrição de divergência. Isso não altera evidências, valores,
 classificações persistidas nem a decisão de aprovação.
+
+### Formulário e saída da calculadora ANTT — 19/10/2026
+
+Origem/destino são municípios do catálogo oficial IBGE; rotas locais preenchem
+os pontos apenas após correspondência confirmada. Distância exige km positivo,
+fonte declarada e confirmação humana; nunca se usa distância em linha reta.
+Data, enquadramento, carga, eixos, aplicabilidade e pedágio exigem informação ou
+confirmação explícita. A aplicação deriva A/B/C/D de composição veicular e
+operação convencional/alto desempenho; alto desempenho requer aceite específico.
+A API falha fechada sem versão vigente confirmada, coeficiente da combinação ou
+confirmações obrigatórias.
+
+O piso por viagem é distinto do pedágio: `minimum_freight` inclui retorno vazio
+somente nas hipóteses normativas selecionadas e não inclui pedágio;
+`total_with_additions` é o piso mais o pedágio informado em separado. Componentes
+monetários usam Decimal e ROUND_HALF_UP para centavos. Alterar data, distância,
+carga, veículo ou municípios invalida o resultado/confirmações anteriores.
+A série CONAB é pesquisa histórica em R$/t e não é comparável diretamente ao piso
+por viagem. Forecasts futuros não são exibidos sem validação temporal adequada.

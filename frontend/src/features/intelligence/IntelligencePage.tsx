@@ -10,13 +10,20 @@ import { request, errorMessage, useResource } from '../quotation/api'
 import { Loading } from '../../components/feedback/Loading'
 import { IntelligenceResults, type FloorResult, type PredictionResult } from './IntelligenceResults'
 import { HistoricalAnalysis } from './HistoricalAnalysis'
+import { MunicipalitySelect, type Municipality } from './MunicipalitySelect'
 import '../quotation/quotation.css'
 import './intelligence.css'
 
 type Selection = 'origin' | 'destination' | 'product' | 'vehicle' | 'route' | 'packaging'
+function asRecord(value: Municipality): MasterDataRecord {
+  return { id: value.id, code: value.code, name: value.name, city: value.city, state: value.state, is_active: true }
+}
+function asMunicipality(value?: MasterDataRecord): Municipality | undefined {
+  if (!value || !value.code.startsWith('IBGE-') || !value.state) return undefined
+  return { id: value.id, code: value.code, ibge_code: value.code.slice(5), name: value.name, city: value.city ?? value.name.split('/')[0], state: value.state, is_active: true }
+}
 const catalogs: [Selection, MasterDataResource, string][] = [
   ['route', 'routes', 'Rota cadastrada (opcional)'],
-  ['origin', 'locations', 'Origem'], ['destination', 'locations', 'Destino'],
   ['product', 'products', 'Produto'], ['packaging', 'packagings', 'Embalagem'], ['vehicle', 'vehicle-types', 'Tipo de veículo'],
 ]
 export function IntelligencePage({ floor = false }: { floor?: boolean }) {
@@ -39,29 +46,44 @@ function AnttVersionHistory({ onSelectDate }: { onSelectDate: (value: string) =>
 
 function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: boolean; companyId?: string; companyName?: string; branchId?: string }) {
   const [selected, setSelected] = useState<Partial<Record<Selection, MasterDataRecord>>>({})
+  const [step, setStep] = useState(1)
   const [volume, setVolume] = useState(''), [date, setDate] = useState('')
   const [distance, setDistance] = useState(''), [axles, setAxles] = useState('')
-  const [table, setTable] = useState(''), [cargo, setCargo] = useState(''), [confirmed, setConfirmed] = useState(false)
-  const [reference, setReference] = useState(''), [applicable, setApplicable] = useState(false), [performance, setPerformance] = useState(false)
-  const [returnReason, setReturnReason] = useState('NONE'), [returnDistance, setReturnDistance] = useState(''), [toll, setToll] = useState('0')
+  const [cargo, setCargo] = useState(''), [contractedUnit, setContractedUnit] = useState(''), [confirmed, setConfirmed] = useState(false)
+  const [performanceChoice, setPerformanceChoice] = useState('')
+  const [highPerformanceConfirmed, setHighPerformanceConfirmed] = useState(false)
+  const [reference, setReference] = useState(''), [applicable, setApplicable] = useState(false)
+  const [returnReason, setReturnReason] = useState(''), [returnDistance, setReturnDistance] = useState(''), [toll, setToll] = useState('')
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const [result, setResult] = useState<FloorResult>(), [prediction, setPrediction] = useState<PredictionResult>()
   const [curve, setCurve] = useState<AnttCurve>(), [curveError, setCurveError] = useState('')
   const [categoryCurve, setCategoryCurve] = useState<AnttCategoryCurve>(), [categoryCurveError, setCategoryCurveError] = useState('')
   const controller = useRef<AbortController | null>(null)
+  const formRef = useRef<HTMLFormElement>(null)
   useEffect(() => () => controller.current?.abort(), [])
+  const performance = performanceChoice === 'YES'
+  const table = contractedUnit ? (performance ? (contractedUnit === 'COMPOSITION' ? 'C' : 'D') : (contractedUnit === 'COMPOSITION' ? 'A' : 'B')) : ''
   const coefficientsPath = date ? `/intelligence/antt/coefficients?operation_date=${date}` : '/intelligence/antt/coefficients'
-  const coefficients = useResource<{ update_status?: string; confirmed_through?: string; tables: Record<string, { cargo_type: string }[]> }>(coefficientsPath)
+  const coefficients = useResource<{ update_status?: string; confirmed_through?: string; tables: Record<string, { cargo_type: string; axle_count: number }[]> }>(coefficientsPath)
+  const coefficientRows = floor ? (coefficients.data?.tables[table] ?? []) : Object.values(coefficients.data?.tables ?? {}).flat()
+  const axleOptions = Array.from(new Set(coefficientRows.filter(row => !cargo || row.cargo_type === cargo).map(row => row.axle_count))).sort((a, b) => a - b)
   const history = useResource<FloorResult[]>(companyId && branchId ? `/intelligence/antt/history?company_id=${companyId}&branch_id=${branchId}` : null)
   const model = useResource<PredictionResult>(floor ? null : '/intelligence/predictions/status')
   function invalidate() { controller.current?.abort(); setBusy(false); setResult(undefined); setPrediction(undefined); setCurve(undefined); setCurveError(''); setCategoryCurve(undefined); setCategoryCurveError(''); setError('') }
+  function resetRegulatoryConfirmation() {
+    invalidate()
+    setConfirmed(false)
+    setApplicable(false)
+    setHighPerformanceConfirmed(false)
+  }
   async function calculate() {
     controller.current?.abort(); const pending = new AbortController(); controller.current = pending
     setBusy(true); setError('')
     try {
-      const calculated = await request<FloorResult>('/intelligence/antt/calculate', { company_id: companyId, branch_id: branchId, route_id: selected.route?.id, origin: selected.origin?.name, destination: selected.destination?.name, distance_reference: reference, applicability_confirmed: applicable, high_performance_confirmed: performance, empty_return_required: returnReason !== 'NONE', return_reason: returnReason, return_distance_km: returnReason === 'NONE' ? '0' : returnDistance, toll_value: toll, table, cargo_type: cargo, axle_count: Number(axles), distance_km: distance, operation_date: date, distance_source: selected.route && String(selected.route.distance_km) === distance ? 'CONFIRMED_ROUTE' : 'MANUAL_CONFIRMED', vehicle_type: selected.vehicle?.name ?? '', classification_confirmed: confirmed }, 'POST', pending.signal)
+      const calculated = await request<FloorResult>('/intelligence/antt/calculate', { company_id: companyId, branch_id: branchId, route_id: selected.route?.id, origin: selected.origin?.name, destination: selected.destination?.name, distance_reference: reference, applicability_confirmed: applicable, high_performance_confirmed: highPerformanceConfirmed, contracted_vehicle_unit: contractedUnit, operation_mode: performance ? 'HIGH_PERFORMANCE' : 'CONVENTIONAL', empty_return_required: returnReason !== 'NONE', return_reason: returnReason, return_distance_km: returnReason === 'NONE' ? null : returnDistance, toll_value: toll, table, cargo_type: cargo, axle_count: Number(axles), distance_km: distance, operation_date: date, distance_source: selected.route && String(selected.route.distance_km) === distance ? 'CONFIRMED_ROUTE' : 'MANUAL_CONFIRMED', vehicle_type: selected.vehicle?.name ?? '', classification_confirmed: confirmed }, 'POST', pending.signal)
       if (pending.signal.aborted) return
       setResult(calculated); history.reload()
+      if (floor) setStep(4)
       if (floor) {
         const km = Number(distance)
         const distances = [...new Set([km * 0.5, km, km * 1.5, km * 2].map(value => Number(value.toFixed(3))))].filter(value => value > 0 && value <= 100000)
@@ -70,7 +92,7 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
           if (!pending.signal.aborted) setCurve(scenario)
         } catch (cause) { if (!pending.signal.aborted) setCurveError(errorMessage(cause)) }
         try {
-          const comparison = await request<AnttCategoryCurve>('/intelligence/antt/category-curve', { operation_date: date, cargo_type: cargo, axle_count: Number(axles), distances_km: distances.length > 1 ? distances : [km, Math.min(100000, km + 1)], high_performance_confirmed: performance }, 'POST', pending.signal)
+          const comparison = await request<AnttCategoryCurve>('/intelligence/antt/category-curve', { operation_date: date, cargo_type: cargo, axle_count: Number(axles), distances_km: distances.length > 1 ? distances : [km, Math.min(100000, km + 1)], high_performance_confirmed: highPerformanceConfirmed }, 'POST', pending.signal)
           if (!pending.signal.aborted) setCategoryCurve(comparison)
         } catch (cause) { if (!pending.signal.aborted) setCategoryCurveError(errorMessage(cause)) }
       } else {
@@ -91,50 +113,81 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
           getCatalogRecord('locations', row.destination_location_id!, scope, pending.signal),
         ])
         if (pending.signal.aborted) return
-        setSelected(previous => ({ ...previous, route: row, origin, destination }))
+        const municipality = async (location: MasterDataRecord) => {
+          if (!location.city || !location.state) return undefined
+          const result = await request<{ items: { ibge_code: string; name: string; state: string }[] }>(`/integrations/municipalities?query=${encodeURIComponent(location.city)}&state=${encodeURIComponent(location.state)}`, undefined, undefined, pending.signal)
+          const match = result.items.find(item => item.name.localeCompare(location.city ?? '', 'pt-BR', { sensitivity: 'base' }) === 0)
+          return match ? { id: match.ibge_code, code: `IBGE-${match.ibge_code}`, name: `${match.name}/${match.state}`, city: match.name, state: match.state, is_active: true as const } : undefined
+        }
+        const [originMunicipality, destinationMunicipality] = await Promise.all([municipality(origin), municipality(destination)])
+        if (pending.signal.aborted) return
+        setSelected(previous => ({ ...previous, route: row, origin: originMunicipality, destination: destinationMunicipality }))
+        setConfirmed(false); setApplicable(false); setHighPerformanceConfirmed(false)
         setDistance(row.distance_km == null ? '' : String(row.distance_km))
         setReference(`Rota cadastrada: ${row.code} — ${row.name}`)
+        if (!originMunicipality || !destinationMunicipality) setError('A rota não correspondeu a dois municípios oficiais do IBGE. Selecione origem e destino na lista para confirmar o cálculo.')
       } catch (e) { if (!pending.signal.aborted) setError(errorMessage(e)) }
       return
     }
     setSelected(previous => ({ ...previous, ...(['origin', 'destination'].includes(key) ? { route: undefined } : {}), [key]: row ?? undefined }))
+    if (key === 'origin' || key === 'destination') { setDistance(''); setReference(''); setConfirmed(false); setApplicable(false) }
     if (key === 'route') { setDistance(''); setReference('') }
   }
   return <section className="quote-page intelligence-page">
-    <Heading title={floor ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes'} subtitle={floor ? 'Referência regulatória, separada da estimativa de mercado.' : 'Informe a operação para preparar uma estimativa de frete de mercado.'} />
+    <Heading title={floor ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes'} subtitle={floor ? 'Calcule o valor mínimo regulatório para a operação informada.' : 'Analise a série histórica da CONAB e compare métodos; a previsão operacional permanece desativada até validação suficiente.'} />
     <nav className="intelligence-tabs" aria-label="Ferramentas de inteligência">
       <NavLink to="/app/intelligence/predictions">Análise preditiva</NavLink>
       <NavLink to="/app/intelligence/antt">Piso Mínimo ANTT</NavLink>
     </nav>
     {!floor && <HistoricalAnalysis />}
-    <div className="intelligence-grid">
-      <form className="quote-panel" onSubmit={event => { event.preventDefault(); void calculate() }} onChange={invalidate}>
-        <h2>Informações da carga e da rota</h2>
+    {!floor && model.loading && <Loading title="Verificando disponibilidade da estimativa por operação" />}
+    {!floor && model.error && <p className="intel-alert" role="alert">Não foi possível verificar a disponibilidade do modelo. <button type="button" onClick={model.reload}>Tentar novamente</button></p>}
+    {!floor && model.data && model.data.status !== 'READY' && <section className="quote-panel intel-model-unavailable"><span className="intel-eyebrow">ANÁLISE RETROSPECTIVA DISPONÍVEL</span><h2>Estimativa para uma nova operação indisponível</h2><p>Os dados permitem comparar métodos com preços históricos da CONAB, mas não sustentam uma cotação para uma operação futura. Use os filtros acima para testar previsões em competências passadas; nenhum valor futuro será inventado.</p></section>}
+    {(floor || model.data?.status === 'READY') && <div className={`intelligence-grid${floor && step === 4 ? ' intelligence-grid--result' : ''}`}>
+      <form ref={formRef} className="quote-panel" onSubmit={event => { event.preventDefault(); if (!floor || step === 3) void calculate() }} onChange={invalidate}>
+        <h2>{floor ? `Etapa ${step} — ${['Dados da operação', 'Enquadramento ANTT', 'Conferência e cálculo', 'Resultado'][step - 1]}` : 'Informações da carga e da rota'}</h2>
         <p className="quote-caption">{companyName ?? 'Selecione uma empresa na barra superior.'}</p>
-        <div className="quote-grid">
-          {catalogs.filter(([key]) => !floor || ['route', 'origin', 'destination'].includes(key)).map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} filters={branchId && !['vehicle-types', 'units'].includes(resource) ? { branch_id: branchId } : {}} value={selected[key]?.id ?? ''} required={key !== 'route'} onChange={row => select(key, row)} />)}
-          {!floor && <Field label="Volume (t)" type="number" min="0.001" step="0.001" required value={volume} onChange={event => setVolume(event.target.value)} />}
-          <Field label="Data prevista" type="date" required value={date} onChange={event => setDate(event.target.value)} />
-          <Field label="Distância (km)" type="number" min="0.001" step="0.001" required value={distance} onChange={event => setDistance(event.target.value)} /><Field label="Número de eixos" type="number" min="2" max="20" step="1" required value={axles} onChange={event => setAxles(event.target.value)} />
-          <Field label="Fonte da distância rodoviária" required value={reference} onChange={e => setReference(e.target.value)} placeholder="Mapa/roteiro conferido ou rota cadastrada" minLength={5} maxLength={500} />
-          <Field label="Tabela ANTT"><select required value={table} onChange={e => { setTable(e.target.value); setCargo('') }}><option value="">Selecione o enquadramento</option><option value="A">A — Composição / caminhão simples</option><option value="B">B — Somente unidade de tração</option><option value="C">C — Alto desempenho, composição</option><option value="D">D — Alto desempenho, somente tração</option></select></Field>
-          <Field label="Tipo de carga ANTT"><select required value={cargo} onChange={e => { setCargo(e.target.value); if (e.target.value.toLowerCase().includes('conteiner')) setReturnReason('CONTAINER') }}><option value="">Selecione a carga</option>{Array.from(new Set((coefficients.data?.tables[table] ?? []).map(r => r.cargo_type))).map(c => <option key={c}>{c}</option>)}</select></Field>
-        </div>
-        <p className="quote-caption">Distância rodoviária, nunca em linha reta. Tabelas C/D exigem enquadramento de alto desempenho conforme a regulamentação. Carga acondicionada não é automaticamente granel.</p>
-        <div className="antt-confirmations">
-        <label className="quote-caption"><input type="checkbox" required checked={applicable} onChange={e => setApplicable(e.target.checked)} /> Operação remunerada nacional de carga lotação, com veículo a diesel; não é carga própria, TAC-agregado ou transporte internacional.</label>
-        {['C', 'D'].includes(table) && <label className="quote-caption"><input type="checkbox" required checked={performance} onChange={e => setPerformance(e.target.checked)} /> Confirmo alto desempenho: frota dedicada/fidelizada, dois ou três turnos e carga/descarga em até três horas sob responsabilidade do contratante.</label>}
-        <label className="quote-caption"><input type="checkbox" required checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> Confirmo a distância, a classificação da carga, os eixos e o enquadramento da operação.</label>
-        </div>
-        <details className="antt-additions" open={returnReason !== 'NONE' || undefined}><summary>Retorno vazio obrigatório e pedágio</summary><div className="quote-grid">
-          <Field label="Enquadramento do retorno"><select value={returnReason} onChange={e => setReturnReason(e.target.value)}><option value="NONE">Não se aplica</option><option value="CONTAINER">Contêiner</option><option value="DEDICATED_CERTIFIED">Frota dedicada por razão sanitária/certificação</option></select></Field>
-          {returnReason !== 'NONE' && <Field label="Distância contratual do retorno (km)" type="number" required min="0.001" step="0.001" value={returnDistance} onChange={e => setReturnDistance(e.target.value)} />}
-          <Field label="Pedágio da operação (R$)" type="number" min="0" step="0.01" required value={toll} onChange={e => setToll(e.target.value)} />
-        </div><p className="quote-caption">Informe o retorno quando obrigatório e acrescente o pedágio quando houver. Não estimamos essas parcelas automaticamente.</p></details>
+        {floor && <ol className="antt-step-indicator" aria-label="Etapas do cálculo ANTT">{['Transporte', 'Enquadramento', 'Cálculo', 'Resultado'].map((title, index) => <li key={title} aria-current={step === index + 1 ? 'step' : undefined}>{index + 1}. {title}</li>)}</ol>}
+        {(!floor || step === 1) && <div className="quote-grid">
+          {catalogs.filter(([key]) => key === 'route').map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} filters={branchId && !['vehicle-types', 'units'].includes(resource) ? { branch_id: branchId } : {}} value={selected[key]?.id ?? ''} required={false} onChange={row => select(key, row)} />)}
+          <MunicipalitySelect label="Origem (município/UF)" value={asMunicipality(selected.origin)} onChange={value => { if (value) void select('origin', asRecord(value)); else void select('origin', null) }} />
+          <MunicipalitySelect label="Destino (município/UF)" value={asMunicipality(selected.destination)} onChange={value => { if (value) void select('destination', asRecord(value)); else void select('destination', null) }} />
+          <Field label={floor ? 'Data da operação' : 'Data prevista'} type="date" lang="pt-BR" required value={date} onChange={event => { resetRegulatoryConfirmation(); setDate(event.target.value); setAxles('') }} />
+          <Field label="Distância rodoviária (km)" type="number" min="0.001" step="0.001" required value={distance} onChange={event => { resetRegulatoryConfirmation(); if (selected.route && Number(selected.route.distance_km) !== Number(event.target.value)) { setSelected(previous => ({ ...previous, route: undefined })); setReference('') } setDistance(event.target.value) }} />
+          <Field label="Fonte da distância rodoviária" required value={reference} onChange={e => { resetRegulatoryConfirmation(); setReference(e.target.value) }} placeholder="Rota cadastrada ou roteiro rodoviário conferido" minLength={5} maxLength={500} />
+        </div>}
+        {!floor && <div className="quote-grid">
+          {catalogs.filter(([key]) => ['product', 'packaging', 'vehicle'].includes(key)).map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} value={selected[key]?.id ?? ''} required onChange={row => select(key, row)} />)}
+          <Field label="Tipo de carga ANTT"><select required value={cargo} onChange={e => setCargo(e.target.value)}><option value="">Selecione a classificação normativa</option>{Array.from(new Set(Object.values(coefficients.data?.tables ?? {}).flat().map(row => row.cargo_type))).map(value => <option key={value}>{value}</option>)}</select></Field>
+          <Field label="Configuração de eixos"><select required value={axles} onChange={event => setAxles(event.target.value)}><option value="">Selecione após a carga</option>{axleOptions.map(value => <option key={value} value={value}>{value} eixos</option>)}</select></Field>
+          <Field label="Volume (t)" type="number" min="0.001" step="0.001" required value={volume} onChange={event => setVolume(event.target.value)} />
+        </div>}
+        {floor && step === 2 && <>
+          <p className="quote-caption">Escolha características reais da contratação. O PROA determina a tabela correspondente e lista somente configurações de eixos publicadas para essa combinação.</p>
+          <div className="quote-grid">
+            <Field label="Tipo de carga ANTT"><select required value={cargo} onChange={event => { resetRegulatoryConfirmation(); setCargo(event.target.value); setAxles(''); if (event.target.value.toLowerCase().includes('conteiner')) setReturnReason('CONTAINER') }}><option value="">Selecione a classificação normativa</option>{Array.from(new Set((coefficients.data?.tables[table] ?? []).map(row => row.cargo_type))).map(value => <option key={value}>{value}</option>)}</select></Field>
+            <Field label="Como o veículo será contratado?"><select required value={contractedUnit} onChange={event => { resetRegulatoryConfirmation(); setContractedUnit(event.target.value); setPerformanceChoice(''); setAxles('') }}><option value="">Selecione a composição contratada</option><option value="COMPOSITION">Composição veicular completa</option><option value="TRACTOR">Somente unidade de tração</option></select></Field>
+            <Field label="A operação atende aos requisitos de alto desempenho?"><select required value={performanceChoice} onChange={event => { resetRegulatoryConfirmation(); setPerformanceChoice(event.target.value); setAxles('') }}><option value="">Confirme a modalidade</option><option value="NO">Não — operação convencional</option><option value="YES">Sim — operação de alto desempenho</option></select></Field>
+            <Field label="Configuração de eixos"><select required value={axles} onChange={event => setAxles(event.target.value)} disabled={!cargo || !table}><option value="">Selecione uma configuração publicada</option>{axleOptions.map(value => <option key={value} value={value}>{value} eixos</option>)}</select></Field>
+          </div>
+          <div className="antt-confirmations">
+            <label className="quote-caption"><input type="checkbox" required checked={applicable} onChange={event => setApplicable(event.target.checked)} /> Confirmo que é transporte remunerado nacional, por viagem, em carga lotação, com veículo a diesel, e que não é carga própria, TAC-agregado ou outra hipótese excluída.</label>
+            {performance && <label className="quote-caption"><input type="checkbox" required checked={highPerformanceConfirmed} onChange={event => setHighPerformanceConfirmed(event.target.checked)} /> Confirmo os requisitos de alto desempenho: frota dedicada/fidelizada, dois ou três turnos e carga/descarga em até três horas sob responsabilidade do contratante.</label>}
+            <label className="quote-caption"><input type="checkbox" required checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> Confirmo a distância rodoviária, a classificação da carga, os eixos e as características da contratação.</label>
+          </div>
+        </>}
+        {floor && step === 3 && <details className="antt-additions" open><summary>Retorno vazio obrigatório e pedágio</summary><div className="quote-grid">
+          <Field label="Há hipótese normativa de retorno vazio obrigatório?"><select required value={returnReason} onChange={event => setReturnReason(event.target.value)}><option value="">Selecione uma opção</option><option value="NONE">Não se aplica à operação</option><option value="CONTAINER">Carga conteinerizada</option><option value="DEDICATED_CERTIFIED">Frota dedicada por razão sanitária/certificação</option></select></Field>
+          {returnReason && returnReason !== 'NONE' && <Field label="Distância contratual do retorno (km)" type="number" required min="0.001" step="0.001" value={returnDistance} onChange={event => setReturnDistance(event.target.value)} />}
+          <Field label="Pedágio da operação (R$)" type="number" min="0" step="0.01" required value={toll} onChange={event => setToll(event.target.value)} />
+        </div><p className="quote-caption">Informe o pedágio real; digite 0 somente após confirmar que não há cobrança. Pedágio fica separado e não compõe o piso mínimo. O retorno vazio só se aplica nas hipóteses normativas indicadas.</p></details>}
+        {floor && step === 4 && <p className="intel-empty" role="status">Resultado salvo no histórico desta filial. Confira a memória de cálculo no painel ao lado. <Button type="button" variant="outline" onClick={() => { invalidate(); setStep(1) }}>Nova simulação</Button></p>}
         {coefficients.data?.update_status === 'UPDATE_FAILED' && <p role="status" className="quote-caption">A última consulta de atualização falhou. A versão validada foi preservada; cálculos ficam limitados ao período confirmado.</p>}
         {coefficients.error && <p role="alert">Não foi possível obter os coeficientes. <button type="button" onClick={coefficients.reload}>Tentar novamente</button></p>}
-        {floor && <AnttVersionHistory onSelectDate={value => { setDate(value); setResult(undefined) }} />}
-        <div className="quote-actions intelligence-actions"><Button type="submit" disabled={!companyId || !branchId || busy || !coefficients.data}>{busy ? 'Calculando…' : 'Calcular'}</Button></div>
+        {floor && <AnttVersionHistory onSelectDate={value => { setDate(value); setResult(undefined); setStep(1) }} />}
+        {floor && step < 3 && <div className="quote-actions intelligence-actions">{step === 2 && <Button type="button" variant="outline" onClick={() => setStep(1)}>Voltar</Button>}<Button type="button" onClick={() => { if (formRef.current?.reportValidity()) setStep(step + 1) }}>Continuar</Button></div>}
+        {floor && step === 3 && <div className="quote-actions intelligence-actions"><Button type="button" variant="outline" onClick={() => setStep(2)}>Voltar</Button><Button type="submit" disabled={!companyId || !branchId || busy || !coefficients.data}>{busy ? 'Calculando…' : 'Calcular piso mínimo'}</Button></div>}
+        {!floor && <div className="quote-actions intelligence-actions"><Button type="submit" disabled={!companyId || !branchId || busy || !coefficients.data}>{busy ? 'Calculando…' : 'Consultar estimativa'}</Button></div>}
       </form>
       <aside className="quote-panel intelligence-result" aria-live="polite">
         {busy && <Loading title="Calculando referências" compact />}
@@ -146,7 +199,7 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
           {history.loading ? <Loading compact title="Carregando histórico" /> : history.error ? <p role="alert">Não foi possível consultar o histórico. <button type="button" onClick={history.reload}>Tentar novamente</button></p> : Array.isArray(history.data) && history.data.length ? <ul>{history.data.map(item => <li key={item.calculation_id}><Button variant="outline" type="button" onClick={() => { invalidate(); setResult(item) }}>{item.parameters.operation_date} • {item.parameters.origin} → {item.parameters.destination}</Button></li>)}</ul> : <p>Nenhuma simulação salva nesta filial.</p>}
         </details>
       </aside>
-    </div>
+    </div>}
   </section>
 }
 

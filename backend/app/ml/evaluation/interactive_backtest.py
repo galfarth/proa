@@ -6,6 +6,7 @@ the CONAB observations are monthly surveys and do not carry publication times.
 
 import json
 import warnings
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
@@ -55,8 +56,26 @@ def reviewed_frame() -> tuple[pd.DataFrame, dict]:
 
 def catalog() -> dict:
     frame, quality = reviewed_frame()
-    routes = (
-        frame[CATEGORICAL + ["route_key"]].drop_duplicates().sort_values(CATEGORICAL)
+    route_rows = []
+    for route_key, route_frame in frame.groupby("route_key", sort=True):
+        first = route_frame.iloc[0]
+        months = sorted(pd.to_datetime(route_frame.date).dt.strftime("%Y-%m").unique())
+        route_rows.append(
+            {
+                "route_key": route_key,
+                **{key: first[key] for key in CATEGORICAL},
+                "observations": len(route_frame),
+                "competencies": len(months),
+                "supports_backtest": len(route_frame) >= MIN_TRAIN_ROWS + 1
+                and len(months) >= MIN_TRAIN_MONTHS + 1,
+            }
+        )
+    review = json.loads(SOURCE_REVIEW.read_text())
+    rejection_reasons = Counter(
+        reason for row in quality["rejected_rows"] for reason in row["reasons"]
+    )
+    states = sorted(
+        set(frame.origin_state.astype(str)) | set(frame.destination_state.astype(str))
     )
     observed_dates = sorted(pd.to_datetime(frame.date).dt.strftime("%Y-%m").unique())
     full_calendar = pd.date_range(
@@ -65,9 +84,16 @@ def catalog() -> dict:
     return {
         "status": "EXPLORATORY_RETROSPECTIVE",
         "source": "CONAB — pesquisa mensal de preços de frete",
+        "source_urls": sorted({str(url) for url in frame.source_url}),
+        "source_documents": len(review.get("documents", [])),
+        "provenance_reviewed_on": review.get("reviewed_on"),
         "unit": "R$/t",
+        "observation_unit": (
+            "Pesquisa mensal de preços; não equivale a CT-e ou frete contratado"
+        ),
         "records": quality["accepted_rows"],
         "rejected_records": len(quality["rejected_rows"]),
+        "rejection_reasons": dict(sorted(rejection_reasons.items())),
         "dataset_hash": quality["dataset_hash"],
         "period": [observed_dates[0], observed_dates[-1]],
         "observed_months": observed_dates,
@@ -76,7 +102,12 @@ def catalog() -> dict:
             float(frame.distance_km.min()),
             float(frame.distance_km.max()),
         ],
-        "routes": routes.to_dict("records"),
+        "routes": route_rows,
+        "covered_states": states,
+        "product_coverage": "Não coletado na fonte revisada",
+        "temporal_frequency": (
+            "Mensal e esparsa; competências observadas listadas abaixo"
+        ),
         "available_attributes": CATEGORICAL
         + ["distance_km", "date", "freight_per_ton"],
         "unavailable_attributes": [

@@ -83,3 +83,12 @@ alteração de produção ou envio externo foi realizado.
 As capturas são evidência visual da interface com respostas controladas no teste
 de navegador; valores exibidos nelas são fixtures de teste, não resultados
 operacionais do PROA.
+
+## Rodada de padronização da interface e cálculo — 20/10/2026
+
+Validação detalhada das mudanças desta rodada, incluindo contrato dos campos,
+municipalidades IBGE, retorno vazio/pedágio, regras de comparação e bloqueios
+científicos: [PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md](../../PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md).
+Testes focados atuais: 45 backend aprovados; lint, typecheck, build e 1 cenário
+Playwright aprovados. A evidência continua controlada/mocada no navegador e não
+substitui integração Supabase de homologação.

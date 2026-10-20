@@ -231,3 +231,64 @@ Essa experiência é uma avaliação retrospectiva exploratória, não demonstra
 O Piso ANTT mantém cálculo e auditoria independentes. A tela lista somente versões persistidas, vigência, data de confirmação, origem oficial, hashes e quantidade de coeficientes. Selecionar uma data exige coeficiente confirmado para aquele dia; não há preenchimento de lacunas com outra vigência nem atualização automática. Atualmente existe uma versão em `antt_versions`: SUROC 22/2026, 272 coeficientes, vigente desde 30/09/2026 e confirmada até 19/10/2026. `POST /intelligence/antt/distance-curve` usa os mesmos coeficientes persistidos e Decimal para comparar distâncias com a fórmula-base aplicável; exclui retorno vazio obrigatório e pedágio, que continuam sendo apresentados separadamente no cálculo completo. `POST /intelligence/antt/category-curve` compara apenas combinações carga/eixos publicadas; C/D ficam omitidas sem confirmação de alto desempenho. A legenda esclarece que as categorias representam configurações distintas, sem declarar equivalência operacional. A memória do cálculo completo também mostra a composição de CCD × distância, CC, retorno e pedágio. As curvas ANTT não são pesquisa de preço de mercado.
 
 Validação desta entrega: `backend/.venv/bin/pytest tests/test_intelligence.py -q` (6 aprovados), Ruff check/format; `frontend/npm run build`, `npm run lint` e o Playwright `tests/intelligence.spec.ts` (1 aprovado). O teste visual usa respostas mockadas para verificar navegação, filtros, backtest, exportação, composição e memória ANTT; as capturas 1600/1366/1024/768 estão em `docs/validation/intelligence-central/`. O teste backend executa o backtest com o CSV local vinculado ao relatório de procedência e calcula cenários ANTT no banco de teste. A validação não usa a base operacional de clientes nem constitui homologação estatística ou certificação pela ANTT. Métricas exatas e ressalvas desta execução constam em `docs/validation/intelligence-central/REPORT.md`.
+
+## Central de Inteligência — padronização e experiência (20/10/2026)
+
+A interface de operação agora consulta municípios pela API autenticada do FastAPI,
+que obtém e mantém em cache diário o cadastro oficial IBGE Localidades. A busca
+mostra código IBGE e município/UF; erro do provedor mantém o formulário sem
+seleção confirmada e explica que o cadastro não está disponível. Uma rota salva
+só preenche origem e destino depois de conferir cada município com o IBGE.
+Distância da rota pode ser reutilizada, com a fonte exibida; editar os extremos
+limpa a rota e a distância para impedir combinação incompatível.
+
+A calculadora ANTT conduz por transporte, enquadramento, cálculo e resultado.
+Usuário informa cidade/UF, data, distância rodoviária e a fonte dessa distância;
+classifica explicitamente a carga pela lista oficial da versão escolhida; informa
+se contratou composição completa ou unidade de tração; e confirma ou rejeita os
+requisitos de alto desempenho. O frontend deriva A/B/C/D e o backend rejeita
+divergências entre tabela, composição e modalidade; só lista eixos publicados.
+Troca de parâmetros invalida
+confirmações anteriores. A versão única disponível continua limitada a
+30/09/2026–19/10/2026; data sem cobertura é bloqueada.
+
+Pedágio passou a ser um valor explícito, sem default zero. A escolha de retorno
+vazio e seu motivo também é explícita; distância de retorno só é informada quando
+a hipótese aplicável foi escolhida. O número em destaque `minimum_freight` é o
+piso por viagem sem pedágio; o retorno normativamente obrigatório compõe esse
+piso. `total_with_additions` mostra o piso acrescido apenas do pedágio informado.
+O cálculo usa Decimal e arredonda cada componente monetário para centavos com
+ROUND_HALF_UP. Pedágio aparece separadamente na memória e nos gráficos da
+composição. O campo do cálculo antigo continua legível sem somar pedágio ao piso
+apresentado como resultado.
+
+A análise CONAB exibe procedência, hash integral da base, documentos oficiais,
+UFs cobertas, competências disponíveis e ausentes, motivos das 22 rejeições,
+atributos não coletados e unidades. Para filtro por rota, catálogo informa
+observações/competências e a interface explica quando o histórico é insuficiente.
+Cada linha avaliada preserva competência, preço observado, estimativa do
+experimento e link à publicação de origem. Métricas têm rótulos em português e
+explicação em R$/t. A base é pesquisa mensal CONAB, não fretes contratados;
+não há produto/embalagem, volume, veículo, eixos ou instante de publicação.
+Horizontes futuros permanecem desabilitados e não se compara numericamente a
+série CONAB com piso ANTT sem unidade, período e enquadramento compatíveis.
+
+O valor por rota só é sinalizado como elegível ao backtest quando atinge o mínimo
+técnico local (31 observações e 6 competências). Esse limiar habilita o protocolo
+exploratório, não comprova representatividade nem confiabilidade operacional.
+RLM, SVR, MLP e baseline permanecem resultados retrospectivos exploratórios;
+nenhum modelo foi promovido e não existe faixa de incerteza calibrada.
+
+Fontes consultadas: [API de Localidades IBGE](https://servicodados.ibge.gov.br/api/v1/localidades/municipios),
+[Política Nacional de Pisos Mínimos — ANTT](https://www.gov.br/antt/pt-br/assuntos/cargas/politica-nacional-de-pisos-minimos-de-frete),
+[perguntas e respostas oficiais ANTT](https://www.gov.br/antt/pt-br/assuntos/cargas/ciot-para-todos-1/perguntas-frequentes/perguntas-e-respostas).
+O PROA não é homologado ou certificado pela ANTT.
+
+Validação desta rodada: relatório detalhado em
+`docs/PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md` e capturas responsivas em
+`docs/validation/intelligence-central/`. Capturas e Playwright usam respostas
+controladas, não representam consultas nem gravações operacionais. Nenhum teste
+foi gravado no Supabase hospedado, pois o `DATABASE_URL` local aponta para uma
+instância Supabase hospedada e não há ambiente de homologação separado declarado.
+
+A confirmação documental armazenada chega a 19/10/2026. Em 20/10, a página oficial consultada ainda apresenta a Portaria SUROC nº 22/2026, mas isso não substitui busca exaustiva de atos posteriores no DOU/ANTTlegis; por isso o sistema continua bloqueando cálculos em 20/10 e datas seguintes.

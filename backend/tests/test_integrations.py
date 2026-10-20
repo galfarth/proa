@@ -211,6 +211,26 @@ def test_requires_auth():
         )
 
 
+def test_ibge_municipality_lookup_is_authenticated_and_reports_source(
+    harness, monkeypatch
+):
+    c, _, _, _ = harness
+    monkeypatch.setattr(
+        integrations,
+        "find_municipalities",
+        lambda query, state: [
+            {"ibge_code": "3550308", "name": "São Paulo", "state": "SP"}
+        ],
+    )
+    result = c.get("/api/v1/integrations/municipalities?query=paulo&state=SP")
+    assert result.status_code == 200
+    assert result.json() == {
+        "source": "IBGE — API de Localidades",
+        "items": [{"ibge_code": "3550308", "name": "São Paulo", "state": "SP"}],
+    }
+    assert result.headers["cache-control"] == "private, max-age=3600"
+
+
 def test_cnpj_partial_address_remains_usable(harness):
     c, _, replies, _ = harness
     replies.append(

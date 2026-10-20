@@ -32,10 +32,19 @@ def calculate(request):
 
 
 def parameters(**overrides):
+    selected_table = overrides.get("table", "A")
     return FloorRequest(
         **{
             **dict(
                 table="A",
+                contracted_vehicle_unit=(
+                    "TRACTOR" if selected_table in {"B", "D"} else "COMPOSITION"
+                ),
+                operation_mode=(
+                    "HIGH_PERFORMANCE"
+                    if selected_table in {"C", "D"}
+                    else "CONVENTIONAL"
+                ),
                 cargo_type="Granel sólido",
                 axle_count=6,
                 distance_km="1000",
@@ -55,7 +64,8 @@ def parameters(**overrides):
                 else "NONE",
                 return_distance_km="1000"
                 if "conteiner" in overrides.get("cargo_type", "").lower()
-                else "0",
+                else None,
+                toll_value="0",
             ),
             **overrides,
         }
@@ -100,9 +110,24 @@ def test_unavailable_combination_date_and_invalid_input():
         {"distance_km": 0},
         {"distance_km": "NaN"},
         {"classification_confirmed": False},
+        {"table": "A", "contracted_vehicle_unit": "TRACTOR"},
     ]:
         with pytest.raises(ValidationError):
             parameters(**overrides)
+    payload = parameters().model_dump()
+    payload.pop("toll_value")
+    with pytest.raises(ValidationError):
+        FloorRequest(**payload)
+    payload = parameters().model_dump()
+    payload.pop("return_distance_km")
+    with pytest.raises(ValidationError):
+        FloorRequest(**payload)
+
+
+def test_toll_is_added_to_operation_total_but_excluded_from_minimum_floor():
+    result = calculate(parameters(toll_value="125.30"))
+    assert result.minimum_freight == result.floor_total
+    assert result.total_with_additions == result.minimum_freight + Decimal("125.30")
 
 
 def test_temporal_split_keeps_dates_together():
@@ -151,6 +176,17 @@ def test_intelligence_api_authorization(world):  # noqa: F811
         ).status_code
         == 403
     )
+    experiment_catalog = client.get(
+        "/api/v1/intelligence/experiments/catalog", headers=shipper["headers"]
+    )
+    assert experiment_catalog.status_code == 200
+    catalog_data = experiment_catalog.json()
+    assert catalog_data["records"] == 846 and catalog_data["rejected_records"] == 22
+    assert catalog_data["provenance_reviewed_on"] == "2026-10-19"
+    assert catalog_data["observation_unit"].startswith("Pesquisa mensal")
+    assert catalog_data["covered_states"]
+    assert all("www.gov.br/conab/" in url for url in catalog_data["source_urls"])
+    assert sum(route["observations"] for route in catalog_data["routes"]) == 846
     scope = {k: shipper[k] for k in ["company_id", "branch_id"]}
     assert (
         client.get(
@@ -226,6 +262,16 @@ def test_intelligence_api_authorization(world):  # noqa: F811
     )
     assert response.status_code == 200, response.text
     assert response.json()["floor_total"] == "8244.11"
+    missing_toll_confirmation = parameters().model_dump(mode="json")
+    missing_toll_confirmation.pop("toll_value")
+    assert (
+        client.post(
+            "/api/v1/intelligence/antt/calculate",
+            headers=shipper["headers"],
+            json={**missing_toll_confirmation, **scope},
+        ).status_code
+        == 422
+    )
     from uuid import UUID
 
     from app.models.master_data import Route

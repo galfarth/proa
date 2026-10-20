@@ -49,19 +49,22 @@ def calculate(request: FloorRequest, data: dict) -> FloorResult:
     return_cost = Decimal("0")
     return_ccd = None
     if request.empty_return_required:
+        assert request.return_distance_km is not None
         return_ccd = ccd
         return_cost = Decimal("0.92") * return_ccd * request.return_distance_km
     base = (displacement + cc).quantize(Decimal("0.01"), ROUND_HALF_UP)
     returning = return_cost.quantize(Decimal("0.01"), ROUND_HALF_UP)
+    minimum_freight = base + returning
     return FloorResult(
         parameters=request,
         CCD=ccd,
         CC=cc,
         displacement_cost=displacement,
         floor_total=base,
+        minimum_freight=minimum_freight,
         empty_return_cost=returning,
         return_CCD=return_ccd,
-        total_with_additions=base + returning + request.toll_value,
+        total_with_additions=minimum_freight + request.toll_value,
         effective_axle_count=effective_axles,
         version=data["version"],
         coefficients_sha256=data["coefficients_sha256"],

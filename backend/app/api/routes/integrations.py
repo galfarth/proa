@@ -2,10 +2,11 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.api.dependencies.auth import get_current_profile
 from app.integrations import identifiers
+from app.integrations.municipalities import find_municipalities
 from app.integrations.providers import LookupData
 from app.integrations.service import service
 from app.models.user_profile import UserProfile
@@ -36,3 +37,22 @@ def postal_code(cep: str, profile: Current, response: Response):
 @router.get("/cnpj/{cnpj}", response_model=LookupData)
 def company(cnpj: str, profile: Current, response: Response):
     return lookup("cnpj", cnpj, profile, response)
+
+
+@router.get("/municipalities")
+def municipalities(
+    profile: Current,
+    response: Response,
+    query: str = Query(min_length=2, max_length=100),
+    state: str | None = Query(default=None, min_length=2, max_length=2),
+):
+    """Search the official IBGE municipality registry for operation endpoints."""
+    try:
+        items = find_municipalities(query, state)
+    except (OSError, ValueError, TimeoutError):
+        raise HTTPException(
+            503,
+            "O cadastro oficial do IBGE está indisponível. Tente novamente mais tarde.",
+        ) from None
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return {"source": "IBGE — API de Localidades", "items": items}

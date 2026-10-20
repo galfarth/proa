@@ -236,3 +236,9 @@ e regenerar o arquivo resolvido com `uv pip compile requirements.in --python
 - [Mapa e regras do Figma](docs/FIGMA.md)
 - [Fases de implementação](docs/IMPLEMENTATION_PLAN.md)
 - [Instruções de desenvolvimento](AGENTS.md)
+
+A [Central de Inteligência](docs/PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md)
+separa pesquisa histórica CONAB, experimento preditivo e Piso ANTT. Municípios
+usam a API oficial do IBGE; o simulador ANTT exige enquadramento e confirmações,
+exibe pedágio fora do piso e bloqueia datas sem versão normativa validada.
+Previsões futuras permanecem indisponíveis enquanto os dados não as sustentarem.

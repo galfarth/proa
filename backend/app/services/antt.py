@@ -226,7 +226,16 @@ def calculate_stored(db, profile, request, company_id, branch_id, route_id=None)
             db.get(Location, route.origin_location_id),
             db.get(Location, route.destination_location_id),
         )
-        if request.origin != origin.name or request.destination != destination.name:
+
+        def matches_location(value, location):
+            return value in {
+                location.name,
+                f"{location.city}/{location.state}".strip("/"),
+            }
+
+        if not matches_location(request.origin, origin) or not matches_location(
+            request.destination, destination
+        ):
             raise HTTPException(422, "Origem/destino divergentes da rota.")
     data = catalog(db, request.operation_date)
     result = calculate(request, data)

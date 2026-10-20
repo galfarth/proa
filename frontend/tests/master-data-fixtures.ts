@@ -5,7 +5,7 @@ export const catalogIds = { origin_location_id: '10000000-0000-4000-8000-0000000
 export async function mockMasterData(page: Page) {
   const record = (id: string, code: string, name: string): MasterDataRecord => ({ id, code, name, is_active: true, company_id: shipperCompany })
   const catalogs: Record<string, MasterDataRecord[]> = {
-    locations: [{ ...record(catalogIds.origin_location_id, 'PORTO', 'São Francisco do Sul/SC'), location_type: 'PORT', country: 'BR' }, { ...record(catalogIds.destination_location_id, 'DESTINO', 'Campo Verde/MT'), location_type: 'WAREHOUSE', country: 'BR' }, record('inexistent', 'OUTRO', 'Inexistente')],
+    locations: [{ ...record(catalogIds.origin_location_id, 'PORTO', 'São Francisco do Sul/SC'), city: 'São Francisco do Sul', state: 'SC', location_type: 'PORT', country: 'BR' }, { ...record(catalogIds.destination_location_id, 'DESTINO', 'Campo Verde/MT'), city: 'Campo Verde', state: 'MT', location_type: 'WAREHOUSE', country: 'BR' }, record('inexistent', 'OUTRO', 'Inexistente')],
     products: [record(catalogIds.product_id, 'KCL', 'KCL'), ...Array.from({ length: 23 }, (_, i) => record(`product-${i}`, `P${i}`, `Produto ${i}`))],
     packagings: [record(catalogIds.packaging_id, 'BAG', 'Big Bag 1.000 kg')],
     units: [{ ...record(catalogIds.unit_id, 'TON', 'Toneladas'), symbol: 't', measurement_dimension: 'MASS', decimal_precision: 3 }],
