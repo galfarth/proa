@@ -4,6 +4,7 @@ from sqlalchemy import create_engine, pool
 from app.db.base import Base
 from app.db.session import get_database_url
 from app.models import company, master_data, quotation  # noqa: F401
+from app.models.commercial_code import CatalogCodeSequence  # noqa: F401
 from app.models.user_profile import UserProfile  # noqa: F401
 
 # Import future model modules here before autogenerate to populate metadata.

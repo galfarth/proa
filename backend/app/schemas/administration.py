@@ -21,6 +21,7 @@ class CompanyInput(Input):
 
 
 class BranchInput(Input):
+    code: str | None = Field(default=None, min_length=1, max_length=40)
     name: str = Field(min_length=2, max_length=160)
     tax_id: str | None = None
     city: str = Field(min_length=2, max_length=120)

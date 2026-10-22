@@ -5,6 +5,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.models.commercial_code import allocate_catalog_code
 from app.models.company import Branch
 from app.models.fleet import VehicleImplement
 from app.models.master_data import (
@@ -30,6 +31,15 @@ MODELS = {
     "vehicle-implements": VehicleImplement,
 }
 PRIVATE = {"locations", "products", "packagings", "routes"}
+CODE_PREFIXES = {
+    "locations": "LOC",
+    "products": "PRD",
+    "packagings": "EMB",
+    "routes": "ROT",
+    "units": "UNI",
+    "vehicle-types": "VTP",
+    "vehicle-implements": "IMP",
+}
 
 
 def scoped_members(db: Session, profile: UserProfile, company_id=None, branch_id=None):
@@ -190,6 +200,11 @@ def save_record(db, profile, resource, values, row=None):
                 raise HTTPException(
                     409, "A semântica da unidade é estável. Cadastre uma nova unidade."
                 )
+    if row and "code" in values and values["code"] != row.code:
+        raise HTTPException(409, "O código do cadastro é permanente.")
+    # `code` remains accepted for compatibility with older clients, but never
+    # controls allocation. The backend owns this identifier on every create.
+    values.pop("code", None)
     complete = (
         {c.name: getattr(row, c.name) for c in row.__table__.columns} if row else {}
     ) | values
@@ -197,6 +212,10 @@ def save_record(db, profile, resource, values, row=None):
         validate_vehicle_name(db, complete["name"], row.id if row else None)
     validate_links(db, resource, complete, set(values) if row else None)
     if row is None:
+        scope = str(values["company_id"]) if resource in PRIVATE else "GLOBAL"
+        values["code"] = allocate_catalog_code(
+            db.connection(), CODE_PREFIXES[resource], scope
+        )
         row = MODELS[resource](
             **values, **({"created_by": profile.id} if resource in PRIVATE else {})
         )
@@ -213,7 +232,6 @@ def save_record(db, profile, resource, values, row=None):
         ) from None
     db.refresh(row)
     return row
-
 
 
 DEMAND_REFERENCES = {
@@ -255,12 +273,13 @@ def resolve_demand(db, values, *, creating=False, changed=None):
         )
         if label and selected:
             if model is Unit:
-                symbols = {"TON": "t", "KG": "kg", "UNIT": "un"}
-                if row.code not in symbols:
+                symbols = {"t": "t", "kg": "kg", "un": "un"}
+                symbol = row.symbol.strip().lower()
+                if symbol not in symbols:
                     raise HTTPException(
                         422, "Unidade ainda não suportada pelo fluxo de cotação."
                     )
-                values[label] = symbols[row.code]
+                values[label] = symbols[symbol]
             else:
                 values[label] = row.name
     if values.get("route_id"):

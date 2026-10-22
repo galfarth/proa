@@ -49,7 +49,7 @@ function CatalogPage({ resource, companyId, companyName, userId, loadingOrganiza
       <div className="md-pagination"><span>{query.data?.total ?? 0} registro(s)</span><button type="button" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</button><span>Página {page}</span><button type="button" disabled={page * 20 >= (query.data?.total ?? 0)} onClick={() => setPage(p => p + 1)}>Próxima</button></div>
     </div>}
     {message && <p role="status" className="md-success">{message}</p>}
-    {editing && canManage && <FormDrawer key={editing === 'new' ? 'new' : editing.id} resource={resource} companyId={companyId} record={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setMessage('Cadastro salvo.'); refresh() }} />}
+    {editing && canManage && <FormDrawer key={editing === 'new' ? 'new' : editing.id} resource={resource} companyId={companyId} record={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={saved => { setEditing(null); setMessage(`Cadastro salvo. Código atribuído: ${saved.code}.`); refresh() }} />}
     {confirm && <ConfirmDialog admin={admin} busy={busy} onClose={() => setConfirm(null)}><div><h2>{confirm.is_active ? 'Inativar' : 'Ativar'} {confirm.name}?</h2><p>{confirm.is_active ? 'As operações anteriores manterão a referência a este cadastro.' : 'O cadastro ficará disponível para novas operações.'}</p>{error && <p role="alert">{error}</p>}<Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Button><Button className={confirm.is_active ? "safety-destructive" : undefined} disabled={busy} onClick={() => { void changeActive() }}>Confirmar</Button></div></ConfirmDialog>}
   </section>
 }

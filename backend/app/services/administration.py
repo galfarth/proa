@@ -3,6 +3,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.models.administration import ActivityLog, CompanyDetails, CompanyVehicleType
+from app.models.commercial_code import allocate_catalog_code
 from app.models.company import Branch, Company, CompanyMembership
 from app.models.master_data import VehicleType
 from app.models.user_profile import ProfileType, UserProfile
@@ -57,7 +58,7 @@ def company_view(db, profile, company_id):
         if all(m.branch_id is not None for m in members):
             query = query.where(Branch.id.in_([m.branch_id for m in members]))
     result["branches"] = [
-        fields(r, "id name tax_id city state is_active")
+        fields(r, "id code name tax_id city state is_active")
         for r in db.scalars(query.order_by(Branch.name))
     ]
     result["vehicle_types"] = [
@@ -133,13 +134,24 @@ def save_branch(db, profile, company_id, payload, branch_id=None):
     row = db.get(Branch, branch_id) if branch_id else Branch(company_id=company_id)
     if row is None or row.company_id != company_id:
         raise HTTPException(404, "Filial não encontrada.")
-    for key, value in payload.model_dump().items():
+    values = payload.model_dump(exclude_unset=branch_id is not None)
+    if (
+        row is not None
+        and branch_id
+        and "code" in values
+        and values["code"] != row.code
+    ):
+        raise HTTPException(409, "O código da filial é permanente.")
+    values.pop("code", None)
+    if branch_id is None:
+        row.code = allocate_catalog_code(db.connection(), "FIL", str(company_id))
+    for key, value in values.items():
         setattr(row, key, value)
     db.add(row)
     flush(db)
     log(db, profile, "BRANCH_UPDATED", row, company_id)
     commit(db)
-    return fields(row, "id name tax_id city state is_active")
+    return fields(row, "id code name tax_id city state is_active")
 
 
 def users(db, q="", page=1):

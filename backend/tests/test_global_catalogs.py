@@ -13,7 +13,6 @@ CATALOGS = [
     pytest.param(
         "units",
         {
-            "code": "kg",
             "name": "Quilograma",
             "symbol": "kg",
             "measurement_dimension": "MASS",
@@ -24,9 +23,8 @@ CATALOGS = [
     ),
     pytest.param(
         "vehicle-types",
-        {"code": "truck", "name": "Truck", "description": "Veículo de carga"},
+        {"name": "Truck", "description": "Veículo de carga"},
         {
-            "code": "truck-3",
             "name": "Truck de três eixos",
             "description": "Descrição revisada",
         },
@@ -67,14 +65,13 @@ def test_admin_catalog_lifecycle_preserves_operational_read_access(
     created = client.post(collection, headers=admin, json=payload)
     assert created.status_code == 201, created.text
     row = created.json()
-    assert row["code"] == payload["code"].upper()
+    assert row["code"].startswith({"units": "UNI-", "vehicle-types": "VTP-"}[resource])
     assert row["is_active"] is True
     detail = f"{collection}/{row['id']}"
 
     edited = client.patch(detail, headers=admin, json=changes)
     assert edited.status_code == 200, edited.text
     expected = payload | changes
-    expected["code"] = expected["code"].upper()
     assert {field: edited.json()[field] for field in expected} == expected
 
     for active in [False, True]:
@@ -130,16 +127,18 @@ def test_global_codes_are_unique_after_normalization(
     collection = f"/api/v1/{resource}"
     created = client.post(collection, headers=admin, json=payload)
     assert created.status_code == 201, created.text
-    duplicate = client.post(
-        collection, headers=admin, json=payload | {"code": payload["code"].upper()}
+    second = client.post(
+        collection, headers=admin, json=payload | {"name": "Outro cadastro"}
     )
-    assert duplicate.status_code == 409, duplicate.text
-    assert client.get(collection, headers=admin).json()["total"] == 1
-    # A rejected write must leave the existing record usable and unchanged.
-    assert (
-        client.get(f"{collection}/{created.json()['id']}", headers=admin).json()
-        == created.json()
+    assert second.status_code == 201, second.text
+    assert second.json()["code"] != created.json()["code"]
+    forged = client.post(
+        collection,
+        headers=admin,
+        json=payload | {"name": "Código ignorado", "code": created.json()["code"]},
     )
+    assert forged.status_code == 201, forged.text
+    assert forged.json()["code"] not in {created.json()["code"], second.json()["code"]}
 
 
 @pytest.mark.parametrize(
@@ -178,7 +177,10 @@ def test_unit_semantics_are_immutable_and_rejected_updates_are_atomic(
 
     # Sending unchanged semantic fields with an allowed edit remains valid.
     accepted = client.patch(
-        detail, headers=admin, json=payload | {"name": "Quilograma revisado"}
+        detail,
+        headers=admin,
+        json={k: v for k, v in payload.items() if k != "code"}
+        | {"name": "Quilograma revisado"},
     )
     assert accepted.status_code == 200, accepted.text
     assert accepted.json()["name"] == "Quilograma revisado"

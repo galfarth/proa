@@ -76,22 +76,24 @@ test('unidades: cadastro global, edição imutável e inativação reversível',
   await loginToCatalogs(page)
   await page.getByRole('button', { name: 'Cadastrar unidade', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Código', { exact: false }).fill('LITRO')
+  await expect(dialog.getByLabel('Código', { exact: false })).toHaveAttribute('readonly', '')
+  await expect(dialog.getByLabel('Código', { exact: false })).not.toHaveAttribute('required', '')
   await dialog.getByLabel('Nome', { exact: false }).fill('Litros')
   await dialog.getByLabel('Símbolo', { exact: false }).fill('l')
   await dialog.getByLabel('Dimensão', { exact: false }).selectOption('VOLUME')
   await dialog.getByLabel('Casas decimais', { exact: false }).fill('2')
   const creation = page.waitForRequest(request => request.url().endsWith('/units') && request.method() === 'POST')
   await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
-  expect((await creation).postDataJSON()).toEqual({ code: 'LITRO', name: 'Litros', symbol: 'l', measurement_dimension: 'VOLUME', decimal_precision: 2 })
-  const row = catalogRow(page, 'LITRO')
+  expect((await creation).postDataJSON()).toEqual({ name: 'Litros', symbol: 'l', measurement_dimension: 'VOLUME', decimal_precision: 2 })
+  const row = catalogRow(page, 'UNI-000001')
   await expect(row).toContainText('Litros')
-  await expect(page.getByText('Cadastro salvo.', { exact: true })).toBeVisible()
+  await expect(page.getByText('Cadastro salvo. Código atribuído: UNI-000001.', { exact: true })).toBeVisible()
   await row.getByRole('button', { name: 'Editar Litros', exact: true }).click()
-  for (const label of ['Código', 'Símbolo', 'Dimensão', 'Casas decimais']) {
+  await expect(dialog.getByLabel('Código', { exact: false })).toHaveAttribute('readonly', '')
+  await expect(dialog.getByLabel('Código', { exact: false })).toHaveValue('UNI-000001')
+  for (const label of ['Símbolo', 'Dimensão', 'Casas decimais']) {
     await expect(dialog.getByLabel(label, { exact: false })).toBeDisabled()
   }
-  await expect(dialog.getByLabel('Código', { exact: false })).toHaveValue('LITRO')
   await expect(dialog.getByLabel('Símbolo', { exact: false })).toHaveValue('l')
   await expect(dialog.getByLabel('Dimensão', { exact: false })).toHaveValue('VOLUME')
   await expect(dialog.getByLabel('Casas decimais', { exact: false })).toHaveValue('2')
@@ -118,7 +120,7 @@ test('unidades: cadastro global, edição imutável e inativação reversível',
   expect((await activation).postDataJSON()).toEqual({ is_active: true })
   await page.getByLabel('Situação', { exact: true }).selectOption('true')
   await expect(row).toContainText('Ativo')
-  expect(catalogs.units.find(record => record.code === 'LITRO')).toMatchObject({ name: 'Litro revisado', symbol: 'l', measurement_dimension: 'VOLUME', decimal_precision: 2, is_active: true })
+  expect(catalogs.units.find(record => record.code === 'UNI-000001')).toMatchObject({ name: 'Litro revisado', symbol: 'l', measurement_dimension: 'VOLUME', decimal_precision: 2, is_active: true })
 })
 
 test('tipos de veículo: criar, editar, inativar e ativar sem vínculo de empresa', async ({ page }) => {
@@ -127,13 +129,13 @@ test('tipos de veículo: criar, editar, inativar e ativar sem vínculo de empres
   await page.getByRole('link', { name: 'Tipos de veículo', exact: true }).click()
   await page.getByRole('button', { name: 'Cadastrar tipo de veículo', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Código', { exact: false }).fill('TRUCK')
+  await expect(dialog.getByLabel('Código', { exact: false })).toHaveAttribute('readonly', '')
   await dialog.getByLabel('Nome', { exact: false }).fill('Truck')
   await dialog.getByRole('textbox', { name: 'Descrição', exact: true }).fill('Veículo de três eixos')
   const creation = page.waitForRequest(request => request.url().endsWith('/vehicle-types') && request.method() === 'POST')
   await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
-  expect((await creation).postDataJSON()).toEqual({ code: 'TRUCK', name: 'Truck', description: 'Veículo de três eixos' })
-  const row = catalogRow(page, 'TRUCK')
+  expect((await creation).postDataJSON()).toEqual({ name: 'Truck', description: 'Veículo de três eixos' })
+  const row = catalogRow(page, 'VTP-000001')
   await expect(row).toContainText('Truck')
   await row.getByRole('button', { name: 'Editar Truck', exact: true }).click()
   await expect(dialog.getByRole('textbox', { name: 'Descrição', exact: true })).toHaveValue('Veículo de três eixos')
@@ -153,7 +155,7 @@ test('tipos de veículo: criar, editar, inativar e ativar sem vínculo de empres
   }
 })
 
-test('unidades: campos obrigatórios e precisão inteira entre zero e seis', async ({ page }) => {
+test('unidades: código automático e precisão inteira entre zero e seis', async ({ page }) => {
   await prepareCatalogs(page)
   let mutations = 0
   page.on('request', request => { if (request.url().includes('/api/v1/units') && request.method() === 'POST') mutations++ })
@@ -161,7 +163,10 @@ test('unidades: campos obrigatórios e precisão inteira entre zero e seis', asy
   await page.getByRole('button', { name: 'Cadastrar unidade', exact: true }).click()
   const dialog = page.getByRole('dialog')
   const save = dialog.getByRole('button', { name: 'Salvar cadastro', exact: true })
-  for (const [label, value, maxLength] of [['Código', 'COUNT', '40'], ['Nome', 'Contagem', '160'], ['Símbolo', 'ct', '20']]) {
+  const code = dialog.getByLabel('Código', { exact: false })
+  await expect(code).toHaveAttribute('readonly', '')
+  await expect(code).not.toHaveAttribute('required', '')
+  for (const [label, value, maxLength] of [['Nome', 'Contagem', '160'], ['Símbolo', 'ct', '20']]) {
     const field = dialog.getByLabel(label, { exact: false })
     await expect(field).toHaveAttribute('required', '')
     await expect(field).toHaveAttribute('maxlength', maxLength)
@@ -190,22 +195,23 @@ test('unidades: campos obrigatórios e precisão inteira entre zero e seis', asy
   expect(mutations).toBe(0)
 })
 
-test('tipo de veículo exige código e nome e limita a descrição', async ({ page }) => {
+test('tipo de veículo gera código e exige nome; limita descrição', async ({ page }) => {
   await prepareCatalogs(page)
   await loginToCatalogs(page)
   await page.goto('/admin/vehicle-types')
   await page.getByRole('button', { name: 'Cadastrar tipo de veículo', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  for (const [label, value] of [['Código', 'TRUCK'], ['Nome', 'Truck']]) {
-    const field = dialog.getByLabel(label, { exact: false })
-    await expect(field).toHaveAttribute('required', '')
-    await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
-    await expect(field).toBeFocused()
-    await field.fill(value)
-  }
+  const code = dialog.getByLabel('Código', { exact: false })
+  await expect(code).toHaveAttribute('readonly', '')
+  await expect(code).not.toHaveAttribute('required', '')
+  const name = dialog.getByLabel('Nome', { exact: false })
+  await expect(name).toHaveAttribute('required', '')
+  await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
+  await expect(name).toBeFocused()
+  await name.fill('Truck')
   await expect(dialog.getByRole('textbox', { name: 'Descrição', exact: true })).toHaveAttribute('maxlength', '4000')
   await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click()
-  await expect(catalogRow(page, 'TRUCK')).toHaveCount(0)
+  await expect(catalogRow(page, 'VTP-000001')).toHaveCount(0)
 })
 
 test('falha na consulta permite tentar novamente e distinguir busca vazia', async ({ page }) => {
@@ -233,14 +239,13 @@ test('conflito preserva o formulário e falha na inativação permite repetir', 
   await page.goto('/admin/vehicle-types')
   await page.getByRole('button', { name: 'Cadastrar tipo de veículo', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Código', { exact: false }).fill('CARRETA')
-  await dialog.getByLabel('Nome', { exact: false }).fill('Veículo preservado')
+  await dialog.getByLabel('Nome', { exact: false }).fill('Carreta')
   await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
-  await expect(dialog.getByRole('alert')).toContainText('Já existe um cadastro com este código')
-  await expect(dialog.getByLabel('Nome', { exact: false })).toHaveValue('Veículo preservado')
-  await dialog.getByLabel('Código', { exact: false }).fill('VEICULO-NOVO')
+  await expect(dialog.getByRole('alert')).toContainText('O cadastro já existe')
+  await expect(dialog.getByLabel('Nome', { exact: false })).toHaveValue('Carreta')
+  await dialog.getByLabel('Nome', { exact: false }).fill('Veículo novo')
   await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
-  const row = catalogRow(page, 'VEICULO-NOVO')
+  const row = catalogRow(page, 'VTP-000001')
   await expect(row).toBeVisible()
   let unavailable = true
   await page.route('**/api/v1/vehicle-types/*', route => unavailable && route.request().method() === 'PATCH'

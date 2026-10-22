@@ -17,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.models.commercial_code import company_code
+from app.models.commercial_code import branch_code, company_code
 
 
 class Record:
@@ -51,7 +51,11 @@ class Company(Record, Base):
 
 class Branch(Record, Base):
     __tablename__ = "branches"
-    __table_args__ = (UniqueConstraint("id", "company_id", name="uq_branch_company"),)
+    __table_args__ = (
+        UniqueConstraint("id", "company_id", name="uq_branch_company"),
+        UniqueConstraint("company_id", "code", name="uq_branches_company_code"),
+    )
+    code: Mapped[str] = mapped_column(String(40), default=branch_code)
     company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"), index=True)
     name: Mapped[str] = mapped_column(String(160))
     tax_id: Mapped[str | None] = mapped_column(String(20), unique=True)

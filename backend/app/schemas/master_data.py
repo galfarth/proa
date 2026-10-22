@@ -14,14 +14,16 @@ Description = Annotated[str, Field(max_length=4000)]
 
 class NamedInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    code: Code
+    # Accepted only for compatibility with old clients; services ignore it on
+    # create and reject changes on update. Codes are allocated server-side.
+    code: Code | None = None
     name: Name
     is_active: bool = True
 
     @field_validator("code")
     @classmethod
-    def canonical_code(cls, value: str):
-        return value.upper()
+    def canonical_code(cls, value: str | None) -> str | None:
+        return value.upper() if value is not None else None
 
 
 class PrivateInput(NamedInput):
@@ -87,26 +89,30 @@ class Output(BaseModel):
 
 
 class LocationOutput(LocationInput, Output):
+    code: str
     created_by: UUID
 
 
 class PackagingOutput(PackagingInput, Output):
+    code: str
     created_by: UUID
 
 
 class ProductOutput(ProductInput, Output):
+    code: str
     created_by: UUID
 
 
 class UnitOutput(UnitInput, Output):
-    pass
+    code: str
 
 
 class VehicleTypeOutput(VehicleTypeInput, Output):
-    pass
+    code: str
 
 
 class RouteOutput(RouteInput, Output):
+    code: str
     created_by: UUID
 
 
@@ -135,4 +141,4 @@ class VehicleImplementInput(NamedInput):
 
 
 class VehicleImplementOutput(VehicleImplementInput, Output):
-    pass
+    code: str

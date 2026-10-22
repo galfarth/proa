@@ -20,8 +20,14 @@ export async function mockMasterData(page: Page) {
     const method = route.request().method()
     if (method === 'POST') {
       const body = route.request().postDataJSON() as MasterDataRecord
-      if (rows.some(r => r.code === body.code && r.company_id === body.company_id)) return route.fulfill({ status: 409, json: { detail: 'Duplicado' } })
-      const result = { ...body, id: `created-${resource}-${rows.length}`, is_active: true }
+      if (resource === 'vehicle-types' && rows.some(r => r.name.toLowerCase() === body.name.toLowerCase())) return route.fulfill({ status: 409, json: { detail: 'Tipo já cadastrado' } })
+      const prefixes: Record<string, string> = { locations: 'LOC', products: 'PRD', packagings: 'EMB', routes: 'ROT', units: 'UNI', 'vehicle-types': 'VTP' }
+      const prefix = prefixes[resource] ?? 'CAT'
+      const next = rows.reduce((max, row) => {
+        const match = row.code.match(new RegExp(`^${prefix}-(\\d+)$`))
+        return Math.max(max, match ? Number(match[1]) : 0)
+      }, 0) + 1
+      const result = { ...body, code: `${prefix}-${String(next).padStart(6, '0')}`, id: `created-${resource}-${rows.length}`, is_active: true }
       rows.push(result)
       return route.fulfill({ status: 201, json: result })
     }

@@ -10,7 +10,7 @@ import { Field, Heading, State } from '../quotation/ui'
 import { ActionReviewDialog } from '../safety/ActionReviewDialog'
 import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
 import '../quotation/quotation.css'
-export type CompanyView = { id: string; code?: string; legal_name: string; trade_name: string; tax_id: string | null; company_type: string; is_active: boolean; details: Record<string, string | string[]>; branches: { id: string; name: string; tax_id?: string | null; city: string; state: string; is_active: boolean }[]; vehicle_types: { id: string; name: string; is_active: boolean }[] }
+export type CompanyView = { id: string; code?: string; legal_name: string; trade_name: string; tax_id: string | null; company_type: string; is_active: boolean; details: Record<string, string | string[]>; branches: { id: string; code: string; name: string; tax_id?: string | null; city: string; state: string; is_active: boolean }[]; vehicle_types: { id: string; name: string; is_active: boolean }[] }
 export function CompanyPage() {
   const org = useOrganization()
   const company = useResource<CompanyView>(org.activeCompany ? `/companies/${org.activeCompany.id}` : null)
@@ -32,7 +32,7 @@ function CompanyForm({ initial }: { initial: CompanyView }) {
       <Field label="Estados de cobertura (UF, separados por vírgula)" value={coverage} onChange={e => setCoverage(e.target.value.toUpperCase())} />
       <fieldset><legend>Tipos de veículo</legend>{catalogs.loading || catalogs.error ? <State loading={catalogs.loading} error={catalogs.error} retry={catalogs.reload} /> : catalogs.data?.items.map(v => <label key={v.id} style={{ display: 'block', padding: '6px 0' }}><input type="checkbox" checked={vehicles.includes(v.id)} onChange={e => setVehicles(old => e.target.checked ? [...old,v.id] : old.filter(id => id !== v.id))} /> {v.code} • {v.name}</label>)}</fieldset>
       <div className="quote-actions"><Button type="submit" disabled={!guard.dirty}>Revisar alterações</Button></div>{saved && <p role="status">Cadastro atualizado.</p>}
-    </form><section className="quote-panel"><h2>Filiais autorizadas</h2>{initial.branches.map(b => <p key={b.id}><strong>{b.name}</strong> • {b.city}/{b.state} • {b.is_active ? 'Ativa' : 'Inativa'}</p>)}</section>
+    </form><section className="quote-panel"><h2>Filiais autorizadas</h2>{initial.branches.map(b => <p key={b.id}><small>{b.code} • </small><strong>{b.name}</strong> • {b.city}/{b.state} • {b.is_active ? 'Ativa' : 'Inativa'}</p>)}</section>
     <FleetPanel companyId={initial.id} />
     {review && <ActionReviewDialog title="Atualizar dados da empresa" confirmLabel="Salvar alterações" onClose={() => setReview(false)} onConfirm={async () => { await request(`/companies/${initial.id}/details`, { ...form, coverage_states: coverage.split(',').map(v => v.trim()).filter(Boolean), vehicle_type_ids: vehicles }, 'PUT'); guard.markSaved(); setReview(false); setSaved(true) }}><p>{initial.trade_name}: endereço, contato, cobertura e tipos de veículo serão atualizados. Revise os dados sugeridos pelo CEP/CNPJ.</p></ActionReviewDialog>}
   </section>

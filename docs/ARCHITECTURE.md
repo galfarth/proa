@@ -304,6 +304,15 @@ AppLayout at `/admin` (units) and `/admin/vehicle-types`, protected by its role.
 Global maintenance omits company_id and does not require an active company.
 Shared catalog forms preserve immutable unit semantics on edit.
 
+New internal master-data codes use the `catalog_code_sequences` table and an
+atomic dialect UPSERT in the same SQLAlchemy transaction as record creation.
+The counter key is `(prefix, scope_key)`: private catalogs use the authorized
+company UUID and global catalogs use `GLOBAL`. Codes are generated server-side,
+are omitted from editable payloads and are immutable via PostgreSQL triggers.
+The sequence table has RLS enabled and direct anon/authenticated privileges
+revoked. Migration `602f9ebde364` backfills branch codes and reserves existing
+generated-pattern suffixes without rewriting other legacy catalog codes.
+
 Quantity formatting is presentation-only: Decimal strings such as `96.000`
 render as `96`, and `96.250` as `96,25` in pt-BR. Operational quantities remain
 Numeric(14,3); inputs and API payloads retain their original decimal values.

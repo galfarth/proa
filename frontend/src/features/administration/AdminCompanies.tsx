@@ -9,6 +9,7 @@ import { usePublicLookup } from '../integrations/usePublicLookup'
 import { normalizeCnpj, validCnpj } from '../integrations/identifiers'
 import { useSafety } from '../safety/context'
 import type { CompanyView } from '../company/CompanyPage'
+import { MaterialField } from '../../components/forms/MaterialField'
 export function AdminCompanies() {
   const [q,setQ]=useState(''),[page,setPage]=useState(1),[editing,setEditing]=useState<CompanyView | 'new'>()
   const safety=useSafety()
@@ -30,9 +31,9 @@ function CompanyEditor({ company,close }: { company?:CompanyView;close:()=>void 
 }
 function BranchEditor({companyId}:{companyId:string}) {
   const data=useResource<CompanyView>(`/companies/${companyId}`)
-  const [id,setId]=useState(''),[form,setForm]=useState({name:'',tax_id:'',city:'',state:'',is_active:true}),[review,setReview]=useState(false)
+  const [id,setId]=useState(''),[form,setForm]=useState({name:'',tax_id:'',city:'',state:'',is_active:true}),[review,setReview]=useState(false),[notice,setNotice]=useState('')
   const guard=useUnsavedChangesGuard(form)
-  return <form className="quote-panel" onSubmit={e=>{e.preventDefault();setReview(true)}}><h2>Filiais</h2>{data.data?.branches.map(b=><p key={b.id}>{b.name} • {b.city}/{b.state} <Button variant="outline" onClick={()=>guard.requestLeave(()=>{setId(b.id);const next={name:b.name,tax_id:b.tax_id??'',city:b.city,state:b.state,is_active:b.is_active};setForm(next);guard.markSaved(next)})}>Editar filial</Button></p>)}<div className="quote-grid">{[['name','Nome da filial'],['tax_id','CNPJ da filial (opcional)'],['city','Cidade'],['state','UF']].map(([key,label])=><Field key={key} label={label} required={key!=='tax_id'} maxLength={key==='state'?2:160} value={form[key as 'name']} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))}/>)}</div><label><input type="checkbox" checked={form.is_active} onChange={e=>setForm(f=>({...f,is_active:e.target.checked}))}/> Filial ativa</label><Button type="submit">Revisar filial</Button>
-    {review && <ActionReviewDialog title="Salvar filial" confirmLabel="Confirmar filial" onClose={()=>setReview(false)} onConfirm={async()=>{const saved = await request<{id:string}>(`/admin/companies/${companyId}/branches${id?`/${id}`:''}`,{...form,tax_id:form.tax_id||null},id?'PUT':'POST');setId(saved.id);guard.markSaved();setReview(false);data.reload()}}><p>{form.name} • {form.city}/{form.state}.</p></ActionReviewDialog>}
+  return <form className="quote-panel" onSubmit={e=>{e.preventDefault();setNotice('');setReview(true)}}><h2>Filiais</h2>{data.data?.branches.map(b=><p key={b.id}><code>{b.code}</code> • {b.name} • {b.city}/{b.state} <Button variant="outline" onClick={()=>guard.requestLeave(()=>{setId(b.id);const next={name:b.name,tax_id:b.tax_id??'',city:b.city,state:b.state,is_active:b.is_active};setForm(next);guard.markSaved(next)})}>Editar filial</Button></p>)}<MaterialField label="Código"><input readOnly aria-label="Código da filial" value={data.data?.branches.find(b=>b.id===id)?.code ?? ''} placeholder={id ? '' : 'Gerado ao salvar'} /></MaterialField><div className="quote-grid">{[['name','Nome da filial'],['tax_id','CNPJ da filial (opcional)'],['city','Cidade'],['state','UF']].map(([key,label])=><Field key={key} label={label} required={key!=='tax_id'} maxLength={key==='state'?2:160} value={form[key as 'name']} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))}/>)}</div><label><input type="checkbox" checked={form.is_active} onChange={e=>setForm(f=>({...f,is_active:e.target.checked}))}/> Filial ativa</label><Button type="submit">Revisar filial</Button>{notice&&<p role="status">{notice}</p>}
+    {review && <ActionReviewDialog title="Salvar filial" confirmLabel="Confirmar filial" onClose={()=>setReview(false)} onConfirm={async()=>{const saved = await request<{id:string;code:string}>(`/admin/companies/${companyId}/branches${id?`/${id}`:''}`,{...form,tax_id:form.tax_id||null},id?'PUT':'POST');setId(saved.id);setNotice(`Filial salva. Código atribuído: ${saved.code}.`);guard.markSaved();setReview(false);data.reload()}}><p>{form.name} • {form.city}/{form.state}.</p></ActionReviewDialog>}
   </form>
 }

@@ -16,6 +16,15 @@ class CommercialSequence(Base):
     value: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
+class CatalogCodeSequence(Base):
+    """Atomic per-catalog/per-company counters for internal master-data codes."""
+
+    __tablename__ = "catalog_code_sequences"
+    prefix: Mapped[str] = mapped_column(String(8), primary_key=True)
+    scope_key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+
 def allocate(connection, prefix, year=None):
     if year is None:
         year = datetime.now(ZoneInfo("America/Sao_Paulo")).year
@@ -47,3 +56,26 @@ def company_code(context):
         else "EMP"
     )
     return allocate(context.connection, prefix, year=0)
+
+
+def allocate_catalog_code(connection, prefix, scope_key="GLOBAL"):
+    """Allocate a rollback-safe code with one atomic database UPSERT."""
+    if connection.dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
+    stmt = insert(CatalogCodeSequence).values(
+        prefix=prefix, scope_key=str(scope_key), value=1
+    )
+    value = connection.scalar(
+        stmt.on_conflict_do_update(
+            index_elements=[CatalogCodeSequence.prefix, CatalogCodeSequence.scope_key],
+            set_={"value": CatalogCodeSequence.value + 1},
+        ).returning(CatalogCodeSequence.value)
+    )
+    return f"{prefix}-{value:06d}"
+
+
+def branch_code(context):
+    company_id = context.get_current_parameters()["company_id"]
+    return allocate_catalog_code(context.connection, "FIL", str(company_id))

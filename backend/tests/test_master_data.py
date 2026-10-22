@@ -34,7 +34,6 @@ def test_catalog_crud_scope_search_pagination_and_inactivation(world):
         world,
         "locations",
         {
-            "code": "new",
             "name": "Novo porto",
             "location_type": "PORT",
             "city": "Santos",
@@ -43,7 +42,7 @@ def test_catalog_crud_scope_search_pagination_and_inactivation(world):
     )
     assert record.status_code == 201, record.text
     row = record.json()
-    assert row["code"] == "NEW"
+    assert row["code"] == "LOC-000001"
     url = "/api/v1/locations/" + row["id"]
     assert c.get(url, headers=world["other_shipper"]["headers"]).status_code == 404
     assert (
@@ -59,7 +58,7 @@ def test_catalog_crud_scope_search_pagination_and_inactivation(world):
     assert c.patch(url, headers=h, json={"is_active": False}).status_code == 200
     params = {
         "company_id": world["shipper"]["company_id"],
-        "q": "NEW",
+        "q": "LOC-000001",
         "active": "true",
     }
     assert c.get("/api/v1/locations", headers=h, params=params).json()["total"] == 0
@@ -67,6 +66,9 @@ def test_catalog_crud_scope_search_pagination_and_inactivation(world):
     assert c.get("/api/v1/locations", headers=h, params=params).json()["total"] == 1
     assert c.get(url, headers=h).json()["is_active"] is False
     assert c.patch(url, headers=h, json={"is_active": True}).status_code == 200
+    immutable = c.patch(url, headers=h, json={"code": "LOC-999999"})
+    assert immutable.status_code == 409, immutable.text
+    assert c.get(url, headers=h).json()["code"] == "LOC-000001"
     assert c.delete(url, headers=h).status_code == 405
     assert (
         c.get(
@@ -86,29 +88,66 @@ def test_catalog_crud_scope_search_pagination_and_inactivation(world):
         },
     ).json()
     assert page["total"] == 3 and len(page["items"]) == 1 and page["page"] == 2
-    assert (
-        create(
-            world,
-            "locations",
-            {"code": "NEW", "name": "Duplicado", "location_type": "OTHER"},
-        ).status_code
-        == 409
+    next_record = create(
+        world,
+        "locations",
+        {"code": "LOC-000001", "name": "Próximo local", "location_type": "OTHER"},
+    )
+    assert next_record.status_code == 201 and next_record.json()["code"] == "LOC-000002"
+    other_company = create(
+        world,
+        "locations",
+        {"code": "LOC-999999", "name": "Outra empresa", "location_type": "OTHER"},
+        "other_shipper",
     )
     assert (
-        create(
-            world,
-            "locations",
-            {"code": "NEW", "name": "Outra empresa", "location_type": "OTHER"},
-            "other_shipper",
-        ).status_code
-        == 201
+        other_company.status_code == 201
+        and other_company.json()["code"] == "LOC-000001"
     )
+
+
+def test_private_master_data_resources_assign_their_own_code_prefixes(world):
+    location = create(
+        world,
+        "locations",
+        {"code": "MANUAL", "name": "Local do cliente", "location_type": "CUSTOMER"},
+    )
+    destination = create(
+        world,
+        "locations",
+        {"name": "Destino da carga", "location_type": "WAREHOUSE"},
+    )
+    packaging = create(world, "packagings", {"name": "Big bag"})
+    assert (
+        location.status_code == destination.status_code == packaging.status_code == 201
+    )
+    assert location.json()["code"].startswith("LOC-")
+    assert destination.json()["code"].startswith("LOC-")
+    assert packaging.json()["code"].startswith("EMB-")
+    product = create(
+        world,
+        "products",
+        {"name": "Fertilizante", "default_packaging_id": packaging.json()["id"]},
+    )
+    assert product.status_code == 201, product.text
+    assert product.json()["code"].startswith("PRD-")
+    route = create(
+        world,
+        "routes",
+        {
+            "name": "Rota do produto",
+            "origin_location_id": location.json()["id"],
+            "destination_location_id": destination.json()["id"],
+            "distance_km": "100.000",
+        },
+    )
+    assert route.status_code == 201, route.text
+    assert route.json()["code"].startswith("ROT-")
 
 
 def test_global_controlled_catalogs_and_optional_vehicle(world, identity):  # noqa: F811
     c, h = world["client"], world["shipper"]["headers"]
     unit = {
-        "code": "KG",
         "name": "Quilogramas",
         "symbol": "kg",
         "measurement_dimension": "MASS",
@@ -129,12 +168,17 @@ def test_global_controlled_catalogs_and_optional_vehicle(world, identity):  # no
         db.commit()
     result = c.post("/api/v1/units", headers=ah, json=unit)
     assert result.status_code == 201, result.text
+    assert result.json()["code"].startswith("UNI-")
     assert (
         c.patch(
             "/api/v1/units/" + result.json()["id"], headers=ah, json={"symbol": "g"}
         ).status_code
         == 409
     )
+    demand = demand_payload(world) | {"unit_id": result.json()["id"], "unit": "kg"}
+    saved = c.post("/api/v1/demands", headers=h, json=demand)
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["unit"] == "kg"
     demand, bid = setup_bid(world)
     assert demand["vehicle_type_id"] is None
     proposal = c.post(

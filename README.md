@@ -28,6 +28,8 @@ empresa/filial, seletores por ID, quick-create e integração com a cotação.
 `/admin` e `/admin/vehicle-types` permitem manter unidades e tipos de veículo.
 Fase 2C aprovada com fluxo SHIPPER → CARRIER → SHIPPER real; consulte o
 [fechamento da Fase 2C](docs/validation/master-data/closure.md).
+A migration `602f9ebde364` gera códigos internos automaticamente para cadastros
+mestres e filiais; padrões e limites estão documentados no [domínio](docs/DOMAIN.md).
 A Fase 2C.1 acrescenta [Smart Forms](docs/SMART_FORMS.md): CEP/CNPJ pelo FastAPI,
 defaults de produto, rota assistida e proteção de escolhas manuais, sem migration.
 [Evidências e limites dos dashboards](docs/validation/dashboard/README.md).

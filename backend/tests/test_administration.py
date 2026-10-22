@@ -155,9 +155,17 @@ def test_admin_company_branch_crud_and_duplicates(world, identity):  # noqa: F81
         json={"name": "Matriz", "city": "Santos", "state": "SP"},
     )
     assert r.status_code == 201, r.text
-    assert (
-        len(c.get(f"/api/v1/companies/{cid}", headers=headers).json()["branches"]) == 1
+    assert r.json()["code"] == "FIL-000001"
+    branch_id = r.json()["id"]
+    immutable = c.put(
+        f"/api/v1/admin/companies/{cid}/branches/{branch_id}",
+        headers=headers,
+        json={"code": "FIL-000099", "name": "Matriz", "city": "Santos", "state": "SP"},
     )
+    assert immutable.status_code == 409, immutable.text
+    company_view = c.get(f"/api/v1/companies/{cid}", headers=headers).json()
+    assert company_view["branches"][0]["code"] == "FIL-000001"
+    assert len(company_view["branches"]) == 1
     assert (
         c.put(
             f"/api/v1/admin/companies/{cid}",

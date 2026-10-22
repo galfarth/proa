@@ -37,7 +37,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
       try {
         const selected = await getCatalogRecord(resource, id, resource === 'units' ? {} : { company_id: form.company_id }, controller.signal)
         if (controller.signal.aborted || manual.current[key]) return
-        if (!selected.is_active || (key === 'unit' && !['TON', 'KG', 'UNIT'].includes(selected.code))) {
+        if (!selected.is_active || (key === 'unit' && !['t', 'kg', 'un'].includes(selected.symbol?.trim().toLowerCase() ?? ''))) {
           setProductNotice('Um padrão do produto está inativo ou não é suportado na cotação. Selecione o cadastro manualmente.'); return
         }
         setForm(f => f.product_id === record.id && f.company_id === form.company_id ? { ...f, [`${key}_id`]: selected.id, [key]: key === 'unit' ? selected.symbol ?? '' : selected.name } : f)

@@ -573,3 +573,15 @@ O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_A
 - [x] Compatibilidade de frota integrada à cotação; ANTT utiliza tabela oficial persistida com bloqueio fora de 30/09–19/10/2026.
 - [ ] Fechar aceite acadêmico definitivo cotejando rubrica da banca: previsão operacional promovida e ingestão de eventos de cancelamento CT-e só são bloqueadores se fizerem parte dos requisitos obrigatórios.
 - [ ] Produção: não liberada; requer ambiente, revisão operacional/segurança e autorização explícita. Nenhum deploy feito.
+
+## Códigos automáticos de cadastros (20/10/2026)
+
+- [x] Cadastros mestres e filiais recebem códigos no backend por contador
+  atômico no PostgreSQL, com escopo por empresa para dados privados.
+- [x] O formulário apresenta o campo somente leitura e mostra o código
+  definitivo após salvar; quick-create seleciona o registro persistido.
+- [x] Códigos legados permanecem inalterados; inativação não libera números.
+- [x] Unidades usam o símbolo para determinar suporte na cotação; seus novos
+  códigos gerados não substituem os códigos existentes.
+- [x] Revisão Alembic `602f9ebde364` criada; aplicação em banco hospedado ainda
+  depende da janela de migração/autorização do ambiente.

@@ -112,7 +112,7 @@ def test_implements_are_admin_maintained(world, identity):  # noqa: F811
 
     _, headers = admin(world, identity)
     client = world["client"]
-    body = {"code": "BAU-TEST", "name": "Baú de teste"}
+    body = {"name": "Baú de teste"}
     assert (
         client.post(
             "/api/v1/vehicle-implements", headers=world["carrier"]["headers"], json=body
@@ -121,6 +121,7 @@ def test_implements_are_admin_maintained(world, identity):  # noqa: F811
     )
     created = client.post("/api/v1/vehicle-implements", headers=headers, json=body)
     assert created.status_code == 201, created.text
+    assert created.json()["code"].startswith("IMP-")
     assert (
         client.patch(
             "/api/v1/vehicle-implements/" + created.json()["id"],
