@@ -76,6 +76,7 @@ alteração de produção ou envio externo foi realizado.
 - `intelligence-predictions-1024.png`
 - `intelligence-predictions-768.png`
 - `intelligence-antt-1600.png`
+- `intelligence-antt-parameters-1600.png` (formulário de parâmetros alinhado à calculadora ANTT)
 - `intelligence-antt-1366.png`
 - `intelligence-antt-1024.png`
 - `intelligence-antt-768.png`

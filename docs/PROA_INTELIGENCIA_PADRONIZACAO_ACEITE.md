@@ -10,7 +10,7 @@ Não declara homologação operacional da ANTT ou produção de previsões futur
 |---|---|---|
 | Municípios | Busca autenticada via FastAPI no catálogo IBGE, com código, cidade/UF, busca por teclado, loading, vazio, erro e retry. Cache do navegador por 24 h e do backend por processo. | Implementado; integração real de leitura ao IBGE verificada. Se IBGE estiver indisponível, não há seleção confirmada. |
 | Rota | Ao escolher rota, resolve ambos os locais para municípios IBGE; preenche distância cadastrada e registra sua origem. Ao alterar origem/destino, limpa rota e distância. | Validado no Playwright com API mockada. Não calcula trajeto rodoviário automaticamente. |
-| Formulário ANTT | Etapas Transporte → Enquadramento → Cálculo → Resultado; entrada manual explícita, fonte da distância, data, carga oficial, composição completa/tração e confirmação de alto desempenho. A/B/C/D deriva dessas escolhas e a lista de eixos vem dos coeficientes aplicáveis. | Backend valida que a tabela combina com tipo de veículo e modalidade; só há coeficientes da Portaria SUROC 22/2026 confirmados até 19/10/2026. |
+| Formulário ANTT | Etapas Rota e carga → Parâmetros → Resultado; entrada manual explícita, fonte da distância, data, municípios oficiais, tipo de carga, eixos e escolhas Sim/Não para composição veicular, alto desempenho e retorno vazio. A/B/C/D deriva das respostas e os eixos seguem os coeficientes aplicáveis. | Backend valida a combinação e mantém confirmações regulatórias, hipótese de retorno, distância de retorno e pedágio separado. Interface alinhada aos campos/fluxo da calculadora oficial, sem reproduzir sua marca. Só há coeficientes da Portaria SUROC 22/2026 confirmados até 19/10/2026. |
 | Estimativa por operação | A interface mostra uma orientação acadêmica quando o serviço retorna `MODEL_NOT_TRAINED`/`INSUFFICIENT_DATA`, sem solicitar atributos sem utilidade operacional ou sugerir preço futuro. | O formulário só aparece se o backend reportar modelo `READY`; nesta base revisada não está disponível. |
 | Valores adicionais | Pedágio não possui default; usuário informa o valor, inclusive zero após confirmar ausência. Motivo de retorno é escolhido explicitamente; distância só é aceita quando exigida. | Testado em testes backend: campos ausentes falham; pedágio não se soma ao piso em destaque. |
 | Resultado/memória | Piso mínimo por viagem separado do pedágio; exibe ida, retorno, pedágio, total com pedágio, fórmula, CCD/CC, versão, hash e fonte. Decimal com ROUND_HALF_UP a centavos. | Reutiliza histórico sem apresentar pedágio como piso. Nenhuma alteração de regra fiscal além do escopo. |
@@ -32,6 +32,22 @@ Não declara homologação operacional da ANTT ou produção de previsões futur
 | Pedágio | Decimal/R$ | Sim | Usuário informa valor real; nenhum zero automático. Exibido fora do piso. |
 | Pesquisa CONAB | R$/t por rota/competência | Consulta | Dataset revisado e links da fonte; filtros só oferecem cobertura existente. |
 | Horizontes futuros | Lista indisponível | — | Bloqueados por frequência mensal esparsa e ausência de instante de publicação. |
+
+## Ajuste de formulário — 21/10/2026
+
+A etapa de parâmetros foi reorganizada para se aproximar do formulário público
+da [Calculadora de Piso Mínimo da ANTT](https://calculadorafrete.antt.gov.br/):
+tipo de carga, número de eixos, composição veicular, alto desempenho e retorno
+vazio com respostas Sim/Não, além de distância e data informadas na etapa da
+rota. Quando o retorno vazio é indicado, o formulário pede hipótese normativa e
+distância; para carga conteinerizada a hipótese correspondente é indicada. A
+calculadora do PROA preserva as confirmações adicionais e a seleção automática
+da tabela para manter a validação do backend e o registro reproduzível.
+
+O teste de interface usa APIs simuladas e valida a exibição dos campos, a
+condição de retorno vazio e o payload enviado ao endpoint. Isso não é uma nova
+conferência numérica independente com a calculadora pública nem um cálculo
+persistido em PostgreSQL hospedado.
 
 ## Cálculo regulatório e dados
 
