@@ -44,6 +44,11 @@ distância; para carga conteinerizada a hipótese correspondente é indicada. A
 calculadora do PROA preserva as confirmações adicionais e a seleção automática
 da tabela para manter a validação do backend e o registro reproduzível.
 
+Ao escolher uma data fora da cobertura confirmada, a tela agora identifica a
+última data normativa coberta e bloqueia a continuação para os parâmetros. Uma
+falha transitória ao carregar coeficientes recebe mensagem e botão de nova
+tentativa no padrão visual do PROA, sem exibir erro cru do navegador.
+
 O teste de interface usa APIs simuladas e valida a exibição dos campos, a
 condição de retorno vazio e o payload enviado ao endpoint. Isso não é uma nova
 conferência numérica independente com a calculadora pública nem um cálculo
@@ -77,7 +82,7 @@ há parâmetros reais que sustentem essa conversão para a base pesquisada.
 - `npm run lint`: **aprovado**, sem warnings.
 - `npm run typecheck`: **aprovado**.
 - `npm run build`: **aprovado**; o bundler mantém aviso de chunk JavaScript principal acima de 500 kB.
-- `npm run test:e2e -- tests/intelligence.spec.ts --reporter=line`: **1 passed**. Exercita busca de município mockada, rota→origem/destino, análise histórica, exportação CSV, fluxo de etapas ANTT, cálculo mockado, memória de cálculo e dimensões 1600/1366/1024/768.
+- `npm run test:e2e -- tests/intelligence.spec.ts --reporter=line`: **1 passed** nesta rodada. Exercita busca de município mockada, rota→origem/destino, análise histórica, exportação CSV, bloqueio de 22/10/2026 além da cobertura confirmada, retorno à data válida, respostas Sim/Não, hipótese de retorno vazio, payload de cálculo mockado, memória de cálculo e dimensões 1600/1366/1024/768.
 - Capturas: `docs/validation/intelligence-central/intelligence-{predictions,antt}-{1600,1366,1024,768}.png`. Valores nas capturas vêm de respostas controladas do Playwright, não são dados operacionais.
 - Consulta real de leitura ao endpoint público IBGE para “São Paulo/SP” retornou código 3550308. Testes de CI não dependem de internet.
 - Nenhuma migration foi criada: os novos campos são de request/response e a busca IBGE é uma leitura externa sem persistência.

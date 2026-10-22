@@ -25,7 +25,11 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     }
     if (path.endsWith('/history')) return route.fulfill({ json: [] })
     if (path.endsWith('/versions')) return route.fulfill({ json: [{ id: 'version-22', code: 'portaria-suroc-22-2026', regulation: coefficients.regulation, act_type: 'Portaria SUROC', act_number: '22/2026', publication_date: '2026-09-29', effective_from: '2026-09-30', effective_until: null, confirmed_through: coefficients.confirmed_through, source: coefficients.source, source_sha256: 'source-hash', coefficients_sha256: 'coefficient-hash', diesel_reference_price: '7.33', coefficient_count: 272 }] })
-    if (path.endsWith('/coefficients')) return route.fulfill({ json: coefficients })
+    if (path.endsWith('/coefficients')) {
+      const operationDate = new URL(route.request().url()).searchParams.get('operation_date')
+      if (operationDate && operationDate > coefficients.confirmed_through) return route.fulfill({ status: 422, json: { detail: 'Nenhuma tabela oficial validada para esta data.' } })
+      return route.fulfill({ json: coefficients })
+    }
     if (path.endsWith('/distance-curve')) return route.fulfill({ json: { status: 'OFFICIAL_BASE_FORMULA_SCENARIO', version: 'portaria-suroc-22-2026', regulation: coefficients.regulation, effective_from: coefficients.effective_from, confirmed_through: coefficients.confirmed_through, source: coefficients.source, table: 'A', cargo_type: 'Granel sólido', axle_count: 7, CCD: '7.5641', CC: '680.01', formula: 'distance_km × CCD + CC', exclusions: 'Base da fórmula apenas; não inclui retorno ou pedágio.', points: [{ distance_km: '420', base_floor: '3853.73' }, { distance_km: '840', base_floor: '7027.85' }] } })
     if (path.endsWith('/category-curve')) return route.fulfill({ json: { status: 'OFFICIAL_CATEGORY_SCENARIO', version: 'portaria-suroc-22-2026', source: coefficients.source, cargo_type: 'Granel sólido', axle_count: 7, excluded_categories: ['C', 'D'], exclusion_reasons: { C: 'exige confirmação de enquadramento de alto desempenho', D: 'exige confirmação de enquadramento de alto desempenho' }, methodology_note: 'Enquadramentos veiculares distintos.', series: { A: [{ distance_km: '420', base_floor: '3853.73' }, { distance_km: '840', base_floor: '7027.85' }], B: [{ distance_km: '420', base_floor: '3459.23' }, { distance_km: '840', base_floor: '6294.88' }] } } })
     if (path.endsWith('/experiments/catalog')) return route.fulfill({ json: { status: 'EXPLORATORY_RETROSPECTIVE', source: 'CONAB — pesquisa mensal de preços de frete', unit: 'R$/t', records: 846, rejected_records: 22, dataset_hash: 'reviewed-dataset-hash', period: ['2023-11', '2026-08'], observed_months: ['2023-11', '2024-10', '2024-11', '2025-01', '2025-08', '2025-10', '2025-11', '2025-12', '2026-01', '2026-07', '2026-08'], missing_months: ['2023-12'], distance_range_km: [120, 3000], routes: [{ origin_city: 'Baixa Grande do Ribeiro', origin_state: 'PI', destination_city: 'São Luís', destination_state: 'MA', route_key: 'Baixa Grande do Ribeiro/PI->São Luís/MA' }], available_attributes: ['origin_city', 'origin_state', 'destination_city', 'destination_state', 'distance_km', 'date', 'freight_per_ton'], unavailable_attributes: ['product', 'packaging', 'vehicle_type', 'axle_count', 'volume_t', 'publication_timestamp'], forecast_horizons: { status: 'UNSUPPORTED', reason: 'A série mensal observada é esparsa e não registra data de publicação.' } } })
@@ -96,7 +100,17 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
       await expect(page.getByRole('heading', { name: 'Previsão PROA' })).toHaveCount(0)
       await expect(page.getByText('Versões normativas persistidas')).toBeVisible()
     }
+    await page.getByLabel('Data da operação', { exact: true }).fill('2026-10-22')
+    if (mode === 'antt') {
+      await expect(page.getByRole('alert')).toContainText('O PROA não possui coeficientes oficiais confirmados para 22/10/2026')
+      await expect(page.getByRole('alert')).toContainText('Portaria SUROC 22/2026 foi confirmada somente até 19/10/2026')
+      await expect(page.getByRole('button', { name: 'Continuar para os parâmetros' })).toBeDisabled()
+    }
     await page.getByLabel('Data da operação', { exact: true }).fill('2026-10-09')
+    if (mode === 'antt') {
+      await expect(page.getByRole('alert')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Continuar para os parâmetros' })).toBeEnabled()
+    }
     await page.getByLabel('Distância rodoviária (km)', { exact: true }).fill('840')
     await page.getByRole('button', { name: 'Continuar' }).click()
     if (mode === 'antt') {
