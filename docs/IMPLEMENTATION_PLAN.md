@@ -583,5 +583,5 @@ O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_A
 - [x] Códigos legados permanecem inalterados; inativação não libera números.
 - [x] Unidades usam o símbolo para determinar suporte na cotação; seus novos
   códigos gerados não substituem os códigos existentes.
-- [x] Revisão Alembic `602f9ebde364` criada; aplicação em banco hospedado ainda
-  depende da janela de migração/autorização do ambiente.
+- [x] Revisão Alembic `602f9ebde364` aplicada no Supabase em 21/10/2026, após
+  autorização; revisão remota confirmada e códigos das filiais verificados.

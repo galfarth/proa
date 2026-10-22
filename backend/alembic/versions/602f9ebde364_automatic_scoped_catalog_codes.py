@@ -6,8 +6,8 @@ Revises: 20261017_0021
 
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision: str = "602f9ebde364"
 down_revision: str | Sequence[str] | None = "20261017_0021"
@@ -31,7 +31,9 @@ def upgrade() -> None:
         sa.Column("prefix", sa.String(length=8), nullable=False),
         sa.Column("scope_key", sa.String(length=40), nullable=False),
         sa.Column("value", sa.BigInteger(), nullable=False),
-        sa.PrimaryKeyConstraint("prefix", "scope_key", name="pk_catalog_code_sequences"),
+        sa.PrimaryKeyConstraint(
+            "prefix", "scope_key", name="pk_catalog_code_sequences"
+        ),
     )
 
     # Branches had no PROA code. Give existing rows stable values in their
@@ -40,14 +42,18 @@ def upgrade() -> None:
     op.execute(
         """WITH numbered AS (
                SELECT id, company_id,
-                      row_number() OVER (PARTITION BY company_id ORDER BY created_at, id) AS n
+                      row_number() OVER (
+                          PARTITION BY company_id ORDER BY created_at, id
+                      ) AS n
                FROM branches
            )
            UPDATE branches b
            SET code = 'FIL-' || lpad(n.n::text, 6, '0')
            FROM numbered n WHERE b.id = n.id"""
     )
-    op.alter_column("branches", "code", existing_type=sa.String(length=40), nullable=False)
+    op.alter_column(
+        "branches", "code", existing_type=sa.String(length=40), nullable=False
+    )
     op.create_unique_constraint(
         "uq_branches_company_code", "branches", ["company_id", "code"]
     )
@@ -64,13 +70,15 @@ def upgrade() -> None:
     # the newly introduced generated format.
     for table, prefix, private in CATALOGS:
         scope = "company_id::text" if private else "'GLOBAL'"
+        group_by = f"GROUP BY {scope}" if private else ""
         op.execute(
             sa.text(
                 f"""INSERT INTO catalog_code_sequences(prefix, scope_key, value)
-                    SELECT :prefix, {scope}, MAX(split_part(code, '-', 2)::bigint)
+                    SELECT :prefix, {scope},
+                           COALESCE(MAX(split_part(code, '-', 2)::bigint), 0)
                     FROM {table}
                     WHERE code ~ :pattern
-                    GROUP BY {scope}
+                    {group_by}
                     ON CONFLICT (prefix, scope_key) DO UPDATE SET value =
                       GREATEST(catalog_code_sequences.value, EXCLUDED.value)"""
             ).bindparams(prefix=prefix, pattern=f"^{prefix}-[0-9]{{6}}$")
@@ -97,7 +105,8 @@ def downgrade() -> None:
     )
     if issued:
         raise RuntimeError(
-            "Downgrade blocked: preserve issued catalog/branch codes and counter history."
+            "Downgrade blocked: preserve issued catalog/branch codes "
+            "and counter history."
         )
     for table in ["branches", *(table for table, _, _ in CATALOGS)]:
         op.execute(f"DROP TRIGGER immutable_{table}_code ON {table}")
