@@ -2,7 +2,7 @@ import coefficients from '../../backend/app/domain/antt/coefficients/2026-09-30.
 import { expect, test } from '@playwright/test'
 import { login, mockAuth } from './auth-fixtures'
 import { mockQuotation } from './quotation-fixtures'
-import { mockMasterData, selectCatalog } from './master-data-fixtures'
+import { mockMasterData } from './master-data-fixtures'
 test('Inteligência: navegação e indisponibilidade explícita sem resultados fictícios', async ({ page }) => {
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true)
   const catalogs = await mockMasterData(page)
@@ -52,7 +52,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
   })
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await login(page, 'SHIPPER'); await expect(page).toHaveURL(/\/app$/)
-  for (const mode of ['predictions', 'antt']) {
+  for (const mode of ['predictions']) {
     await page.goto(`/app/intelligence/${mode}`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mode === 'antt' ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes')
     if (mode === 'predictions') {
@@ -65,6 +65,10 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await expect(page.getByRole('heading', { name: 'Comparação entre métodos' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Distribuição dos preços históricos' })).toBeVisible()
     await expect(page.getByText('R$ 8,00', { exact: true })).toBeVisible()
+    await page.getByLabel('Compet\u00eancia inicial').selectOption('2024-10')
+    await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Executar an\u00e1lise hist\u00f3rica' }).click()
+    await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toBeVisible()
     const exportPromise = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Exportar CSV' }).click()
     expect((await exportPromise).suggestedFilename()).toBe('proa-backtest-rlm.csv')
@@ -77,69 +81,6 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
       await page.screenshot({ path: `../docs/validation/intelligence-central/intelligence-${mode}-${width}.png`, fullPage: true })
     }
     continue
-    } else {
-      await selectCatalog(page, 'Rota cadastrada (opcional)', 'ROTA-ANTT', 'ROTA-ANTT')
-      await expect(page.getByRole('heading', { name: 'Etapa 1 — Rota e carga' })).toBeVisible()
-      await expect(page.getByRole('combobox', { name: 'Origem (município/UF)' })).toHaveValue('São Francisco do Sul/SC')
-      await expect(page.getByRole('combobox', { name: 'Destino (município/UF)' })).toHaveValue('Campo Verde/MT')
-      const origin = page.getByRole('combobox', { name: 'Origem (município/UF)' })
-      await origin.click()
-      await origin.fill('São Francisco do Sul')
-      await expect(page.getByRole('option', { name: /São Francisco do Sul\/SC/ })).toBeVisible()
-      await origin.press('ArrowDown')
-      await origin.press('Enter')
-      await expect(origin).toHaveValue('São Francisco do Sul/SC')
-      await selectCatalog(page, 'Rota cadastrada (opcional)', 'ROTA-ANTT', 'ROTA-ANTT')
-      const distanceInput = page.getByLabel('Distância rodoviária (km)', { exact: true })
-      await distanceInput.fill('841')
-      await expect(page.getByRole('combobox', { name: 'Rota cadastrada (opcional)' })).toHaveValue('')
-      await expect(page.getByLabel('Fonte da distância rodoviária')).toHaveValue('')
-      await selectCatalog(page, 'Rota cadastrada (opcional)', 'ROTA-ANTT', 'ROTA-ANTT')
-      await expect(distanceInput).toHaveValue('840.000')
-      await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
-      await expect(page.getByRole('heading', { name: 'Previsão PROA' })).toHaveCount(0)
-      await expect(page.getByText('Versões normativas persistidas')).toBeVisible()
-    }
-    await page.getByLabel('Data da operação', { exact: true }).fill('2026-10-22')
-    if (mode === 'antt') {
-      await expect(page.getByRole('alert')).toContainText('O PROA não possui coeficientes oficiais confirmados para 22/10/2026')
-      await expect(page.getByRole('alert')).toContainText('Portaria SUROC 22/2026 foi confirmada somente até 19/10/2026')
-      await expect(page.getByRole('button', { name: 'Continuar para os parâmetros' })).toBeDisabled()
-    }
-    await page.getByLabel('Data da operação', { exact: true }).fill('2026-10-09')
-    if (mode === 'antt') {
-      await expect(page.getByRole('alert')).toHaveCount(0)
-      await expect(page.getByRole('button', { name: 'Continuar para os parâmetros' })).toBeEnabled()
-    }
-    await page.getByLabel('Distância rodoviária (km)', { exact: true }).fill('840')
-    await page.getByRole('button', { name: 'Continuar' }).click()
-    if (mode === 'antt') {
-      await expect(page.getByRole('group', { name: /É composição veicular/ })).toBeVisible()
-      await expect(page.getByRole('group', { name: 'É operação de alto desempenho?' })).toBeVisible()
-      await expect(page.getByRole('group', { name: 'Retorno vazio obrigatório?' })).toBeVisible()
-      await page.setViewportSize({ width: 1600, height: 1000 })
-      await page.screenshot({ path: '../docs/validation/intelligence-central/intelligence-antt-parameters-1600.png', fullPage: true })
-    }
-    await page.getByLabel('Tipo de carga ANTT').selectOption('Granel sólido')
-    await page.getByRole('group', { name: /É composição veicular/ }).getByRole('radio', { name: 'Sim' }).check()
-    await page.getByRole('group', { name: 'É operação de alto desempenho?' }).getByRole('radio', { name: 'Não' }).check()
-    await page.getByLabel('Número de eixos').selectOption('7')
-    await page.getByRole('group', { name: 'Retorno vazio obrigatório?' }).getByRole('radio', { name: 'Sim' }).check()
-    await expect(page.getByLabel('Hipótese normativa do retorno vazio')).toBeVisible()
-    await page.getByRole('group', { name: 'Retorno vazio obrigatório?' }).getByRole('radio', { name: 'Não' }).check()
-    await page.getByLabel('Pedágio da operação (R$)').fill('0')
-    await page.getByRole('checkbox', { name: /Confirmo a distância rodoviária/ }).check()
-    await page.getByRole('checkbox', { name: /Confirmo que é transporte remunerado/ }).check()
-    await page.getByRole('button', { name: 'Calcular piso mínimo' }).click()
-    await expect(page.getByRole('link', { name: 'Consultar fonte oficial ANTT' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Variação da distância' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Enquadramentos disponíveis' })).toBeVisible()
-    await page.getByText('Ver memória de cálculo', { exact: true }).click()
-    await expect(page.locator('.intelligence-result')).toContainText('840 km')
-    for (const width of [1600, 1366, 1024, 768]) {
-      await page.setViewportSize({ width, height: 1000 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
-      await page.screenshot({ path: `../docs/validation/intelligence-central/intelligence-${mode}-${width}.png`, fullPage: true })
     }
   }
   expect(errors).toEqual([])

@@ -7,9 +7,9 @@ import { useDebouncedValue } from '../master-data/useDebouncedValue'
 
 export type Municipality = { id: string; code: string; name: string; city: string; state: string; ibge_code: string; is_active: true }
 type Option = { ibge_code: string; name: string; state: string }
-type Props = { label: string; value?: Municipality; onChange: (value: Municipality | null) => void; disabled?: boolean }
+type Props = { label: string; value?: Municipality; onChange: (value: Municipality | null) => void; disabled?: boolean; required?: boolean }
 
-export function MunicipalitySelect({ label, value, onChange, disabled }: Props) {
+export function MunicipalitySelect({ label, value, onChange, disabled, required = true }: Props) {
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   const [search, setSearch] = useState('')
@@ -40,7 +40,7 @@ export function MunicipalitySelect({ label, value, onChange, disabled }: Props) 
   return <div ref={root} className="md-select intelligence-municipality">
     <MaterialField htmlFor={id} label={label} helper="Município do cadastro oficial do IBGE.">
       <div className="md-select__control">
-        <input id={id} role="combobox" aria-label={label} aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && options[highlight] ? `${id}-${options[highlight].ibge_code}` : undefined} aria-autocomplete="list" autoComplete="off" required disabled={disabled}
+        <input id={id} role="combobox" aria-label={label} aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && options[highlight] ? `${id}-${options[highlight].ibge_code}` : undefined} aria-autocomplete="list" autoComplete="off" required={required} disabled={disabled}
           value={open && search ? search : value?.name ?? ''} placeholder="Digite pelo menos 2 letras" onFocus={() => { if (!value) { setSearch(''); setOpen(true) } }} onClick={() => { setSearch(''); setOpen(true) }} onChange={event => { setSearch(event.target.value); setOpen(true) }}
           onKeyDown={event => { if (event.key === 'Escape') setOpen(false); if (event.key === 'ArrowDown') { event.preventDefault(); setOpen(true); setHighlight(current => Math.max(0, Math.min(options.length - 1, current + 1))) } if (event.key === 'ArrowUp') { event.preventDefault(); setHighlight(current => Math.max(0, current - 1)) } if (event.key === 'Enter' && open && options[highlight]) { event.preventDefault(); choose(options[highlight]) } }} />
         {value && <button type="button" aria-label={`Limpar ${label}`} onClick={() => onChange(null)}>×</button>}

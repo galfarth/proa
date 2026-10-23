@@ -83,6 +83,9 @@ tmp/
 temp/
 .tmp/
 
+# Local database exports; may contain operational or personal data
+backups/
+
 # Private ML datasets and trusted local trained artifacts
 backend/app/ml/data/raw/*
 !backend/app/ml/data/raw/.gitkeep

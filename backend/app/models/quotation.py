@@ -62,8 +62,12 @@ class Demand(Record, Base):
             name="fk_demand_branch_company",
         ),
         CheckConstraint("status IN ('DRAFT','QUOTATION')", name="ck_demand_status"),
-        CheckConstraint("unit IN ('t','kg','un')", name="ck_demand_unit"),
+        CheckConstraint("unit IN ('t','kg','un','sc')", name="ck_demand_unit"),
         CheckConstraint("volume > 0", name="ck_demand_volume"),
+        CheckConstraint(
+            "package_quantity IS NULL OR package_quantity >= 0",
+            name="ck_demand_package_quantity",
+        ),
         CheckConstraint(
             "minimum_vehicle_capacity_t IS NULL OR minimum_vehicle_capacity_t > 0",
             name="ck_demand_vehicle_capacity",
@@ -100,6 +104,7 @@ class Demand(Record, Base):
     product: Mapped[str] = mapped_column(String(160))
     packaging: Mapped[str] = mapped_column(String(160))
     volume: Mapped[Decimal] = mapped_column(Numeric(14, 3))
+    package_quantity: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
     unit: Mapped[str] = mapped_column(String(2))
     loading_date: Mapped[date] = mapped_column(Date, index=True)
     loading_end_date: Mapped[date] = mapped_column(Date)

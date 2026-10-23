@@ -7,15 +7,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from app.api.dependencies.auth import require_profile_types
 from app.api.routes.quotation import DB, no_cache
 from app.domain.antt.schemas import (
+    CommercialInput,
     FloorCategoryCurve,
     FloorDistanceCurve,
     FloorInput,
     FloorRequest,
     FloorResult,
 )
+from app.ml.evaluation.experiment_registry import list_experiments
 from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
-from app.ml.evaluation.interactive_backtest import run_backtest
+from app.ml.evaluation.interactive_backtest import run_backtest, source_status
 from app.ml.prediction.service import predict, status
 from app.ml.schemas.dataset import FreightFeatures
 from app.models.user_profile import ProfileType, UserProfile
@@ -23,6 +25,7 @@ from app.services.antt import (
     calculate_stored,
     catalog,
     category_curve,
+    commercial,
     distance_curve,
     history,
     version_history,
@@ -32,6 +35,14 @@ router = APIRouter(
     prefix="/intelligence", tags=["intelligence"], dependencies=[Depends(no_cache)]
 )
 Shipper = Annotated[UserProfile, Depends(require_profile_types(ProfileType.SHIPPER))]
+
+
+@router.post("/antt/commercial")
+def commercial_quote(request: CommercialInput, profile: Shipper, db: DB):
+    try:
+        return commercial(db, profile, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
 
 
 @router.get("/antt/coefficients")
@@ -84,6 +95,16 @@ def model_status(profile: Shipper):
     return {
         k: v for k, v in result.items() if k not in {"categories", "numeric_ranges"}
     }
+
+
+@router.get("/experiments/source-status")
+def experiment_source_status(profile: Shipper):
+    return source_status()
+
+
+@router.get("/experiments/history")
+def experiment_history(profile: Shipper):
+    return list_experiments()
 
 
 @router.get("/experiments/catalog")

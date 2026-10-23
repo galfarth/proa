@@ -2,7 +2,7 @@ import { Loading } from '../../components/feedback/Loading'
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SearchableSelect } from '../master-data/SearchableSelect'
-import { getCatalogRecord } from '../master-data/api'
+import { getCatalogRecord, getCompatiblePackagings } from '../master-data/api'
 import type { MasterDataRecord } from '../master-data/types'
 import { quantity } from './format'
 export type CatalogForm = { company_id: string; origin_location_id: string; destination_location_id: string; product_id: string; packaging_id: string; unit_id: string; vehicle_type_id: string; route_id: string; origin: string; destination: string; product: string; packaging: string; unit: string }
@@ -15,6 +15,8 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
   const [routeBusy, setRouteBusy] = useState(false)
   const routeInfo = useQuery({ queryKey: ['demand-route', form.company_id, form.route_id], enabled: !!form.route_id,
     queryFn: ({ signal }) => getCatalogRecord('routes', form.route_id, { company_id: form.company_id }, signal) })
+  const compatiblePackagings = useQuery({ queryKey: ['compatible-packagings', form.company_id, form.product_id], enabled: !!form.company_id && !!form.product_id,
+    queryFn: ({ signal }) => getCompatiblePackagings(form.product_id, form.company_id, signal) })
   useEffect(() => () => { productRequest.current?.abort(); routeRequest.current?.abort() }, [])
   const set = (field: keyof CatalogForm, record: MasterDataRecord | null, label?: keyof CatalogForm) => setForm(f => ({ ...f, [field]: record?.id ?? '', ...(label ? { [label]: record?.name ?? '' } : {}) }))
   function endpoint(field: 'origin_location_id' | 'destination_location_id', label: 'origin' | 'destination', record: MasterDataRecord | null) {
@@ -26,11 +28,10 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
   async function product(record: MasterDataRecord | null) {
     productRequest.current?.abort()
     const controller = new AbortController(); productRequest.current = controller
-    set('product_id', record, 'product'); setProductNotice('')
+    setForm(f => ({ ...f, product_id: record?.id ?? '', product: record?.name ?? '', packaging_id: '', packaging: '' })); manual.current.packaging = false; setProductNotice('')
     if (!record) return
     const choices = [
       { key: 'unit' as const, id: record.default_unit_id, resource: 'units' as const },
-      { key: 'packaging' as const, id: record.default_packaging_id, resource: 'packagings' as const },
     ]
     await Promise.all(choices.map(async ({ key, id, resource }) => {
       if (!id || manual.current[key]) return
@@ -66,7 +67,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
     <SearchableSelect resource="products" label="Produto" value={form.product_id} companyId={form.company_id} required allowCreate error={form.product_id ? undefined : errors.product_id} onChange={r => { void product(r) }} />
     <SearchableSelect resource="locations" label="Origem" value={form.origin_location_id} companyId={form.company_id} required allowCreate error={form.origin_location_id ? undefined : errors.origin_location_id} onChange={r => endpoint('origin_location_id', 'origin', r)} />
     <SearchableSelect resource="locations" label="Destino" value={form.destination_location_id} companyId={form.company_id} required allowCreate error={form.destination_location_id ? undefined : errors.destination_location_id} onChange={r => endpoint('destination_location_id', 'destination', r)} />
-    <SearchableSelect resource="packagings" label="Embalagem / tipo de carga" value={form.packaging_id} companyId={form.company_id} required allowCreate error={form.packaging_id ? undefined : errors.packaging_id} onChange={r => { manual.current.packaging = true; set('packaging_id', r, 'packaging') }} />
+    <label className="md-field"><span>Embalagem compatível *</span><select aria-label="Embalagem compatível" value={form.packaging_id} required disabled={!form.product_id || compatiblePackagings.isPending} onChange={event => { const row = compatiblePackagings.data?.find(item => item.id === event.target.value) ?? null; manual.current.packaging = true; set('packaging_id', row, 'packaging') }}><option value="">{!form.product_id ? 'Selecione primeiro o produto' : compatiblePackagings.isPending ? 'Carregando compatibilidades…' : 'Selecione'}</option>{compatiblePackagings.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>{errors.packaging_id && !form.packaging_id && <small role="alert">{errors.packaging_id}</small>}{form.product_id && !compatiblePackagings.isPending && !compatiblePackagings.data?.length && <small role="status">Este produto ainda não possui embalagem compatível configurada.</small>}</label>
     <SearchableSelect resource="units" label="Unidade" value={form.unit_id} required error={form.unit_id ? undefined : errors.unit_id} onChange={r => { manual.current.unit = true; setForm(f => ({ ...f, unit_id: r?.id ?? '', unit: r?.symbol ?? '' })) }} />
     <SearchableSelect resource="vehicle-types" label="Tipo de veículo (opcional)" value={form.vehicle_type_id} onChange={r => set('vehicle_type_id', r)} />
     <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r) }} />

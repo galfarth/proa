@@ -23,6 +23,10 @@ export type MasterDataRecord = {
   contact_phone?: string | null
   default_unit_id?: string | null
   default_packaging_id?: string | null
+  compatible_packaging_ids?: string[]
+  packaging_kind?: 'UNITIZED' | 'BULK' | 'UNKNOWN'
+  nominal_weight_kg?: string | number | null
+  count_unit_symbol?: string | null
   symbol?: string
   measurement_dimension?: string
   decimal_precision?: number
@@ -35,7 +39,7 @@ export type MasterDataRecord = {
   updated_at?: string
 }
 export type MasterDataPageResult = { items: MasterDataRecord[]; total: number; page: number; page_size: number }
-export type MasterDataPayload = Record<string, string | number | boolean | null>
+export type MasterDataPayload = Record<string, string | number | boolean | null | string[]>
 
 export const catalogLabels: Record<MasterDataResource, { title: string; singular: string; description: string }> = {
   locations: { title: 'Locais', singular: 'local', description: 'Organize os pontos de origem e destino das operações.' },

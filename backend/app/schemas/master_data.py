@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Code = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")]
 Name = Annotated[str, Field(min_length=1, max_length=160)]
@@ -56,11 +56,31 @@ class LocationInput(PrivateInput):
 
 class PackagingInput(PrivateInput):
     description: Description = ""
+    packaging_kind: Literal["UNITIZED", "BULK", "UNKNOWN"] = "UNKNOWN"
+    nominal_weight_kg: Decimal | None = Field(
+        default=None, gt=0, max_digits=14, decimal_places=3
+    )
+    count_unit_symbol: Annotated[str, Field(max_length=10)] | None = None
+
+    @model_validator(mode="after")
+    def validate_conversion_metadata(self):
+        if self.packaging_kind == "UNITIZED":
+            if self.nominal_weight_kg is None or not self.count_unit_symbol:
+                raise ValueError(
+                    "Embalagem unitizada exige peso nominal e unidade de contagem."
+                )
+        elif self.nominal_weight_kg is not None:
+            raise ValueError(
+                "Peso nominal somente pode ser informado para embalagem unitizada."
+            )
+        return self
 
 
-class ProductInput(PackagingInput):
+class ProductInput(PrivateInput):
+    description: Description = ""
     default_unit_id: UUID | None = None
     default_packaging_id: UUID | None = None
+    compatible_packaging_ids: list[UUID] = Field(default_factory=list)
 
 
 class UnitInput(NamedInput):

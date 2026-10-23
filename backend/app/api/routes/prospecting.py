@@ -1,13 +1,84 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import func, or_, select
 
 from app.api.routes.quotation import DB, Shipper, no_cache
+from app.models.administration import CompanyDetails
+from app.models.company import Company
 from app.schemas.prospecting import InviteCarrier, ProspectFilters
 from app.services import prospecting
+from app.services.master_data import scoped_members
 
 router = APIRouter(tags=["prospecting"], dependencies=[Depends(no_cache)])
+
+
+def carrier_public_view(db, company):
+    details = db.get(CompanyDetails, company.id)
+    return {
+        "id": str(company.id),
+        "name": company.trade_name,
+        "legal_name": company.legal_name,
+        "tax_id": company.tax_id,
+        "code": company.code,
+        "city": details.city if details else "",
+        "state": details.state if details else "",
+        "coverage_states": details.effective_coverage_states if details else [],
+        "coverage_is_test": bool(details and details.coverage_is_test),
+        "rntrc": company.code.removeprefix("ANTT-")
+        if company.code.startswith("ANTT-")
+        else None,
+        "source_note": "ANTT, setembro de 2026; confirme a situação atual."
+        if company.code.startswith("ANTT-")
+        else "Cadastro informado na plataforma.",
+    }
+
+
+@router.get("/carriers")
+def carriers(
+    db: DB,
+    profile: Shipper,
+    company_id: UUID,
+    branch_id: UUID,
+    q: str = "",
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+):
+    scoped_members(db, profile, company_id, branch_id)
+    query = select(Company).where(
+        Company.company_type == "CARRIER", Company.is_active.is_(True)
+    )
+    if q.strip():
+        query = query.where(
+            or_(
+                Company.trade_name.icontains(q.strip(), autoescape=True),
+                Company.tax_id.icontains(q.strip(), autoescape=True),
+            )
+        )
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    rows = db.scalars(
+        query.order_by(Company.trade_name, Company.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    return {
+        "items": [carrier_public_view(db, row) for row in rows],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    }
+
+
+@router.get("/carriers/{carrier_id}")
+def carrier_detail(
+    carrier_id: UUID, db: DB, profile: Shipper, company_id: UUID, branch_id: UUID
+):
+    scoped_members(db, profile, company_id, branch_id)
+    company = db.get(Company, carrier_id)
+    if not company or company.company_type != "CARRIER" or not company.is_active:
+        raise HTTPException(404, "Transportadora não encontrada.")
+    return carrier_public_view(db, company)
 
 
 @router.get("/prospecting")

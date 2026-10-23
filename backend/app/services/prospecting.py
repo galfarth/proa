@@ -3,12 +3,13 @@
 from datetime import UTC, datetime
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
 from app.models.administration import CompanyDetails, CompanyVehicleType
 from app.models.company import Company
 from app.models.contract import Contract
 from app.models.fleet import FleetCapability
+from app.models.master_data import Location
 from app.models.quotation import Bid, BidCarrier, Demand, Proposal
 from app.models.user_profile import ProfileType
 from app.repositories.quotation import demand_query
@@ -37,6 +38,22 @@ def prospect(db, profile, filters):
     for key in ["origin", "destination"]:
         if value := getattr(filters, key):
             query = query.where(getattr(Demand, key).icontains(value, autoescape=True))
+        if uf := getattr(filters, f"{key}_state"):
+            location_id = getattr(Demand, f"{key}_location_id")
+            recorded_state = (
+                select(Location.state)
+                .where(Location.id == location_id)
+                .scalar_subquery()
+            )
+            label = func.upper(func.trim(getattr(Demand, key)))
+            # Prefer structured UF; support old records with only a City/UF label.
+            query = query.where(
+                or_(
+                    func.upper(recorded_state) == uf,
+                    ((recorded_state.is_(None)) | (recorded_state == ""))
+                    & or_(label == uf, label.endswith("/" + uf)),
+                )
+            )
     if filters.product_id:
         query = query.where(Demand.product_id == filters.product_id)
     if filters.vehicle_type_id:
@@ -81,13 +98,28 @@ def prospect(db, profile, filters):
                 )
             )
         for details in db.scalars(registered):
-            if details.coverage_states:
+            effective_coverage = details.effective_coverage_states
+            if (
+                effective_coverage
+                or db.get(Company, details.company_id).code.startswith("ANTT-")
+            ) and all(
+                not state or state in effective_coverage
+                for state in (filters.origin_state, filters.destination_state)
+            ):
                 grouped.setdefault(
                     details.company_id,
                     {"proposals": [], "routes": set(), "capacity": None},
                 )
     declared = {}
-    if not any([filters.origin, filters.destination, filters.product_id]):
+    if not any(
+        [
+            filters.origin,
+            filters.destination,
+            filters.origin_state,
+            filters.destination_state,
+            filters.product_id,
+        ]
+    ):
         capabilities = select(FleetCapability).where(
             FleetCapability.is_active.is_(True)
         )
@@ -119,7 +151,7 @@ def prospect(db, profile, filters):
         if not company or not company.is_active:
             continue
         details = db.get(CompanyDetails, carrier_id)
-        coverage = details.coverage_states if details else []
+        coverage = details.effective_coverage_states if details else []
         if (
             filters.state
             and filters.state not in coverage
@@ -149,11 +181,14 @@ def prospect(db, profile, filters):
                 if carrier_id in declared
                 else None,
                 "coverage_states": coverage,
+                "coverage_is_test": bool(details and details.coverage_is_test),
                 "routes": sorted(row["routes"]),
                 "explanation": f"{count} contrato(s) no histórico da filial."
                 if row["proposals"]
                 else "Capacidade comercial declarada; sem histórico nesta filial."
                 if carrier_id in declared
+                else "Cadastro ANTT de setembro de 2026; confirme situação e cobertura."
+                if company.code.startswith("ANTT-")
                 else "Cobertura cadastrada; sem histórico nesta filial.",
                 "availability_note": "Capacidade histórica; confirmar na cotação.",
             }
@@ -165,6 +200,13 @@ def prospect(db, profile, filters):
     return {
         "items": results[start : start + filters.page_size],
         "total": len(results),
+        "summary": {
+            "with_history": sum(1 for item in results if item["proposal_count"]),
+            "with_coverage": sum(1 for item in results if item["coverage_states"]),
+            "with_declared_capacity": sum(
+                1 for item in results if item["declared_capacity"] is not None
+            ),
+        },
         "page": filters.page,
         "page_size": filters.page_size,
     }
@@ -181,6 +223,8 @@ def invite(db, profile, bid_id, carrier_id):
     company = db.get(Company, carrier_id)
     if not company or not company.is_active or company.company_type != "CARRIER":
         raise HTTPException(422, "Transportadora indisponível.")
+    if company.code.startswith("DEMO-PROSPECT-"):
+        raise HTTPException(422, "Transportadora de demonstração não recebe convites.")
     existing = db.scalar(
         select(BidCarrier).where(
             BidCarrier.bid_id == bid_id, BidCarrier.carrier_company_id == carrier_id
@@ -189,4 +233,9 @@ def invite(db, profile, bid_id, carrier_id):
     if existing is None:
         db.add(BidCarrier(bid_id=bid_id, carrier_company_id=carrier_id))
         commit(db)
-    return {"bid_id": bid_id, "carrier_company_id": carrier_id, "invited": True}
+    return {
+        "bid_id": bid_id,
+        "carrier_company_id": carrier_id,
+        "invited": True,
+        "created": existing is None,
+    }

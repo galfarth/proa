@@ -104,3 +104,39 @@ def test_exploratory_inference_missing_input_falls_back(tmp_path):
 
     (tmp_path / "model-card.json").write_text(json.dumps({"features": ["distance_km"]}))
     assert smoke_predict(tmp_path, {}) == {"status": "INSUFFICIENT_DATA"}
+
+
+def test_reviewed_source_diagnostic_identifies_missing_files(monkeypatch, tmp_path):
+    from app.ml.evaluation import interactive_backtest
+
+    monkeypatch.setattr(
+        interactive_backtest, "DATASET", tmp_path / "fretes_historicos.csv"
+    )
+    monkeypatch.setattr(
+        interactive_backtest, "MUNICIPALITIES", tmp_path / "ibge_municipalities.json"
+    )
+    monkeypatch.setattr(interactive_backtest, "SOURCE_REVIEW", tmp_path / "review.json")
+    result = interactive_backtest.source_status()
+    assert result["status"] == "MISSING_FILES"
+    assert set(result["missing"]) == {"CONAB", "IBGE", "REVIEW"}
+
+
+def test_experiment_registry_reads_only_exploratory_cards(tmp_path, monkeypatch):
+    import json
+
+    from app.ml.evaluation import experiment_registry
+
+    monkeypatch.setattr(experiment_registry, "ARTIFACTS", tmp_path)
+    run = tmp_path / "run-1"
+    run.mkdir()
+    (run / "model-card.json").write_text(
+        json.dumps(
+            {
+                "status": "EXPLORATORY_ONLY",
+                "model_version": "run-1",
+                "models": {"RLM": {"test": {"MAE": 2}}},
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert experiment_registry.list_experiments()[0]["model_version"] == "run-1"

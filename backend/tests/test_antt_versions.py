@@ -6,7 +6,6 @@ from decimal import Decimal
 
 import httpx
 import pytest
-from fastapi import HTTPException
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -27,6 +26,7 @@ from app.services.antt import catalog
         ("B", "Granel sólido", 9, "2434", "20337.47"),
         ("C", "Carga Geral", 3, "250", "1304.34"),
         ("D", "Granel líquido", 7, "840", "5433.11"),
+        ("A", "Carga Geral", 9, "1200", "12197.00"),
     ],
 )
 def test_official_calculator(table, cargo, axles, distance, total):
@@ -68,7 +68,7 @@ def test_required_context_and_special_cases():
         with pytest.raises(ValidationError):
             parameters(**change)
     assert calculate(parameters(axle_count=8)).effective_axle_count == 7
-    for day in ["2026-09-29", "2026-10-20"]:
+    for day in ["2026-09-29"]:
         with pytest.raises(ValueError):
             calculate(parameters(operation_date=day))
 
@@ -82,7 +82,7 @@ def test_import_integrity_and_idempotence(world, tmp_path):  # noqa: F811
         root = tmp_path / "coefficients"
         root.mkdir()
         (tmp_path / "sources").mkdir()
-        source = json.loads(MANIFEST.read_text())
+        source = json.loads(MANIFEST.read_text(encoding="utf-8"))
         raw = MANIFEST.parent.parent / "sources" / source["document"]
         (tmp_path / "sources" / source["document"]).write_bytes(raw.read_bytes())
         for key, value in [
@@ -102,8 +102,7 @@ def test_import_integrity_and_idempotence(world, tmp_path):  # noqa: F811
         with pytest.raises(ValueError, match="Coeficientes"):
             import_release(db, candidate)
         assert catalog(db, date(2026, 10, 16))["version"] == "SUROC-22-2026"
-        with pytest.raises(HTTPException):
-            catalog(db, date(2026, 10, 20))
+        assert catalog(db, date(2026, 10, 20))["version"] == "SUROC-22-2026"
         assert db.scalar(select(func.count()).select_from(AnttVersion)) == 1
 
 
@@ -122,8 +121,22 @@ def test_discovery_failure_and_external_redirect():
 
 
 def test_confirmed_coverage_boundaries():
-    for day in ["2026-09-30", "2026-10-18", "2026-10-19"]:
+    for day in ["2026-09-30", "2026-10-18", "2026-10-19", "2026-10-20", "2027-01-01"]:
         assert calculate(parameters(operation_date=day)).floor_total > 0
-    for day in ["2026-09-29", "2026-10-20", "2027-01-01"]:
+    for day in ["2026-09-29"]:
         with pytest.raises(ValueError):
             calculate(parameters(operation_date=day))
+
+
+def test_reference_route_with_explicit_illustrative_classification():
+    # The reference image does not identify the date or cargo classification.
+    # This is a reproducible example, not a reconstruction of its result.
+    result = calculate(parameters(
+        operation_date="2026-10-08", table="A", cargo_type="Granel sólido",
+        axle_count=7, distance_km="1396", origin="SC", destination="GO",
+        toll_value="1143.20",
+    ))
+    assert result.CCD == Decimal("8.2316")
+    assert result.CC == Decimal("820.34")
+    assert result.minimum_freight == Decimal("12311.65")
+    assert result.total_with_additions == Decimal("13454.85")

@@ -17,6 +17,7 @@ from app.api.routes.intelligence import router as intelligence_router
 from app.api.routes.invoices import router as invoices_router
 from app.api.routes.issues import router as issues_router
 from app.api.routes.master_data import router as master_data_router
+from app.api.routes.operational_registry import router as operational_registry_router
 from app.api.routes.prospecting import router as prospecting_router
 from app.api.routes.quotation import router as quotation_router
 from app.core.config import Settings, get_settings
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.include_router(auth_router, prefix=config.api_v1_prefix)
     application.include_router(quotation_router, prefix=config.api_v1_prefix)
     application.include_router(master_data_router, prefix=config.api_v1_prefix)
+    application.include_router(operational_registry_router, prefix=config.api_v1_prefix)
     application.include_router(integrations_router, prefix=config.api_v1_prefix)
     return application
 

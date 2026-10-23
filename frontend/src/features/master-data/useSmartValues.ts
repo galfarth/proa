@@ -4,7 +4,7 @@ import type { MasterDataPayload } from './types'
 /** A manual edit, including clearing a field, always takes precedence. */
 export function useSmartValues(initial: () => MasterDataPayload) {
   const [form, update] = useState(() => ({ values: initial(), manual: new Set<string>(), automatic: {} as Record<string, string> }))
-  const set = useCallback((field: string, value: string | number | null) => update(f => {
+  const set = useCallback((field: string, value: string | number | null | string[]) => update(f => {
     const automatic = { ...f.automatic }; delete automatic[field]
     return { values: { ...f.values, [field]: value }, manual: new Set([...f.manual, field]), automatic }
   }), [])

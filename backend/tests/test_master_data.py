@@ -127,7 +127,11 @@ def test_private_master_data_resources_assign_their_own_code_prefixes(world):
     product = create(
         world,
         "products",
-        {"name": "Fertilizante", "default_packaging_id": packaging.json()["id"]},
+        {
+            "name": "Fertilizante",
+            "default_packaging_id": packaging.json()["id"],
+            "compatible_packaging_ids": [packaging.json()["id"]],
+        },
     )
     assert product.status_code == 201, product.text
     assert product.json()["code"].startswith("PRD-")

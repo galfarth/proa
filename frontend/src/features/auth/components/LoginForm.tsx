@@ -16,6 +16,7 @@ type LoginFormProps = {
 
 export function LoginForm({ onSubmit, onRecover, notice, onRetryProfile }: LoginFormProps) {
   const [rememberMe, setRememberMe] = useState(false)
+  const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim() || 'gabrielschroederalfarth@gmail.com'
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -46,6 +47,7 @@ export function LoginForm({ onSubmit, onRecover, notice, onRetryProfile }: Login
         <img src={truckIcon} width="22" height="22" alt="" />
         <span>Acessar como transportadora</span>
       </Button>
+      <p className="login-form__contact">Não tem uma conta? <a href={`mailto:${encodeURIComponent(contactEmail)}?subject=${encodeURIComponent('Solicitação de acesso ao PROA')}`}>Contate-nos</a></p>
       {onRetryProfile && <Button type="button" variant="outline" onClick={onRetryProfile}>Tentar consultar perfil novamente</Button>}
       <div className="login-form__notice" role="status" aria-live="polite" aria-atomic="true">{notice}</div>
       <footer className="login-form__security">

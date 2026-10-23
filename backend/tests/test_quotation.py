@@ -7,7 +7,14 @@ from sqlalchemy.orm import Session
 from test_auth import app_db, identity  # noqa: F401
 
 from app.models.company import Branch, Company, CompanyMembership
-from app.models.master_data import Location, Packaging, Product, Unit, VehicleType
+from app.models.master_data import (
+    Location,
+    Packaging,
+    Product,
+    ProductPackaging,
+    Unit,
+    VehicleType,
+)
 from app.models.quotation import Bid, Demand
 from app.models.user_profile import ProfileType, UserProfile
 
@@ -93,6 +100,13 @@ def world(app_db, identity):  # noqa: F811
             product = Product(**scope, code="KCL", name="KCL")
             db.add_all([origin, destination, packaging, product])
             db.flush()
+            db.add(
+                ProductPackaging(
+                    product_id=product.id,
+                    packaging_id=packaging.id,
+                    company_id=scope["company_id"],
+                )
+            )
             result[name]["catalog_ids"] = {
                 "origin_location_id": str(origin.id),
                 "destination_location_id": str(destination.id),
@@ -258,6 +272,9 @@ def test_draft_hidden_editable_then_immutable(world):
             "company_id": world["shipper"]["company_id"],
             "code": "UREIA",
             "name": "Ureia",
+                "compatible_packaging_ids": [
+                    world["shipper"]["catalog_ids"]["packaging_id"]
+                ],
         },
     ).json()
     assert (

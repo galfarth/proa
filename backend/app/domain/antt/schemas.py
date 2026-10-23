@@ -68,6 +68,23 @@ class FloorInput(FloorRequest):
     route_id: UUID | None = None
 
 
+class CommercialInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    company_id: UUID
+    branch_id: UUID
+    calculation_id: UUID
+    radius_km: Decimal = Field(ge=0, le=100000, max_digits=10, decimal_places=3)
+    weight_t: Decimal = Field(gt=0, le=100000, max_digits=10, decimal_places=3)
+    icms_percent: Decimal = Field(ge=0, lt=100, max_digits=7, decimal_places=4)
+    margin_percent: Decimal = Field(ge=0, lt=100, max_digits=7, decimal_places=4)
+
+    @model_validator(mode="after")
+    def validate_percentages(self):
+        if self.icms_percent + self.margin_percent >= 100:
+            raise ValueError("A soma de ICMS e margem deve ser inferior a 100%.")
+        return self
+
+
 class FloorDistanceCurve(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     operation_date: date

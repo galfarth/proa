@@ -6,10 +6,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Response
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ValidationError
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import get_current_profile
 from app.db.session import get_db_session
+from app.models.master_data import Packaging, ProductPackaging
 from app.models.user_profile import UserProfile
 from app.schemas import master_data as schemas
 from app.services import master_data as service
@@ -88,3 +90,19 @@ for resource, name in [
     register(
         resource, getattr(schemas, name + "Input"), getattr(schemas, name + "Output")
     )
+
+
+@router.get(
+    "/products/{record_id}/packagings", response_model=list[schemas.PackagingOutput]
+)
+def compatible_packagings(record_id: UUID, db: DB, profile: Current, filters: Filters):
+    product = service.get_record(db, profile, "products", record_id, filters)
+    return db.scalars(
+        select(Packaging)
+        .join(ProductPackaging, ProductPackaging.packaging_id == Packaging.id)
+        .where(
+            ProductPackaging.product_id == product.id,
+            Packaging.is_active.is_(True),
+        )
+        .order_by(Packaging.name, Packaging.id)
+    ).all()

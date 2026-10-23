@@ -1,0 +1,314 @@
+# ruff: noqa: E501, F811
+from decimal import Decimal
+from uuid import UUID
+
+from sqlalchemy.orm import Session
+from test_auth import app_db, identity  # noqa: F401
+from test_master_data import create
+from test_quotation import demand_payload, world  # noqa: F401
+
+from app.models.master_data import ProductPackaging
+from app.services.packaging_conversion import calculate_package_quantity
+
+
+def test_exact_packaging_conversions_and_blocked_modes():
+    assert calculate_package_quantity(Decimal("40"), "TON", Decimal("1000")) == 40
+    assert calculate_package_quantity(Decimal("1"), "TON", Decimal("50")) == 20
+    assert calculate_package_quantity(Decimal("1000"), "KG", Decimal("50")) == 20
+    assert calculate_package_quantity(Decimal("20"), "SC", Decimal("50"), "SC") == 20
+    assert calculate_package_quantity(Decimal("1.025"), "TON", Decimal("50")) is None
+    assert calculate_package_quantity(Decimal("10"), "TON", None) is None
+
+
+def test_product_packaging_compatibility_and_calculated_quantity(world):
+    c, headers = world["client"], world["shipper"]["headers"]
+    company_id = world["shipper"]["company_id"]
+    bag = create(
+        world,
+        "packagings",
+        {
+            "name": "BIG BAG 1000KG",
+            "packaging_kind": "UNITIZED",
+            "nominal_weight_kg": "1000",
+            "count_unit_symbol": "UN",
+        },
+    )
+    bulk = create(
+        world,
+        "packagings",
+        {"name": "GRANEL", "packaging_kind": "BULK"},
+    )
+    incompatible = create(
+        world,
+        "packagings",
+        {"name": "IBC", "packaging_kind": "UNKNOWN", "count_unit_symbol": "UN"},
+    )
+    assert bag.status_code == bulk.status_code == incompatible.status_code == 201
+    inconsistent = create(
+        world,
+        "products",
+        {
+            "name": "PRODUTO INCONSISTENTE",
+            "default_unit_id": world["unit_id"],
+            "default_packaging_id": bag.json()["id"],
+            "compatible_packaging_ids": [],
+        },
+    )
+    assert inconsistent.status_code == 422
+    assert "entre as compat" in inconsistent.text
+    product = create(
+        world,
+        "products",
+        {
+            "name": "UREIA NPRO MAX",
+            "default_unit_id": world["unit_id"],
+            "compatible_packaging_ids": [bag.json()["id"], bulk.json()["id"]],
+        },
+    )
+    assert product.status_code == 201, product.text
+    compatible = c.get(
+        f"/api/v1/products/{product.json()['id']}/packagings",
+        headers=headers,
+        params={"company_id": company_id},
+    )
+    assert [row["name"] for row in compatible.json()] == ["BIG BAG 1000KG", "GRANEL"]
+
+    payload = demand_payload(world) | {
+        "product_id": product.json()["id"],
+        "packaging_id": bag.json()["id"],
+        "volume": "40",
+    }
+    saved = c.post("/api/v1/demands", headers=headers, json=payload)
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["package_quantity"] == "40.000"
+
+    rejected = c.post(
+        "/api/v1/demands",
+        headers=headers,
+        json=payload | {"packaging_id": incompatible.json()["id"]},
+    )
+    assert rejected.status_code == 422
+    assert "compatível" in rejected.text
+
+    with Session(world["engine"]) as db:
+        assert (
+            db.query(ProductPackaging)
+            .filter(ProductPackaging.product_id == UUID(product.json()["id"]))
+            .count()
+            == 2
+        )
+
+
+def test_non_integral_package_quantity_is_rejected(world):
+    bag = create(
+        world,
+        "packagings",
+        {
+            "name": "SACARIA 50KG",
+            "packaging_kind": "UNITIZED",
+            "nominal_weight_kg": "50",
+            "count_unit_symbol": "SC",
+        },
+    )
+    product = create(
+        world,
+        "products",
+        {
+            "name": "UREIA SIMPLES",
+            "default_unit_id": world["unit_id"],
+            "compatible_packaging_ids": [bag.json()["id"]],
+        },
+    )
+    response = world["client"].post(
+        "/api/v1/demands",
+        headers=world["shipper"]["headers"],
+        json=demand_payload(world)
+        | {
+            "product_id": product.json()["id"],
+            "packaging_id": bag.json()["id"],
+            "volume": "1.025",
+        },
+    )
+    assert response.status_code == 422
+    assert "número inteiro" in response.text
+
+
+def test_operational_registry_codes_scope_and_incomplete_addresses(world):
+    c, headers = world["client"], world["shipper"]["headers"]
+    company_id = world["shipper"]["company_id"]
+    partner = c.post(
+        "/api/v1/operational/partners",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "name": "COOPERCITRUS",
+            "roles": ["CUSTOMER"],
+            "identity_status": "PENDING",
+            "source_note": "Relação oficial inicial Eleva Química",
+        },
+    )
+    assert partner.status_code == 201, partner.text
+    assert partner.json()["code"] == "PAR-000001"
+    assert partner.json()["tax_id"] is None
+
+    recipient = c.post(
+        "/api/v1/operational/recipients",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "partner_id": partner.json()["id"],
+            "name": "DANILO RESENDE FERREIRA",
+            "classification": "PENDING",
+        },
+    )
+    assert recipient.status_code == 201, recipient.text
+    address = c.post(
+        "/api/v1/operational/addresses",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "partner_id": partner.json()["id"],
+            "recipient_id": recipient.json()["id"],
+            "address_type": "DELIVERY",
+            "location_name": "Destino Silvânia",
+            "city": "SILVÂNIA",
+            "state": "GO",
+            "country": "BR",
+        },
+    )
+    assert address.status_code == 201, address.text
+    assert address.json()["is_incomplete"] is True
+    assert address.json()["street"] == ""
+    listed_recipients = c.get(
+        "/api/v1/operational/recipients",
+        headers=headers,
+        params={"company_id": company_id, "partner_id": partner.json()["id"]},
+    )
+    listed_addresses = c.get(
+        "/api/v1/operational/addresses",
+        headers=headers,
+        params={"company_id": company_id, "partner_id": partner.json()["id"]},
+    )
+    assert [row["id"] for row in listed_recipients.json()] == [recipient.json()["id"]]
+    assert [row["id"] for row in listed_addresses.json()] == [address.json()["id"]]
+    assert (
+        c.get(
+            "/api/v1/operational/partners",
+            headers=world["other_shipper"]["headers"],
+            params={"company_id": company_id},
+        ).status_code
+        == 403
+    )
+
+
+def test_warehouse_supplier_links_are_company_scoped(world):
+    c, h = world["client"], world["shipper"]["headers"]
+    company_id = world["shipper"]["company_id"]
+    supplier = c.post(
+        "/api/v1/operational/partners",
+        headers=h,
+        json={
+            "company_id": company_id,
+            "name": "ADM",
+            "roles": ["SUPPLIER"],
+            "identity_status": "PENDING",
+            "source_note": "Relação oficial inicial Eleva Química",
+        },
+    ).json()
+    warehouse = c.post(
+        "/api/v1/operational/warehouses",
+        headers=h,
+        json={
+            "company_id": company_id,
+            "name": "COPAS",
+            "operational_identifier": "ROO",
+            "city": "RONDONÓPOLIS",
+            "state": "MT",
+            "scheduling_rules": "Agendamento até 12h; referência de 11h para MT quando aplicável. Regra informativa pendente de confirmação.",
+            "supplier_ids": [supplier["id"]],
+        },
+    )
+    assert warehouse.status_code == 201, warehouse.text
+    assert warehouse.json()["code"] == "ARM-000001"
+    assert warehouse.json()["supplier_ids"] == [supplier["id"]]
+
+
+def test_operational_registry_can_update_without_changing_scope_or_code(world):
+    c, h = world["client"], world["shipper"]["headers"]
+    company_id = world["shipper"]["company_id"]
+    partner = c.post(
+        "/api/v1/operational/partners",
+        headers=h,
+        json={
+            "company_id": company_id,
+            "name": "CLIENTE PARA EDICAO",
+            "roles": ["CUSTOMER"],
+        },
+    ).json()
+    updated = c.patch(
+        f"/api/v1/operational/partners/{partner['id']}",
+        headers=h,
+        json={"trade_name": "Cliente editado", "is_active": False},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["code"] == partner["code"]
+    assert updated.json()["company_id"] == company_id
+    assert updated.json()["trade_name"] == "Cliente editado"
+    assert updated.json()["is_active"] is False
+
+    forbidden = c.patch(
+        f"/api/v1/operational/partners/{partner['id']}",
+        headers=world["other_shipper"]["headers"],
+        json={"name": "INVASAO"},
+    )
+    assert forbidden.status_code == 403
+
+    duplicate_tax_id = c.post(
+        "/api/v1/operational/partners",
+        headers=h,
+        json={
+            "company_id": company_id,
+            "name": "PARCEIRO COM CNPJ",
+            "tax_id": "12345678000199",
+            "roles": ["CUSTOMER"],
+        },
+    )
+    assert duplicate_tax_id.status_code == 201
+    rejected = c.post(
+        "/api/v1/operational/partners",
+        headers=h,
+        json={
+            "company_id": company_id,
+            "name": "OUTRO PARCEIRO MESMO CNPJ",
+            "tax_id": "12345678000199",
+            "roles": ["SUPPLIER"],
+        },
+    )
+    assert rejected.status_code == 409
+
+
+def test_warehouse_rejects_operator_from_another_company(world):
+    c, h = world["client"], world["shipper"]["headers"]
+    foreign_partner = c.post(
+        "/api/v1/operational/partners",
+        headers=world["other_shipper"]["headers"],
+        json={
+            "company_id": world["other_shipper"]["company_id"],
+            "name": "OPERADOR EXTERNO",
+            "roles": ["SUPPLIER"],
+        },
+    ).json()
+    response = c.post(
+        "/api/v1/operational/warehouses",
+        headers=h,
+        json={
+            "company_id": world["shipper"]["company_id"],
+            "name": "ARMAZEM ISOLADO",
+            "operational_identifier": "ISO",
+            "operator_partner_id": foreign_partner["id"],
+            "city": "RONDONOPOLIS",
+            "state": "MT",
+        },
+    )
+    assert response.status_code == 422
+    assert "Parceiro" in response.text

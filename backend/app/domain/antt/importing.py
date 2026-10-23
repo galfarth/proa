@@ -99,7 +99,7 @@ def extract_22(document):
 
 
 def import_release(db, manifest_path: Path):
-    data = json.loads(manifest_path.read_text())
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
     # Serialize reviewed releases, including the initially empty catalogue.
     if db.bind.dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(202610160019)"))

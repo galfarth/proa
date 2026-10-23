@@ -12,6 +12,7 @@ from app.models.master_data import (
     Location,
     Packaging,
     Product,
+    ProductPackaging,
     Route,
     Unit,
     VehicleType,
@@ -19,6 +20,7 @@ from app.models.master_data import (
 from app.models.quotation import Bid, Demand
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query, proposal_query
+from app.services.packaging_conversion import calculate_package_quantity
 from app.services.vehicle_catalog import validate_vehicle_name
 
 MODELS = {
@@ -183,6 +185,9 @@ def validate_links(db, resource, values, changed=None):
                 or values.get("is_active")
                 and "is_active" in changed,
             )
+    if resource == "products":
+        for packaging_id in values.get("compatible_packaging_ids", []):
+            reference(db, Packaging, packaging_id, company_id)
 
 
 def save_record(db, profile, resource, values, row=None):
@@ -205,9 +210,28 @@ def save_record(db, profile, resource, values, row=None):
     # `code` remains accepted for compatibility with older clients, but never
     # controls allocation. The backend owns this identifier on every create.
     values.pop("code", None)
+    compatible_packaging_ids = (
+        values.pop("compatible_packaging_ids", None) if resource == "products" else None
+    )
     complete = (
         {c.name: getattr(row, c.name) for c in row.__table__.columns} if row else {}
     ) | values
+    if resource == "products":
+        complete["compatible_packaging_ids"] = (
+            compatible_packaging_ids
+            if compatible_packaging_ids is not None
+            else list(row.compatible_packaging_ids)
+            if row
+            else []
+        )
+        default_packaging_id = complete.get("default_packaging_id")
+        if default_packaging_id and default_packaging_id not in complete[
+            "compatible_packaging_ids"
+        ]:
+            raise HTTPException(
+                422,
+                "A embalagem sugerida deve estar entre as compatíveis do produto.",
+            )
     if resource == "vehicle-types":
         validate_vehicle_name(db, complete["name"], row.id if row else None)
     validate_links(db, resource, complete, set(values) if row else None)
@@ -223,6 +247,14 @@ def save_record(db, profile, resource, values, row=None):
     else:
         for field, value in values.items():
             setattr(row, field, value)
+    if compatible_packaging_ids is not None:
+        row.packaging_links = [
+            ProductPackaging(
+                packaging_id=packaging_id,
+                company_id=row.company_id,
+            )
+            for packaging_id in compatible_packaging_ids
+        ]
     try:
         db.commit()
     except IntegrityError:
@@ -273,7 +305,7 @@ def resolve_demand(db, values, *, creating=False, changed=None):
         )
         if label and selected:
             if model is Unit:
-                symbols = {"t": "t", "kg": "kg", "un": "un"}
+                symbols = {"t": "t", "ton": "t", "kg": "kg", "un": "un", "sc": "sc"}
                 symbol = row.symbol.strip().lower()
                 if symbol not in symbols:
                     raise HTTPException(
@@ -290,4 +322,28 @@ def resolve_demand(db, values, *, creating=False, changed=None):
             raise HTTPException(
                 422, "Origem e destino incompatíveis com a rota selecionada."
             )
+    product_id, packaging_id = values.get("product_id"), values.get("packaging_id")
+    if product_id and packaging_id:
+        compatible = db.get(ProductPackaging, (product_id, packaging_id))
+        if compatible is None:
+            raise HTTPException(
+                422, "Selecione uma embalagem compatível com o produto."
+            )
+        packaging = db.get(Packaging, packaging_id)
+        unit = db.get(Unit, values.get("unit_id"))
+        if packaging.packaging_kind == "UNITIZED":
+            calculated = calculate_package_quantity(
+                values["volume"],
+                unit.symbol or unit.code,
+                packaging.nominal_weight_kg,
+                packaging.count_unit_symbol,
+            )
+            if calculated is None:
+                raise HTTPException(
+                    422,
+                    "A quantidade deve resultar em número inteiro de embalagens.",
+                )
+            values["package_quantity"] = calculated
+        else:
+            values["package_quantity"] = None
     return values

@@ -16,7 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.company import Record
@@ -77,10 +77,23 @@ class Location(NamedRecord, Base):
 
 class Packaging(NamedRecord, Base):
     __tablename__ = "packagings"
-    __table_args__ = private_constraints("packagings")
+    __table_args__ = (
+        *private_constraints("packagings"),
+        CheckConstraint(
+            "packaging_kind IN ('UNITIZED','BULK','UNKNOWN')",
+            name="ck_packaging_kind",
+        ),
+        CheckConstraint(
+            "nominal_weight_kg IS NULL OR nominal_weight_kg > 0",
+            name="ck_packaging_weight",
+        ),
+    )
     company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("user_profiles.id"))
     description: Mapped[str] = mapped_column(Text, default="")
+    packaging_kind: Mapped[str] = mapped_column(String(10), default="UNKNOWN")
+    nominal_weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
+    count_unit_symbol: Mapped[str | None] = mapped_column(String(10))
 
 
 class Unit(NamedRecord, Base):
@@ -122,6 +135,32 @@ class Product(NamedRecord, Base):
         ForeignKey("units.id", ondelete="RESTRICT")
     )
     default_packaging_id: Mapped[UUID | None] = mapped_column()
+    packaging_links: Mapped[list["ProductPackaging"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+    @property
+    def compatible_packaging_ids(self) -> list[UUID]:
+        return [link.packaging_id for link in self.packaging_links]
+
+
+class ProductPackaging(Base):
+    __tablename__ = "product_packagings"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["product_id", "company_id"],
+            ["products.id", "products.company_id"],
+            ondelete="CASCADE",
+        ),
+        ForeignKeyConstraint(
+            ["packaging_id", "company_id"],
+            ["packagings.id", "packagings.company_id"],
+            ondelete="RESTRICT",
+        ),
+    )
+    product_id: Mapped[UUID] = mapped_column(primary_key=True)
+    packaging_id: Mapped[UUID] = mapped_column(primary_key=True)
+    company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"))
 
 
 class Route(NamedRecord, Base):

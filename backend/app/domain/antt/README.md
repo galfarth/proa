@@ -73,3 +73,7 @@ Histórico autenticado retorna somente a filial autorizada. Simulação salva pe
 reproduzível após refresh, sem recalcular com coeficientes novos.
 
 Evidências e cenários da calculadora oficial em `docs/validation/antt-official/`.
+
+## Crit?rio de uso da tabela
+
+A partir desta altera??o, a ?ltima vers?o cadastrada sem fim de vig?ncia pode ser usada ap?s a data da ?ltima confer?ncia. A data de confer?ncia permanece registrada e n?o comprova aus?ncia de atualiza??o posterior. Novas vers?es exigem revis?o e importa??o manual; datas fora de uma vig?ncia expl?cita continuam bloqueadas.

@@ -30,6 +30,29 @@ MIN_TRAIN_MONTHS = 5
 MIN_TRAIN_ROWS = 30
 
 
+def source_status() -> dict:
+    """Report missing inputs without exposing server paths or source contents."""
+    files = {"CONAB": DATASET, "IBGE": MUNICIPALITIES, "REVIEW": SOURCE_REVIEW}
+    missing = [name for name, path in files.items() if not path.is_file()]
+    if missing:
+        return {"status": "MISSING_FILES", "missing": missing}
+    try:
+        frame, quality = reviewed_frame()
+        if frame.empty:
+            return {
+                "status": "INVALID",
+                "missing": [],
+                "reason": "Nenhuma observacao valida.",
+            }
+        return {"status": "READY", "missing": [], "records": quality["accepted_rows"]}
+    except (OSError, ValueError, KeyError, TypeError, UnicodeError):
+        return {
+            "status": "INVALID",
+            "missing": [],
+            "reason": "Falha na validacao do formato ou da procedencia.",
+        }
+
+
 def reviewed_frame() -> tuple[pd.DataFrame, dict]:
     """Load only the locally reviewed, immutable source and verify its provenance."""
     if (
@@ -39,7 +62,7 @@ def reviewed_frame() -> tuple[pd.DataFrame, dict]:
     ):
         raise FileNotFoundError("Reviewed CONAB source or its evidence is unavailable")
     frame, quality = load_survey(DATASET, MUNICIPALITIES)
-    review = json.loads(SOURCE_REVIEW.read_text())
+    review = json.loads(SOURCE_REVIEW.read_text(encoding="utf-8"))
     if review.get("dataset_hash") != quality["dataset_hash"] or not review.get(
         "samples_verified"
     ):
@@ -70,7 +93,7 @@ def catalog() -> dict:
                 and len(months) >= MIN_TRAIN_MONTHS + 1,
             }
         )
-    review = json.loads(SOURCE_REVIEW.read_text())
+    review = json.loads(SOURCE_REVIEW.read_text(encoding="utf-8"))
     rejection_reasons = Counter(
         reason for row in quality["rejected_rows"] for reason in row["reasons"]
     )

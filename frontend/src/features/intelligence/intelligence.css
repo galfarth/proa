@@ -40,6 +40,10 @@
 .antt-history ul { list-style: none; display: grid; gap: 8px; padding: 0; }
 .antt-history .button { width: 100%; height: auto; min-height: 40px; text-align: left; justify-content: flex-start; white-space: normal; overflow-wrap: anywhere; }
 .intel-analytics { display:grid; gap:16px; margin:22px 0 28px; }
+.intel-section-nav { display:flex; gap:4px; overflow-x:auto; border-bottom:1px solid #dde4ec; }
+.intel-section-nav a { flex:none; padding:12px 14px; color:#52647a; font-size:13px; font-weight:600; text-decoration:none; border-bottom:2px solid transparent; }
+.intel-section-nav a:hover, .intel-section-nav a:focus-visible { color:#0872d6; border-bottom-color:#0872d6; }
+.intel-analytics [id] { scroll-margin-top:24px; }
 .intel-section-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
 .intel-section-heading h2 { margin:4px 0; color:var(--proa-text-primary,#122033); font-size:20px; }
 .intel-section-heading p { margin:0; color:var(--app-secondary,#52647a); font-size:13px; }

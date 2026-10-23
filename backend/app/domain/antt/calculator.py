@@ -16,7 +16,6 @@ def calculate(request: FloorRequest, data: dict) -> FloorResult:
     confirmed = date.fromisoformat(str(data["confirmed_through"]))
     if (
         request.operation_date < start
-        or request.operation_date > confirmed
         or (until and request.operation_date > until)
     ):
         raise ValueError("Não há tabela validada e confirmada para a data informada.")

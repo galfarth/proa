@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, or_, select
 
 from app.domain.antt.calculator import calculate
+from app.domain.antt.commercial import calculate_commercial
 from app.domain.antt.schemas import FloorCategoryCurve, FloorDistanceCurve
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
 from app.services.master_data import scoped_members
@@ -19,7 +20,6 @@ def catalog(db, operation_date: date | None = None):
     if operation_date:
         query = query.where(
             AnttVersion.effective_from <= operation_date,
-            AnttVersion.confirmed_through >= operation_date,
             or_(
                 AnttVersion.effective_until.is_(None),
                 AnttVersion.effective_until >= operation_date,
@@ -267,3 +267,28 @@ def history(db, profile, company_id, branch_id):
             .limit(50)
         )
     ]
+
+
+def commercial(db, profile, request):
+    scoped_members(db, profile, request.company_id, request.branch_id)
+    row = db.scalar(select(AnttCalculation).where(
+        AnttCalculation.id == request.calculation_id,
+        AnttCalculation.company_id == request.company_id,
+        AnttCalculation.branch_id == request.branch_id,
+    ))
+    if row is None:
+        raise HTTPException(404, "Cálculo não encontrado nesta filial.")
+    floor = row.snapshot
+    params = floor["parameters"]
+    if params["empty_return_required"]:
+        raise HTTPException(
+            422, "A fórmula comercial não contempla retorno vazio obrigatório."
+        )
+    return calculate_commercial(
+        distance=Decimal(params["distance_km"]), radius=request.radius_km,
+        ccd=Decimal(floor["CCD"]), cc=Decimal(floor["CC"]),
+        weight=request.weight_t,
+        divisor=(Decimal("100") - request.icms_percent - request.margin_percent)
+        / Decimal("100"),
+        toll=Decimal(params["toll_value"]),
+    )

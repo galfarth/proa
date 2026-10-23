@@ -1,0 +1,421 @@
+{
+  "mode": "APPLY",
+  "created": [
+    {
+      "resource": "units",
+      "id": "60b9cf28-fe15-44a7-a847-3ddf367e1ec0",
+      "name": "Tonelada"
+    },
+    {
+      "resource": "units",
+      "id": "5d0c7789-ce85-4428-9532-7563b575e569",
+      "name": "Saco"
+    },
+    {
+      "resource": "packagings",
+      "id": "d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "BIG BAG 1000KG"
+    },
+    {
+      "resource": "packagings",
+      "id": "10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "IBC"
+    },
+    {
+      "resource": "products",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1",
+      "name": "UREIA NPRO MAX"
+    },
+    {
+      "resource": "products",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b",
+      "name": "VARREDURA"
+    },
+    {
+      "resource": "products",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b",
+      "name": "SULFATO COMPACTADO"
+    },
+    {
+      "resource": "products",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1",
+      "name": "SULFATO CRISTAL"
+    },
+    {
+      "resource": "products",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d",
+      "name": "UREIA SIMPLES"
+    },
+    {
+      "resource": "products",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d",
+      "name": "UREIA PRILL"
+    },
+    {
+      "resource": "products",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe",
+      "name": "CLORETO BRANCO"
+    },
+    {
+      "resource": "products",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5",
+      "name": "SSP 20%"
+    },
+    {
+      "resource": "partners",
+      "id": "bd131a26-2b8e-463d-a998-297ff27386b2",
+      "name": "ADM"
+    },
+    {
+      "resource": "partners",
+      "id": "b3459b15-18bf-453e-a90d-54a7bc99608c",
+      "name": "CEREAL"
+    },
+    {
+      "resource": "partners",
+      "id": "b12260c3-a94a-4aba-8949-8a1900d4cfb9",
+      "name": "COFCO"
+    },
+    {
+      "resource": "partners",
+      "id": "912fb679-48db-4d3a-a3bc-2c44ffe67999",
+      "name": "COOPERCITRUS"
+    },
+    {
+      "resource": "partners",
+      "id": "c2d06f19-fbed-4bcd-a8d5-861661c278f4",
+      "name": "FENIX"
+    },
+    {
+      "resource": "partners",
+      "id": "cd75162c-f005-4aff-a2af-91f127abacec",
+      "name": "RAIZAMA"
+    },
+    {
+      "resource": "partners",
+      "id": "e24d1028-44af-4b10-b427-21c3710a6eb7",
+      "name": "VIA FERTIL"
+    },
+    {
+      "resource": "partners",
+      "id": "931434cc-9190-42a3-a695-db904bfbc112",
+      "name": "CAJURI COMERCIO E REPRESENTACOES LTDA"
+    },
+    {
+      "resource": "addresses",
+      "id": "56072d5d-6226-4238-ab6c-473d0bdf3c68",
+      "name": "CAJURI COMERCIO E REPRESENTACOES LTDA - ERVALIA/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "7df3e06a-b45c-4bcd-8fa3-c983bbe0ab85",
+      "name": "AGRICOLA ANDREIS"
+    },
+    {
+      "resource": "addresses",
+      "id": "19e06c98-fb1b-42cd-8451-c849369784bb",
+      "name": "AGRICOLA ANDREIS - CORBELIA/PR"
+    },
+    {
+      "resource": "partners",
+      "id": "60ed9e07-3718-4847-a5d1-01afacebeee6",
+      "name": "GARANTIA AGRONEGOCIOS"
+    },
+    {
+      "resource": "addresses",
+      "id": "f55e9de3-3155-4e6f-ae53-0d33c312821c",
+      "name": "GARANTIA AGRONEGOCIOS - FORMIGA/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "49bd5f72-313f-433a-9557-51f2639181eb",
+      "name": "FERTILIZANTES NPK"
+    },
+    {
+      "resource": "addresses",
+      "id": "1b33f8ad-6d74-4e48-bdc7-665b4cdd7894",
+      "name": "FERTILIZANTES NPK - AVARE/SP"
+    },
+    {
+      "resource": "partners",
+      "id": "1c0cb308-921f-4033-96d4-4335db8c2ba8",
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A"
+    },
+    {
+      "resource": "addresses",
+      "id": "b25abbc5-107a-46d0-ad0d-65a0985acf8f",
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A - RIO VERDE/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "dcbd47fa-71c9-4ae5-9788-5b5e43d00fb1",
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A - SANTA BARBARA DO SUL/RS"
+    },
+    {
+      "resource": "partners",
+      "id": "4a2a8613-700f-4e4b-84b1-02f1e4ca2676",
+      "name": "SYNAGRO"
+    },
+    {
+      "resource": "addresses",
+      "id": "c0de2aae-1a7b-4d76-bf35-230f35aba0c0",
+      "name": "SYNAGRO - GOIATUBA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "70d3980b-946e-4c24-a950-81d0d2494144",
+      "name": "COOPERCITRUS - SILVANIA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "d432f462-3e61-48c3-bbb9-424f5ab25adf",
+      "name": "COOPERCITRUS - RIBEIRÃO BRANCO/SP"
+    },
+    {
+      "resource": "partners",
+      "id": "3f69a847-16ce-487b-a741-b03bbc5691af",
+      "name": "FERTILIZANTES SOMAFERTIL"
+    },
+    {
+      "resource": "addresses",
+      "id": "da93fedb-8317-4382-a527-534655a556a1",
+      "name": "FERTILIZANTES SOMAFERTIL - APARECIDA DE GOIANIA/GO"
+    },
+    {
+      "resource": "partners",
+      "id": "bceca410-688e-4811-a6e6-8791532f3a73",
+      "name": "CALTEC QUIMICA INDUSTRIAL S/A."
+    },
+    {
+      "resource": "addresses",
+      "id": "1f0c76bf-a404-4e0a-8b96-a65ebd3cc0c4",
+      "name": "CALTEC QUIMICA INDUSTRIAL S/A. - ITAPERUÇU/PR"
+    },
+    {
+      "resource": "partners",
+      "id": "e10d9cf7-d25c-45a9-92ad-c2c29e4b2ab6",
+      "name": "IDEAL COMERCIO DE UREIA (BONARDI)"
+    },
+    {
+      "resource": "addresses",
+      "id": "eb19412d-171f-4a0a-8c73-a02c810fb5e0",
+      "name": "IDEAL COMERCIO DE UREIA (BONARDI) - CURITIBA/PR"
+    },
+    {
+      "resource": "partners",
+      "id": "2c8c8540-322b-40b3-8220-0647cd60f00a",
+      "name": "PMG COMERCIAL"
+    },
+    {
+      "resource": "addresses",
+      "id": "042beff2-edd5-4d20-800f-9e2b134d6c18",
+      "name": "PMG COMERCIAL - PIMENTA/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "0cd6afcb-34a3-4e26-b294-2b96aa763d2e",
+      "name": "CAPEBE - COOP. AGRO PECUARIA DE BOA ESPERANCA LTDA"
+    },
+    {
+      "resource": "addresses",
+      "id": "6bc71a0a-e189-416f-9185-e5b8c4a4261f",
+      "name": "CAPEBE - COOP. AGRO PECUARIA DE BOA ESPERANCA LTDA - BOA ESPERANÇA/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "7213be49-3001-4dce-ae48-23e8f2c35ef4",
+      "name": "MULTITECNICA - FERTILIZANTES, INGREDIENTES E ADITIVOS"
+    },
+    {
+      "resource": "addresses",
+      "id": "30a4845c-2783-4c91-ba18-8de8e5a24271",
+      "name": "MULTITECNICA - FERTILIZANTES, INGREDIENTES E ADITIVOS - SETE LAGOAS/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "d42cfb8e-0515-4d68-91b7-6bdc26a499e6",
+      "name": "USINA ALTO ALEGRE SANTO INACIO"
+    },
+    {
+      "resource": "addresses",
+      "id": "e66f1850-8832-4cfc-bc63-e3a1cc7807d1",
+      "name": "USINA ALTO ALEGRE SANTO INACIO - SANTO INACIO/PR"
+    },
+    {
+      "resource": "partners",
+      "id": "3d3d4e84-8202-4677-a3fb-8ff3cdefe4bc",
+      "name": "MICROSOLO INDUSTRIAL LTDA"
+    },
+    {
+      "resource": "addresses",
+      "id": "bd6404f1-1565-42b0-b158-7d6c0593c2a0",
+      "name": "MICROSOLO INDUSTRIAL LTDA - SETE LAGOAS/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "e2f52eeb-166c-4c8b-b976-71ac0c9e11dc",
+      "name": "MINASUL - COOP. AGROIND. DE VARGINHA LTDA"
+    },
+    {
+      "resource": "addresses",
+      "id": "d33f8a4f-3d98-4821-bb30-90b0241190b6",
+      "name": "MINASUL - COOP. AGROIND. DE VARGINHA LTDA - VARGINHA/MG"
+    },
+    {
+      "resource": "partners",
+      "id": "f29a3e0c-eac7-46fb-9119-19b9219eaca2",
+      "name": "COPLACANA"
+    },
+    {
+      "resource": "addresses",
+      "id": "d6c0dfd0-0287-4cdb-897a-296e4b7a8ac9",
+      "name": "COPLACANA - GOUVELÂNDIA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "ba91cb55-ef9c-4114-9d7f-f900c006f324",
+      "name": "COPLACANA - CACHOEIRA ALTA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "730557f6-3e15-4dd7-a682-8198ce5bd59a",
+      "name": "COPLACANA - SÃO SIMÃO/GO"
+    },
+    {
+      "resource": "partners",
+      "id": "856d29e6-a6ae-4b9c-b1d8-aad441a3fd49",
+      "name": "COAGRIL"
+    },
+    {
+      "resource": "partners",
+      "id": "0fdd6a85-6228-4311-b1f2-445ac060684d",
+      "name": "AGRO AMAZONIA"
+    },
+    {
+      "resource": "addresses",
+      "id": "969d93a0-baaa-4e56-8903-5cf59cf02423",
+      "name": "AGRO AMAZONIA - CANARANA/MT"
+    },
+    {
+      "resource": "partners",
+      "id": "50bd4998-981d-4023-968c-efce5fb586ee",
+      "name": "DIPAGRO"
+    },
+    {
+      "resource": "addresses",
+      "id": "5c071680-8e4d-483a-a1c6-44597a5e3945",
+      "name": "DIPAGRO - CAMPO VERDE/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "3868cb35-577f-4259-9d6d-4357c1a22f28",
+      "name": "DIPAGRO - DOM AQUINO/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "5fdbb4fa-4664-4b8b-a4e8-23c42f9e488f",
+      "name": "DIPAGRO - CHAPADA DOS GUIMARÃES/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "84a6c3b0-539e-4e03-9fc5-46b9300fcb8a",
+      "name": "DIPAGRO - SANTA RITA DO TRIVELATO/MT"
+    },
+    {
+      "resource": "warehouses",
+      "id": "f1e10418-f867-41bf-adb4-93cd1d767cbc",
+      "name": "COPAS"
+    },
+    {
+      "resource": "warehouses",
+      "id": "3cc2d70d-e531-455c-914c-a2719b8cddca",
+      "name": "ANDALI"
+    }
+  ],
+  "updated": [
+    {
+      "resource": "units",
+      "id": "b5d37399-cb2f-4422-ad75-213e86783e8b",
+      "name": "Quilograma"
+    },
+    {
+      "resource": "units",
+      "id": "f96be290-154e-433c-a30f-2e4b9bdc44f5",
+      "name": "Unidade"
+    },
+    {
+      "resource": "packagings",
+      "id": "b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "GRANEL"
+    },
+    {
+      "resource": "packagings",
+      "id": "8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "SACARIA 50KG"
+    },
+    {
+      "resource": "partners",
+      "id": "912fb679-48db-4d3a-a3bc-2c44ffe67999",
+      "name": "COOPERCITRUS"
+    }
+  ],
+  "reused": [],
+  "conflicts": [
+    {
+      "resource": "products",
+      "name": "CLORETO",
+      "ids": [
+        "b001c61b-7daa-4a52-93f7-b506fe63e22b",
+        "946cc84e-fb4b-4101-a9ed-95a4f704cd06"
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "resource": "product_packagings",
+      "product": "UREIA NPRO MAX",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "VARREDURA",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "SULFATO COMPACTADO",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "SULFATO CRISTAL",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "UREIA SIMPLES",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "UREIA PRILL",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "CLORETO BRANCO",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "product_packagings",
+      "product": "SSP 20%",
+      "reason": "Compatibilidades não fornecidas; nenhuma combinação presumida."
+    },
+    {
+      "resource": "addresses",
+      "name": "COAGRIL - BONFINÓPOLIS/MG",
+      "reason": "Município não resolvido no IBGE; endereço não criado."
+    }
+  ],
+  "generated_at": "2026-10-23T16:43:19.179664+00:00"
+}

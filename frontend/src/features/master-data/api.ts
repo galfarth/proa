@@ -15,6 +15,10 @@ export async function getCatalogRecord(resource: MasterDataResource, id: string,
   const response = await apiRequest(`/${resource}/${encodeURIComponent(id)}?${queryString(params)}`, { signal })
   return response.json() as Promise<MasterDataRecord>
 }
+export async function getCompatiblePackagings(productId: string, companyId: string, signal?: AbortSignal): Promise<MasterDataRecord[]> {
+  const response = await apiRequest(`/products/${encodeURIComponent(productId)}/packagings?${queryString({ company_id: companyId })}`, { signal })
+  return response.json() as Promise<MasterDataRecord[]>
+}
 export async function saveCatalog(resource: MasterDataResource, payload: MasterDataPayload, id?: string): Promise<MasterDataRecord> {
   const response = await apiRequest(`/${resource}${id ? `/${encodeURIComponent(id)}` : ''}`, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
   return response.json() as Promise<MasterDataRecord>

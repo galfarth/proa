@@ -18,3 +18,10 @@ from app.models.invitation import AccountInvitation  # noqa: F401
 from app.models.invoice import Invoice, InvoiceCte  # noqa: F401
 from app.models.invoice_correction import InvoiceCorrection  # noqa: F401
 from app.models.issue import Issue, IssueEvent  # noqa: F401
+from app.models.operational_registry import (  # noqa: F401
+    BusinessPartner,
+    PartnerAddress,
+    Recipient,
+    Warehouse,
+    WarehouseSupplier,
+)

@@ -41,7 +41,8 @@ def demand_view(db: Session, row: Demand, private=True):
     data = fields(
         row,
         "id company_id branch_id origin destination product packaging "
-        "volume unit loading_date loading_end_date delivery_information "
+        "volume unit package_quantity loading_date loading_end_date "
+        "delivery_information "
         "vehicle_requirements required_implement_id minimum_vehicle_capacity_t "
         "maximum_axle_count quotation_model minimum_validity_days "
         "payment_terms adjustment created_at updated_at",

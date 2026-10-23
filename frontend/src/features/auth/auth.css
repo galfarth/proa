@@ -73,6 +73,9 @@
 .login-form__divider span { height: 1px; flex: 1; background: #e1e5ea; }
 .login-form .login-form__carrier { justify-content: flex-start; gap: 15px; margin-top: 22px; padding-left: 87px; padding-right: 0; white-space: nowrap; }
 .login-form__carrier span { width: 260px; text-align: center; transform: translateY(-2px); }
+.login-form__contact, .login-form__contact-info { margin: 20px 0 0; color: #5e6a7a; font-size: 14px; line-height: 1.5; text-align: center; }
+.login-form__contact a, .login-form__contact button { padding: 0; border: 0; background: none; color: var(--color-brand); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.login-form__contact-info { margin-top: 8px; font-size: 13px; }
 .login-form__notice { display: flex; align-items: center; justify-content: center; min-height: 52px; color: #5e6a7a; font-size: 12px; line-height: 16px; text-align: center; }
 .login-form__security > p:first-child { display: flex; align-items: center; gap: 10px; margin-left: 87px; color: #5e6a7a; font-size: 14px; font-weight: 500; line-height: 1.18; white-space: nowrap; }
 .login-form__security > p:last-child { margin-top: 10px; color: #a0a8b4; font-size: 13px; line-height: 1.18; text-align: center; white-space: nowrap; }

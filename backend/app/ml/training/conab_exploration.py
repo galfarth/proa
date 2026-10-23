@@ -20,7 +20,7 @@ def run(dataset, municipalities, evidence, output):
     frame, quality = load_survey(dataset, municipalities)
     if frame.empty:
         raise ValueError("INSUFFICIENT_DATA: no accepted survey rows")
-    source_review = json.loads(evidence.read_text())
+    source_review = json.loads(evidence.read_text(encoding="utf-8"))
     if (
         source_review["dataset_hash"] != quality["dataset_hash"]
         or not source_review["samples_verified"]
@@ -140,16 +140,16 @@ def run(dataset, municipalities, evidence, output):
         "categories": {k: sorted(train[k].unique().tolist()) for k in CATEGORICAL},
     }
     (output / "model-card.json").write_text(
-        json.dumps(card, ensure_ascii=False, indent=2)
+        json.dumps(card, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     (output / "test-predictions.json").write_text(
-        json.dumps(prediction_rows, ensure_ascii=False, indent=2)
+        json.dumps(prediction_rows, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return card
 
 
 def smoke_predict(directory, row):
-    card = json.loads((directory / "model-card.json").read_text())
+    card = json.loads((directory / "model-card.json").read_text(encoding="utf-8"))
     if any(k not in row for k in card["features"]):
         return {"status": "INSUFFICIENT_DATA"}
     if any(row[k] not in v for k, v in card["categories"].items()) or any(

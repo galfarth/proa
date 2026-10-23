@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import JSON, ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from app.core.config import get_settings
 from app.db.base import Base
 from app.models.company import Record
 
@@ -23,6 +24,20 @@ class CompanyDetails(Base):
     contact_email: Mapped[str] = mapped_column(String(320), default="")
     contact_phone: Mapped[str] = mapped_column(String(40), default="")
     coverage_states: Mapped[list[str]] = mapped_column(JSON, default=list)
+    test_coverage_states: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+
+    @property
+    def coverage_is_test(self) -> bool:
+        return (
+            get_settings().app_env.lower() == "development"
+            and self.test_coverage_states is not None
+        )
+
+    @property
+    def effective_coverage_states(self) -> list[str]:
+        if self.coverage_is_test:
+            return self.test_coverage_states or []
+        return self.coverage_states
 
 
 class CompanyVehicleType(Base):

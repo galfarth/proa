@@ -15,7 +15,7 @@ test('SHIPPER: revisão do Bid localiza o volume decimal da API', async ({ page 
   for (const [raw, display] of [['96.000', '96'], ['1234.567', '1.234,567']]) {
     volume = raw
     await page.goto(`/app/demands/${demand.id}/edit`)
-    await expect(page.getByRole('heading', { name: 'Revisão do Bid' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Revise antes de publicar' })).toBeVisible()
     await expect(page.locator('.quote-summary')).toContainText(`KCL • ${display} t`)
     await page.screenshot({ path: `../docs/validation/master-data/visual-review/bid-volume-${raw}.png` })
   }

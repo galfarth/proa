@@ -64,7 +64,8 @@ class OperationOutput(BaseModel):
     product: str
     packaging: str
     volume: str
-    unit: Literal["t", "kg", "un"]
+    unit: Literal["t", "kg", "un", "sc"]
+    package_quantity: str | None = None
     loading_date: date
     loading_end_date: date
     delivery_information: str

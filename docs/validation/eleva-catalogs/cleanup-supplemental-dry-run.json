@@ -1,0 +1,11 @@
+{
+  "mode": "DRY_RUN",
+  "inactivate": [
+    {
+      "resource": "packagings",
+      "id": "c55392f8-9b89-4495-9354-444a4db9d725",
+      "code": "2",
+      "name": "BIG BAG 500KG"
+    }
+  ]
+}

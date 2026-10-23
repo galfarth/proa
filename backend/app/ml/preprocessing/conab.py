@@ -42,7 +42,7 @@ def load_survey(path: Path, municipalities: Path):
     if required - set(raw):
         raise ValueError(f"Missing columns: {sorted(required - set(raw))}")
     places = set()
-    for town in json.loads(municipalities.read_text()):
+    for town in json.loads(municipalities.read_text(encoding="utf-8")):
         region = (town.get("microrregiao") or {}).get("mesorregiao") or {}
         uf = region.get("UF") or town["regiao-imediata"]["regiao-intermediaria"]["UF"]
         places.add((normalized(town["nome"]), uf["sigla"]))

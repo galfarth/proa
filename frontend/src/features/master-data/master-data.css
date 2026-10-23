@@ -68,3 +68,18 @@
 .md-lookup-preview { padding: 16px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-background); overflow-wrap: anywhere; }
 .md-lookup-preview p { margin: 8px 0; }
 .md-lookup-preview .button { white-space: normal; }
+.md-compatibility { grid-column: 1 / -1; border: 1px solid var(--app-border); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.md-compatibility legend { font-size: 12px; font-weight: 700; padding: 0 6px; }
+.md-compatibility label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.md-registry-detail { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(620px, 100vw); height: 100dvh; max-height: none; border: 0; border-left: 1px solid var(--app-border); padding: 0; background: white; box-shadow: -8px 0 36px #06172725; z-index: 100; }
+.md-registry-detail::backdrop { background: #06172766; }
+.md-registry-detail header { display: flex; justify-content: space-between; align-items: center; padding: 24px; border-bottom: 1px solid var(--app-border); }
+.md-registry-detail header h2 { margin: 4px 0 0; }
+.md-registry-detail header button { border: 0; background: transparent; font-size: 28px; cursor: pointer; }
+.md-registry-detail section { padding: 24px; }
+.md-registry-detail li { margin: 12px 0; line-height: 1.6; }
+.md-registry-detail li > button { margin-left: 10px; border: 0; background: transparent; color: var(--app-blue); cursor: pointer; }
+.md-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; }
+.md-detail-heading h3 { margin: 0; }
+.md-active-toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+@media (max-width: 640px) { .md-registry-detail { width: 100vw; } .md-registry-detail header, .md-registry-detail section { padding: 18px; } .md-table-actions { flex-direction: column; align-items: flex-start; } }

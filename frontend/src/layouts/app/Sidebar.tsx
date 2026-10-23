@@ -38,6 +38,7 @@ export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onN
     {role !== 'ADMIN' && <div className="app-sidebar__context"><span>AMBIENTE</span><strong>{profileLabels[role]}</strong></div>}
     {role === 'SHIPPER' && org.activeCompany && org.activeBranch && <Link className="app-sidebar-cta" to="/app/demands/new" title="Nova demanda" onClick={onNavigate}><AppIcon name="plus" size={18} /><span>Nova demanda</span></Link>}
     <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{role === 'ADMIN' ? adminNavigation.filter(i => i.to).map(itemNode) : groups.map(group => {
+      if (role === 'CARRIER' && group.id === 'company') return itemNode(group.items[0])
       const current = group.items.some(active)
       const toggle = toggles[group.id]
       const expanded = toggle && toggle.path === pathname ? toggle.open : current || toggle?.open || group.id === 'operation' || group.id === 'financial'

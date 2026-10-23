@@ -22,7 +22,7 @@ MANIFEST = Path(__file__).parents[1] / "app/domain/antt/coefficients/2026-09-30.
 
 
 def catalog():
-    data = json.loads(MANIFEST.read_text())
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     data["coefficients_sha256"] = digest(data["tables"])
     return data
 
