@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import type { MasterDataRecord } from '../src/features/master-data/types'
 import { shipperCompany } from './quotation-fixtures'
 export const catalogIds = { origin_location_id: '10000000-0000-4000-8000-000000000001', destination_location_id: '10000000-0000-4000-8000-000000000002', product_id: '20000000-0000-4000-8000-000000000001', packaging_id: '30000000-0000-4000-8000-000000000001', unit_id: '40000000-0000-4000-8000-000000000001', vehicle_type_id: '50000000-0000-4000-8000-000000000001' }
@@ -14,10 +14,13 @@ export async function mockMasterData(page: Page) {
   }
   await page.route('**/api/v1/**', async route => {
     const url = new URL(route.request().url())
-    const [resource, id] = url.pathname.replace('/api/v1/', '').split('/')
+    const [resource, id, subresource] = url.pathname.replace('/api/v1/', '').split('/')
     if (!catalogs[resource]) return route.fallback()
     const rows = catalogs[resource]
     const method = route.request().method()
+    if (resource === 'products' && id && subresource === 'packagings') {
+      return route.fulfill({ json: catalogs.packagings.filter(row => row.is_active) })
+    }
     if (method === 'POST') {
       const body = route.request().postDataJSON() as MasterDataRecord
       if (resource === 'vehicle-types' && rows.some(r => r.name.toLowerCase() === body.name.toLowerCase())) return route.fulfill({ status: 409, json: { detail: 'Tipo já cadastrado' } })
@@ -48,6 +51,13 @@ export async function mockMasterData(page: Page) {
 }
 export async function selectCatalog(page: Page, label: string, search: string, option: string) {
   const field = page.getByRole('combobox', { name: label, exact: false })
+  if (await field.evaluate(element => element.tagName === 'SELECT')) {
+    await expect(field).toBeEnabled()
+    const selected = field.getByRole('option', { name: option, exact: false }).first()
+    await expect(selected).toBeAttached()
+    await field.selectOption((await selected.getAttribute('value'))!)
+    return
+  }
   await field.fill(search)
   await page.getByRole('listbox', { name: label }).getByRole('option', { name: option, exact: false }).click()
   await field.press('Tab')

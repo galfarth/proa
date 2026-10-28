@@ -35,7 +35,7 @@ class DemandInput(Input):
     product: Annotated[str, Field(min_length=1, max_length=160)] = ""
     packaging: Annotated[str, Field(min_length=1, max_length=160)] = ""
     volume: Quantity
-    unit: Literal["t", "kg", "un", "sc"] = "t"
+    unit: Literal["t", "kg", "l", "un", "sc"] = "t"
     package_quantity: Decimal | None = Field(
         default=None, ge=0, max_digits=14, decimal_places=3
     )
@@ -77,7 +77,7 @@ class DemandPatch(Input):
     product: Annotated[str, Field(min_length=1, max_length=160)] | None = None
     packaging: Annotated[str, Field(min_length=1, max_length=160)] | None = None
     volume: Quantity | None = None
-    unit: Literal["t", "kg", "un", "sc"] | None = None
+    unit: Literal["t", "kg", "l", "un", "sc"] | None = None
     package_quantity: Decimal | None = Field(
         default=None, ge=0, max_digits=14, decimal_places=3
     )

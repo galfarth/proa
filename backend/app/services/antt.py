@@ -20,6 +20,7 @@ def catalog(db, operation_date: date | None = None):
     if operation_date:
         query = query.where(
             AnttVersion.effective_from <= operation_date,
+            AnttVersion.confirmed_through >= operation_date,
             or_(
                 AnttVersion.effective_until.is_(None),
                 AnttVersion.effective_until >= operation_date,

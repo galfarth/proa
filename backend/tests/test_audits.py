@@ -205,6 +205,56 @@ def test_changed_source_with_same_totals_requires_new_audit(world):
     )
 
 
+def test_route_municipality_is_visible_and_identical_alias_never_unblocks(world):
+    """Regression AUD-2026-000003: labels agreed, compared municipality did not."""
+    invoice = submitted_invoice(world, per_ton=True)
+    with Session(world["engine"]) as db:
+        for identifier in invoice["ctes"]:
+            doc = db.get(Cte, UUID(identifier["id"]))
+            contract = db.get(Contract, doc.contract_id)
+            contract.commercial_snapshot = {
+                **contract.commercial_snapshot,
+                "origin": "ANDALI",
+                "destination": "COAGRIL",
+                "destination_municipality": "Unaí/MG",
+            }
+            doc.imported_data = {
+                **doc.imported_data,
+                "origin": "ANDALI",
+                "destination": "COAGRIL",
+            }
+        db.commit()
+    audit = run(world, invoice).json()
+    routes = [item for item in audit["items"] if item["rule"] == "ROUTE"]
+    assert routes and all(item["blocking"] for item in routes)
+    assert all(item["expected_data"] == "ANDALI → Unaí/MG" for item in routes)
+    assert all(item["actual_data"] == "ANDALI → COAGRIL" for item in routes)
+    assert all("município" in item["resolution_guidance"] for item in routes)
+    c, h = world["client"], world["shipper"]["headers"]
+    assert (
+        c.post("/api/v1/audits/" + audit["id"] + "/approve", headers=h).status_code
+        == 409
+    )
+    # A verified document correction creates a new analysis, never edits history.
+    with Session(world["engine"]) as db:
+        for identifier in invoice["ctes"]:
+            doc = db.get(Cte, UUID(identifier["id"]))
+            doc.imported_data = {**doc.imported_data, "destination": "Unai / MG"}
+        db.commit()
+    corrected = run(world, invoice).json()
+    assert corrected["can_approve"]
+    assert (
+        c.post("/api/v1/audits/" + corrected["id"] + "/approve", headers=h).status_code
+        == 200
+    )
+    old = c.get("/api/v1/audits/" + audit["id"], headers=h).json()
+    assert old["status"] == "DIVERGENT"
+    assert (
+        next(item for item in old["items"] if item["rule"] == "ROUTE")["actual_data"]
+        == "ANDALI → COAGRIL"
+    )
+
+
 def test_remediation_uses_preserved_evidence_and_explicit_uncertainty(world):
     invoice = submitted_invoice(world)
     audit = run(world, invoice).json()

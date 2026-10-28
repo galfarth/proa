@@ -7,8 +7,34 @@ from test_auth import app_db, identity  # noqa: F401
 from test_master_data import create
 from test_quotation import demand_payload, world  # noqa: F401
 
-from app.models.master_data import ProductPackaging
+from app.models.master_data import ProductPackaging, Unit
 from app.services.packaging_conversion import calculate_package_quantity
+from scripts.seed_eleva_operational_catalogs import PACKAGINGS, PRODUCTS
+
+
+def test_eleva_seed_defines_exactly_36_unique_compatibilities():
+    assert len(PRODUCTS) == len(set(PRODUCTS)) == 9
+    packaging_names = [row[0] for row in PACKAGINGS]
+    assert len(packaging_names) == len(set(packaging_names)) == 4
+    assert (
+        len(
+            {
+                (product, packaging)
+                for product in PRODUCTS
+                for packaging in packaging_names
+            }
+        )
+        == 36
+    )
+    ibc = next(row for row in PACKAGINGS if row[0] == "IBC")
+    assert ibc[1:] == (
+        "UNITIZED",
+        None,
+        "UN",
+        "VOLUME",
+        Decimal("1000"),
+        "L",
+    )
 
 
 def test_exact_packaging_conversions_and_blocked_modes():
@@ -18,6 +44,97 @@ def test_exact_packaging_conversions_and_blocked_modes():
     assert calculate_package_quantity(Decimal("20"), "SC", Decimal("50"), "SC") == 20
     assert calculate_package_quantity(Decimal("1.025"), "TON", Decimal("50")) is None
     assert calculate_package_quantity(Decimal("10"), "TON", None) is None
+    assert (
+        calculate_package_quantity(
+            Decimal("2000"),
+            "L",
+            None,
+            "UN",
+            measurement_dimension="VOLUME",
+            nominal_capacity=Decimal("1000"),
+            capacity_unit_symbol="L",
+        )
+        == 2
+    )
+    assert (
+        calculate_package_quantity(
+            Decimal("1"),
+            "TON",
+            None,
+            "UN",
+            measurement_dimension="VOLUME",
+            nominal_capacity=Decimal("1000"),
+            capacity_unit_symbol="L",
+        )
+        is None
+    )
+    assert (
+        calculate_package_quantity(
+            Decimal("1"),
+            "TON",
+            None,
+            "UN",
+            measurement_dimension="VOLUME",
+            nominal_capacity=Decimal("1000"),
+            capacity_unit_symbol="L",
+            density_kg_per_l=Decimal("1.25"),
+        )
+        is None
+    )
+
+
+def test_ibc_requires_density_only_for_mass_volume_conversion(world):
+    c, headers = world["client"], world["shipper"]["headers"]
+    with Session(world["engine"]) as db:
+        liter = Unit(
+            code="UNI-LITRO",
+            name="Litro",
+            symbol="L",
+            measurement_dimension="VOLUME",
+            decimal_precision=3,
+        )
+        db.add(liter)
+        db.commit()
+        liter_id = str(liter.id)
+    ibc = create(
+        world,
+        "packagings",
+        {
+            "name": "IBC",
+            "packaging_kind": "UNITIZED",
+            "measurement_dimension": "VOLUME",
+            "nominal_capacity": "1000",
+            "capacity_unit_symbol": "L",
+            "count_unit_symbol": "UN",
+        },
+    )
+    product = create(
+        world,
+        "products",
+        {
+            "name": "CLORETO",
+            "default_unit_id": liter_id,
+            "compatible_packaging_ids": [ibc.json()["id"]],
+        },
+    )
+    volume_payload = demand_payload(world) | {
+        "product_id": product.json()["id"],
+        "packaging_id": ibc.json()["id"],
+        "unit_id": liter_id,
+        "volume": "2000",
+    }
+    saved = c.post("/api/v1/demands", headers=headers, json=volume_payload)
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["unit"] == "l"
+    assert saved.json()["package_quantity"] == "2.000"
+
+    mass_payload = volume_payload | {
+        "unit_id": world["unit_id"],
+        "volume": "2",
+    }
+    blocked = c.post("/api/v1/demands", headers=headers, json=mass_payload)
+    assert blocked.status_code == 422
+    assert "densidade validada" in blocked.text
 
 
 def test_product_packaging_compatibility_and_calculated_quantity(world):
@@ -151,6 +268,21 @@ def test_operational_registry_codes_scope_and_incomplete_addresses(world):
     assert partner.json()["code"] == "PAR-000001"
     assert partner.json()["tax_id"] is None
 
+    operational_contact = c.post(
+        "/api/v1/operational/recipients",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "partner_id": partner.json()["id"],
+            "name": "CONTATO FICTÍCIO PROA",
+            "classification": "OPERATIONAL",
+            "contact_phone": "",
+            "contact_email": "",
+        },
+    )
+    assert operational_contact.status_code == 201, operational_contact.text
+    assert operational_contact.json()["classification"] == "OPERATIONAL"
+
     recipient = c.post(
         "/api/v1/operational/recipients",
         headers=headers,
@@ -189,7 +321,10 @@ def test_operational_registry_codes_scope_and_incomplete_addresses(world):
         headers=headers,
         params={"company_id": company_id, "partner_id": partner.json()["id"]},
     )
-    assert [row["id"] for row in listed_recipients.json()] == [recipient.json()["id"]]
+    assert {row["id"] for row in listed_recipients.json()} == {
+        recipient.json()["id"],
+        operational_contact.json()["id"],
+    }
     assert [row["id"] for row in listed_addresses.json()] == [address.json()["id"]]
     assert (
         c.get(

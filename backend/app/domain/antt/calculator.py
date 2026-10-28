@@ -17,6 +17,7 @@ def calculate(request: FloorRequest, data: dict) -> FloorResult:
     if (
         request.operation_date < start
         or (until and request.operation_date > until)
+        or request.operation_date > confirmed
     ):
         raise ValueError("Não há tabela validada e confirmada para a data informada.")
     rows = data["tables"][request.table]

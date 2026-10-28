@@ -1,0 +1,56 @@
+{
+  "checked_on": "2026-10-28T03:06:57.401Z",
+  "cases": [
+    {
+      "table": "A",
+      "cargo": "Granel sólido",
+      "axles": 6,
+      "km": 1000,
+      "total": "8.244,11",
+      "official_result_text": "VALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 8.244,11\nVALOR TABELA ANTT OFICIAL\n\n\n\n*Notas:\n1. Caso a Combinação Veicular de Carga possua número de eixos não previstos nas tabelas, conforme Resolução n° 5.867/2020, o valor do piso mínimo de frete é calculado utilizando-se a quantidade de eixos imediatamente inferior, ou superior, no caso de não existir quantidade de eixos imediatamente inferior, aplicando-se o mesmo princípio no caso da contratação de veículo automotor de cargas.\n2. Para compor o valor final do frete a ser pago ao transportador, deverão ser negociados os valores dos incisos I, III e IV da Resolução ANTT nº 5.867/2020. Esse parágrafo trata de despesas extras do transporte e do caminhoneiro, além de tributos, taxas e outros itens.\n3. O custo de diárias que envolve a remuneração para refeições realizadas e dos pernoites realizados durante a operação do transporte rodoviário de cargas no contrato contido neste cálculo. Acrescenta-se esse componente aos custos fixos do Transporte definidos Resolução ANTT nº 5.867/2020.\n4. Especificamente para a operação do transporte rodoviário de alto desempenho, somente incide o custo com refeições.\n5. O valor do pedágio, quando houver, deverá ser obrigatoriamente acrescido aos pisos mínimos, devendo o pagamento ser realizado na forma da Lei nº 10.209, de 23 de março de 2001, e regulamentação vigente.\n6. O pagamento do retorno vazio é obrigatório para o transporte de contêineres e nos casos de veículos de frotas específicas, dedicados ou fidelizados por razões sanitárias ou submetidos a certificações que delimitem o tipo de produto que pode ser transportado, observada a regra estabelecida no § 6º do art. 5º Resolução ANTT nº 5.867/2020.\n",
+      "comparison": "MATCH",
+      "source": "https://calculadorafrete.antt.gov.br/?Length=4"
+    },
+    {
+      "table": "B",
+      "cargo": "Granel sólido",
+      "axles": 9,
+      "km": 2434,
+      "total": "20.337,47",
+      "official_result_text": "VALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 20.337,47\nVALOR TABELA ANTT OFICIAL\n\n\n\n*Notas:\n1. Caso a Combinação Veicular de Carga possua número de eixos não previstos nas tabelas, conforme Resolução n° 5.867/2020, o valor do piso mínimo de frete é calculado utilizando-se a quantidade de eixos imediatamente inferior, ou superior, no caso de não existir quantidade de eixos imediatamente inferior, aplicando-se o mesmo princípio no caso da contratação de veículo automotor de cargas.\n2. Para compor o valor final do frete a ser pago ao transportador, deverão ser negociados os valores dos incisos I, III e IV da Resolução ANTT nº 5.867/2020. Esse parágrafo trata de despesas extras do transporte e do caminhoneiro, além de tributos, taxas e outros itens.\n3. O custo de diárias que envolve a remuneração para refeições realizadas e dos pernoites realizados durante a operação do transporte rodoviário de cargas no contrato contido neste cálculo. Acrescenta-se esse componente aos custos fixos do Transporte definidos Resolução ANTT nº 5.867/2020.\n4. Especificamente para a operação do transporte rodoviário de alto desempenho, somente incide o custo com refeições.\n5. O valor do pedágio, quando houver, deverá ser obrigatoriamente acrescido aos pisos mínimos, devendo o pagamento ser realizado na forma da Lei nº 10.209, de 23 de março de 2001, e regulamentação vigente.\n6. O pagamento do retorno vazio é obrigatório para o transporte de contêineres e nos casos de veículos de frotas específicas, dedicados ou fidelizados por razões sanitárias ou submetidos a certificações que delimitem o tipo de produto que pode ser transportado, observada a regra estabelecida no § 6º do art. 5º Resolução ANTT nº 5.867/2020.\n",
+      "comparison": "MATCH",
+      "source": "https://calculadorafrete.antt.gov.br/?Length=4"
+    },
+    {
+      "table": "C",
+      "cargo": "Carga Geral",
+      "axles": 3,
+      "km": 250,
+      "total": "1.304,34",
+      "official_result_text": "VALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 1.304,34\nVALOR TABELA ANTT OFICIAL\n\n\n\n*Notas:\n1. Caso a Combinação Veicular de Carga possua número de eixos não previstos nas tabelas, conforme Resolução n° 5.867/2020, o valor do piso mínimo de frete é calculado utilizando-se a quantidade de eixos imediatamente inferior, ou superior, no caso de não existir quantidade de eixos imediatamente inferior, aplicando-se o mesmo princípio no caso da contratação de veículo automotor de cargas.\n2. Para compor o valor final do frete a ser pago ao transportador, deverão ser negociados os valores dos incisos I, III e IV da Resolução ANTT nº 5.867/2020. Esse parágrafo trata de despesas extras do transporte e do caminhoneiro, além de tributos, taxas e outros itens.\n3. O custo de diárias que envolve a remuneração para refeições realizadas e dos pernoites realizados durante a operação do transporte rodoviário de cargas no contrato contido neste cálculo. Acrescenta-se esse componente aos custos fixos do Transporte definidos Resolução ANTT nº 5.867/2020.\n4. Especificamente para a operação do transporte rodoviário de alto desempenho, somente incide o custo com refeições.\n5. O valor do pedágio, quando houver, deverá ser obrigatoriamente acrescido aos pisos mínimos, devendo o pagamento ser realizado na forma da Lei nº 10.209, de 23 de março de 2001, e regulamentação vigente.\n6. O pagamento do retorno vazio é obrigatório para o transporte de contêineres e nos casos de veículos de frotas específicas, dedicados ou fidelizados por razões sanitárias ou submetidos a certificações que delimitem o tipo de produto que pode ser transportado, observada a regra estabelecida no § 6º do art. 5º Resolução ANTT nº 5.867/2020.\n",
+      "comparison": "MATCH",
+      "source": "https://calculadorafrete.antt.gov.br/?Length=4"
+    },
+    {
+      "table": "D",
+      "cargo": "Granel líquido",
+      "axles": 7,
+      "km": 840,
+      "total": "5.433,11",
+      "official_result_text": "VALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 5.433,11\nVALOR TABELA ANTT OFICIAL\n\n\n\n*Notas:\n1. Caso a Combinação Veicular de Carga possua número de eixos não previstos nas tabelas, conforme Resolução n° 5.867/2020, o valor do piso mínimo de frete é calculado utilizando-se a quantidade de eixos imediatamente inferior, ou superior, no caso de não existir quantidade de eixos imediatamente inferior, aplicando-se o mesmo princípio no caso da contratação de veículo automotor de cargas.\n2. Para compor o valor final do frete a ser pago ao transportador, deverão ser negociados os valores dos incisos I, III e IV da Resolução ANTT nº 5.867/2020. Esse parágrafo trata de despesas extras do transporte e do caminhoneiro, além de tributos, taxas e outros itens.\n3. O custo de diárias que envolve a remuneração para refeições realizadas e dos pernoites realizados durante a operação do transporte rodoviário de cargas no contrato contido neste cálculo. Acrescenta-se esse componente aos custos fixos do Transporte definidos Resolução ANTT nº 5.867/2020.\n4. Especificamente para a operação do transporte rodoviário de alto desempenho, somente incide o custo com refeições.\n5. O valor do pedágio, quando houver, deverá ser obrigatoriamente acrescido aos pisos mínimos, devendo o pagamento ser realizado na forma da Lei nº 10.209, de 23 de março de 2001, e regulamentação vigente.\n6. O pagamento do retorno vazio é obrigatório para o transporte de contêineres e nos casos de veículos de frotas específicas, dedicados ou fidelizados por razões sanitárias ou submetidos a certificações que delimitem o tipo de produto que pode ser transportado, observada a regra estabelecida no § 6º do art. 5º Resolução ANTT nº 5.867/2020.\n",
+      "comparison": "MATCH",
+      "source": "https://calculadorafrete.antt.gov.br/?Length=4"
+    },
+    {
+      "table": "B",
+      "cargo": "Conteinerizada",
+      "axles": 6,
+      "km": 500,
+      "total": "7.123,84",
+      "emptyReturn": true,
+      "official_result_text": "VALORES CALCULADOS CONFORME RESOLUÇÃO ANTT Nº 5.867/2020, ATUALIZADA EM 30/09/2026 PELA PORT.SUROC Nº22/2026\n\n\nR$ 7.123,84\nVALOR TABELA ANTT OFICIAL\n\n\n\n*Notas:\n1. Caso a Combinação Veicular de Carga possua número de eixos não previstos nas tabelas, conforme Resolução n° 5.867/2020, o valor do piso mínimo de frete é calculado utilizando-se a quantidade de eixos imediatamente inferior, ou superior, no caso de não existir quantidade de eixos imediatamente inferior, aplicando-se o mesmo princípio no caso da contratação de veículo automotor de cargas.\n2. Para compor o valor final do frete a ser pago ao transportador, deverão ser negociados os valores dos incisos I, III e IV da Resolução ANTT nº 5.867/2020. Esse parágrafo trata de despesas extras do transporte e do caminhoneiro, além de tributos, taxas e outros itens.\n3. O custo de diárias que envolve a remuneração para refeições realizadas e dos pernoites realizados durante a operação do transporte rodoviário de cargas no contrato contido neste cálculo. Acrescenta-se esse componente aos custos fixos do Transporte definidos Resolução ANTT nº 5.867/2020.\n4. Especificamente para a operação do transporte rodoviário de alto desempenho, somente incide o custo com refeições.\n5. O valor do pedágio, quando houver, deverá ser obrigatoriamente acrescido aos pisos mínimos, devendo o pagamento ser realizado na forma da Lei nº 10.209, de 23 de março de 2001, e regulamentação vigente.\n6. O pagamento do retorno vazio é obrigatório para o transporte de contêineres e nos casos de veículos de frotas específicas, dedicados ou fidelizados por razões sanitárias ou submetidos a certificações que delimitem o tipo de produto que pode ser transportado, observada a regra estabelecida no § 6º do art. 5º Resolução ANTT nº 5.867/2020.\n",
+      "comparison": "MATCH",
+      "source": "https://calculadorafrete.antt.gov.br/?Length=4"
+    }
+  ]
+}

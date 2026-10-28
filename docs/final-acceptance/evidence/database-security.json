@@ -1,0 +1,276 @@
+{
+  "alembic_revision": "20261023_0029",
+  "confirmed_through": "2026-10-28",
+  "rls": [
+    {
+      "table": "account_invitations",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "activity_logs",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "alembic_version",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "antt_calculations",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "antt_coefficients",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "antt_versions",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "audit_items",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "audits",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "bid_carriers",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "bid_selections",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "bids",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "branches",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "business_partners",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "catalog_code_sequences",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "commercial_sequences",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "companies",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "company_details",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "company_memberships",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "company_vehicle_types",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "contracts",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "cte_imports",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "ctes",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "demands",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "fleet_capabilities",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "fleet_vehicles",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "invoice_corrections",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "invoice_ctes",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "invoice_sequences",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "invoices",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "issue_events",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "issues",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "locations",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "packagings",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "partner_addresses",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "product_packagings",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "products",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "proposals",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "recipients",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "routes",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "units",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "user_profiles",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "vehicle_implements",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "vehicle_types",
+      "rls": true,
+      "anon_select": false,
+      "authenticated_select": false
+    },
+    {
+      "table": "warehouse_suppliers",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    },
+    {
+      "table": "warehouses",
+      "rls": false,
+      "anon_select": true,
+      "authenticated_select": true
+    }
+  ]
+}

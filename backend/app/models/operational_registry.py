@@ -67,12 +67,12 @@ class Recipient(OperationalRecord, Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint(
-            "classification IN ('PENDING','DELIVERY','LEGAL')",
+            "classification IN ('PENDING','DELIVERY','LEGAL','OPERATIONAL')",
             name="ck_recipient_classification",
         ),
     )
     partner_id: Mapped[UUID] = mapped_column(index=True)
-    classification: Mapped[str] = mapped_column(String(10), default="PENDING")
+    classification: Mapped[str] = mapped_column(String(20), default="PENDING")
     contact_phone: Mapped[str] = mapped_column(String(30), default="")
     contact_email: Mapped[str] = mapped_column(String(320), default="")
 

@@ -1,0 +1,168 @@
+{
+  "description": "Dados fictícios de desenvolvimento; XML sem validade fiscal.",
+  "resources": {
+    "carrierDeclaration": {
+      "id": "81ef180e-c00a-4648-9eb5-c9aac23d86cf",
+      "code": "TRA-000003"
+    },
+    "capability": {
+      "id": "c68e0b80-b40a-449b-a8a3-30c4c4838ae7"
+    },
+    "origin": {
+      "id": "eda80f1d-ddb6-4cfa-bdf5-6db3f51146dc",
+      "code": "LOC-000001"
+    },
+    "destination": {
+      "id": "641858ee-44e5-4d0f-98a9-4dfad0b81e2e",
+      "code": "LOC-000002"
+    },
+    "packaging": {
+      "id": "9fc44fab-6d2c-4e4f-8563-c7b392081a67",
+      "code": "EMB-000001"
+    },
+    "product": {
+      "id": "96e30797-dc73-47d8-83fc-a6ef02a0bf36",
+      "code": "PRD-000001"
+    },
+    "route": {
+      "id": "0a3cafbb-04fd-45a7-89aa-0259e298099d",
+      "code": "ROT-000001"
+    },
+    "taxSHIPPER": {
+      "id": "dbd203db-c87a-4799-83e6-a508980609bc",
+      "code": "EMP-000002"
+    },
+    "taxCARRIER": {
+      "id": "81ef180e-c00a-4648-9eb5-c9aac23d86cf",
+      "code": "TRA-000003"
+    },
+    "demand": {
+      "id": "ac1e19b3-ff5d-4e8f-bb5f-47b19c6ce466",
+      "code": "DEM-2026-000008",
+      "status": "DRAFT"
+    },
+    "draftEdit": {
+      "id": "ac1e19b3-ff5d-4e8f-bb5f-47b19c6ce466",
+      "code": "DEM-2026-000008",
+      "status": "DRAFT"
+    },
+    "bid": {
+      "id": "6eeb7fd9-fded-4380-8872-5ee7dc83c7a3",
+      "code": "BID-2026-000009",
+      "status": "DRAFT"
+    },
+    "published": {
+      "id": "6eeb7fd9-fded-4380-8872-5ee7dc83c7a3",
+      "code": "BID-2026-000009",
+      "status": "OPEN"
+    },
+    "proposal": {
+      "id": "fe90c132-ba7b-48b2-993b-946c3e2fa895",
+      "code": "PROP-2026-000005",
+      "status": "SUBMITTED"
+    },
+    "selection": {
+      "id": "72afb883-8581-4cff-93da-cebf053c7242"
+    },
+    "contract": {
+      "id": "42272132-f44e-498a-b78e-2f161373425e",
+      "contract_number": "CTR-2026-000005",
+      "status": "DRAFT"
+    },
+    "activeContract": {
+      "id": "42272132-f44e-498a-b78e-2f161373425e",
+      "contract_number": "CTR-2026-000005",
+      "status": "ACTIVE"
+    },
+    "goodCte": {
+      "id": "458387c7-859a-4d06-a3dd-72a2892708dc",
+      "status": "IMPORTED",
+      "cte_id": "9609ca13-2acb-424f-8e63-64fd1be65146"
+    },
+    "badCte": {
+      "id": "0f9f92f2-8e58-485c-9190-fdb92dd22f5e",
+      "status": "IMPORTED",
+      "cte_id": "509db379-fb80-4ea5-bc2c-17d6256a29db"
+    },
+    "approvedInvoice": {
+      "id": "ff3dd357-82fb-4d40-9ff7-1716d57f7831",
+      "invoice_number": "FAT-2026-000008",
+      "status": "DRAFT"
+    },
+    "approvedInvoiceSubmitted": {
+      "id": "ff3dd357-82fb-4d40-9ff7-1716d57f7831",
+      "invoice_number": "FAT-2026-000008",
+      "status": "SUBMITTED"
+    },
+    "approvedInvoiceAudit": {
+      "id": "0eb8670c-88c3-479b-b55b-48b7a64480ce",
+      "code": "AUD-2026-000007",
+      "invoice_number": "FAT-2026-000008",
+      "status": "UNDER_REVIEW"
+    },
+    "approval": {
+      "id": "0eb8670c-88c3-479b-b55b-48b7a64480ce",
+      "code": "AUD-2026-000007",
+      "invoice_number": "FAT-2026-000008",
+      "status": "APPROVED"
+    },
+    "divergentInvoice": {
+      "id": "48dd3e28-9007-499b-9d9c-ffb82d028f0f",
+      "invoice_number": "FAT-2026-000009",
+      "status": "DRAFT"
+    },
+    "divergentInvoiceSubmitted": {
+      "id": "48dd3e28-9007-499b-9d9c-ffb82d028f0f",
+      "invoice_number": "FAT-2026-000009",
+      "status": "SUBMITTED"
+    },
+    "divergentInvoiceAudit": {
+      "id": "73748fff-528f-4fbe-906a-7a7738a5f2ac",
+      "code": "AUD-2026-000008",
+      "invoice_number": "FAT-2026-000009",
+      "status": "DIVERGENT"
+    },
+    "issue": {
+      "id": "60b154ee-99f1-4259-8250-7a390009789c",
+      "code": "PEN-2026-000003",
+      "invoice_number": "FAT-2026-000009",
+      "status": "OPEN",
+      "cte_id": "509db379-fb80-4ea5-bc2c-17d6256a29db"
+    },
+    "issueAssumed": {
+      "id": "60b154ee-99f1-4259-8250-7a390009789c",
+      "code": "PEN-2026-000003",
+      "invoice_number": "FAT-2026-000009",
+      "status": "IN_PROGRESS",
+      "cte_id": "509db379-fb80-4ea5-bc2c-17d6256a29db"
+    },
+    "issueResolved": {
+      "id": "60b154ee-99f1-4259-8250-7a390009789c",
+      "code": "PEN-2026-000003",
+      "invoice_number": "FAT-2026-000009",
+      "status": "RESOLVED",
+      "cte_id": "509db379-fb80-4ea5-bc2c-17d6256a29db"
+    },
+    "partner": {
+      "id": "52322b59-2c00-4097-b7a0-45f78f84db82",
+      "code": "PAR-000001"
+    },
+    "warehouse": {
+      "id": "a24fcea4-c110-405b-973b-a546db2a513c",
+      "code": "ARM-000001"
+    },
+    "demoIbc": {
+      "id": "3c4e41aa-36cd-4670-9f74-87f2b9722134",
+      "code": "EMB-000002"
+    },
+    "demoLiquid": {
+      "id": "ae4db7a8-ee79-4ed1-bec6-5e18d74bcbf3",
+      "code": "PRD-000002"
+    },
+    "literDemand": {
+      "id": "512780cc-f192-40fc-9dbf-c828edc9b374",
+      "code": "DEM-2026-000009",
+      "status": "DRAFT"
+    }
+  }
+}

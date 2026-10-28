@@ -7,6 +7,7 @@ test('prospecção filtra por UFs e permite limpar a busca', async ({ page }) =>
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true); await mockMasterData(page)
   await page.route('**/api/v1/prospecting?**', route => route.fulfill({ json: { items: [], total: 0 } }))
   await login(page, 'SHIPPER')
+  await expect(page).toHaveURL(/\/app$/)
   await page.goto('/app/intelligence/prospecting')
   await page.getByLabel('UF de origem').selectOption('SC')
   await page.getByLabel('UF de destino').selectOption('GO')

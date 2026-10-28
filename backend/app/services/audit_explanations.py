@@ -2,6 +2,8 @@
 
 from decimal import Decimal
 
+from app.services.contracts import route_reference
+
 RULES = {
     "VALUE": (
         "VALUE_MISMATCH",
@@ -201,12 +203,28 @@ def explain(audit, item):
     else:
         calculation = f"{basis}: {brl(contract.get('freight_value'))}."
     if item.rule == "ROUTE":
+        # Display exactly the reference evaluated by the rule. Commercial names
+        # (e.g. COAGRIL) do not replace immutable municipality evidence (Unaí/MG).
         expected = " → ".join(
-            snapshot.get(k) or "Não informado" for k in ["origin", "destination"]
+            route_reference(snapshot, k) or "Não informado"
+            for k in ["origin", "destination"]
         )
         actual = " → ".join(
             imported.get(k) or "Não informado" for k in ["origin", "destination"]
         )
+        labels = " → ".join(
+            snapshot.get(k) or "Não informado" for k in ["origin", "destination"]
+        )
+        if labels != expected:
+            calculation = (
+                f"Rota comercial: {labels}. Referência de conferência: {expected}."
+            )
+            guidance += (
+                f" A comparação usa a referência contratada {expected}; "
+                "o nome do estabelecimento não comprova seu município. "
+                "Correções posteriores no cadastro não reescrevem o contrato "
+                "nem a evidência desta análise."
+            )
     elif item.rule in {"VALUE", "DOCUMENT_SUM"}:
         expected, actual = str(item.expected_value), str(item.actual_value)
     elif item.rule == "PRICING_BASIS":

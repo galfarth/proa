@@ -27,6 +27,11 @@ export type MasterDataRecord = {
   packaging_kind?: 'UNITIZED' | 'BULK' | 'UNKNOWN'
   nominal_weight_kg?: string | number | null
   count_unit_symbol?: string | null
+  nominal_capacity?: string | number | null
+  capacity_unit_symbol?: string | null
+  density_kg_per_l?: string | number | null
+  density_status?: 'PENDING' | 'CONFIRMED'
+  density_source?: string
   symbol?: string
   measurement_dimension?: string
   decimal_precision?: number

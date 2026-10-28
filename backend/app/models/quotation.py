@@ -62,7 +62,7 @@ class Demand(Record, Base):
             name="fk_demand_branch_company",
         ),
         CheckConstraint("status IN ('DRAFT','QUOTATION')", name="ck_demand_status"),
-        CheckConstraint("unit IN ('t','kg','un','sc')", name="ck_demand_unit"),
+        CheckConstraint("unit IN ('t','kg','l','un','sc')", name="ck_demand_unit"),
         CheckConstraint("volume > 0", name="ck_demand_volume"),
         CheckConstraint(
             "package_quantity IS NULL OR package_quantity >= 0",

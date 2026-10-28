@@ -61,18 +61,38 @@ class PackagingInput(PrivateInput):
         default=None, gt=0, max_digits=14, decimal_places=3
     )
     count_unit_symbol: Annotated[str, Field(max_length=10)] | None = None
+    measurement_dimension: Literal["MASS", "VOLUME", "COUNT", "OTHER"] = "MASS"
+    nominal_capacity: Decimal | None = Field(
+        default=None, gt=0, max_digits=14, decimal_places=3
+    )
+    capacity_unit_symbol: Annotated[str, Field(max_length=10)] | None = None
 
     @model_validator(mode="after")
     def validate_conversion_metadata(self):
-        if self.packaging_kind == "UNITIZED":
+        if self.packaging_kind == "UNITIZED" and self.measurement_dimension == "MASS":
             if self.nominal_weight_kg is None or not self.count_unit_symbol:
                 raise ValueError(
                     "Embalagem unitizada exige peso nominal e unidade de contagem."
+                )
+        elif (
+            self.packaging_kind == "UNITIZED" and self.measurement_dimension == "VOLUME"
+        ):
+            if self.nominal_capacity is None or not self.capacity_unit_symbol:
+                raise ValueError(
+                    "Embalagem volumétrica exige capacidade e unidade de volume."
+                )
+            if self.nominal_weight_kg is not None:
+                raise ValueError(
+                    "Embalagem volumétrica não pode presumir peso nominal."
                 )
         elif self.nominal_weight_kg is not None:
             raise ValueError(
                 "Peso nominal somente pode ser informado para embalagem unitizada."
             )
+        if self.measurement_dimension != "VOLUME" and (
+            self.nominal_capacity is not None or self.capacity_unit_symbol is not None
+        ):
+            raise ValueError("Capacidade volumétrica exige dimensão VOLUME.")
         return self
 
 
@@ -81,6 +101,21 @@ class ProductInput(PrivateInput):
     default_unit_id: UUID | None = None
     default_packaging_id: UUID | None = None
     compatible_packaging_ids: list[UUID] = Field(default_factory=list)
+    density_kg_per_l: Decimal | None = Field(
+        default=None, gt=0, max_digits=12, decimal_places=6
+    )
+    density_status: Literal["PENDING", "CONFIRMED"] = "PENDING"
+    density_source: str = Field(default="", max_length=2000)
+
+    @model_validator(mode="after")
+    def validate_density(self):
+        if self.density_status == "CONFIRMED" and (
+            self.density_kg_per_l is None or not self.density_source
+        ):
+            raise ValueError("Densidade confirmada exige valor e fonte.")
+        if self.density_status != "CONFIRMED" and self.density_kg_per_l is not None:
+            raise ValueError("Densidade só pode ser usada quando estiver confirmada.")
+        return self
 
 
 class UnitInput(NamedInput):

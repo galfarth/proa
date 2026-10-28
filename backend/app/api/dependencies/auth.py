@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from app.db.session import get_db_session
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.user_profiles import find_by_auth_user_id
 
+logger = logging.getLogger(__name__)
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -49,7 +51,14 @@ def get_current_profile(
 ) -> UserProfile:
     try:
         profile = find_by_auth_user_id(session, auth_user_id)
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        # Do not log SQL, parameters, connection URLs or personal profile data.
+        cause = getattr(error, "orig", error)
+        logger.warning(
+            "Profile query unavailable: %s, SQLSTATE=%s",
+            type(cause).__name__,
+            getattr(cause, "sqlstate", None),
+        )
         raise HTTPException(503, "Não foi possível consultar o perfil.") from None
     if profile is None:
         raise HTTPException(

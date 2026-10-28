@@ -59,13 +59,13 @@ test('quick-create preserva demanda, seleciona ID e hidrata seleção', async ({
   await expect(page.getByRole('combobox', { name: /Produto/ })).toHaveValue('PRD-000001 • Novo produto')
   await selectCatalog(page, 'Origem', 'PORTO', 'São Francisco')
   await selectCatalog(page, 'Destino', 'DESTINO', 'Campo Verde')
-  await selectCatalog(page, 'Embalagem / tipo de carga', 'BAG', 'Big Bag')
+  await selectCatalog(page, 'Embalagem compatível', 'BAG', 'Big Bag')
   await selectCatalog(page, 'Unidade', 'TON', 'Toneladas')
   await page.getByLabel('Carregamento — início').fill('2026-12-20')
   await page.getByLabel('Carregamento — fim').fill('2026-12-21')
   await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()
   await page.getByLabel('Prazo para propostas').fill('2026-12-18T18:00')
-  await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias')
+  await page.getByLabel('Condição de pagamento', { exact: true }).selectOption('30 dias após entrega')
   await page.getByRole('button', { name: 'Escolher transportadoras', exact: true }).click()
   await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
   const request = page.waitForRequest(r => r.url().endsWith('/demands') && r.method() === 'POST')
@@ -128,7 +128,7 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
   async function fillDemand() {
     for (const [label, term, option] of [
       ['Produto', 'KCL', 'KCL'], ['Origem', 'PORTO', 'São Francisco'],
-      ['Destino', 'DESTINO', 'Campo Verde'], ['Embalagem / tipo de carga', 'BAG', 'Big Bag'],
+      ['Destino', 'DESTINO', 'Campo Verde'], ['Embalagem compatível', 'BAG', 'Big Bag'],
       ['Unidade', 'TON', 'Toneladas'],
     ]) await selectCatalog(page, label, term, option)
     await page.getByLabel('Volume total').fill('96')
@@ -136,7 +136,7 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
     await page.getByLabel('Carregamento — fim').fill('2026-12-21')
     await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()
     await page.getByLabel('Prazo para propostas').fill('2026-12-18T18:00')
-    await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias')
+    await page.getByLabel('Condição de pagamento', { exact: true }).selectOption('30 dias após entrega')
     await page.getByRole('button', { name: 'Escolher transportadoras', exact: true }).click()
   }
   await fillDemand()

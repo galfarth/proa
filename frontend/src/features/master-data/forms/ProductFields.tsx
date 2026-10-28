@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { listCatalog } from '../api'
 import { SearchableSelect } from '../SearchableSelect'
-import type { FieldsProps } from './fields'
+import { InputField, type FieldsProps } from './fields'
 
-export function ProductFields({ values, set, companyId }: FieldsProps) {
+export function ProductFields(props: FieldsProps) {
+  const { values, set, companyId } = props
   const packages = useQuery({
     queryKey: ['product-packagings', companyId],
     enabled: !!companyId,
@@ -21,5 +22,8 @@ export function ProductFields({ values, set, companyId }: FieldsProps) {
       {!packages.isPending && !packages.data?.items.length && <p>Cadastre uma embalagem antes de configurar compatibilidades.</p>}
     </fieldset>
     <p className="md-caption">A demanda mostrará somente as embalagens marcadas como compatíveis.</p>
+    <label className="md-field"><span>Status da densidade</span><select value={String(values.density_status ?? 'PENDING')} onChange={event => { const next = event.target.value; set('density_status', next); if (next !== 'CONFIRMED') { set('density_kg_per_l', null); set('density_source', '') } }}><option value="PENDING">Não validada</option><option value="CONFIRMED">Validada</option></select></label>
+    {values.density_status === 'CONFIRMED' && <><InputField {...props} field="density_kg_per_l" label="Densidade (kg/L)" required /><InputField {...props} field="density_source" label="Fonte da densidade" required /></>}
+    <p className="md-caption">Sem densidade validada, o PROA não converte litros em quilogramas ou toneladas.</p>
   </>
 }

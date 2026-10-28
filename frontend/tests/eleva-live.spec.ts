@@ -18,7 +18,7 @@ test.describe('integração local sem interceptações', () => {
 
   test('API real exige autenticação nos novos cadastros', async ({ request }) => {
     const response = await request.get(
-      'http://127.0.0.1:8001/api/v1/operational/partners?company_id=3435ca1d-2d45-555e-937f-5a797c9d7f37',
+      '/api/v1/operational/partners?company_id=3435ca1d-2d45-555e-937f-5a797c9d7f37',
     )
     expect(response.status()).toBe(401)
   })

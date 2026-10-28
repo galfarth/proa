@@ -2,9 +2,10 @@
 
 O simulador consulta **PostgreSQL**, nunca coeficientes embutidos no algoritmo.
 A importação inicial é a Portaria SUROC 22/2026, publicada em 29/09/2026,
-vigente em 30/09/2026, diesel S10 R$ 7,33. Revisão normativa em 19/10/2026:
-não foi identificado ato posterior de coeficientes nas fontes oficiais consultadas.
-Isso não garante vigência futura nem representa homologação da ANTT.
+vigente em 30/09/2026, diesel S10 R$ 7,33. Revisão normativa em 28/10/2026:
+Portaria SUROC 22/2026 permanece como o ato mais recente de coeficientes na
+resenha oficial consultada. Esta confirmação cobre até 28/10/2026; não
+garante vigência futura nem representa homologação da ANTT.
 
 ## Fonte e integridade
 
@@ -64,7 +65,36 @@ automática isolada não confirma inexistência de norma posterior.
   sanitária/certificação exige confirmação do operador. Tributos, lucro e demais
   parcelas negociadas não são inventados. Não é previsão de mercado.
 - Data sem versão confirmada é bloqueada. Atualmente intervalo confirmado:
-  **30/09/2026 a 19/10/2026**; períodos anteriores não têm tabela importada.
+  **30/09/2026 a 28/10/2026**; períodos anteriores não têm tabela importada.
+
+## Cotação comercial (simulação)
+
+A formação comercial da cotação é exibida separada do piso legal e não é
+determinada pela ANTT. Na tela, a simulação aplica explicitamente:
+
+1. piso do motorista com o raio adicional: `(distância + raio) × CCD + CC`;
+2. gross-up pelo ICMS do frete e margem configurados, com o pedágio acrescido
+   depois;
+3. valor por tonelada da empresa com as premissas comerciais de 4% de ICMS e
+   0,925% de PIS/COFINS.
+
+A composição usa o cálculo ANTT salvo e autorizado da filial. Ela é bloqueada
+quando existe retorno vazio obrigatório, pois a fórmula comercial fornecida não
+define como tratar essa parcela.
+
+As alíquotas e a margem são editáveis. A sugestão interestadual é apenas
+referência da [Resolução do Senado 22/1989](https://legis.senado.leg.br/norma/586152/publicacao?tipoDocumento=RSF&tipoTexto=ATU): 7% nas operações do Sul/Sudeste (exceto ES) para Norte/Nordeste/Centro-Oeste/ES e 12% nas demais rotas interestaduais abrangidas. Operações internas, benefícios e regimes especiais podem mudar a regra. A simulação não determina enquadramento tributário nem substitui validação fiscal. A alíquota de 4% da [Resolução do Senado 13/2012](https://legis.senado.leg.br/norma/586999/publicacao?tipoDocumento=RSF&tipoTexto=ATU) refere-se a bens e mercadorias importados; não é aplicada automaticamente à prestação de transporte. As bases comerciais de 4% de ICMS e 0,925% de PIS/COFINS usadas no cenário ELEVA também são premissas editáveis, sem afirmação de aplicabilidade universal.
+
+No cenário de referência informado (R$ 12.793,98 de piso, R$ 1.143,20 de
+pedágio, 7% ICMS frete, 5% margem, 4% ICMS ELEVA e 0,925% PIS/COFINS), as
+fórmulas acima resultam em R$ 15.681,81 (transportadora) e R$ 16.494,15
+(ELEVA). Os centavos podem diferir da referência em R$ 15.681,82 por política
+de arredondamento intermediário. A tonelada usa 37 t e resulta em R$ 423,83 e
+R$ 445,79, respectivamente. O piso de R$ 12.793,98 não é reproduzível com os
+parâmetros informados sem o tipo de carga, categoria operacional e regra para
+o raio de 50 km. Para Granel sólido, tabela A, 7 eixos e 1.396 km sem retorno
+vazio, a calculadora oficial consultada calcula R$ 12.311,65; o resultado varia
+com o enquadramento e os parâmetros regulatórios selecionados.
 
 `antt_versions` preserva metadados; `antt_coefficients` usa Numeric(14,4)/(14,2);
 `antt_calculations` mantém snapshot, ator, empresa/filial, versão e hash. Triggers
@@ -74,6 +104,11 @@ reproduzível após refresh, sem recalcular com coeficientes novos.
 
 Evidências e cenários da calculadora oficial em `docs/validation/antt-official/`.
 
-## Crit?rio de uso da tabela
+## Limite da revisão regulatória
 
-A partir desta altera??o, a ?ltima vers?o cadastrada sem fim de vig?ncia pode ser usada ap?s a data da ?ltima confer?ncia. A data de confer?ncia permanece registrada e n?o comprova aus?ncia de atualiza??o posterior. Novas vers?es exigem revis?o e importa??o manual; datas fora de uma vig?ncia expl?cita continuam bloqueadas.
+A calculadora e o catálogo bloqueiam datas posteriores a `confirmed_through`,
+mesmo quando `effective_until` é nulo. A revisão de 28/10/2026 confrontou os
+272 pares CCD/CC com o ato oficial consultado; quatro cenários A/B/C/D foram
+comparados no navegador com a calculadora oficial. Uma nova data exige nova
+consulta às fontes e importação controlada dos metadados revisados.
+Veja `docs/final-acceptance/VALIDACAO_ANTT.md`.

@@ -272,9 +272,9 @@ def test_draft_hidden_editable_then_immutable(world):
             "company_id": world["shipper"]["company_id"],
             "code": "UREIA",
             "name": "Ureia",
-                "compatible_packaging_ids": [
-                    world["shipper"]["catalog_ids"]["packaging_id"]
-                ],
+            "compatible_packaging_ids": [
+                world["shipper"]["catalog_ids"]["packaging_id"]
+            ],
         },
     ).json()
     assert (
@@ -501,3 +501,46 @@ def test_two_invited_carriers_only_see_own_proposal(world):
     assert directory.json() == [
         {"id": world["shipper"]["company_id"], "name": "shipper"}
     ]
+
+
+@pytest.mark.parametrize("unit", ["l", "kg", "sc", "un"])
+def test_per_ton_cannot_price_other_units_in_any_bid_transition(world, unit):
+    client = world["client"]
+    demand, bid = setup_bid(world, publish=False)
+    shipper = world["shipper"]["headers"]
+    # Legacy data may predate the new API validation. Test transitions too.
+    with Session(world["engine"]) as db:
+        row = db.get(Demand, UUID(demand["id"]))
+        row.unit = unit
+        db.commit()
+    payload = {
+        "deadline": (datetime.now(UTC) + timedelta(days=2)).isoformat(),
+        "carrier_company_ids": [world["carrier"]["company_id"]],
+        "pricing_basis": "PER_TON",
+    }
+    responses = [
+        client.post(
+            f"/api/v1/demands/{demand['id']}/bids", headers=shipper, json=payload
+        ),
+        client.patch(f"/api/v1/bids/{bid['id']}", headers=shipper, json=payload),
+    ]
+    with Session(world["engine"]) as db:
+        row = db.get(Bid, UUID(bid["id"]))
+        row.pricing_basis = "PER_TON"
+        db.commit()
+    responses.append(client.post(f"/api/v1/bids/{bid['id']}/publish", headers=shipper))
+    with Session(world["engine"]) as db:
+        row = db.get(Bid, UUID(bid["id"]))
+        row.status = "OPEN"
+        row.publication_date = datetime.now(UTC)
+        db.commit()
+    responses.append(
+        client.post(
+            f"/api/v1/opportunities/{bid['id']}/proposals",
+            headers=world["carrier"]["headers"],
+            json=proposal_payload(world),
+        )
+    )
+    for response in responses:
+        assert response.status_code == 422
+        assert "toneladas" in response.json()["detail"]

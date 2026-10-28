@@ -71,7 +71,7 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
   const coefficients = useResource<{ update_status?: string; confirmed_through?: string; tables: Record<string, { cargo_type: string; axle_count: number }[]> }>(coefficientsPath)
   const latestCoefficients = useResource<{ tables: Record<string, { cargo_type: string; axle_count: number }[]> }>('/intelligence/antt/coefficients')
   const versions = useResource<AnttVersion[]>(floor ? '/intelligence/antt/versions' : null)
-  const applicableVersion = versions.data?.find(version => date >= version.effective_from && (!version.effective_until || date <= version.effective_until))
+  const applicableVersion = versions.data?.find(version => date >= version.effective_from && date <= version.confirmed_through && (!version.effective_until || date <= version.effective_until))
   const nearestVersion = versions.data?.filter(version => version.effective_from <= date).sort((left, right) => right.effective_from.localeCompare(left.effective_from))[0]
   const dateCoverageMessage = floor && date && versions.data?.length && !applicableVersion
     ? `O PROA não possui coeficientes oficiais confirmados para ${date.split('-').reverse().join('/')}. ${nearestVersion ? `${nearestVersion.act_type} ${actNumber(nearestVersion)} foi confirmada somente até ${nearestVersion.confirmed_through.split('-').reverse().join('/')}.` : 'A data é anterior à primeira versão normativa armazenada.'} O cálculo fica bloqueado até existir uma versão validada para a data.`

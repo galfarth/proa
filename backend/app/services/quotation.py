@@ -124,8 +124,19 @@ def patch_demand(
     return row
 
 
+def validate_pricing_unit(demand: Demand, pricing_basis: str) -> None:
+    if pricing_basis == "PER_TON" and demand.unit != "t":
+        raise HTTPException(
+            422,
+            "Cotação por tonelada exige volume em toneladas (t). "
+            "Para esta unidade, utilize valor total ou por viagem; "
+            "não há conversão automática de litros, sacos ou quilogramas.",
+        )
+
+
 def create_bid(db: Session, profile: UserProfile, demand_id: UUID, payload: BidInput):
     row = owned_demand(db, profile, demand_id, lock=True)
+    validate_pricing_unit(row, payload.pricing_basis)
     now = datetime.now(UTC)
     if payload.deadline <= now or utc(payload.deadline).date() > row.loading_end_date:
         raise HTTPException(
@@ -174,6 +185,7 @@ def publish_bid(db: Session, profile: UserProfile, bid_id: UUID):
         return bid  # Idempotent: never republishes or reopens an existing round.
     now = datetime.now(UTC)
     row = db.get(Demand, bid.demand_id)
+    validate_pricing_unit(row, bid.pricing_basis)
     resolve_demand(
         db, {field: getattr(row, field) for field in DemandInput.model_fields}
     )
@@ -227,6 +239,7 @@ def submit_proposal(
     if invitation is None:
         raise HTTPException(403, "A empresa não foi convidada para esta rodada.")
     demand = db.get(Demand, bid.demand_id)
+    validate_pricing_unit(demand, bid.pricing_basis)
     if payload.validity_date < now.date() + timedelta(
         days=demand.minimum_validity_days
     ):
@@ -285,6 +298,7 @@ def update_bid(db: Session, profile: UserProfile, bid_id: UUID, payload: BidInpu
     if bid.status != "DRAFT":
         raise HTTPException(409, "Somente uma rodada em rascunho pode ser alterada.")
     demand = db.get(Demand, bid.demand_id)
+    validate_pricing_unit(demand, payload.pricing_basis)
     if (
         utc(payload.deadline) <= datetime.now(UTC)
         or utc(payload.deadline).date() > demand.loading_end_date

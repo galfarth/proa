@@ -4,8 +4,10 @@ PROA_TEST_REMOTE=1 .venv/bin/pytest tests/test_remote_quotation.py -q --tb=no
 Never use verbose tracebacks with a private remote DATABASE_URL.
 """
 
+import json
 import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -20,6 +22,7 @@ from app.models.master_data import (
     Location,
     Packaging,
     Product,
+    ProductPackaging,
     Route,
     Unit,
     VehicleType,
@@ -58,6 +61,10 @@ from app.services.quotation_views import demand_view, opportunity_view
     os.getenv("PROA_TEST_REMOTE") != "1", reason="Explicit remote opt-in"
 )
 def test_remote_transactional_flow():
+    demo_file = Path(__file__).resolve().parents[2] / ".tmp/final-demo-private.json"
+    if not demo_file.exists():
+        pytest.skip("Prepare isolated demo profiles before remote validation")
+    actors = json.loads(demo_file.read_text())["actors"]
     url = get_database_url()
     assert "onadhoczucasiejcvoui" in ((url.host or "") + (url.username or ""))
     with get_engine().connect() as connection:
@@ -74,8 +81,8 @@ def test_remote_transactional_flow():
                 )
                 profiles = []
                 for auth_id in [
-                    "320c42a5-54bb-47fe-aa7b-638f2cae7fc5",
-                    "9265c71b-d60b-42f3-a6ff-ac8d675a8cbe",
+                    actors["SHIPPER"]["auth_user_id"],
+                    actors["CARRIER"]["auth_user_id"],
                 ]:
                     profiles.append(
                         db.scalar(
@@ -116,6 +123,14 @@ def test_remote_transactional_flow():
                     **scope, code=prefix + "-G", name="Produto transacional"
                 )
                 db.add_all([origin, destination, packaging, product])
+                db.flush()
+                db.add(
+                    ProductPackaging(
+                        product_id=product.id,
+                        packaging_id=packaging.id,
+                        company_id=sm.company_id,
+                    )
+                )
                 db.flush()
                 unit = db.scalar(select(Unit).where(Unit.code == "TON"))
                 route = Route(

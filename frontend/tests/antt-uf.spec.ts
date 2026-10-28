@@ -23,6 +23,7 @@ test('UFs, ICMS e parâmetros ANTT permanecem acessíveis fora da vigência conf
     return route.fulfill({ json: [] })
   })
   await login(page, 'SHIPPER')
+  await expect(page).toHaveURL(/\/app$/)
   await page.goto('/app/intelligence/antt')
   await page.getByLabel('UF de origem').selectOption('SC')
   await page.getByLabel('UF de destino').selectOption('GO')

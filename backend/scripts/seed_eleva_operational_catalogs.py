@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_engine
 from app.models.commercial_code import allocate_catalog_code
 from app.models.company import Company, CompanyMembership
-from app.models.master_data import Packaging, Product, Unit
+from app.models.master_data import Packaging, Product, ProductPackaging, Unit
 from app.models.operational_registry import (
     BusinessPartner,
     PartnerAddress,
@@ -25,6 +25,7 @@ from app.models.operational_registry import (
     Warehouse,
     WarehouseSupplier,
 )
+from app.models.quotation import Demand
 from app.models.user_profile import ProfileType, UserProfile
 
 SOURCE = "Cadastro oficial inicial informado pela Eleva Qu\u00edmica em 23/10/2026"
@@ -40,16 +41,17 @@ PRODUCTS = [
     "SSP 20%",
 ]
 PACKAGINGS = [
-    ("BIG BAG 1000KG", "UNITIZED", Decimal("1000"), "UN"),
-    ("GRANEL", "BULK", None, None),
-    ("IBC", "UNKNOWN", None, "UN"),
-    ("SACARIA 50KG", "UNITIZED", Decimal("50"), "SC"),
+    ("BIG BAG 1000KG", "UNITIZED", Decimal("1000"), "UN", "MASS", None, None),
+    ("GRANEL", "BULK", None, None, "MASS", None, None),
+    ("IBC", "UNITIZED", None, "UN", "VOLUME", Decimal("1000"), "L"),
+    ("SACARIA 50KG", "UNITIZED", Decimal("50"), "SC", "MASS", None, None),
 ]
 UNITS = [
     ("Tonelada", "TON", "MASS", 3),
     ("Quilograma", "KG", "MASS", 3),
     ("Unidade", "UN", "COUNT", 0),
     ("Saco", "SC", "COUNT", 0),
+    ("Litro", "L", "VOLUME", 3),
 ]
 WAREHOUSES = [
     (
@@ -107,7 +109,7 @@ CUSTOMERS = {
         ("CACHOEIRA ALTA", "GO", None),
         ("S\u00c3O SIM\u00c3O", "GO", None),
     ],
-    "COAGRIL": [("BONFIN\u00d3POLIS", "MG", None)],
+    "COAGRIL": [("BONFIN\u00d3POLIS DE MINAS", "MG", None)],
     "AGRO AMAZONIA": [("CANARANA", "MT", None)],
     "DIPAGRO": [
         ("CAMPO VERDE", "MT", None),
@@ -116,6 +118,13 @@ CUSTOMERS = {
         ("SANTA RITA DO TRIVELATO", "MT", None),
     ],
 }
+
+DEMO_CONTACT_NAME = "CONTATO FICTÍCIO PROA"
+DEMO_CONTACT_PHONE = ""
+DEMO_CONTACT_NOTE = (
+    "Contato operacional de demonstração; responsável pelo recebimento de teste; "
+    "contato padrão para simulações. Não usar para envio automático real."
+)
 
 
 def key(value: str) -> str:
@@ -240,7 +249,16 @@ def main():
                 units[symbol] = row
                 track(report, "created", "units", row)
 
-        for name, kind, weight, count_symbol in PACKAGINGS:
+        packagings = {}
+        for (
+            name,
+            kind,
+            weight,
+            count_symbol,
+            dimension,
+            capacity,
+            capacity_unit,
+        ) in PACKAGINGS:
             row = one_by_name(db, Packaging, args.company_id, name, report)
             if not row:
                 row = Packaging(
@@ -252,34 +270,88 @@ def main():
                     packaging_kind=kind,
                     nominal_weight_kg=weight,
                     count_unit_symbol=count_symbol,
+                    measurement_dimension=dimension,
+                    nominal_capacity=capacity,
+                    capacity_unit_symbol=capacity_unit,
                 )
                 db.add(row)
                 db.flush()
                 track(report, "created", "packagings", row)
             else:
-                expected = (kind, weight, count_symbol)
+                expected = (
+                    kind,
+                    weight,
+                    count_symbol,
+                    dimension,
+                    capacity,
+                    capacity_unit,
+                )
                 current = (
                     row.packaging_kind,
                     row.nominal_weight_kg,
                     row.count_unit_symbol,
+                    row.measurement_dimension,
+                    row.nominal_capacity,
+                    row.capacity_unit_symbol,
                 )
                 if current != expected:
-                    row.packaging_kind, row.nominal_weight_kg, row.count_unit_symbol = (
-                        expected
-                    )
+                    (
+                        row.packaging_kind,
+                        row.nominal_weight_kg,
+                        row.count_unit_symbol,
+                        row.measurement_dimension,
+                        row.nominal_capacity,
+                        row.capacity_unit_symbol,
+                    ) = expected
                     track(report, "updated", "packagings", row)
                 else:
                     track(report, "reused", "packagings", row)
+            packagings[name] = row
 
+        products = {}
         for name in PRODUCTS:
-            row = one_by_name(db, Product, args.company_id, name, report)
-            conflict = any(
-                i["resource"] == "products" and i["name"] == name
-                for i in report["conflicts"]
-            )
+            matching = db.scalars(
+                select(Product).where(
+                    Product.company_id == args.company_id,
+                    func.lower(Product.name) == name.lower(),
+                )
+            ).all()
+            row = None
+            if matching:
+                reference_counts = {
+                    item.id: db.scalar(
+                        select(func.count())
+                        .select_from(Demand)
+                        .where(Demand.product_id == item.id)
+                    )
+                    or 0
+                    for item in matching
+                }
+                row = max(
+                    matching,
+                    key=lambda item: (reference_counts[item.id], item.is_active),
+                )
+                if not row.is_active:
+                    row.is_active = True
+                    track(report, "updated", "products", row)
+                for duplicate in matching:
+                    if duplicate.id == row.id:
+                        continue
+                    if reference_counts[duplicate.id] == 0 and duplicate.is_active:
+                        duplicate.is_active = False
+                        track(report, "updated", "products", duplicate)
+                    elif reference_counts[duplicate.id] > 0:
+                        report["conflicts"].append(
+                            {
+                                "resource": "products",
+                                "name": name,
+                                "ids": [str(row.id), str(duplicate.id)],
+                                "reason": "Ambos os registros possuem histórico; nenhuma referência foi migrada.",
+                            }
+                        )
             if row:
                 track(report, "reused", "products", row)
-            elif not conflict:
+            else:
                 row = Product(
                     company_id=args.company_id,
                     created_by=actor.id,
@@ -291,13 +363,27 @@ def main():
                 db.add(row)
                 db.flush()
                 track(report, "created", "products", row)
-                report["pending"].append(
-                    {
-                        "resource": "product_packagings",
-                        "product": name,
-                        "reason": "Compatibilidades n\u00e3o fornecidas; nenhuma combina\u00e7\u00e3o presumida.",
-                    }
+            products[name] = row
+
+        for product in products.values():
+            for packaging in packagings.values():
+                existing = db.get(ProductPackaging, (product.id, packaging.id))
+                payload = {
+                    "resource": "product_packagings",
+                    "id": f"{product.id}:{packaging.id}",
+                    "name": f"{product.name} / {packaging.name}",
+                }
+                if existing:
+                    report["reused"].append(payload)
+                    continue
+                db.add(
+                    ProductPackaging(
+                        product_id=product.id,
+                        packaging_id=packaging.id,
+                        company_id=args.company_id,
+                    )
                 )
+                report["created"].append(payload)
 
         partners = {}
         supplier_names = sorted({item for *_, names in WAREHOUSES for item in names})
@@ -335,6 +421,33 @@ def main():
                 row.roles = sorted(set(row.roles + ["CUSTOMER"]))
                 track(report, "updated", "partners", row)
             partners[customer] = row
+            contact = db.scalar(
+                select(Recipient).where(
+                    Recipient.partner_id == row.id,
+                    func.lower(Recipient.name) == DEMO_CONTACT_NAME.lower(),
+                    Recipient.classification == "OPERATIONAL",
+                )
+            )
+            if not contact:
+                contact = Recipient(
+                    company_id=args.company_id,
+                    partner_id=row.id,
+                    code=allocate(db, "DST", args.company_id),
+                    name=DEMO_CONTACT_NAME,
+                    classification="OPERATIONAL",
+                    contact_phone=DEMO_CONTACT_PHONE,
+                    contact_email="",
+                )
+                db.add(contact)
+                db.flush()
+                track(report, "created", "recipients", contact)
+            else:
+                changed = contact.contact_phone != DEMO_CONTACT_PHONE or bool(
+                    contact.contact_email
+                )
+                contact.contact_phone = DEMO_CONTACT_PHONE
+                contact.contact_email = ""
+                track(report, "updated" if changed else "reused", "recipients", contact)
             for city, state, recipient_name in destinations:
                 municipality = municipalities.get((key(city), state))
                 address_name = f"{customer} - {city}/{state}"
@@ -381,12 +494,23 @@ def main():
                         state=state,
                         country="BR",
                         ibge_code=ibge_code,
+                        contact_name=DEMO_CONTACT_NAME,
+                        contact_phone=DEMO_CONTACT_PHONE,
                         delivery_notes="Endere\u00e7o incompleto: logradouro, n\u00famero e CEP n\u00e3o informados. "
-                        + SOURCE,
+                        + SOURCE
+                        + " "
+                        + DEMO_CONTACT_NOTE,
                     )
                     db.add(address)
                     db.flush()
                     track(report, "created", "addresses", address)
+                elif not address.contact_name and not address.contact_phone:
+                    address.contact_name = DEMO_CONTACT_NAME
+                    address.contact_phone = DEMO_CONTACT_PHONE
+                    address.delivery_notes = (
+                        address.delivery_notes + " " + DEMO_CONTACT_NOTE
+                    ).strip()
+                    track(report, "updated", "addresses", address)
 
         for name, identifier, city, state, hours, rules, suppliers in WAREHOUSES:
             row = one_by_name(db, Warehouse, args.company_id, name, report)

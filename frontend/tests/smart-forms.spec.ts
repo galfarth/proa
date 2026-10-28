@@ -118,7 +118,7 @@ test('produto sugere unidade/embalagem e preserva escolha manual e re-render', a
   await page.goto('/app/demands/new')
   await selectCatalog(page, 'Produto', 'KCL', 'KCL')
   await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue('TON • Toneladas')
-  await expect(page.getByRole('combobox', { name: 'Embalagem / tipo de carga' })).toHaveValue('BAG • Big Bag 1.000 kg')
+  await expect(page.getByRole('combobox', { name: 'Embalagem compatível' })).toHaveValue(catalogIds.packaging_id)
   await selectCatalog(page, 'Unidade', 'KG', 'Quilogramas')
   await page.getByLabel('Volume total').fill('96')
   await selectCatalog(page, 'Produto', 'KCL', 'KCL')
@@ -163,7 +163,7 @@ test('padrão inativo não entra na nova demanda', async ({ page }) => {
   await page.goto('/app/demands/new')
   await selectCatalog(page, 'Produto', 'KCL', 'KCL')
   await expect(page.getByText(/padrão do produto está inativo/)).toBeVisible()
-  await expect(page.getByRole('combobox', { name: 'Embalagem / tipo de carga' })).toHaveValue('')
+  await expect(page.getByRole('combobox', { name: 'Embalagem compatível' })).toHaveValue('')
 })
 
 test('falha ao carregar rota preserva endpoints existentes', async ({ page }) => {
@@ -198,3 +198,16 @@ test('quick-create com CEP mantém volume/contexto e combobox aceita teclado', a
   await vehicle.press('Enter'); await vehicle.press('Tab')
   await expect(vehicle).toHaveValue('CARRETA • Carreta')
 })
+
+for (const [symbol, name] of [['l', 'Litros'], ['sc', 'Sacos']]) {
+  test(`produto preserva a unidade de ${name} sem presumir massa`, async ({ page }) => {
+    const catalogs = await setup(page)
+    catalogs.units[0].symbol = symbol
+    catalogs.units[0].name = name
+    catalogs.products[0].default_unit_id = catalogIds.unit_id
+    await page.goto('/app/demands/new')
+    await selectCatalog(page, 'Produto', 'KCL', 'KCL')
+    await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue(`TON • ${name}`)
+    await expect(page.getByText('Um padrão do produto está inativo ou não é suportado na cotação. Selecione o cadastro manualmente.')).toHaveCount(0)
+  })
+}

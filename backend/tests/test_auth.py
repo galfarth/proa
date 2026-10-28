@@ -242,3 +242,28 @@ def test_profile_activation_is_checked_on_each_request(app_db, identity):
         )
         session.commit()
     assert client.get("/api/v1/auth/me", headers=headers).status_code == 403
+
+
+def test_profile_database_failure_logs_only_error_type(
+    app_db, identity, monkeypatch, caplog
+):
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from app.api.dependencies import auth
+
+    client, engine = app_db
+    subject = insert_profile(engine)
+    private_message = "sensitive-connection-parameters-must-not-be-logged"
+
+    def unavailable(*args):
+        raise SQLAlchemyError(private_message)
+
+    monkeypatch.setattr(auth, "find_by_auth_user_id", unavailable)
+    response = client.get(
+        "/api/v1/auth/me", headers={"Authorization": "Bearer " + identity(subject)}
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Não foi possível consultar o perfil."
+    assert "SQLAlchemyError" in caplog.text
+    assert private_message not in caplog.text
+    assert private_message not in response.text

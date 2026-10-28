@@ -28,17 +28,26 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
   async function product(record: MasterDataRecord | null) {
     productRequest.current?.abort()
     const controller = new AbortController(); productRequest.current = controller
-    setForm(f => ({ ...f, product_id: record?.id ?? '', product: record?.name ?? '', packaging_id: '', packaging: '' })); manual.current.packaging = false; setProductNotice('')
+    const changed = form.product_id !== (record?.id ?? '')
+    setForm(f => ({ ...f, product_id: record?.id ?? '', product: record?.name ?? '', ...(changed ? { packaging_id: '', packaging: '' } : {}) })); if (changed) manual.current.packaging = false; setProductNotice('')
     if (!record) return
     const choices = [
       { key: 'unit' as const, id: record.default_unit_id, resource: 'units' as const },
+      { key: 'packaging' as const, id: record.default_packaging_id, resource: 'packagings' as const },
     ]
     await Promise.all(choices.map(async ({ key, id, resource }) => {
       if (!id || manual.current[key]) return
       try {
         const selected = await getCatalogRecord(resource, id, resource === 'units' ? {} : { company_id: form.company_id }, controller.signal)
         if (controller.signal.aborted || manual.current[key]) return
-        if (!selected.is_active || (key === 'unit' && !['t', 'kg', 'un'].includes(selected.symbol?.trim().toLowerCase() ?? ''))) {
+        if (key === 'packaging') {
+          const compatible = await getCompatiblePackagings(record.id, form.company_id, controller.signal)
+          if (controller.signal.aborted || manual.current.packaging) return
+          if (!compatible.some(item => item.id === selected.id)) {
+            setProductNotice('Um padrão do produto está inativo ou não é compatível. Selecione uma embalagem disponível.'); return
+          }
+        }
+        if (!selected.is_active || (key === 'unit' && !['t', 'kg', 'l', 'un', 'sc'].includes(selected.symbol?.trim().toLowerCase() ?? ''))) {
           setProductNotice('Um padrão do produto está inativo ou não é suportado na cotação. Selecione o cadastro manualmente.'); return
         }
         setForm(f => f.product_id === record.id && f.company_id === form.company_id ? { ...f, [`${key}_id`]: selected.id, [key]: key === 'unit' ? selected.symbol ?? '' : selected.name } : f)

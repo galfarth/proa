@@ -1,5 +1,7 @@
 # PROA
 
+Validação técnica atual: [relatório de 28/10/2026](docs/final-acceptance/RELATORIO_FINAL.md), [matriz de testes](docs/final-acceptance/MATRIZ_TESTES.md) e [evidências visuais](docs/final-acceptance/EVIDENCIAS.md). O relatório registra limites e a decisão de aceite integral.
+
 > **Estado da auditoria final (19/10/2026):** o fluxo funcional demonstrado,
 > o ciclo financeiro de desenvolvimento e o convite real foram validados. Isso
 > não equivale a liberação para produção nem a dizer que todos os requisitos de

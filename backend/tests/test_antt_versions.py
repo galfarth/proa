@@ -10,9 +10,17 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from test_auth import app_db, identity  # noqa: F401
-from test_intelligence import MANIFEST, calculate, parameters
+from test_intelligence import (
+    MANIFEST,
+    calculate,
+    parameters,
+)
+from test_intelligence import (
+    catalog as manifest_catalog,
+)
 from test_quotation import world  # noqa: F401
 
+from app.domain.antt.calculator import calculate as evaluate
 from app.domain.antt.importing import import_release
 from app.domain.antt.update import discover, fetch_official
 from app.models.antt import AnttCoefficient, AnttVersion
@@ -121,21 +129,54 @@ def test_discovery_failure_and_external_redirect():
 
 
 def test_confirmed_coverage_boundaries():
-    for day in ["2026-09-30", "2026-10-18", "2026-10-19", "2026-10-20", "2027-01-01"]:
-        assert calculate(parameters(operation_date=day)).floor_total > 0
-    for day in ["2026-09-29"]:
+    data = manifest_catalog()
+    data["confirmed_through"] = "2026-10-22"
+    for day in ["2026-09-30", "2026-10-18", "2026-10-22"]:
+        assert evaluate(parameters(operation_date=day), data).floor_total > 0
+    for day in ["2026-09-29", "2026-10-23", "2027-01-01"]:
         with pytest.raises(ValueError):
-            calculate(parameters(operation_date=day))
+            evaluate(parameters(operation_date=day), data)
+
+
+@pytest.mark.parametrize(
+    "table,row",
+    [
+        (table, row)
+        for table, rows in manifest_catalog()["tables"].items()
+        for row in rows
+    ],
+)
+def test_every_published_coefficient(table, row):
+    result = calculate(
+        parameters(
+            table=table,
+            cargo_type=row["cargo_type"],
+            axle_count=row["axle_count"],
+            distance_km="1000",
+        )
+    )
+    assert result.CCD == Decimal(row["CCD"])
+    assert result.CC == Decimal(row["CC"])
+    assert result.floor_total == (
+        Decimal(row["CCD"]) * 1000 + Decimal(row["CC"])
+    ).quantize(Decimal("0.01"))
 
 
 def test_reference_route_with_explicit_illustrative_classification():
     # The reference image does not identify the date or cargo classification.
     # This is a reproducible example, not a reconstruction of its result.
-    result = calculate(parameters(
-        operation_date="2026-10-08", table="A", cargo_type="Granel sólido",
-        axle_count=7, distance_km="1396", origin="SC", destination="GO",
-        toll_value="1143.20",
-    ))
+    result = calculate(
+        parameters(
+            operation_date="2026-10-08",
+            table="A",
+            cargo_type="Granel sólido",
+            axle_count=7,
+            distance_km="1396",
+            origin="SC",
+            destination="GO",
+            toll_value="1143.20",
+        )
+    )
     assert result.CCD == Decimal("8.2316")
     assert result.CC == Decimal("820.34")
     assert result.minimum_freight == Decimal("12311.65")

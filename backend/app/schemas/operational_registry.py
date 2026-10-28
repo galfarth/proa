@@ -31,7 +31,7 @@ class PartnerInput(BaseInput):
 
 class RecipientInput(BaseInput):
     partner_id: UUID
-    classification: Literal["PENDING", "DELIVERY", "LEGAL"] = "PENDING"
+    classification: Literal["PENDING", "DELIVERY", "LEGAL", "OPERATIONAL"] = "PENDING"
     contact_phone: str = Field(default="", max_length=30)
     contact_email: str = Field(default="", max_length=320)
 

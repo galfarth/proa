@@ -1,0 +1,19 @@
+# Checklist de entrega
+
+- [x] Código atual executado, sem usar relatório histórico como aprovação.
+- [x] Auditoria financeira investigada e explicação corrigida sem liberar bloqueio.
+- [x] ANTT confrontada com fontes e calculadora oficial.
+- [x] Cadastros, unidades e compatibilidades testados.
+- [x] Fluxo autenticado de demonstração e isolamento verificados.
+- [x] Privilégios diretos corrigidos e migrations incrementais conferidas.
+- [x] Backend, frontend, integração, lint, TypeScript e build executados.
+- [x] Prints reais em `evidence/`; nenhuma imagem gerada como prova de execução.
+- [x] Roteiro de 25 minutos, limitações e instalação documentados.
+- [x] Word preservado; sem publicação ou alteração destrutiva em produção.
+- [ ] Previsão operacional RF34–35 validada com dados suficientes.
+- [ ] Avaliação pós-implementação com usuários reais concluída/analisada.
+- [ ] AUD-2026-000003 reconciliada com evidência documental municipal.
+- [ ] URL pública/entrega de acesso externo homologadas.
+- [ ] Instalação desde banco vazio reproduzida.
+
+**Decisão de entrega integral: NÃO APROVADO.** Apresentação demonstrativa possível, com os limites declarados. Tag técnica não é certificação de produção ou aprovação acadêmica.

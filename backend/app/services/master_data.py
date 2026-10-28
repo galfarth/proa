@@ -225,9 +225,10 @@ def save_record(db, profile, resource, values, row=None):
             else []
         )
         default_packaging_id = complete.get("default_packaging_id")
-        if default_packaging_id and default_packaging_id not in complete[
-            "compatible_packaging_ids"
-        ]:
+        if (
+            default_packaging_id
+            and default_packaging_id not in complete["compatible_packaging_ids"]
+        ):
             raise HTTPException(
                 422,
                 "A embalagem sugerida deve estar entre as compatíveis do produto.",
@@ -305,7 +306,14 @@ def resolve_demand(db, values, *, creating=False, changed=None):
         )
         if label and selected:
             if model is Unit:
-                symbols = {"t": "t", "ton": "t", "kg": "kg", "un": "un", "sc": "sc"}
+                symbols = {
+                    "t": "t",
+                    "ton": "t",
+                    "kg": "kg",
+                    "l": "l",
+                    "un": "un",
+                    "sc": "sc",
+                }
                 symbol = row.symbol.strip().lower()
                 if symbol not in symbols:
                     raise HTTPException(
@@ -330,6 +338,7 @@ def resolve_demand(db, values, *, creating=False, changed=None):
                 422, "Selecione uma embalagem compatível com o produto."
             )
         packaging = db.get(Packaging, packaging_id)
+        product = db.get(Product, product_id)
         unit = db.get(Unit, values.get("unit_id"))
         if packaging.packaging_kind == "UNITIZED":
             calculated = calculate_package_quantity(
@@ -337,8 +346,30 @@ def resolve_demand(db, values, *, creating=False, changed=None):
                 unit.symbol or unit.code,
                 packaging.nominal_weight_kg,
                 packaging.count_unit_symbol,
+                measurement_dimension=packaging.measurement_dimension,
+                nominal_capacity=packaging.nominal_capacity,
+                capacity_unit_symbol=packaging.capacity_unit_symbol,
+                density_kg_per_l=(
+                    product.density_kg_per_l
+                    if product.density_status == "CONFIRMED"
+                    else None
+                ),
             )
             if calculated is None:
+                if (
+                    packaging.measurement_dimension == "VOLUME"
+                    and (
+                        unit.measurement_dimension == "MASS"
+                        or (unit.symbol or unit.code).strip().upper()
+                        in {"T", "TON", "KG"}
+                    )
+                    and product.density_status != "CONFIRMED"
+                ):
+                    raise HTTPException(
+                        422,
+                        "A conversão entre volume e massa exige densidade "
+                        "validada para o produto.",
+                    )
                 raise HTTPException(
                     422,
                     "A quantidade deve resultar em número inteiro de embalagens.",

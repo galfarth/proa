@@ -1,5 +1,7 @@
 # PROA — Pendências finais
 
+> Revisão atual: [aceite técnico de 28/10/2026](final-acceptance/RELATORIO_FINAL.md). O conteúdo abaixo é histórico de 19/10; não representa aprovação do checkout atual.
+
 Atualizado em 19/10/2026 após leitura do TCC2 v3. As telas/prints antigos presentes no documento foram ignorados, conforme orientação do autor, e não foram usados como evidência de implementação. P0 significa bloqueador técnico/crítico observado; P1 indica objetivo acadêmico explícito ainda parcial; P2 é limitação que não impede a demonstração validada; P3 é evolução futura.
 
 | Prioridade | Pendência | Impacto e evidência | Ação para encerrar |

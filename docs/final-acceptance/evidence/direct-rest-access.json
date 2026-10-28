@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "role": "anonymous",
+      "table": "alembic_version",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "business_partners",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "partner_addresses",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "product_packagings",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "recipients",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "warehouse_suppliers",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "anonymous",
+      "table": "warehouses",
+      "http_status": 401,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "alembic_version",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "business_partners",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "partner_addresses",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "product_packagings",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "recipients",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "warehouse_suppliers",
+      "http_status": 403,
+      "passed": true
+    },
+    {
+      "role": "authenticated",
+      "table": "warehouses",
+      "http_status": 403,
+      "passed": true
+    }
+  ],
+  "all_denied": true
+}

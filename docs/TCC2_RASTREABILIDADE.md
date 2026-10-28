@@ -1,5 +1,7 @@
 # Rastreabilidade entre o TCC2 e o PROA
 
+> Para execução e evidências do checkout atual, consulte [aceite técnico de 28/10/2026](final-acceptance/RELATORIO_FINAL.md). RF34–35 operacional e avaliação pós-implementação continuam pendentes; resultados retrospectivos não encerram esses requisitos.
+
 Documento de referência acadêmica atualizado: **TCC2_Gabriel_Alfarth - v3.docx**, recebido em `~/Downloads` e lido em 19/10/2026. Foram considerados o texto, objetivos da seção 1.1, requisitos do Quadro 4, regras de negócio do Quadro 6 e relações entre requisitos e casos de uso. Conforme orientação do autor, as telas/prints antigos do documento foram ignorados e não são tratados como evidência de implementação ou validação. Esta matriz complementa o TCC sem alterar o documento acadêmico.
 
 | Objetivo registrado no TCC | Requisitos do TCC relacionados | Implementação/evidência atual | Aderência acadêmica |

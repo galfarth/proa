@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-10-28T03:03:08.172295+00:00",
+  "checks": [
+    {
+      "name": "registry",
+      "url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirResenhaAnoAto&cod_menu=7782&cod_modulo=421",
+      "status": 200,
+      "sha256": "562269b30e552f59380e95e5a4d79ce535eab5ccaeb71f6395d30271b77944ee"
+    },
+    {
+      "name": "act",
+      "url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7817&cod_modulo=161&link=S&numeroAto=00000022&orgao=SUROC%2FANTT%2FMT&seqAto=000&tipo=POR&valorAno=2026",
+      "status": 200,
+      "sha256": "0b129984f6d715d6c8e6eda5454605cea5fffdb3fbc3c2fd7e8c69f677515566"
+    }
+  ],
+  "coefficient_pairs_matched": 272
+}

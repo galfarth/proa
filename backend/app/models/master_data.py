@@ -87,6 +87,14 @@ class Packaging(NamedRecord, Base):
             "nominal_weight_kg IS NULL OR nominal_weight_kg > 0",
             name="ck_packaging_weight",
         ),
+        CheckConstraint(
+            "measurement_dimension IN ('MASS','VOLUME','COUNT','OTHER')",
+            name="ck_packaging_dimension",
+        ),
+        CheckConstraint(
+            "nominal_capacity IS NULL OR nominal_capacity > 0",
+            name="ck_packaging_capacity",
+        ),
     )
     company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("user_profiles.id"))
@@ -94,6 +102,11 @@ class Packaging(NamedRecord, Base):
     packaging_kind: Mapped[str] = mapped_column(String(10), default="UNKNOWN")
     nominal_weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
     count_unit_symbol: Mapped[str | None] = mapped_column(String(10))
+    measurement_dimension: Mapped[str] = mapped_column(
+        String(8), default="MASS", server_default="MASS"
+    )
+    nominal_capacity: Mapped[Decimal | None] = mapped_column(Numeric(14, 3))
+    capacity_unit_symbol: Mapped[str | None] = mapped_column(String(10))
 
 
 class Unit(NamedRecord, Base):
@@ -127,6 +140,19 @@ class Product(NamedRecord, Base):
             name="fk_product_packaging_company",
             ondelete="RESTRICT",
         ),
+        CheckConstraint(
+            "density_status IN ('PENDING','CONFIRMED')",
+            name="ck_product_density_status",
+        ),
+        CheckConstraint(
+            "density_kg_per_l IS NULL OR density_kg_per_l > 0",
+            name="ck_product_density_value",
+        ),
+        CheckConstraint(
+            "density_status <> 'CONFIRMED' OR "
+            "(density_kg_per_l IS NOT NULL AND length(trim(density_source)) > 0)",
+            name="ck_product_confirmed_density",
+        ),
     )
     company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"))
     created_by: Mapped[UUID] = mapped_column(ForeignKey("user_profiles.id"))
@@ -135,6 +161,11 @@ class Product(NamedRecord, Base):
         ForeignKey("units.id", ondelete="RESTRICT")
     )
     default_packaging_id: Mapped[UUID | None] = mapped_column()
+    density_kg_per_l: Mapped[Decimal | None] = mapped_column(Numeric(12, 6))
+    density_status: Mapped[str] = mapped_column(
+        String(10), default="PENDING", server_default="PENDING"
+    )
+    density_source: Mapped[str] = mapped_column(Text, default="", server_default="")
     packaging_links: Mapped[list["ProductPackaging"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin"
     )
