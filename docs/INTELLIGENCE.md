@@ -1,5 +1,7 @@
 # Inteligência — implementação em 08/10/2026
 
+Atualização de 29/10/2026: foi implementada a estimativa da próxima competência da pesquisa mensal CONAB, com base real persistida, baseline/RLM/SVR/MLP, validação temporal e API/interface autenticadas. Consulte a [entrega e limitações atuais](final-acceptance/PREDITIVA_ENTREGA_2026-10-29.md). Essa funcionalidade é distinta da previsão operacional por viagem, que continua sem validação. As seções datadas abaixo registram a evolução anterior.
+
 ## Piso ANTT
 
 Fonte exclusiva: ANTTlegis, Portaria SUROC nº 22 de 28/09/2026.

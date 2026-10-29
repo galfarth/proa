@@ -1,0 +1,13 @@
+.env
+.env.*
+.venv
+__pycache__
+**/__pycache__
+.pytest_cache
+.ruff_cache
+tests
+scripts
+app/ml/data/raw
+app/ml/data/processed
+app/ml/artifacts
+*.log
