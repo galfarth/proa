@@ -92,6 +92,36 @@ def insert_profile(engine, profile_type=ProfileType.SHIPPER, active=True):
     return subject
 
 
+def test_all_business_operations_deny_anonymous_requests_before_queries(app_db):
+    import re
+
+    from sqlalchemy import event
+
+    client, engine = app_db
+    queries = []
+
+    def record_query(*args):
+        queries.append(True)
+
+    event.listen(engine, "before_cursor_execute", record_query)
+    operations = 0
+    try:
+        for path, methods in client.app.openapi()["paths"].items():
+            if "/health" in path:
+                continue
+            url = re.sub(r"\{[^}]+\}", "00000000-0000-0000-0000-000000000001", path)
+            for method in methods:
+                if method not in {"get", "post", "patch", "put", "delete"}:
+                    continue
+                response = client.request(method, url, follow_redirects=False)
+                assert response.status_code == 401, f"{method.upper()} {path}"
+                operations += 1
+    finally:
+        event.remove(engine, "before_cursor_execute", record_query)
+    assert operations >= 140
+    assert not queries
+
+
 @pytest.mark.parametrize("profile_type", list(ProfileType))
 def test_me_returns_server_profile(app_db, identity, profile_type):
     client, engine = app_db
