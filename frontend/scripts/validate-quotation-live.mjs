@@ -54,7 +54,7 @@ try {
   for (const [label, value] of [['Volume total', '96'], ['Carregamento — início', day(10)], ['Carregamento — fim', day(11)]]) await page.getByLabel(label, { exact: true }).fill(value)
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByLabel('Prazo para propostas (horário local)').fill(`${day(2)}T18:00`)
-  await page.getByLabel('Condição de pagamento', { exact: true }).fill('30 dias — teste de desenvolvimento')
+  await page.getByLabel('Condição de pagamento', { exact: true }).selectOption('30 dias após entrega')
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByRole('checkbox', { name: /PROA Desenvolvimento — Transportadora/ }).check()
   await page.getByRole('button', { name: 'Publicar Bid', exact: true }).click()

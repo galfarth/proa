@@ -28,13 +28,14 @@ test('CRUD, busca, paginação, inativação e menu acessível', async ({ page }
   await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
   await page.getByLabel('Situação', { exact: true }).selectOption('true')
   await expect(page.getByRole('cell', { name: 'KCL revisado', exact: true })).toBeVisible()
+  await mockMasterData(page)
   for (const resource of ['locations', 'products', 'packagings', 'units', 'vehicle-types', 'routes']) {
     await page.goto('/app/master-data/' + resource)
     for (const width of [1440, 1024, 768, 390]) {
       await page.setViewportSize({ width, height: 900 })
       await expect(page.locator('.md-page')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-      await page.screenshot({ path: `../docs/validation/master-data/catalogs/${resource}-${width}.png`, fullPage: true })
+      await page.screenshot({ path: `../docs/validation/master-data/catalogs/${resource}-${width}.png`, fullPage: false })
     }
   }
   expect(errors).toEqual([])

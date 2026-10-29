@@ -1,3 +1,4 @@
+import { ChartValue } from '../../components/charts/DataChart'
 import { money, quantity } from '../quotation/format'
 
 export type FloorResult = { parameters: { origin: string; destination: string; operation_date: string; distance_reference: string; toll_value: string; return_distance_km: string | null; distance_km: string; distance_source: string; cargo_type: string; axle_count: number; table: string; vehicle_type: string; contracted_vehicle_unit?: string; operation_mode?: string }; version: string; coefficients_sha256: string; calculation_id: string; confirmed_through: string; effective_until: string | null; effective_axle_count: number; displacement_cost: string; empty_return_cost: string; total_with_additions: string; minimum_freight?: string; return_CCD: string | null; CCD: string; CC: string; floor_total: string; regulation: string; effective_from: string; source: string; exclusions: string }
@@ -17,7 +18,7 @@ function AnttComposition({ floor }: { floor: FloorResult }) {
     { label: 'CCD × distância', value: Number(floor.displacement_cost), color: 'distance' },
     { label: 'CC', value: Number(floor.CC), color: 'fixed' },
     { label: 'Retorno', value: Number(floor.empty_return_cost), color: 'return' },
-  ].filter(part => part.value > 0)
+  ]
   const total = Number(floor.minimum_freight ?? (Number(floor.floor_total) + Number(floor.empty_return_cost)))
-  return <div className="antt-composition" aria-label="Composição do piso mínimo"><strong>De onde vem o piso mínimo</strong><div className="antt-composition__bar">{parts.map(part => <span key={part.label} className={part.color} style={{ width: `${part.value / total * 100}%` }} title={`${part.label}: ${money(String(part.value))}`} />)}</div><ul>{parts.map(part => <li key={part.label}><i className={part.color} />{part.label}: {money(String(part.value))}</li>)}<li><i className="toll" />Pedágio (fora do piso): {money(floor.parameters.toll_value)}</li></ul></div>
+  return <div className="antt-composition" aria-label="Composição do piso mínimo"><strong>De onde vem o piso mínimo</strong><div className="antt-composition__bar">{parts.filter(part => part.value > 0).map(part => <ChartValue key={part.label} label={`${part.label}: ${money(String(part.value))}`} style={{ width: `${total > 0 ? part.value / total * 100 : 0}%` }}><span className={part.color} /></ChartValue>)}</div><ul>{parts.map(part => <li key={part.label}><i className={part.color} />{part.label}: {money(String(part.value))}</li>)}<li><i className="toll" />Pedágio (fora do piso): {money(floor.parameters.toll_value)}</li></ul></div>
 }

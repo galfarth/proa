@@ -1,0 +1,227 @@
+.data-chart {
+  min-width: 0;
+}
+.chart-instructions {
+  font-size: 12px;
+  color: #52647a;
+  line-height: 1.5;
+}
+.chart-scroll,
+.chart-values-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.data-chart__svg {
+  display: block;
+  width: 100%;
+  min-width: 560px;
+  height: auto;
+}
+.data-chart__svg text {
+  fill: #405168;
+  font-size: 11px;
+  font-family: inherit;
+}
+.data-chart__svg .chart-fixed-value {
+  font-size: 12px;
+  font-weight: 600;
+  fill: #122033;
+}
+.chart-grid {
+  stroke: #e0e7ef;
+  stroke-width: 1;
+}
+.chart-hit {
+  cursor: pointer;
+}
+.data-chart__svg [role='button']:hover .chart-hit,
+.data-chart__svg [role='button']:focus .chart-hit {
+  fill: #0872d610;
+  stroke: #0872d6;
+  stroke-width: 1;
+}
+.data-chart__svg [role='button']:focus {
+  outline: none;
+}
+.chart-tooltip {
+  background: #f0f7ff;
+  border: 1px solid #b9d7f3;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: #122033;
+  overflow-wrap: anywhere;
+}
+.chart-tooltip strong {
+  flex-basis: 100%;
+}
+.chart-tooltip span,
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-tooltip i,
+.chart-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.chart-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  font-size: 12px;
+  color: #405168;
+}
+.chart-values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-values caption {
+  text-align: left;
+  padding: 8px 0;
+  font-weight: 600;
+  color: #405168;
+}
+.chart-values th,
+.chart-values td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid #e3e9f1;
+  vertical-align: top;
+  white-space: normal;
+}
+.chart-values td {
+  white-space: nowrap;
+}
+.chart-value {
+  display: block;
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+.chart-value__target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 32px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chart-value__target:focus-visible {
+  outline: 2px solid #0872d6;
+  outline-offset: 3px;
+}
+.chart-value__tooltip {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #b9d7f3;
+  background: #f0f7ff;
+  color: #122033;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 3px 12px #10223815;
+}
+@media (max-width: 600px) {
+  .chart-values th,
+  .chart-values td {
+    padding: 7px 4px;
+  }
+  .chart-value__target {
+    min-height: 40px;
+  }
+}
+.intel-bar-row > .chart-value {
+  grid-column: 2/4;
+  height: auto;
+  overflow: visible;
+  background: none;
+  border-radius: 0;
+}
+.model-bar-track {
+  display: block;
+  flex: 1;
+  min-width: 30px;
+  height: 10px;
+  overflow: hidden;
+  background: #edf1f5;
+  border-radius: 8px;
+}
+.model-bar-track i {
+  display: block;
+  height: 100%;
+  background: #0872d6;
+  border-radius: 8px;
+}
+.chart-value__target > .proa-bar {
+  flex: 1;
+}
+.chart-value__target > strong {
+  flex: none;
+  white-space: nowrap;
+}
+.antt-composition__bar {
+  overflow: visible;
+}
+.antt-composition__bar > .chart-value {
+  height: 12px;
+}
+.antt-composition__bar .chart-value__target {
+  min-height: 12px;
+  height: 12px;
+}
+.antt-composition__bar .chart-value__target > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.antt-composition__bar .chart-value__tooltip {
+  max-width: none;
+  width: max-content;
+  max-width: 250px;
+}
+.analytics-panel .quote-panel,
+.analytics-panel .dashboard-panels > * {
+  min-width: 0;
+}
+.chart-value__tooltip {
+  overflow-wrap: anywhere;
+}
+.antt-composition__bar {
+  position: relative;
+}
+.antt-composition__bar > .chart-value {
+  position: static;
+}
+.antt-composition__bar .chart-value__tooltip {
+  left: 0;
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .app-shell .analytics-panel .dashboard-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

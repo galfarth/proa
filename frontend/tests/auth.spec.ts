@@ -136,7 +136,7 @@ for (const width of [1600, 1366, 1024, 768, 390]) {
       await page.evaluate(() => document.fonts.ready)
       await expect(page.locator('main')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-      expect(await page.locator('img').evaluateAll(images => images.every(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0))).toBe(true)
+      await expect.poll(() => page.locator('img').evaluateAll(images => images.every(img => img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0))).toBe(true)
       const bounds = await page.locator('input, button, .state-panel, .auth-step-header').evaluateAll(elements => elements.map(element => {
         const { left, right } = element.getBoundingClientRect()
         return { left, right }

@@ -1,3 +1,5 @@
+import { chartNumber } from '../../components/charts/values'
+import { DataChart, ChartValue } from '../../components/charts/DataChart'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -47,10 +49,8 @@ export default function AnalyticsPanel({companyId,branchId,carrier}:{companyId:s
  </>}
  </section>
 }
-function Distribution({title,values,translations=labels}:{title:string;values:Record<string,number>;translations?:Record<string,string>}){const max=Math.max(1,...Object.values(values));return <section className="quote-panel proa-distribution"><h3>{title}</h3>{Object.keys(values).length?<dl>{Object.entries(values).map(([key,value])=><div key={key}><dt>{translations[key]??key}</dt><dd><span className="proa-bar"><span style={{width:`${value/max*100}%`}}/></span><strong>{value}</strong></dd></div>)}</dl>:<p>Sem registros neste período.</p>}</section>}
+function Distribution({title,values,translations=labels}:{title:string;values:Record<string,number>;translations?:Record<string,string>}){const max=Math.max(1,...Object.values(values));return <section className="quote-panel proa-distribution"><h3>{title}</h3>{Object.keys(values).length?<dl>{Object.entries(values).map(([key,value])=><div key={key}><dt>{translations[key]??key}</dt><dd><ChartValue label={`${translations[key]??key}: ${value} registros`}><span className="proa-bar"><span style={{width:`${value/max*100}%`}}/></span><strong>{value}</strong></ChartValue></dd></div>)}</dl>:<p>Sem registros neste período.</p>}</section>}
 function Trend({rows}:{rows:Report['monthly']}){
  if(!rows.length)return <p>Sem valores contratados ou faturados no período.</p>
- const max=Math.max(1,...rows.flatMap(r=>[Number(r.contracted),Number(r.invoiced)]))
- const points=(key:'contracted'|'invoiced')=>rows.map((r,i)=>`${40+i*(520/Math.max(1,rows.length-1))},${170-Number(r[key])/max*130}`).join(' ')
- return <>{rows.length>1&&<svg className="analytics-trend" viewBox="0 0 600 210" role="img" aria-label="Evolução mensal. Valores exatos na tabela abaixo."><line x1="40" y1="170" x2="560" y2="170" stroke="currentColor" opacity=".2"/><polyline points={points('contracted')} fill="none" stroke="var(--app-blue)" strokeWidth="3"/><polyline points={points('invoiced')} fill="none" stroke="var(--proa-cyan, #008fa1)" strokeWidth="3"/>{rows.map((r,i)=><g key={r.month}><circle cx={40+i*(520/Math.max(1,rows.length-1))} cy={170-Number(r.contracted)/max*130} r="4" fill="var(--app-blue)"><title>{r.month} • Contratado {money(r.contracted)}</title></circle><text x={40+i*(520/Math.max(1,rows.length-1))} y="198" textAnchor="middle" fontSize="10">{r.month}</text></g>)}</svg>}<div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Mês</th><th>Contratado</th><th>Faturado</th></tr></thead><tbody>{rows.map(r=><tr key={r.month}><td>{r.month}</td><td>{money(r.contracted)}</td><td>{money(r.invoiced)}</td></tr>)}</tbody></table></div></>
+ return <DataChart label="Evolução mensal dos valores" axisLabel="Valor (R$)" rows={rows.map(row => ({ label:row.month, values:[chartNumber(row.contracted),chartNumber(row.invoiced)] }))} series={[{label:'Contratado',color:'#0872d6',format:value=>money(String(value))},{label:'Faturado',color:'#008fa1',format:value=>money(String(value))}]} />
 }

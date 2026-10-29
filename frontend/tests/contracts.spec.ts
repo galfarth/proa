@@ -33,6 +33,11 @@ for (const carrier of [false, true]) test(`Contratos ${carrier ? 'CARRIER' : 'SH
     await expect(page.getByText('Ativo', { exact: true })).toBeVisible()
   } else { await page.goto(`${base}/contracts/contract-1`); await expect(page.getByRole('button', { name: 'Ativar contrato' })).toHaveCount(0) }
   await page.reload(); await expect(page.getByRole('heading', { name: contract.contract_number })).toBeVisible()
+  await page.getByRole('progressbar', { name: 'Volume realizado' }).hover()
+  await expect(page.getByRole('tooltip')).toHaveText('Volume realizado: 0 de 96 t')
+  await page.getByRole('button', { name: 'Volume realizado: 0 de 96 t' }).focus()
+  await expect(page.getByRole('tooltip')).toBeVisible()
+
   await page.setViewportSize({ width: 1600, height: 1000 }); await page.screenshot({ path: `../docs/validation/sprint/contracts-${role}-detail.png`, fullPage: true })
   await page.getByRole('link', { name: 'Voltar', exact: true }).click()
   await expect(page.getByRole('link', { name: contract.contract_number })).toBeVisible()

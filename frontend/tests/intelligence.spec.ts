@@ -65,6 +65,26 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await expect(page.getByRole('heading', { name: 'Comparação entre métodos' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Distribuição dos preços históricos' })).toBeVisible()
     await expect(page.getByText('R$ 8,00', { exact: true })).toBeVisible()
+    for (const name of ['Valor observado e estimado', 'Erro absoluto por competência', 'Distribuição dos preços históricos', 'Distribuição dos erros']) {
+      const chart = page.getByRole('region', { name, exact: true })
+      await expect(chart.getByRole('table')).toBeVisible()
+      const point = chart.getByRole('button').first()
+      await point.hover()
+      await expect(chart.getByRole('tooltip')).toBeVisible()
+      await point.focus()
+      await expect(chart.getByRole('tooltip')).toBeVisible()
+      await point.press('Escape')
+      await expect(chart.getByRole('tooltip')).toHaveCount(0)
+      await point.click()
+      await expect(chart.getByRole('tooltip')).toBeVisible()
+    }
+    const prices = page.getByRole('region', { name: 'Valor observado e estimado', exact: true })
+    await expect(prices.getByRole('row').filter({ hasText: '2025-08' })).toContainText('R$ 240,00/t')
+    await expect(prices.getByRole('row').filter({ hasText: '2025-08' })).toContainText('R$ 250,00/t')
+    const methods = page.getByRole('button', { name: /^RLM: MAE/ })
+    await methods.hover()
+    await expect(page.getByRole('tooltip').filter({ hasText: 'RLM: MAE' })).toBeVisible()
+
     await page.getByLabel('Compet\u00eancia inicial').selectOption('2024-10')
     await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Executar an\u00e1lise hist\u00f3rica' }).click()
@@ -77,8 +97,9 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
     for (const width of [1600, 1366, 1024, 768]) {
       await page.setViewportSize({ width, height: 1000 })
+      await page.evaluate(() => window.scrollTo(0, 0))
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
-      await page.screenshot({ path: `../docs/validation/intelligence-central/intelligence-${mode}-${width}.png`, fullPage: true })
+      await page.screenshot({ path: `../docs/validation/intelligence-central/intelligence-${mode}-${width}.png`, fullPage: false })
     }
     continue
     }
