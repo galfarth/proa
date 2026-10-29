@@ -14,6 +14,7 @@ import { request, errorMessage, useResource } from '../quotation/api'
 import { Loading } from '../../components/feedback/Loading'
 import { IntelligenceResults, type FloorResult, type PredictionResult } from './IntelligenceResults'
 import { HistoricalAnalysis } from './HistoricalAnalysis'
+import { MarketEstimatePanel } from './MarketEstimatePanel'
 import { CommercialQuote } from './CommercialQuote'
 import { interstateIcms } from './icms'
 import { MunicipalitySelect, type Municipality } from './MunicipalitySelect'
@@ -149,15 +150,15 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
     if (key === 'route') { setDistance(''); setReference('') }
   }
   return <section className="quote-page intelligence-page">
-    <Heading title={floor ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes'} subtitle={floor ? 'Calcule o valor mínimo regulatório para a operação informada.' : 'Analise a série histórica da CONAB e compare métodos; a previsão operacional permanece desativada até validação suficiente.'} />
+    <Heading title={floor ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes'} subtitle={floor ? 'Calcule o valor mínimo regulatório para a operação informada.' : 'Consulte a estimativa mensal da pesquisa CONAB e compare resultados históricos. O piso ANTT é consultado separadamente.'} />
     <nav className="intelligence-tabs" aria-label="Ferramentas de inteligência">
       <NavLink to="/app/intelligence/predictions">Análise preditiva</NavLink>
       <NavLink to="/app/intelligence/antt">Piso Mínimo ANTT</NavLink>
     </nav>
-    {!floor && <HistoricalAnalysis />}
+    {!floor && <><MarketEstimatePanel /><HistoricalAnalysis /></>}
     {!floor && model.loading && <Loading title="Verificando disponibilidade da estimativa por operação" />}
     {!floor && model.error && <p className="intel-alert" role="alert">Não foi possível verificar a disponibilidade do modelo. <button type="button" onClick={model.reload}>Tentar novamente</button></p>}
-    {!floor && model.data && model.data.status !== 'READY' && <section className="quote-panel intel-model-unavailable"><span className="intel-eyebrow">ANÁLISE RETROSPECTIVA DISPONÍVEL</span><h2>Estimativa para uma nova operação indisponível</h2><p>Os dados permitem comparar métodos com preços históricos da CONAB, mas não sustentam uma cotação para uma operação futura. Use os filtros acima para testar previsões em competências passadas; nenhum valor futuro será inventado.</p></section>}
+    {!floor && model.data && model.data.status !== 'READY' && <section className="quote-panel intel-model-unavailable"><span className="intel-eyebrow">COBERTURA OPERACIONAL</span><h2>Estimativa para uma nova operação indisponível</h2><p>A estimativa mensal acima considera a pesquisa CONAB nas rotas cobertas. Preço por viagem, produto específico, volume e veículo ainda exigem histórico operacional correspondente e validação própria.</p></section>}
     {!floor && model.data?.experimental_evaluation && <section className="quote-panel"><h2>Resumo do experimento registrado</h2><p>Relatório anterior, independente da disponibilidade da base detalhada neste computador. Não é previsão para uma nova operação.</p><p>{model.data.experimental_evaluation.period.join(' a ')} · {model.data.experimental_evaluation.records.used} observações usadas de {model.data.experimental_evaluation.records.input} · {model.data.experimental_evaluation.records.rejected} rejeitadas.</p><ul>{Object.entries(model.data.experimental_evaluation.models).map(([name, values]) => <li key={name}>{name}: erro absoluto médio no teste R$ {values.test.MAE.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/t</li>)}</ul><p>{model.data.experimental_evaluation.limitations.join(' ')}</p></section>}
     {(floor || model.data?.status === 'READY') && <div className={`intelligence-grid${floor && step === 3 ? ' intelligence-grid--result' : ''}`}>
       <form ref={formRef} className="quote-panel" onSubmit={event => { event.preventDefault(); void calculate() }} onChange={invalidate}>

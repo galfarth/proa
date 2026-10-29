@@ -142,3 +142,21 @@
 .ant-distance-curve svg text { fill:#52647a; font-size:10px; }
 @media(max-width:1000px) { .intel-kpis,.intel-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .intel-backtest-layout { grid-template-columns:1fr; } }
 @media(max-width:700px) { .intel-filter-grid,.intel-chart-grid,.intel-results-head { grid-template-columns:1fr; } .intel-actions { align-items:stretch; flex-direction:column; } .intel-actions .button { width:100%; } .intel-metric-card strong { font-size:18px; } .antt-step-indicator { grid-template-columns:repeat(2,minmax(0,1fr)); } .antt-coverage-alert { align-items:stretch; flex-direction:column; } }
+.intel-market { margin-bottom: 24px; min-width: 0; }
+.intel-market > details, .intel-market .experiment-table-scroll { min-width: 0; max-width: 100%; }
+.intel-market .intel-data-quality { display: block; }
+.intel-market .intel-data-quality > * + * { margin-top: 12px; }
+.intel-market-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; margin: 20px 0; }
+.intel-market-form { min-width: 0; display: grid; align-content: start; gap: 16px; }
+.intel-market-result { min-width: 0; padding: 20px; background: var(--proa-color-bg-app, #f7f9fc); border: 1px solid var(--proa-color-border-default, #dde4ec); border-radius: 10px; }
+.intel-market-result h3 { margin: 10px 0; font-size: 16px; }
+.intel-market-result p { line-height: 1.6; }
+.intel-market-price { display: block; margin: 16px 0; color: #0877d9; font-size: 32px; }
+.intel-market-price small { margin-left: 4px; font-size: 16px; }
+.intel-market code { overflow-wrap: anywhere; }
+.intel-market table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; }
+.intel-market caption { padding: 12px 0; text-align: left; font-weight: 600; }
+.intel-market th, .intel-market td { padding: 12px; border-bottom: 1px solid #dde4ec; text-align: right; vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.intel-market thead { background: #f7f9fc; }
+.intel-market th:first-child { min-width: 180px; max-width: 220px; text-align: left; white-space: normal; }
+@media (max-width: 900px) { .intel-market-layout { grid-template-columns: 1fr; } }
