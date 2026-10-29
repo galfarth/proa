@@ -5,10 +5,12 @@ const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/$/, 
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: Record<string,string>
-  constructor(status: number, fieldErrors: Record<string, string> = {}) {
+  readonly detail?: string
+  constructor(status: number, fieldErrors: Record<string, string> = {}, detail?: string) {
     super(`API request failed (${status})`)
     this.status = status
     this.fieldErrors = fieldErrors
+    this.detail = detail
   }
 }
 
@@ -33,9 +35,13 @@ export async function apiRequest(path: string, options: ApiOptions = {}): Promis
   })
   if (!response.ok) {
     const fields: Record<string,string> = {}
-    if (response.status === 422) {
+    let detail: string | undefined
+    if (response.status === 409 || response.status === 422) {
       const body: unknown = await response.clone().json().catch(() => null)
-      if (body && typeof body === 'object' && 'detail' in body && Array.isArray(body.detail)) {
+      if (body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string' && body.detail.trim().length <= 500) {
+        detail = body.detail.trim() || undefined
+      }
+      if (response.status === 422 && body && typeof body === 'object' && 'detail' in body && Array.isArray(body.detail)) {
         for (const item of body.detail) {
           if (item && Array.isArray(item.loc) && typeof item.msg === 'string') {
             const key = item.loc.filter((part: unknown) => typeof part === 'string' && part !== 'body').join('.')
@@ -44,7 +50,7 @@ export async function apiRequest(path: string, options: ApiOptions = {}): Promis
         }
       }
     }
-    throw new ApiError(response.status, fields)
+    throw new ApiError(response.status, fields, detail)
   }
   return response
 }

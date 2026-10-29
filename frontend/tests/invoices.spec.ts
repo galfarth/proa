@@ -87,3 +87,66 @@ test('SHIPPER devolve fatura divergente com motivo e preserva histórico', async
   await page.reload();await expect(page.getByText('Substituir documento divergente')).toBeVisible()
   await expect(page.getByRole('button',{name:'Devolver para correção',exact:true})).toHaveCount(0)
 })
+
+for (const [status, detail] of [
+  [409, 'CT-e já vinculado a outra fatura.'],
+  [422, 'Agrupe CT-es do mesmo Embarcador e contexto de filiais.'],
+] as const) test(`Cobrança preserva dados e informa o motivo da recusa HTTP ${status}`, async ({ page }) => {
+  await mockAuth(page, 'CARRIER'); await mockQuotation(page, 'CARRIER', true); await mockMasterData(page)
+  await page.route('**/api/v1/ctes?**', route => route.fulfill({ json: {
+    items: [{ id: 'document-1', number: 'DEV-1', freight_value: '26000.00', company_name: 'Embarcador Teste', contract_number: 'CTR-DEV-01', origin: 'Santos/SP', destination: 'Campinas/SP', issue_date: '2026-10-03' }], total: 1, page: 1, page_size: 20,
+  } }))
+  const requestIds: string[] = []
+  await page.route('**/api/v1/invoices', route => {
+    requestIds.push(route.request().postDataJSON().request_id)
+    return route.fulfill({ status, json: { detail } })
+  })
+  await login(page, 'CARRIER'); await expect(page).toHaveURL(/\/carrier$/)
+  await page.goto('/carrier/invoices/new')
+  await page.getByRole('checkbox').check()
+  await page.getByLabel('Vencimento', { exact: true }).fill('2026-12-25')
+  await page.getByLabel('Observações (opcional)').fill('Conferir os documentos antes do envio')
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click()
+    await expect(page.getByRole('alert')).toHaveText(detail)
+    await expect(page.getByRole('button', { name: 'Salvar rascunho', exact: true })).toBeEnabled()
+  }
+  expect(requestIds).toHaveLength(2)
+  expect(requestIds[1]).toBe(requestIds[0])
+  await expect(page.getByRole('checkbox')).toBeChecked()
+  await expect(page.getByLabel('Vencimento', { exact: true })).toHaveValue('2026-12-25')
+  await expect(page.getByLabel('Observações (opcional)')).toHaveValue('Conferir os documentos antes do envio')
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.getByRole('alert').scrollIntoViewIfNeeded()
+    await page.screenshot({ path: `../docs/validation/system-review-20261029/invoice-error-${status}-${width}.png`, fullPage: false })
+  }
+  await page.getByRole('link', { name: 'Voltar', exact: true }).click()
+  await expect(page.getByRole('alertdialog', { name: 'Sair sem salvar?' })).toBeVisible()
+})
+
+for (const role of ['SHIPPER', 'CARRIER'] as const) test(`Faturas ${role}: devolução aparece Em correção na lista e no detalhe`, async ({ page }) => {
+  await mockAuth(page, role); await mockQuotation(page, role, true); await mockMasterData(page)
+  const returned = { id: 'returned-invoice', invoice_number: 'FAT-DEV-CORRECAO', carrier_name: 'Transportadora Teste', company_name: 'Embarcador Teste', issue_date: '2026-10-03', due_date: '2026-12-25', total_value: '100.00', ctes_total: '100.00', difference: '0.00', status: 'DRAFT', submitted_at: '2026-10-03T12:00:00Z', cte_count: 0, ctes: [], notes: '' }
+  const draft = { ...returned, id: 'new-draft', invoice_number: 'FAT-DEV-RASCUNHO', submitted_at: null }
+  await page.route('**/api/v1/invoices**', route => {
+    const path = new URL(route.request().url()).pathname
+    if (path.endsWith('/corrections') || path.endsWith('/audits')) return route.fulfill({ json: [] })
+    if (path.endsWith('/returned-invoice')) return route.fulfill({ json: returned })
+    return route.fulfill({ json: { items: role === 'CARRIER' ? [returned, draft] : [returned], total: role === 'CARRIER' ? 2 : 1, page: 1, page_size: 20 } })
+  })
+  const base = role === 'CARRIER' ? '/carrier' : '/app'
+  await login(page, role); await expect(page).toHaveURL(new RegExp(`${base}$`))
+  await page.goto(`${base}/invoices`)
+  await expect(page.getByRole('row').filter({ hasText: returned.invoice_number })).toContainText('Em correção')
+  if (role === 'CARRIER') await expect(page.getByRole('row').filter({ hasText: draft.invoice_number })).toContainText('Rascunho')
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    await page.screenshot({ path: `../docs/validation/system-review-20261029/invoices-${role}-${width}.png`, fullPage: false })
+  }
+  await page.getByRole('link', { name: returned.invoice_number }).click()
+  await expect(page.locator('.invoice-detail > p .quote-badge')).toHaveText('Em correção')
+  await expect(page.getByRole('button', { name: 'Cancelar cobrança', exact: true })).toHaveCount(0)
+})
