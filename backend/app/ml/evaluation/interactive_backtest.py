@@ -24,6 +24,11 @@ MUNICIPALITIES = BACKEND / "app/ml/data/raw/ibge_municipalities.json"
 SOURCE_REVIEW = (
     REPO / "docs/validation/final-acceptance-2026-10-19/conab-source-review.json"
 )
+BUNDLED = BACKEND / "app/ml/bundled/conab-reviewed"
+if not DATASET.is_file() and (BUNDLED / "fretes_historicos.csv").is_file():
+    DATASET = BUNDLED / "fretes_historicos.csv"
+    MUNICIPALITIES = BUNDLED / "ibge_municipalities.json"
+    SOURCE_REVIEW = BUNDLED / "source-review.json"
 FEATURES = CATEGORICAL + NUMERIC
 MODEL_NAMES = ("RLM", "SVR", "MLP", "BASELINE")
 MIN_TRAIN_MONTHS = 5

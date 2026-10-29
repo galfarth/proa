@@ -1,0 +1,158 @@
+{
+  "dataset_hash": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+  "reviewed_on": "2026-10-19",
+  "observation_unit": "MONTHLY_PRICE_SURVEY",
+  "documents": [
+    {
+      "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+      "sha256": "24eb0fbb05a57c9315666a8074674c94e74fcd99b3f4ca1052b0174450fa9f4d",
+      "download_status": 200
+    },
+    {
+      "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+      "sha256": "2b03480ef66d7142e33dc31eab23c4330a478de8b54ad052ca02dd4d9e300746",
+      "download_status": 200
+    },
+    {
+      "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+      "sha256": "53466070417f1e99aad3210b186ca4c5896214d6736a2933247c6c8fc848f68c",
+      "download_status": 200
+    },
+    {
+      "url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+      "sha256": "566ba9c1f046518befdf8cfff7caa9b0c5e0641b30818325bdf279f89109bf8c",
+      "download_status": 200
+    }
+  ],
+  "samples_verified": [
+    {
+      "date": "2023-11-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 520,
+      "csv_value": 520.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2024-10-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 365,
+      "csv_value": 365.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2024-11-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 380,
+      "csv_value": 380.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2024.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2025-10-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 320,
+      "csv_value": 320.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2025-11-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 320,
+      "csv_value": 320.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-dezembro-2025.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2025-01-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 355,
+      "csv_value": 355.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2025-12-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 320,
+      "csv_value": 320.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2026-01-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 320,
+      "csv_value": 320.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-fevereiro-2026.pdf",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2025-08-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 320,
+      "csv_value": 320.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2026-07-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 370,
+      "csv_value": 370.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    },
+    {
+      "date": "2026-08-01",
+      "route": "Irecê/BA->São Paulo/SP",
+      "distance_km": 1835,
+      "pdf_value": 370,
+      "csv_value": 370.0,
+      "source_url": "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico/boletim-logistico-setembro-2026-pdf.pdf/@@download/file",
+      "table": "Tabela 1 / Bahia",
+      "matched": true
+    }
+  ],
+  "review_scope": "11 observations of one route across four PDFs; sampled not exhaustive",
+  "user_provenance_document": {
+    "file": "PROA_FONTE_E_LIMITACOES_ATUALIZADO.md",
+    "sha256": "a9d8056971e29c6a66330159f4f5f869d01a40a864ca108a51a47e29ef3c0735",
+    "declared_date": "2026-10-18",
+    "validated_on": "2026-10-19",
+    "rows_match": true,
+    "columns_match": true,
+    "routes_match": true,
+    "months_match": true,
+    "source_document_counts": {
+      "Boletim Logístico - Dezembro/2024": 230,
+      "Boletim Logístico - Setembro/2026": 224,
+      "Boletim Logístico - Fevereiro/2026": 219,
+      "Boletim Logístico - Dezembro/2025": 195
+    },
+    "scope": "User provenance reviewed separately from PDF sample verification"
+  },
+  "municipality_source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
+}

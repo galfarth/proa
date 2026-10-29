@@ -18,6 +18,9 @@ from app.ml.evaluation.experiment_registry import list_experiments
 from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
 from app.ml.evaluation.interactive_backtest import run_backtest, source_status
+from app.ml.market.schemas import MarketCatalog, MarketEstimate, MarketRequest
+from app.ml.market.service import catalog as market_catalog
+from app.ml.market.service import estimate as market_estimate
 from app.ml.prediction.service import predict, status
 from app.ml.schemas.dataset import FreightFeatures
 from app.models.user_profile import ProfileType, UserProfile
@@ -35,6 +38,16 @@ router = APIRouter(
     prefix="/intelligence", tags=["intelligence"], dependencies=[Depends(no_cache)]
 )
 Shipper = Annotated[UserProfile, Depends(require_profile_types(ProfileType.SHIPPER))]
+
+
+@router.get("/market-estimates/catalog", response_model=MarketCatalog)
+def monthly_survey_catalog(profile: Shipper):
+    return market_catalog()
+
+
+@router.post("/market-estimates", response_model=MarketEstimate)
+def monthly_survey_estimate(request: MarketRequest, profile: Shipper):
+    return market_estimate(request)
 
 
 @router.post("/antt/commercial")

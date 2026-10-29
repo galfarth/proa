@@ -1,0 +1,13 @@
+{
+  "source": "Public CONAB monthly price surveys and IBGE Localidades",
+  "restrictions": "CONAB originals: CC BY-ND 3.0 site footer; no PDF modified or republished here. Public facts retain source URLs. No operational/personal data included.",
+  "legacy_dataset_sha256": "d395e66bbe3b9adf3ce527ac65472b1a35641a19fb9ca659d3289367e0487d5f",
+  "ibge_original_sha256": "86ecdccdf97d72e7e5e46f0854cfcea8bacc28154cc1bc4ed0e6110e3a6c9c02",
+  "ibge_subset_sha256": "1ddd185b7064de553f20ff71d39d1f79fda14a90c1e2635fb8ef24e3a101ca4b",
+  "transformation": "Unchanged IBGE municipality objects referenced by public survey names/UFs",
+  "ibge_source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
+  "municipalities": 65,
+  "model_version": "market-conab-next-month-1-a2278da0d79a-4424fa4d",
+  "monthly_dataset_sha256": "a2278da0d79aa0cd5f0f54eb9b6657e63589cb8d7367fb338b3c19ff5a0bc2cb",
+  "monthly_provenance_sha256": "82768dcdebea40c434bb373c44fe22347b433bae86ca61180b8337bee4709801"
+}

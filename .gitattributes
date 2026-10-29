@@ -1,2 +1,5 @@
 # Official source evidence must retain original bytes and whitespace for SHA-256.
 backend/app/domain/antt/sources/*.html -text -whitespace
+# Versioned public datasets and model manifests are verified by byte hashes.
+backend/app/ml/bundled/** -text
+backend/app/ml/bundled/**/*.csv -whitespace
