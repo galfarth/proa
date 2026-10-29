@@ -2,7 +2,7 @@
 
 Atualização de 29/10: [estimativa mensal CONAB, testes e pendências atuais](PREDITIVA_ENTREGA_2026-10-29.md). O aceite integral continua pendente.
 
-Revisão posterior de 29/10: [correções de faturas e testes completos do sistema](REVISAO_SISTEMA_2026-10-29.md): 518 backend, dois PostgreSQL e 116 frontend aprovados. Divergências documentais e hospedagem continuam pendentes.
+Revisão posterior de 29/10: [correções de faturas e testes completos do sistema](REVISAO_SISTEMA_2026-10-29.md): 521 backend, dois PostgreSQL e 116 frontend aprovados, incluindo identificação explícita de evidência demonstrativa. Divergências documentais e hospedagem continuam pendentes.
 
 - [x] Código atual executado, sem usar relatório histórico como aprovação.
 - [x] Auditoria financeira investigada e explicação corrigida sem liberar bloqueio.

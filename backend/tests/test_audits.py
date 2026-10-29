@@ -255,6 +255,46 @@ def test_route_municipality_is_visible_and_identical_alias_never_unblocks(world)
     )
 
 
+def test_demo_route_is_identified_without_relaxing_invoice_approval(world):
+    invoice = submitted_invoice(world, per_ton=True)
+    identifier = UUID(invoice["ctes"][0]["id"])
+    with Session(world["engine"]) as db:
+        doc = db.get(Cte, identifier)
+        contract = db.get(Contract, doc.contract_id)
+        contract.commercial_snapshot = {
+            **contract.commercial_snapshot,
+            "origin": "ANDALI",
+            "destination": "COAGRIL",
+            "destination_municipality": "Unaí/MG",
+        }
+        doc.imported_data = {
+            **doc.imported_data,
+            "origin": "ANDALI",
+            "destination": "COAGRIL",
+            "document_classification": "DEMONSTRATION_ONLY",
+            "fiscal_authorization": False,
+        }
+        db.commit()
+    audit = run(world, invoice).json()
+    route = next(
+        item
+        for item in audit["items"]
+        if item["rule"] == "ROUTE" and item["cte_id"] == str(identifier)
+    )
+    assert route["description"].startswith("Registro de demonstração:")
+    assert "registro de demonstração" in route["resolution_guidance"]
+    assert route["blocking"] and not audit["can_approve"]
+    assert (
+        world["client"]
+        .post(
+            "/api/v1/audits/" + audit["id"] + "/approve",
+            headers=world["shipper"]["headers"],
+        )
+        .status_code
+        == 409
+    )
+
+
 def test_remediation_uses_preserved_evidence_and_explicit_uncertainty(world):
     invoice = submitted_invoice(world)
     audit = run(world, invoice).json()

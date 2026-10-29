@@ -14,7 +14,7 @@ Referência visual consultada: Figma V2 LIVE, `145:6202 — Faturas`, com contex
 
 | Verificação | Resultado |
 |---|---|
-| Backend completo, após a nova regressão | **518 passaram; dois opt-in pulados** |
+| Backend completo, após as regressões de autenticação e evidência demonstrativa | **521 passaram; dois opt-in pulados** |
 | PostgreSQL: acesso e fluxo transacional, executados separadamente com opt-in | **Dois passaram**; fluxo dentro de transação com rollback |
 | Frontend completo, após as correções | **116 passaram** |
 | Faturas, execução direcionada | **Sete passaram**, incluindo recusa 409/422, persistência dos campos e correção em SHIPPER/CARRIER |
@@ -24,7 +24,7 @@ Referência visual consultada: Figma V2 LIVE, `145:6202 — Faturas`, com contex
 | Operações protegidas sem identidade | 147 respostas HTTP 401, nenhuma consulta SQL |
 | Respostas com registros persistidos | 13 faturas e 24 auditorias validadas pelos schemas atuais, sem erros |
 
-Total das três suítes principais: **636 testes aprovados** (518 + 2 + 116). A execução direcionada repete casos já incluídos no frontend e não deve ser somada novamente. A checagem das 147 operações é um teste dentro da suíte backend, não 147 testes adicionais.
+Total das três suítes principais: **639 testes aprovados** (521 + 2 + 116). A execução direcionada repete casos já incluídos no frontend e não deve ser somada novamente. A checagem das 147 operações é um teste dentro da suíte backend, não 147 testes adicionais. Após esclarecer a evidência demonstrativa, os 14 testes direcionados de auditoria/correção e a suíte backend completa foram repetidos; o frontend não sofreu outra alteração.
 
 Cobertura exercitada pelas suítes: autenticação e perfis, empresas/filiais, cadastros e conversões, demandas/bids/propostas, seleção e contratos, frota/compatibilidade, importação e associação de CT-es, composição/envio/cancelamento de rascunho, devolução/substituição documental/reenvio, auditoria e aprovação explícita, pendências, dashboards/indicadores/gráficos, administração/convites, chatbot/prospecção, piso ANTT e análise/estimativa CONAB.
 
@@ -45,6 +45,14 @@ O ambiente configurado contém **13 faturas: três aprovadas para pagamento, oit
 O diagnóstico por número de fatura, valores e regras impeditivas foi salvo **somente localmente**, no arquivo ignorado `.tmp/revisao-faturas-20261029.json`, com permissão 0600. Esse detalhamento operacional não integra o commit público.
 
 ## Evidências de interface
+
+### Esclarecimento posterior: documento de demonstração
+
+Após o usuário identificar o CT-e `DEMO-BID-2026-000007-10`, a conferência somente leitura localizou o vínculo com a FAT-2026-000006 e o CTR-2026-000003. O registro e a evidência preservada da auditoria contêm `document_classification=DEMONSTRATION_ONLY` e `fiscal_authorization=false`. Não há chave de acesso nem importação de XML original vinculada a esse CT-e.
+
+Foi corrigida a apresentação da origem: novas verificações identificam “Registro de demonstração” em vez de “XML”; a orientação das análises preservadas também explica a classificação demonstrativa. Essa explicação usa o snapshot da auditoria, sem consultar o cadastro atual para reescrever evidências. O número começar com DEMO, isoladamente, não determina a classificação.
+
+A comparação permanece ANDALI → Unaí/MG versus ANDALI → COAGRIL. A correção da explicação não aprova nem altera a fatura. Para uma operação real, faltam o XML fiscal original correspondente e a confirmação documental da associação/município. O bloqueio de aprovação continua coberto por regressão.
 
 Capturas limitadas ao viewport e feitas com fixtures identificadas, sem dados fiscais reais:
 
@@ -93,4 +101,4 @@ npm run build
 npm run test:e2e
 ```
 
-Logs locais de execução em `.tmp/review-system-backend-final.txt`, `.tmp/review-system-postgres.txt`, `.tmp/review-system-frontend-final.txt` e `.tmp/review-build-after.txt`. Consulte também a [entrega preditiva e suas limitações](PREDITIVA_ENTREGA_2026-10-29.md).
+Logs locais de execução em `.tmp/review-demo-backend-full.txt`, `.tmp/review-demo-audit-final.txt`, `.tmp/review-system-postgres.txt`, `.tmp/review-system-frontend-final.txt` e `.tmp/review-build-after.txt`. Consulte também a [entrega preditiva e suas limitações](PREDITIVA_ENTREGA_2026-10-29.md).

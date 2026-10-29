@@ -203,6 +203,14 @@ def explain(audit, item):
     else:
         calculation = f"{basis}: {brl(contract.get('freight_value'))}."
     if item.rule == "ROUTE":
+        if imported.get("document_classification") == "DEMONSTRATION_ONLY":
+            guidance = (
+                "A evidência preservada nesta análise é um registro de "
+                "demonstração, sem comprovação fiscal. Para validar uma operação "
+                "real, apresente o XML fiscal original correspondente e confirme "
+                "sua associação ao contrato. Preserve o registro atual e execute "
+                "nova auditoria após a regularização documental."
+            )
         # Display exactly the reference evaluated by the rule. Commercial names
         # (e.g. COAGRIL) do not replace immutable municipality evidence (Unaí/MG).
         expected = " → ".join(

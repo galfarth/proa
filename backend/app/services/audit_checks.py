@@ -125,10 +125,15 @@ def evaluate(db, invoice, documents):
         expected_destination = route_reference(
             contract.commercial_snapshot, "destination"
         )
+        document_label = (
+            "Registro de demonstração"
+            if imported.get("document_classification") == "DEMONSTRATION_ONLY"
+            else "XML"
+        )
         check(
             "ROUTE",
             route_ok,
-            f"XML: {imported.get('origin') or 'não informado'} → "
+            f"{document_label}: {imported.get('origin') or 'não informado'} → "
             f"{imported.get('destination') or 'não informado'}. "
             "Contrato: "
             f"{expected_origin or 'não informado'} → "
