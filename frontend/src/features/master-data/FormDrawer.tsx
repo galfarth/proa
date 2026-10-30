@@ -28,7 +28,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const global = isGlobalResource(resource)
   const lockedUnit = resource === 'units' && !!record
   const dialog = useRef<HTMLDialogElement>(null)
-  const { values, set, applyAuto, automatic } = useSmartValues(() => {
+  const { values, set, applyAuto, clearAuto, automatic } = useSmartValues(() => {
     const initial: MasterDataPayload = { name: initialName, ...(resource === 'locations' ? { location_type: 'OTHER', country: 'BR' } : {}), ...(resource === 'products' ? { density_kg_per_l: null, density_status: 'PENDING', density_source: '' } : {}), ...(resource === 'packagings' ? { packaging_kind: 'UNKNOWN', nominal_weight_kg: null, count_unit_symbol: null, measurement_dimension: 'MASS', nominal_capacity: null, capacity_unit_symbol: null } : {}), ...(resource === 'units' ? { symbol: '', measurement_dimension: '', decimal_precision: 3 } : {}) }
     if (record) for (const key of ['name', ...fields[resource]]) { const value = record[key as keyof MasterDataRecord]; if (typeof value !== 'object' && value !== undefined) initial[key] = value; else if (value === null) initial[key] = null }
     return initial
@@ -39,7 +39,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const [fieldErrors,setFieldErrors] = useState<Record<string,string>>({})
   const [busy, setBusy] = useState(false)
   useEffect(() => { const node = dialog.current; const previous = document.activeElement as HTMLElement | null; node?.showModal(); return () => { node?.close(); previous?.focus() } }, [])
-  const props = { fieldErrors, values, set, applyAuto, automatic, companyId: companyId ?? '' }
+  const props = { fieldErrors, values, set, applyAuto, clearAuto, automatic, companyId: companyId ?? '' }
   async function save() {
     if (busy) return
     setBusy(true); setError('')

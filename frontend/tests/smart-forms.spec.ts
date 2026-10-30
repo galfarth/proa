@@ -77,7 +77,7 @@ test('CEP obsoleto nunca substitui o endereço mais recente', async ({ page }) =
   await expect(d.getByLabel('Cidade', { exact: true })).toHaveValue('Joinville')
 })
 
-test('CNPJ validado: revisão, sugestões, campos manuais e mobile', async ({ page }) => {
+test('CNPJ validado: preenchimento automático, campos manuais e mobile', async ({ page }) => {
   await setup(page); let calls = 0
   await page.route('**/integrations/cnpj/*', r => { calls++; return r.fulfill({ json: company }) })
   await page.route('**/integrations/postal-code/*', r => r.fulfill({ json: address }))
@@ -86,10 +86,9 @@ test('CNPJ validado: revisão, sugestões, campos manuais e mobile', async ({ pa
   await d.getByLabel('CNPJ / CPF', { exact: true }).fill('11222333000180')
   await expect(d.getByText(/CNPJ inválido para consulta/)).toBeVisible(); expect(calls).toBe(0)
   await d.getByLabel('CNPJ / CPF', { exact: true }).fill('11.222.333/0001-81')
-  await expect(d.getByText('Dados sugeridos pelo CNPJ')).toBeVisible()
-  await expect(d.getByLabel('Cidade', { exact: true })).toHaveValue('')
   await d.getByLabel('Número', { exact: true }).fill('99')
-  await d.getByRole('button', { name: 'Aplicar sugestões aos campos disponíveis' }).click()
+  await expect(d.getByText('Dados sugeridos pelo CNPJ')).toBeVisible()
+  await expect(d.getByRole('button', { name: 'Aplicar sugestões aos campos disponíveis' })).toHaveCount(0)
   await expect(d.getByLabel('Cidade', { exact: true })).toHaveValue('São Paulo')
   await expect(d.getByLabel('Número', { exact: true })).toHaveValue('99')
   await expect(d.getByLabel('Nome', { exact: true })).toHaveValue('Nome escolhido')

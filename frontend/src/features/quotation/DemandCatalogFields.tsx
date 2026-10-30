@@ -18,6 +18,12 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
   const compatiblePackagings = useQuery({ queryKey: ['compatible-packagings', form.company_id, form.product_id], enabled: !!form.company_id && !!form.product_id,
     queryFn: ({ signal }) => getCompatiblePackagings(form.product_id, form.company_id, signal) })
   useEffect(() => () => { productRequest.current?.abort(); routeRequest.current?.abort() }, [])
+  useEffect(() => {
+    const choices = compatiblePackagings.data
+    if (!form.product_id || form.packaging_id || manual.current.packaging || choices?.length !== 1) return
+    const only = choices[0]
+    setForm(current => current.product_id === form.product_id && current.company_id === form.company_id && !current.packaging_id ? { ...current, packaging_id: only.id, packaging: only.name } : current)
+  }, [compatiblePackagings.data, form.product_id, form.company_id, form.packaging_id, setForm])
   const set = (field: keyof CatalogForm, record: MasterDataRecord | null, label?: keyof CatalogForm) => setForm(f => ({ ...f, [field]: record?.id ?? '', ...(label ? { [label]: record?.name ?? '' } : {}) }))
   function endpoint(field: 'origin_location_id' | 'destination_location_id', label: 'origin' | 'destination', record: MasterDataRecord | null) {
     routeRequest.current?.abort(); setRouteBusy(false)

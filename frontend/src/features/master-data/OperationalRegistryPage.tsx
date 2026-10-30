@@ -18,6 +18,10 @@ async function get<T>(path: string, signal?: AbortSignal): Promise<T> { const re
 
 export function OperationalRegistryPage({ kind }: { kind: 'partners' | 'warehouses' }) {
   const companyId = useOrganization().activeCompany?.id
+  return <OperationalRegistryContent key={`${companyId ?? ''}:${kind}`} kind={kind} companyId={companyId} />
+}
+
+function OperationalRegistryContent({ kind, companyId }: { kind: 'partners' | 'warehouses'; companyId?: string }) {
   const cache = useQueryClient()
   const [selected, setSelected] = useState<Partner | null>(null)
   const [editing, setEditing] = useState<Editing>(null)

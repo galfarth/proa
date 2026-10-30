@@ -3,7 +3,7 @@ import { apiRequest, ApiError } from '../../services/api'
 import { useAuth } from '../auth/hooks/useAuth'
 import { useDebouncedValue } from '../master-data/useDebouncedValue'
 
-export type LookupData = { provider: string; postal_code: string; street: string; district: string; city: string; state: string; legal_name: string; trade_name: string; number: string; complement: string; tax_id: string }
+export type LookupData = { provider: string; postal_code: string; street: string; district: string; city: string; state: string; legal_name: string; trade_name: string; number: string; complement: string; tax_id: string; contact_phone?: string; contact_email?: string }
 export function usePublicLookup(kind: 'postal-code' | 'cnpj', value: string, valid: boolean, enabled: boolean) {
   const { profile } = useAuth()
   const settled = useDebouncedValue(value, 400)

@@ -1,12 +1,11 @@
-import { Loading } from '../../components/feedback/Loading'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Field, Heading, State } from '../quotation/ui'
 import { request, useResource } from '../quotation/api'
 import { ActionReviewDialog } from '../safety/ActionReviewDialog'
 import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
-import { usePublicLookup } from '../integrations/usePublicLookup'
-import { normalizeCnpj, validCnpj } from '../integrations/identifiers'
+import { CnpjLookup } from '../integrations/CnpjLookup'
+import { useSmartValues } from '../master-data/useSmartValues'
 import { useSafety } from '../safety/context'
 import type { CompanyView } from '../company/CompanyPage'
 import { MaterialField } from '../../components/forms/MaterialField'
@@ -19,21 +18,22 @@ export function AdminCompanies() {
   </section>
 }
 function CompanyEditor({ company,close }: { company?:CompanyView;close:()=>void }) {
-  const [form,setForm]=useState({legal_name:company?.legal_name??'',trade_name:company?.trade_name??'',tax_id:company?.tax_id??'',company_type:company?.company_type??'SHIPPER',is_active:company?.is_active??true}),[review,setReview]=useState(false)
+  const { values: form, set, applyAuto, clearAuto } = useSmartValues(() => ({legal_name:company?.legal_name??'',trade_name:company?.trade_name??'',tax_id:company?.tax_id??'',company_type:company?.company_type??'SHIPPER',is_active:company?.is_active??true}))
+  const [review,setReview]=useState(false)
   const guard=useUnsavedChangesGuard(form)
   const safety=useSafety()
-  const tax=normalizeCnpj(form.tax_id), lookup=usePublicLookup('cnpj',tax,validCnpj(tax),true)
-  return <><form className="quote-panel" onSubmit={e=>{e.preventDefault();setReview(true)}}><h2>{company?'Editar empresa':'Nova empresa'}</h2><div className="quote-grid">{[['legal_name','Razão social'],['trade_name','Nome fantasia'],['tax_id','CNPJ']].map(([key,label])=><Field key={key} required label={label} value={form[key as 'legal_name']} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))} />)}<Field label="Tipo"><select disabled={!!company} value={form.company_type} onChange={e=>setForm(f=>({...f,company_type:e.target.value}))}><option value="SHIPPER">Embarcador</option><option value="CARRIER">Transportadora</option></select></Field></div>
-    {lookup.isFetching && <Loading compact title="Consultando CNPJ…" message="" />}{lookup.data && <div className="quote-info"><p>{lookup.data.legal_name} • {lookup.data.trade_name}</p><Button variant="outline" onClick={()=>setForm(f=>({...f,legal_name:f.legal_name||lookup.data!.legal_name,trade_name:f.trade_name||lookup.data!.trade_name||lookup.data!.legal_name}))}>Aplicar nomes nos campos vazios</Button></div>}{lookup.error && <p>Consulta externa indisponível. Preencha os dados manualmente.</p>}<label><input type="checkbox" checked={form.is_active} onChange={e=>setForm(f=>({...f,is_active:e.target.checked}))}/> Empresa ativa</label><div className="quote-actions"><Button variant="outline" onClick={()=>safety.requestLeave(close)}>Voltar</Button><Button type="submit">Revisar cadastro</Button></div></form>
+  return <><form className="quote-panel" onSubmit={e=>{e.preventDefault();setReview(true)}}><h2>{company?'Editar empresa':'Nova empresa'}</h2><div className="quote-grid">{[['legal_name','Razão social'],['trade_name','Nome fantasia'],['tax_id','CNPJ']].map(([key,label])=><Field key={key} required label={label} value={form[key as 'legal_name']} onChange={e=>set(key,e.target.value)} />)}<Field label="Tipo"><select disabled={!!company} value={form.company_type} onChange={e=>set('company_type',e.target.value)}><option value="SHIPPER">Embarcador</option><option value="CARRIER">Transportadora</option></select></Field></div>
+    <CnpjLookup value={form.tax_id} onKeyChange={() => clearAuto('CNPJ')} onResolved={data => applyAuto({ legal_name: data.legal_name, trade_name: data.trade_name || data.legal_name }, 'CNPJ')} /><label><input type="checkbox" checked={form.is_active} onChange={e=>set('is_active',e.target.checked)}/> Empresa ativa</label><div className="quote-actions"><Button variant="outline" onClick={()=>safety.requestLeave(close)}>Voltar</Button><Button type="submit">Revisar cadastro</Button></div></form>
     {company && <BranchEditor companyId={company.id}/>}
     {review && <ActionReviewDialog title="Salvar empresa" confirmLabel="Confirmar cadastro" onClose={()=>setReview(false)} onConfirm={async()=>{await request(company?`/admin/companies/${company.id}`:'/admin/companies',form,company?'PUT':'POST');guard.markSaved();setReview(false);if (!company) close()}}><p>{form.legal_name} • CNPJ {form.tax_id} • {form.is_active?'Ativa':'Inativa'}.</p></ActionReviewDialog>}
   </>
 }
 function BranchEditor({companyId}:{companyId:string}) {
   const data=useResource<CompanyView>(`/companies/${companyId}`)
-  const [id,setId]=useState(''),[form,setForm]=useState({name:'',tax_id:'',city:'',state:'',is_active:true}),[review,setReview]=useState(false),[notice,setNotice]=useState('')
+  const [id,setId]=useState(''),[review,setReview]=useState(false),[notice,setNotice]=useState('')
+  const { values: form, set, applyAuto, clearAuto, replace } = useSmartValues(() => ({ name:'',tax_id:'',city:'',state:'',is_active:true }))
   const guard=useUnsavedChangesGuard(form)
-  return <form className="quote-panel" onSubmit={e=>{e.preventDefault();setNotice('');setReview(true)}}><h2>Filiais</h2>{data.data?.branches.map(b=><p key={b.id}><code>{b.code}</code> • {b.name} • {b.city}/{b.state} <Button variant="outline" onClick={()=>guard.requestLeave(()=>{setId(b.id);const next={name:b.name,tax_id:b.tax_id??'',city:b.city,state:b.state,is_active:b.is_active};setForm(next);guard.markSaved(next)})}>Editar filial</Button></p>)}<MaterialField label="Código"><input readOnly aria-label="Código da filial" value={data.data?.branches.find(b=>b.id===id)?.code ?? ''} placeholder={id ? '' : 'Gerado ao salvar'} /></MaterialField><div className="quote-grid">{[['name','Nome da filial'],['tax_id','CNPJ da filial (opcional)'],['city','Cidade'],['state','UF']].map(([key,label])=><Field key={key} label={label} required={key!=='tax_id'} maxLength={key==='state'?2:160} value={form[key as 'name']} onChange={e=>setForm(f=>({...f,[key]:e.target.value}))}/>)}</div><label><input type="checkbox" checked={form.is_active} onChange={e=>setForm(f=>({...f,is_active:e.target.checked}))}/> Filial ativa</label><Button type="submit">Revisar filial</Button>{notice&&<p role="status">{notice}</p>}
+  return <form className="quote-panel" onSubmit={e=>{e.preventDefault();setNotice('');setReview(true)}}><h2>Filiais</h2>{data.data?.branches.map(b=><p key={b.id}><code>{b.code}</code> • {b.name} • {b.city}/{b.state} <Button variant="outline" onClick={()=>guard.requestLeave(()=>{setId(b.id);const next={name:b.name,tax_id:b.tax_id??'',city:b.city,state:b.state,is_active:b.is_active};replace(next);guard.markSaved(next)})}>Editar filial</Button></p>)}<MaterialField label="Código"><input readOnly aria-label="Código da filial" value={data.data?.branches.find(b=>b.id===id)?.code ?? ''} placeholder={id ? '' : 'Gerado ao salvar'} /></MaterialField><div className="quote-grid">{[['name','Nome da filial'],['tax_id','CNPJ da filial (opcional)'],['city','Cidade'],['state','UF']].map(([key,label])=><Field key={key} label={label} required={key!=='tax_id'} maxLength={key==='state'?2:160} value={form[key as 'name']} onChange={e=>set(key,e.target.value)}/>)}</div><CnpjLookup key={id || 'new'} value={form.tax_id} onKeyChange={() => clearAuto('CNPJ')} onResolved={data => applyAuto({ name: data.trade_name || data.legal_name, city: data.city, state: data.state }, 'CNPJ')} /><label><input type="checkbox" checked={form.is_active} onChange={e=>set('is_active',e.target.checked)}/> Filial ativa</label><Button type="submit">Revisar filial</Button>{notice&&<p role="status">{notice}</p>}
     {review && <ActionReviewDialog title="Salvar filial" confirmLabel="Confirmar filial" onClose={()=>setReview(false)} onConfirm={async()=>{const saved = await request<{id:string;code:string}>(`/admin/companies/${companyId}/branches${id?`/${id}`:''}`,{...form,tax_id:form.tax_id||null},id?'PUT':'POST');setId(saved.id);setNotice(`Filial salva. Código atribuído: ${saved.code}.`);guard.markSaved();setReview(false);data.reload()}}><p>{form.name} • {form.city}/{form.state}.</p></ActionReviewDialog>}
   </form>
 }
