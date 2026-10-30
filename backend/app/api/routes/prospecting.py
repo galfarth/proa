@@ -7,7 +7,7 @@ from sqlalchemy import func, or_, select
 from app.api.routes.quotation import DB, Shipper, no_cache
 from app.models.administration import CompanyDetails
 from app.models.company import Company
-from app.schemas.prospecting import InviteCarrier, ProspectFilters
+from app.schemas.prospecting import InviteCarrier, ProspectFilters, ProspectPage
 from app.services import prospecting
 from app.services.master_data import scoped_members
 
@@ -24,8 +24,8 @@ def carrier_public_view(db, company):
         "code": company.code,
         "city": details.city if details else "",
         "state": details.state if details else "",
-        "coverage_states": details.effective_coverage_states if details else [],
-        "coverage_is_test": bool(details and details.coverage_is_test),
+        "coverage_states": details.coverage_states if details else [],
+        "coverage_is_test": False,
         "rntrc": company.code.removeprefix("ANTT-")
         if company.code.startswith("ANTT-")
         else None,
@@ -81,7 +81,7 @@ def carrier_detail(
     return carrier_public_view(db, company)
 
 
-@router.get("/prospecting")
+@router.get("/prospecting", response_model=ProspectPage)
 def search(db: DB, profile: Shipper, filters: Annotated[ProspectFilters, Query()]):
     return prospecting.prospect(db, profile, filters)
 
