@@ -1,0 +1,27 @@
+# Backend only. Frontend is published separately on Netlify.
+services:
+  - type: web
+    name: proa-api
+    runtime: docker
+    repo: https://github.com/galfarth/proa
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    region: virginia
+    autoDeployTrigger: commit
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: CORS_ORIGINS
+        value: '["https://proalogistic.netlify.app"]'
+      - key: INVITATION_REDIRECT_URL
+        value: https://proalogistic.netlify.app/first-access
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
