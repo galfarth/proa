@@ -1,3 +1,5 @@
+> Atualização de 29/10/2026: o simulador ANTT aceita cotações futuras com `purpose=QUOTE_SIMULATION`, usando os coeficientes conhecidos e aviso persistente de revalidação. O modo padrão da API continua exigindo data conferida. Limites de início/fim conhecidos são respeitados nos dois modos. Esta regra substitui os bloqueios gerais por data descritos nas revisões históricas abaixo. Ver [validação atual](final-acceptance/VALIDACAO_ANTT.md).
+
 # Inteligência — implementação em 08/10/2026
 
 Atualização de 29/10/2026: foi implementada a estimativa da próxima competência da pesquisa mensal CONAB, com base real persistida, baseline/RLM/SVR/MLP, validação temporal e API/interface autenticadas. Consulte a [entrega e limitações atuais](final-acceptance/PREDITIVA_ENTREGA_2026-10-29.md). Essa funcionalidade é distinta da previsão operacional por viagem, que continua sem validação. As seções datadas abaixo registram a evolução anterior.

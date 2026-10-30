@@ -4,6 +4,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from .schemas import FloorRequest, FloorResult
+from .validity import validity
 
 
 def calculate(request: FloorRequest, data: dict) -> FloorResult:
@@ -14,12 +15,9 @@ def calculate(request: FloorRequest, data: dict) -> FloorResult:
         else None
     )
     confirmed = date.fromisoformat(str(data["confirmed_through"]))
-    if (
-        request.operation_date < start
-        or (until and request.operation_date > until)
-        or request.operation_date > confirmed
-    ):
-        raise ValueError("Não há tabela validada e confirmada para a data informada.")
+    coverage = validity(
+        request.operation_date, start, until, confirmed, request.purpose
+    )
     rows = data["tables"][request.table]
     # Art. 5 §5: unlisted axle configuration uses nearest lower listed count.
     # Blank cargo cells are NOT interpolated or replaced by another cargo.
@@ -72,6 +70,7 @@ def calculate(request: FloorRequest, data: dict) -> FloorResult:
         effective_from=start,
         effective_until=until,
         confirmed_through=confirmed,
+        **{key: value for key, value in coverage.items() if key != "purpose"},
         source=data["source"],
         diesel_reference_price=data["diesel_reference_price"],
         exclusions="Piso regulatório, não previsão de mercado nem orçamento completo. "

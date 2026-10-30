@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .validity import CalculationPurpose
+
 
 class FloorRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -16,6 +18,7 @@ class FloorRequest(BaseModel):
     distance_km: Decimal = Field(gt=0, le=100000, max_digits=10, decimal_places=3)
     distance_reference: str = Field(min_length=5, max_length=500)
     operation_date: date
+    purpose: CalculationPurpose = "CONFIRMED_DATE"
     distance_source: Literal["CONFIRMED_ROUTE", "MANUAL_CONFIRMED"]
     vehicle_type: str = Field(default="", max_length=160)
     contracted_vehicle_unit: Literal["COMPOSITION", "TRACTOR"]
@@ -88,6 +91,7 @@ class CommercialInput(BaseModel):
 class FloorDistanceCurve(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     operation_date: date
+    purpose: CalculationPurpose = "CONFIRMED_DATE"
     table: Literal["A", "B", "C", "D"]
     cargo_type: str = Field(min_length=1, max_length=100)
     axle_count: int = Field(ge=2, le=20)
@@ -108,6 +112,7 @@ class FloorDistanceCurve(BaseModel):
 class FloorCategoryCurve(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     operation_date: date
+    purpose: CalculationPurpose = "CONFIRMED_DATE"
     cargo_type: str = Field(min_length=1, max_length=100)
     axle_count: int = Field(ge=2, le=20)
     distances_km: list[Decimal] = Field(min_length=2, max_length=10)
@@ -140,6 +145,9 @@ class FloorResult(BaseModel):
     effective_from: date
     effective_until: date | None
     confirmed_through: date
+    reference_date: date | None = None
+    requires_revalidation: bool = False
+    validity_note: str = ""
     source: str
     diesel_reference_price: Decimal
     exclusions: str

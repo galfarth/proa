@@ -1,0 +1,22 @@
+{
+  "access_date": "2026-10-29",
+  "sources": [
+    {
+      "kind": "registry",
+      "url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirResenhaAnoAto&cod_menu=7782&cod_modulo=421",
+      "final_url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirResenhaAnoAto&cod_menu=7782&cod_modulo=421",
+      "sha256": "f9470086adaa80d8fd48781dc15c97623a121fc5322c037dc44e31dc3fffd052"
+    },
+    {
+      "kind": "act",
+      "url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7817&cod_modulo=161&link=S&numeroAto=00000022&orgao=SUROC%2FANTT%2FMT&seqAto=000&tipo=POR&valorAno=2026",
+      "final_url": "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7817&cod_modulo=161&link=S&numeroAto=00000022&orgao=SUROC%2FANTT%2FMT&seqAto=000&tipo=POR&valorAno=2026",
+      "sha256": "9d455312185a9b8c989b0c52eb253e4d058217999fb329ba4c6096351497e321"
+    }
+  ],
+  "all_coefficients_match": true,
+  "coefficients": 272,
+  "coefficients_sha256": "93a20ea4fd38a61505971c273609378344ddb43e832b12c3f0e1aa210c32c493",
+  "latest_suroc_in_consulted_registry": "22/2026",
+  "notes": "Conferência de coeficientes; não prorroga vigência nem certifica datas futuras."
+}

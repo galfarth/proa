@@ -1,6 +1,6 @@
 # Validação ANTT
 
-Revisão em 28/10/2026. Portaria SUROC 22, de 28/09/2026, publicada em 29/09, vigente desde 30/09/2026. Registro SUROC e ato integral consultados; não foi identificado ato posterior de coeficientes nas fontes consultadas. Sem promessa de monitoramento contínuo.
+Conferência dos coeficientes em 29/10/2026; comparação com a calculadora oficial realizada em 28/10/2026. Portaria SUROC 22, de 28/09/2026, publicada em 29/09, vigente desde 30/09/2026. Registro SUROC e ato integral consultados; não foi identificado ato posterior de coeficientes nas fontes consultadas. Sem promessa de monitoramento contínuo.
 
 Fontes oficiais:
 
@@ -27,12 +27,22 @@ Caso solicitado: CCD 7,5641; CC 680,01; 1.000 × 7,5641 + 680,01 = 8.244,11, par
 
 ## Vigência e indisponibilidade
 
-Cobertura confirmada 30/09–28/10/2026. Datas fora dela são bloqueadas em catálogo, cálculo e interface, inclusive quando não há `effective_until`. Teste usa cutoff sintético fixo para continuar verificando a fronteira quando uma nova revisão ampliar o manifesto.
+A última conferência registrada no manifesto permanece 28/10/2026; ela não é data de vencimento regulatório. O modo padrão da API (`purpose=CONFIRMED_DATE`) continua restrito às datas conferidas. O simulador envia explicitamente `purpose=QUOTE_SIMULATION` e aceita datas posteriores à conferência com os coeficientes conhecidos, inclusive 2027, preservando `requires_revalidation`, `reference_date`, a versão e o aviso. A simulação não certifica o piso vigente numa data futura; revalidar antes da contratação e da operação.
 
-Coeficientes e memórias preservam versão, hash e origem. Sem catálogo validado o sistema falha explicitamente. Indisponibilidade do site não autoriza inventar/atualizar coeficientes; snapshot previamente validado continua apenas dentro da cobertura confirmada. Datas anteriores exigem outras versões oficiais, não reutilização da atual.
+Datas anteriores à primeira vigência ou posteriores a um fim de vigência conhecido continuam bloqueadas nos dois modos. A seleção considera a versão mais recente iniciada até a operação; não retorna a uma versão anterior porque a sucessora ainda não foi conferida para a data. Curvas, memória salva e composição comercial preservam o caráter de simulação.
+
+Coeficientes e memórias preservam versão, hash e origem. Sem catálogo validado o sistema falha explicitamente. Indisponibilidade do site não autoriza inventar/atualizar coeficientes; o modo confirmado continua limitado ao período conferido; o modo cotação explicita o uso provisório dos coeficientes conhecidos. Datas anteriores exigem outras versões oficiais, não reutilização da atual.
 
 Retorno, categorias e exceções possuem regressões; os 272 pares possuem casos automatizados. Prints oficiais `antt-official-*.png`, entradas e saídas em JSON. Piso regulatório é distinto de preço de mercado e de simulação tributária/comercial.
 
 O caso A de referência também foi preenchido e calculado pela interface autenticada do PROA, com API e PostgreSQL reais. Resultado salvo com `calculation_id`, R$ 8.244,11, em `evidence/antt-authenticated-calculation.json` e `live-antt-calculated.png`.
 
 Os snapshots integrais de ato e registro estão comprimidos em `.html.gz`; descompactar preserva os bytes correspondentes aos hashes registrados. Logs `.txt` removem sequências ANSI e espaços finais; saídas originais `.log` permanecem locais.
+
+## Regressão da cotação futura — 29/10/2026
+
+Os 272 pares extraídos novamente do ato coincidem com o manifesto; o registro consultado lista a Portaria 22/2026 como a mais recente entre as portarias SUROC exibidas. Fonte, acesso e hashes em [source-review.json](../validation/antt-future-quotes-20261029/source-review.json). Os novos downloads brutos foram preservados localmente em `.tmp/antt-future-20261029/`; o original da versão segue versionado em `backend/app/domain/antt/sources/`.
+
+A integração da interface com a API e SQLite local calculou R$ 8.244,11 para 15/01/2027 (A, granel sólido, seis eixos, 1.000 km, sem adicionais), exibiu o aviso, gerou as duas curvas e recuperou a memória após recarregar. Coeficientes reais; identidade, empresa e operação são fixtures isoladas, sem documento fiscal real. Resultado em [real-calculation.json](../validation/antt-future-quotes-20261029/real-calculation.json); capturas de uma tela em 1440 e 390 px na mesma pasta.
+
+Backend completo: 528 aprovados, 2 ignorados (PostgreSQL opt-in). Frontend completo: 130 aprovados, mais 1 integração nova ANTT real aprovada separadamente. Ruff, ESLint, TypeScript e build aprovados; permanece o aviso conhecido de bundle acima de 500 kB. Sem migração ou alteração do banco hospedado.

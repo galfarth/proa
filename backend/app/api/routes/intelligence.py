@@ -14,6 +14,7 @@ from app.domain.antt.schemas import (
     FloorRequest,
     FloorResult,
 )
+from app.domain.antt.validity import CalculationPurpose
 from app.ml.evaluation.experiment_registry import list_experiments
 from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
@@ -59,8 +60,13 @@ def commercial_quote(request: CommercialInput, profile: Shipper, db: DB):
 
 
 @router.get("/antt/coefficients")
-def coefficients(profile: Shipper, db: DB, operation_date: date | None = None):
-    return catalog(db, operation_date)
+def coefficients(
+    profile: Shipper,
+    db: DB,
+    operation_date: date | None = None,
+    purpose: CalculationPurpose = "CONFIRMED_DATE",
+):
+    return catalog(db, operation_date, purpose)
 
 
 @router.get("/antt/versions")

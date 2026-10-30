@@ -27,6 +27,7 @@ export function CommercialQuote({ floor, companyId, branchId, suggestedIcms }: {
   }
   return <section className="quote-panel"><h3>Composição comercial da planilha</h3>
     <p className="quote-caption">Separada do piso ANTT. O raio é somado à distância apenas nesta composição. O pedágio informado no cálculo é adicionado depois do divisor. A fórmula informada não contempla retorno vazio obrigatório; nesse caso a composição é bloqueada.</p>
+    {floor.requires_revalidation && <p role="status" className="intel-alert">Esta composição usa uma simulação para cotação. {floor.validity_note}</p>}
     <form onSubmit={calculate} onChange={() => setResult(undefined)}>
       <div className="quote-grid">
         <Field label="Raio adicional (km)" type="number" min="0" step="0.001" required value={radius} onChange={event => setRadius(event.target.value)} />

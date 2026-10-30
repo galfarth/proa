@@ -4,18 +4,22 @@ import { login, mockAuth } from './auth-fixtures'
 import { mockQuotation } from './quotation-fixtures'
 import { mockMasterData } from './master-data-fixtures'
 
-test('UFs, ICMS e parâmetros ANTT permanecem acessíveis fora da vigência confirmada', async ({ page }) => {
+test('cotação futura ANTT preserva referência, cálculo comercial e limites conhecidos', async ({ page }) => {
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true); await mockMasterData(page)
   await page.route('**/api/v1/intelligence/**', async route => {
     const url = new URL(route.request().url())
-    if (url.pathname.endsWith('/coefficients')) return url.searchParams.has('operation_date') && url.searchParams.get('operation_date') !== '2026-10-19'
-      ? route.fulfill({ status: 422, json: { detail: 'Data não confirmada' } })
-      : route.fulfill({ json: coefficients })
+    if (url.pathname.endsWith('/coefficients')) {
+      const date = url.searchParams.get('operation_date')
+      if (date) expect(url.searchParams.get('purpose')).toBe('QUOTE_SIMULATION')
+      if (date && date < coefficients.effective_from) return route.fulfill({ status: 422, json: { detail: 'Data anterior à tabela' } })
+      return route.fulfill({ json: { ...coefficients, requires_revalidation: !!date && date > coefficients.confirmed_through, validity_note: 'Simulação para cotação com os coeficientes conhecidos. Revalide antes da contratação e da operação.' } })
+    }
     if (url.pathname.endsWith('/calculate')) {
       const body = route.request().postDataJSON()
+      expect(body.operation_date).toBe('2027-01-15'); expect(body.purpose).toBe('QUOTE_SIMULATION')
       expect(body.origin).toBe('SC'); expect(body.destination).toBe('GO')
       expect(body.distance_km).toBe('1200'); expect(body.axle_count).toBe(9)
-      return route.fulfill({ json: { parameters: body, calculation_id: 'test', version: 'v', confirmed_through: '2026-10-19', effective_from: '2026-09-30', effective_until: null, effective_axle_count: 9, displacement_cost: '11293.68', CC: '903.32', CCD: '9.4114', floor_total: '12197.00', minimum_freight: '12197.00', empty_return_cost: '0', total_with_additions: '12197.00', return_CCD: null, coefficients_sha256: 'hash', regulation: 'Portaria', source: coefficients.source, exclusions: 'Sem tributos.' } })
+      return route.fulfill({ json: { parameters: body, requires_revalidation: true, reference_date: coefficients.confirmed_through, validity_note: 'Simulação para cotação com os coeficientes conhecidos. Revalide antes da contratação e da operação.', calculation_id: 'test', version: 'v', confirmed_through: '2026-10-19', effective_from: '2026-09-30', effective_until: null, effective_axle_count: 9, displacement_cost: '11293.68', CC: '903.32', CCD: '9.4114', floor_total: '12197.00', minimum_freight: '12197.00', empty_return_cost: '0', total_with_additions: '12197.00', return_CCD: null, coefficients_sha256: 'hash', regulation: 'Portaria', source: coefficients.source, exclusions: 'Sem tributos.' } })
     }
     if (url.pathname.endsWith('/commercial')) return route.fulfill({ json: { driver: '12197.00', driver_per_ton: '329.65', carrier: '13860.23', carrier_per_ton: '374.60', company_per_ton: '393.99' } })
     if (url.pathname.endsWith('/versions')) return route.fulfill({ json: [{ id: 'v', code: 'v', act_type: 'Portaria', act_number: '22', effective_from: '2026-09-30', confirmed_through: '2026-10-19', effective_until: null, coefficients_sha256: 'hash', coefficient_count: 272, diesel_reference_price: '7.33', source: coefficients.source }] })
@@ -34,14 +38,17 @@ test('UFs, ICMS e parâmetros ANTT permanecem acessíveis fora da vigência conf
   await expect(page.getByText(/Operação interna/)).toBeVisible()
   await page.getByLabel('UF de origem').selectOption('SC')
   await page.getByLabel('UF de destino').selectOption('GO')
-  await page.getByLabel('Data da operação').fill('2026-10-23')
-  await expect(page.getByRole('alert').filter({ hasText: 'coeficientes oficiais confirmados' })).toBeVisible()
+  await page.getByLabel('Data da operação').fill('2027-01-15')
+  await expect(page.getByRole('status').filter({ hasText: 'Simulação para cotação' })).toBeVisible()
   await expect(page.getByLabel('Distância rodoviária (km)')).toHaveCount(1)
   await expect(page.getByLabel('Rota cadastrada (opcional)')).toHaveCount(0)
   await page.getByLabel('Tipo de carga ANTT').selectOption('Carga Geral')
   await page.getByLabel('Número de eixos').selectOption('9')
+  await expect(page.getByRole('button', { name: 'Calcular', exact: true })).toBeEnabled()
+  await page.getByLabel('Data da operação').fill('2026-09-29')
+  await expect(page.getByRole('alert').filter({ hasText: 'anterior à primeira versão' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Calcular', exact: true })).toBeDisabled()
-  await page.getByLabel('Data da operação').fill('2026-10-19')
+  await page.getByLabel('Data da operação').fill('2027-01-15')
   await page.getByLabel('Número de eixos').selectOption('9')
   await page.getByLabel('Distância rodoviária (km)').fill('1200')
   await page.getByRole('group', { name: /É composição veicular/ }).getByRole('radio', { name: 'Sim' }).check()
@@ -51,7 +58,9 @@ test('UFs, ICMS e parâmetros ANTT permanecem acessíveis fora da vigência conf
   await page.getByLabel(/Confirmo que é transporte remunerado/).check()
   await page.getByLabel(/Confirmo a distância rodoviária/).check()
   await page.getByRole('button', { name: 'Calcular', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Piso simulado para cotação' })).toBeVisible()
   await expect(page.getByText('R$ 12.197,00', { exact: true }).first()).toBeVisible()
+  await page.screenshot({ path: '../docs/validation/antt-future-quotes-20261029/desktop.png' })
   await page.getByLabel('Raio adicional (km)').fill('0')
   await page.getByLabel('Peso (t)').fill('37')
   await page.getByLabel('Margem da transportadora (%)').fill('5')
@@ -59,7 +68,12 @@ test('UFs, ICMS e parâmetros ANTT permanecem acessíveis fora da vigência conf
   await page.getByText('Mem\u00f3ria da composi\u00e7\u00e3o comercial').click()
   await expect(page.getByText(/ICMS do frete/).last()).toBeVisible()
   await expect(page.getByText(/ICMS comercial/)).toBeVisible()
+  await expect(page.getByText(/Esta composição usa uma simulação para cotação/)).toBeVisible()
+  await page.getByLabel('Data da operação').fill('2027-02-01')
+  await expect(page.getByText('R$ 12.197,00', { exact: true })).toHaveCount(0)
+  await expect(page.getByLabel('Raio adicional (km)')).toHaveCount(0)
   await page.setViewportSize({ width: 375, height: 800 })
+  await page.screenshot({ path: '../docs/validation/antt-future-quotes-20261029/mobile.png' })
   await expect(page.getByRole('button', { name: 'Abrir assistente PROA' })).toBeVisible()
   await page.getByRole('button', { name: 'Abrir assistente PROA' }).click()
   await expect(page.getByRole('region', { name: 'Conversa com PROA' })).toBeVisible()

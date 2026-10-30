@@ -5,26 +5,26 @@ from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 
 from app.domain.antt.calculator import calculate
 from app.domain.antt.commercial import calculate_commercial
 from app.domain.antt.schemas import FloorCategoryCurve, FloorDistanceCurve
+from app.domain.antt.validity import CalculationPurpose, validity
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
 from app.services.master_data import scoped_members
 from app.services.quotation import commit
 
 
-def catalog(db, operation_date: date | None = None):
+def catalog(
+    db,
+    operation_date: date | None = None,
+    purpose: CalculationPurpose = "CONFIRMED_DATE",
+):
     query = select(AnttVersion)
     if operation_date:
         query = query.where(
             AnttVersion.effective_from <= operation_date,
-            AnttVersion.confirmed_through >= operation_date,
-            or_(
-                AnttVersion.effective_until.is_(None),
-                AnttVersion.effective_until >= operation_date,
-            ),
         )
     version = db.scalar(query.order_by(AnttVersion.effective_from.desc()).limit(1))
     if version is None:
@@ -33,6 +33,18 @@ def catalog(db, operation_date: date | None = None):
             "Nenhuma tabela oficial validada para esta data. "
             "Atualização/revisão necessária.",
         )
+    coverage = {}
+    if operation_date:
+        try:
+            coverage = validity(
+                operation_date,
+                version.effective_from,
+                version.effective_until,
+                version.confirmed_through,
+                purpose,
+            )
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
     tables = {k: [] for k in "ABCD"}
     for row in db.scalars(
         select(AnttCoefficient)
@@ -70,6 +82,7 @@ def catalog(db, operation_date: date | None = None):
         coefficients_sha256=version.coefficients_sha256,
         diesel_reference_price=str(version.diesel_reference_price),
         tables=tables,
+        **coverage,
     )
 
 
@@ -106,7 +119,7 @@ def version_history(db):
 
 def distance_curve(db, request: FloorDistanceCurve):
     """Return reproducible base-formula scenarios from the applicable release."""
-    release = catalog(db, request.operation_date)
+    release = catalog(db, request.operation_date, request.purpose)
     coefficient = next(
         (
             item
@@ -124,6 +137,15 @@ def distance_curve(db, request: FloorDistanceCurve):
     ccd, cc = Decimal(coefficient["CCD"]), Decimal(coefficient["CC"])
     return {
         "status": "OFFICIAL_BASE_FORMULA_SCENARIO",
+        **{
+            key: release[key]
+            for key in (
+                "purpose",
+                "reference_date",
+                "requires_revalidation",
+                "validity_note",
+            )
+        },
         "version": release["version"],
         "regulation": release["regulation"],
         "effective_from": release["effective_from"],
@@ -155,7 +177,7 @@ def distance_curve(db, request: FloorDistanceCurve):
 
 def category_curve(db, request: FloorCategoryCurve):
     """Compare only published category/axle combinations for the same release."""
-    release = catalog(db, request.operation_date)
+    release = catalog(db, request.operation_date, request.purpose)
     series = {}
     excluded = []
     exclusion_reasons = {}
@@ -195,6 +217,15 @@ def category_curve(db, request: FloorCategoryCurve):
         ]
     return {
         "status": "OFFICIAL_CATEGORY_SCENARIO",
+        **{
+            key: release[key]
+            for key in (
+                "purpose",
+                "reference_date",
+                "requires_revalidation",
+                "validity_note",
+            )
+        },
         "version": release["version"],
         "regulation": release["regulation"],
         "effective_from": release["effective_from"],
@@ -238,7 +269,7 @@ def calculate_stored(db, profile, request, company_id, branch_id, route_id=None)
             request.destination, destination
         ):
             raise HTTPException(422, "Origem/destino divergentes da rota.")
-    data = catalog(db, request.operation_date)
+    data = catalog(db, request.operation_date, request.purpose)
     result = calculate(request, data)
     result.calculation_id = uuid4()
     row = AnttCalculation(
@@ -272,11 +303,13 @@ def history(db, profile, company_id, branch_id):
 
 def commercial(db, profile, request):
     scoped_members(db, profile, request.company_id, request.branch_id)
-    row = db.scalar(select(AnttCalculation).where(
-        AnttCalculation.id == request.calculation_id,
-        AnttCalculation.company_id == request.company_id,
-        AnttCalculation.branch_id == request.branch_id,
-    ))
+    row = db.scalar(
+        select(AnttCalculation).where(
+            AnttCalculation.id == request.calculation_id,
+            AnttCalculation.company_id == request.company_id,
+            AnttCalculation.branch_id == request.branch_id,
+        )
+    )
     if row is None:
         raise HTTPException(404, "Cálculo não encontrado nesta filial.")
     floor = row.snapshot
@@ -285,11 +318,21 @@ def commercial(db, profile, request):
         raise HTTPException(
             422, "A fórmula comercial não contempla retorno vazio obrigatório."
         )
-    return calculate_commercial(
-        distance=Decimal(params["distance_km"]), radius=request.radius_km,
-        ccd=Decimal(floor["CCD"]), cc=Decimal(floor["CC"]),
+    result = calculate_commercial(
+        distance=Decimal(params["distance_km"]),
+        radius=request.radius_km,
+        ccd=Decimal(floor["CCD"]),
+        cc=Decimal(floor["CC"]),
         weight=request.weight_t,
         divisor=(Decimal("100") - request.icms_percent - request.margin_percent)
         / Decimal("100"),
         toll=Decimal(params["toll_value"]),
     )
+    return {
+        **result,
+        "requires_revalidation": floor.get("requires_revalidation", False),
+        "validity_note": floor.get("validity_note", ""),
+        "reference_date": floor.get("reference_date"),
+        "operation_date": params["operation_date"],
+        "version": floor["version"],
+    }
