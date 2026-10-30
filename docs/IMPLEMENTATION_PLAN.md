@@ -585,3 +585,13 @@ O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_A
   códigos gerados não substituem os códigos existentes.
 - [x] Revisão Alembic `602f9ebde364` aplicada no Supabase em 21/10/2026, após
   autorização; revisão remota confirmada e códigos das filiais verificados.
+
+### Revisão funcional da prospecção — 30/10/2026
+
+- [x] Redesenho autorizado: contexto, busca, evidências, seleção e convite.
+- [x] Corrigir combinação de critérios e retirar cobertura de teste da busca pública.
+- [x] Identificar dados não confirmados; preservar escopo e contrato da API.
+- [x] Validar regressão: 534 backend aprovados / 2 opt-in ignorados; 133 E2E aprovados.
+- [ ] Publicação remota: conexão Netlify exige reautenticação; falta API pública HTTPS.
+
+Detalhes e pendências reais em `final-acceptance/PROSPECCAO_2026-10-30.md`.

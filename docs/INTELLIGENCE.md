@@ -296,3 +296,14 @@ foi gravado no Supabase hospedado, pois o `DATABASE_URL` local aponta para uma
 instância Supabase hospedada e não há ambiente de homologação separado declarado.
 
 A confirmação documental armazenada chega a 19/10/2026. Em 20/10, a página oficial consultada ainda apresenta a Portaria SUROC nº 22/2026, mas isso não substitui busca exaustiva de atos posteriores no DOU/ANTTlegis; por isso o sistema continua bloqueando cálculos em 20/10 e datas seguintes.
+
+## Prospecção — estado de 30/10/2026
+
+O fluxo revisado carrega a demanda automaticamente, consulta evidências e permite
+convites persistidos no Bid. Combina cobertura comercial e capacidade sem usar
+cobertura de teste. `history_only` limita ao histórico da filial e `q` pesquisa
+nome/CNPJ/RNTRC. `include_unconfirmed` distingue potenciais com dados de
+capacidade/período desconhecidos; a interface explicita essas pendências.
+Produto/município não são deduzidos da UF e RNTRC em snapshot não é situação atual.
+Sem percentuais de aderência, homologação ou economia fabricados.
+Ver [implementação, testes e limitações](final-acceptance/PROSPECCAO_2026-10-30.md).

@@ -631,3 +631,12 @@ competência mensal e rastreabilidade de fonte, sem forçar atributos operaciona
 `ml/training/conab_exploration.py` reutiliza os candidatos existentes e salva
 artefatos experimentais sem atualizar o manifesto de inferência operacional.
 A aplicação não passa a servir previsão somente pela existência desses arquivos.
+
+### Prospecção — revisão de 30/10/2026
+
+`schemas/prospecting.py` valida filtros e resposta; `services/prospecting.py`
+combina histórico autorizado com declarações comerciais e devolve evidências e
+critérios não confirmados, sem preços de outros clientes. Cobertura de teste é
+ignorada. Sem alteração de schema de banco. Frontend usa `ProspectingPage` e
+componentes de resultado/detalhe em `intelligence/prospecting/`; mantém filtros
+em edição separados dos aplicados e invalida seleção antes de novos convites.

@@ -824,3 +824,15 @@ monetários usam Decimal e ROUND_HALF_UP para centavos. Alterar data, distância
 carga, veículo ou municípios invalida o resultado/confirmações anteriores.
 A série CONAB é pesquisa histórica em R$/t e não é comparável diretamente ao piso
 por viagem. Forecasts futuros não são exibidos sem validação temporal adequada.
+
+## Prospecção — revisão de 30/10/2026
+
+A busca combina cadastro comercial público e histórico restrito à empresa/filial
+SHIPPER autorizadas. Cobertura de desenvolvimento não constitui evidência de
+atendimento. Cobertura por UF não comprova município/rota nem produto; candidatos
+sem comprovação recebem indicação explícita. Capacidade e data comprovadas devem
+pertencer à mesma declaração. O modo estrito é padrão na API;
+`include_unconfirmed=true` inclui potenciais com capacidade/período desconhecidos,
+sem superar incompatibilidade conhecida. Não implica homologação ou RNTRC atual.
+Convite é registro no PROA após confirmação explícita, sem mensagem externa, e
+mantém idempotência e regras de Bid. Ver entrega `final-acceptance/PROSPECCAO_2026-10-30.md`.
