@@ -1,5 +1,42 @@
 # Fase 2C.1 — Smart Forms / Autofill
 
+## Atualização de 29/10/2026 — preenchimento automático em todos os cadastros compatíveis
+
+Por solicitação expressa do usuário, CNPJ passa a preencher os campos disponíveis automaticamente, sem botão “Aplicar”. Salvar continua sendo uma ação separada. Esta atualização substitui a antiga exigência de aplicação manual das sugestões.
+
+| Entrada ou vínculo | Campos preenchidos ou derivados | Limite |
+|---|---|---|
+| CNPJ em Empresa ADMIN | Razão social e nome de exibição/fantasia | Nome de exibição usa razão social quando a fonte não informa fantasia; tipo, permissões e ativação não são deduzidos do CNPJ |
+| CNPJ em Filial ADMIN | Nome, cidade e UF | Campos existentes/editados são preservados |
+| CNPJ em Locais e cadastro rápido | Nome de exibição, CEP, endereço disponível e telefone público | Não inventa responsável ou coordenadas; endereço não se mistura com outro CEP já informado |
+| CNPJ em Minha empresa CARRIER | Endereço, telefone e e-mail público disponíveis | Identificação jurídica continua restrita à Administração; contato responsável não vem de nomes de sócios |
+| CNPJ em parceiro operacional | Nome de exibição, razão social e fantasia efetivamente retornada | Papéis e confirmação de identidade permanecem explícitos; consulta não confirma destino fiscal |
+| CEP em Locais, Minha empresa, endereços operacionais e armazéns | Logradouro, bairro, cidade e UF | CEP não fornece número ou complemento; estes vêm de edição manual ou do endereço CNPJ correspondente |
+| Cidade/UF obtidas por CEP nos cadastros operacionais | Município/UF e código IBGE quando o schema prevê esse campo | Somente correspondência exata normalizada e única na UF; sem selecionar nomes parecidos ou município de outro estado |
+| Origem/destino de uma rota nova | Nome de exibição da rota | Distância não é calculada ou presumida |
+| Rota selecionada em demanda ou inteligência | Locais/municípios e distância já cadastrada quando disponível | Endpoints incompatíveis invalidam o vínculo; não há distância rodoviária inventada |
+| Produto na demanda | Unidade e embalagem padrão ativas; embalagem única compatível quando não existe escolha manual | Múltiplas alternativas pedem seleção; densidade não é presumida |
+| Veículo exigido na oportunidade | Tipo da proposta, por ID, se já declarado e ativo na transportadora | Não deriva disponibilidade, quantidade de viagens ou eixos pelo nome do veículo; escolha manual prevalece |
+| Empresa/filial, proposta aceita, XML, CT-es da cobrança e item de auditoria | Contexto autorizado, contrato, campos fiscais presentes, total documental e referências da pendência conforme os fluxos existentes | Associações ambíguas, aprovação de auditoria e decisões comerciais exigem revisão |
+
+Valores existentes e edições manuais, inclusive apagar um campo, prevalecem. Trocar ou invalidar CNPJ/CEP remove somente sugestões automáticas do identificador anterior. Respostas atrasadas são ignoradas/canceladas. Ao mudar CEP, número/complemento automáticos do endereço CNPJ antigo são retirados; identificação empresarial e dados manuais permanecem.
+
+O formulário operacional agora confirma descarte e é reiniciado na troca de empresa, evitando carregar sugestões de um contexto anterior. Nenhuma consulta salva, confirma identidade fiscal, aprova fatura ou reescreve contrato/análise histórica automaticamente.
+
+Telefone e e-mail corporativos são opcionais e vêm apenas dos campos públicos `ddd_telefone_1` e `email` documentados pela [BrasilAPI](https://github.com/BrasilAPI/BrasilAPI/blob/main/pages/docs/doc/cnpj.json). Contatos ausentes/inválidos não impedem obter nomes/endereço. A lista permitida continua excluindo QSA e dados de sócios. IBGE é resolvido pelo endpoint autenticado existente, filtrado pela UF.
+
+Os demais campos sem fonte suficiente continuam editáveis: valores comerciais, vencimento sem evento-base, disponibilidade de frota, contatos responsáveis, coordenadas, número de endereço não informado, densidade, enquadramento ANTT e associação fiscal incerta. Autopreencher não cria esses fatos.
+
+### Verificação desta atualização
+
+- Backend completo: 522 testes aprovados e dois opt-in pulados; suíte de integrações públicas: 27 aprovados. HTTP público é simulado nos testes automatizados.
+- Frontend completo: 130 testes aprovados; regressões específicas de preenchimento/frota: 17 aprovadas (incluídas no total, sem somar novamente). Logs locais em `.tmp/autofill-frontend-final.txt`, `.tmp/autofill-backend-full.txt` e `.tmp/autofill-final-regressions.txt`.
+- Consultas reais adicionais, sem dados internos: CEP público 01001000 e exemplo CNPJ publicado na documentação da BrasilAPI responderam com sucesso em 29/10. A consulta CNPJ trouxe telefone, sem e-mail; nenhum contato ausente foi fabricado. Valores de contato não foram publicados como evidência.
+- Consulta real ao cadastro IBGE confirmou uma única correspondência São Paulo/SP, código 3550308. Os testes negativos recusam outra UF e nomes apenas parecidos.
+- Regressões de interface verificam CNPJ/CEP válidos, falha externa, troca de identificador, resposta atrasada, campos manuais vazios, ausência de gravação automática, payloads compatíveis, IBGE por nome/UF exatos, nome de rota e tipo de veículo declarado. Limpar o vínculo de frota remove um veículo derivado que não consta na declaração da empresa.
+- Lint, TypeScript e build aprovados; permanece o aviso preexistente de chunk acima de 500 kB. Capturas de viewport conferidas em 1440 e 390 px, em [autofill-20261029](validation/autofill-20261029/).
+- API local reiniciada com os novos campos opcionais. Nenhum cadastro operacional existente, contrato ou auditoria foi atualizado automaticamente por esta implementação.
+
 Implementação incremental sobre a Fase 2C. Comparação/seleção de propostas,
 contratação e regras ANTT não fazem parte desta entrega.
 
@@ -61,9 +98,8 @@ Uma falha mantém todos os dados do formulário e permite salvar manualmente.
 ### CNPJ
 
 O CNPJ completo e válido dispara consulta após debounce. Mostra razão social,
-nome fantasia e endereço como **prévia**, antes de aplicar. O botão
-“Aplicar sugestões aos campos disponíveis” preenche apenas campos não protegidos
-por conteúdo pré-existente ou edição manual. Salvar cadastro continua sendo uma
+nome fantasia e endereço e preenche automaticamente campos não protegidos por
+conteúdo pré-existente ou edição manual. Salvar cadastro continua sendo uma
 ação separada de revisão/confirmação.
 
 Na base atual, o formulário persistente com CNPJ/endereço é **Locais**. Nele,
@@ -71,9 +107,9 @@ nome fantasia (ou razão social) sugere `name`; CEP, logradouro, número,
 complemento, bairro, cidade e UF usam os campos existentes. Razão social e nome
 fantasia são apresentados separadamente na prévia e retornados como
 `legal_name`/`trade_name` pela API. Não foram criadas colunas fictícias em Locais.
-Os CRUDs de Empresas/Filiais ainda não existem: ao implementá-los, reutilizar a
-integração e vincular esses dois campos aos atributos próprios de Company.
-Esta fase não cria outro cadastro empresarial nem amplia permissões.
+Empresas/Filiais e parceiros operacionais reutilizam a mesma integração nos
+campos previstos por seus próprios contratos de API, conforme a atualização de
+29/10 acima. Não são ampliadas permissões para editar identificação jurídica.
 
 ### Product defaults
 

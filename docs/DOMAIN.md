@@ -598,8 +598,9 @@ visually matches the prototype.
 
 Public CEP/CNPJ lookups are optional helpers, never a save prerequisite.
 Existing/manual values, including deliberate clearing, take precedence over
-suggestions. CNPJ suggestions require explicit application and review before
-saving. Product defaults remain overridable; changing route endpoints clears
+suggestions. As requested on 29/10/2026, a validated CNPJ automatically fills
+available fields; saving still requires review. No separate Apply action is
+required. Product defaults remain overridable; changing route endpoints clears
 an incompatible route in the UI, while the backend independently validates it.
 New proposals accept only optional vehicle_type_id; display text is derived
 from the controlled catalog. Legacy text remains readable. Vehicle spelling
