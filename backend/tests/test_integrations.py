@@ -43,6 +43,8 @@ CNPJ = {
     "municipio": "São Paulo",
     "uf": "SP",
     "qsa": [{"nome_socio": "Never expose"}],
+    "ddd_telefone_1": "(11) 90000-0000",
+    "email": "contato@example.test",
 }
 
 
@@ -152,6 +154,18 @@ def test_cnpj_allowlist(harness):
     assert data["trade_name"] == "Exemplo" and data["number"] == "10"
     assert data["street"] == "PRAÇA DA SÉ" and data["complement"] == "Sala 2"
     assert "qsa" not in data and len(calls) == 1
+    assert data["contact_phone"] == "11900000000"
+    assert data["contact_email"] == "contato@example.test"
+
+
+def test_partial_cnpj_with_invalid_optional_contacts_still_resolves(harness):
+    client, _, replies, _ = harness
+    replies.append(
+        httpx.Response(200, json={**CNPJ, "ddd_telefone_1": "abc", "email": "invalid"})
+    )
+    response = client.get("/api/v1/integrations/cnpj/11222333000181")
+    assert response.status_code == 200
+    assert response.json()["contact_phone"] == response.json()["contact_email"] == ""
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,6 @@
 """Public provider adapters. Only allowlisted fields leave this boundary."""
 
+import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
@@ -24,6 +25,8 @@ class LookupData(BaseModel):
     number: str = Field(default="", max_length=30)
     complement: str = Field(default="", max_length=120)
     tax_id: str = ""
+    contact_phone: str = Field(default="", max_length=30)
+    contact_email: str = Field(default="", max_length=320)
 
 
 class ProviderFailure(Exception):
@@ -133,6 +136,12 @@ class BrasilCompany:
             cep = postal_code(string(d, "cep"))
         except ValueError:
             cep = ""  # Optional/foreign address must not hide valid company data.
+        phone = re.sub(r"\D", "", string(d, "ddd_telefone_1"))
+        if len(phone) not in {10, 11}:
+            phone = ""
+        email = string(d, "email")
+        if len(email) > 320 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+            email = ""
         return LookupData(
             provider=self.name,
             tax_id=value,
@@ -145,4 +154,6 @@ class BrasilCompany:
             district=string(d, "bairro"),
             city=string(d, "municipio"),
             state=string(d, "uf"),
+            contact_phone=phone,
+            contact_email=email,
         )
