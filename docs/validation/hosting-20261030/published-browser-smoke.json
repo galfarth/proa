@@ -1,0 +1,12 @@
+{
+  "frontend": "https://proalogistic.netlify.app",
+  "login_http": 200,
+  "login_fields_visible": true,
+  "protected_route_redirects_to_login_without_session": true,
+  "viewports_without_horizontal_overflow": [
+    1440,
+    390
+  ],
+  "console_errors": [],
+  "authenticated_business_flow": "not exercised: no user credentials requested or used"
+}
