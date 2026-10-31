@@ -20,6 +20,7 @@ export function MunicipalitySelect({ label, value, onChange, disabled, required 
     queryKey: ['ibge-municipalities', term.trim()],
     enabled: open && term.trim().length >= 2,
     staleTime: 24 * 60 * 60 * 1000,
+    retry: false,
     queryFn: ({ signal }) => request<{ items: Option[] }>(`/integrations/municipalities?query=${encodeURIComponent(term.trim())}`, undefined, undefined, signal),
   })
   const options = lookup.data?.items ?? []

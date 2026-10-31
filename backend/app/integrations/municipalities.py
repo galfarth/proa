@@ -1,12 +1,13 @@
-"""Cached, read-only lookups against the official IBGE Localidades API."""
+"""Read-only searches over the bundled official IBGE Localidades snapshot."""
 
 import gzip
+import hashlib
 import json
-import time
 import unicodedata
 from functools import lru_cache
-from urllib.request import Request, urlopen
+from pathlib import Path
 
+BUNDLED_REGISTRY = Path(__file__).parent / "data" / "ibge_municipalities.json.gz"
 IBGE_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
 VALID_STATES = frozenset(
     "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE "
@@ -19,32 +20,42 @@ def _normalize(value: str) -> str:
     return "".join(char for char in decomposed if not unicodedata.combining(char))
 
 
-@lru_cache(maxsize=2)
-def _municipality_registry(cache_day: int) -> tuple[dict, ...]:
-    request = Request(
-        IBGE_URL, headers={"Accept": "application/json", "User-Agent": "PROA/1.0"}
+@lru_cache(maxsize=1)
+def _municipality_registry() -> tuple[dict, ...]:
+    metadata = json.loads(
+        BUNDLED_REGISTRY.with_name("ibge_municipalities.metadata.json").read_text(
+            encoding="utf-8"
+        )
     )
-    with urlopen(request, timeout=5) as response:
-        if response.status != 200:
-            raise OSError("IBGE returned a non-success status")
-        payload = response.read()
-        if payload.startswith(b"\x1f\x8b"):
-            payload = gzip.decompress(payload)
-        records = json.loads(payload)
+    payload = gzip.decompress(BUNDLED_REGISTRY.read_bytes())
+    if hashlib.sha256(payload).hexdigest() != metadata["sha256"]:
+        raise ValueError("IBGE municipality registry integrity check failed")
+    records = json.loads(payload)
+    if not isinstance(records, list) or not records:
+        raise ValueError("IBGE municipality registry is empty")
     normalized = []
+    codes = set()
     for item in records:
         immediate = item.get("regiao-imediata") or {}
         intermediate = immediate.get("regiao-intermediaria") or {}
         micro = item.get("microrregiao") or {}
         meso = micro.get("mesorregiao") or {}
-        uf = meso.get("UF") or intermediate.get("UF")
-        if not uf or not item.get("id") or not item.get("nome"):
-            continue
-        normalized.append(
-            {"ibge_code": str(item["id"]), "name": item["nome"], "state": uf["sigla"]}
-        )
-    if not normalized:
-        raise ValueError("IBGE municipality registry is empty")
+        uf = meso.get("UF") or intermediate.get("UF") or {}
+        code = str(item.get("id", ""))
+        state = uf.get("sigla")
+        if (
+            len(code) != 7
+            or not code.isdigit()
+            or not isinstance(item.get("nome"), str)
+            or not item["nome"].strip()
+            or state not in VALID_STATES
+            or code in codes
+        ):
+            raise ValueError("Invalid or duplicate IBGE municipality")
+        codes.add(code)
+        normalized.append({"ibge_code": code, "name": item["nome"], "state": state})
+    if len(normalized) != metadata["municipalities"]:
+        raise ValueError("IBGE municipality registry count mismatch")
     return tuple(normalized)
 
 
@@ -57,7 +68,7 @@ def find_municipalities(query: str, state: str | None = None) -> list[dict]:
         raise ValueError("Unknown Brazilian state")
     matches = [
         item
-        for item in _municipality_registry(int(time.time() // 86400))
+        for item in _municipality_registry()
         if (not uf or item["state"] == uf) and term in _normalize(item["name"])
     ]
     return sorted(matches, key=lambda item: (_normalize(item["name"]), item["state"]))[

@@ -1,0 +1,7 @@
+{
+  "source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
+  "retrieved_at": "2026-10-23T11:40:43.465321+00:00",
+  "sha256": "86ecdccdf97d72e7e5e46f0854cfcea8bacc28154cc1bc4ed0e6110e3a6c9c02",
+  "municipalities": 5571,
+  "compression": "gzip"
+}

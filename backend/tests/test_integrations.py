@@ -254,3 +254,24 @@ def test_cnpj_partial_address_remains_usable(harness):
     assert result.status_code == 200
     assert result.json()["postal_code"] == ""
     assert result.json()["legal_name"] == CNPJ["razao_social"]
+
+
+def test_municipality_endpoint_searches_real_bundled_catalog_without_network(harness):
+    client, calls, _, _ = harness
+    response = client.get("/api/v1/integrations/municipalities?query=blumenau&state=SC")
+    assert response.status_code == 200
+    assert response.json()["items"] == [
+        {"ibge_code": "4202404", "name": "Blumenau", "state": "SC"}
+    ]
+    assert calls == []
+
+
+def test_missing_municipality_catalog_returns_useful_error(harness, monkeypatch):
+    def unavailable(*args):
+        raise FileNotFoundError("catalog missing")
+
+    monkeypatch.setattr(integrations, "find_municipalities", unavailable)
+    client, _, _, _ = harness
+    response = client.get("/api/v1/integrations/municipalities?query=Blumenau")
+    assert response.status_code == 503
+    assert "IBGE" in response.json()["detail"]

@@ -38,6 +38,11 @@ def validate_catalog(records):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--bundle-output",
+        type=Path,
+        help="Also persist a gzip snapshot for offline application lookups",
+    )
     args = parser.parse_args()
     request = Request(
         IBGE_URL, headers={"Accept": "application/json", "User-Agent": "PROA/1.0"}
@@ -61,7 +66,25 @@ def main():
     args.output.with_suffix(".metadata.json").write_text(
         json.dumps(metadata, indent=2), encoding="utf-8"
     )
+    if args.bundle_output:
+        write_bundle(payload, metadata, args.bundle_output)
     print(json.dumps(metadata))
+
+
+def write_bundle(payload: bytes, metadata: dict, output: Path):
+    """Preserve the original bytes and provenance in a reproducible gzip bundle."""
+    if output.exists():
+        raise FileExistsError("Refusing to overwrite existing bundle")
+    if hashlib.sha256(payload).hexdigest() != metadata["sha256"]:
+        raise ValueError("IBGE source integrity check failed")
+    if validate_catalog(json.loads(payload)) != metadata["municipalities"]:
+        raise ValueError("IBGE source count mismatch")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(gzip.compress(payload, mtime=0))
+    output.with_name("ibge_municipalities.metadata.json").write_text(
+        json.dumps({**metadata, "compression": "gzip"}, indent=2) + "\n",
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

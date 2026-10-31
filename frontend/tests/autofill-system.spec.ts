@@ -258,3 +258,44 @@ test('retirar vínculo de frota remove veículo que não consta na declaração 
   await page.getByLabel('Capacidade comercial da frota').selectOption('')
   await expect(page.getByLabel('Tipo de veículo da proposta', { exact: true })).toHaveValue('')
 })
+
+test('armazém permite pesquisar e selecionar município e UF sem CEP', async ({ page }) => {
+  await setup(page); const writes = await operational(page)
+  await page.route('**/api/v1/integrations/municipalities?**', route => {
+    expect(new URL(route.request().url()).searchParams.get('query')).toBe('blumenau')
+    return route.fulfill({ json: { items: [{ ibge_code: '4202404', name: 'Blumenau', state: 'SC' }] } })
+  })
+  await enter(page); await page.goto('/app/master-data/warehouses')
+  await page.getByRole('button', { name: 'Cadastrar armazém', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cadastrar armazém' })
+  await dialog.getByLabel('Nome', { exact: true }).fill('Armazém de teste')
+  await dialog.getByLabel('Identificador operacional', { exact: true }).fill('ARM-TESTE')
+  await dialog.getByRole('combobox', { name: 'Município / UF' }).fill('blumenau')
+  await dialog.getByRole('option', { name: /Blumenau\/SC/ }).click()
+  await expect(dialog.getByRole('combobox', { name: 'Município / UF' })).toHaveValue('Blumenau/SC')
+  await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(writes).toHaveLength(1)
+  expect(writes[0]).toMatchObject({ city: 'Blumenau', state: 'SC', company_id: shipperCompany })
+})
+
+test('busca de município encerra carregamento na falha e permite tentar novamente', async ({ page }) => {
+  await setup(page); await operational(page)
+  let calls = 0
+  await page.route('**/api/v1/integrations/municipalities?**', route => {
+    calls++
+    return calls === 1
+      ? route.fulfill({ status: 503, json: {} })
+      : route.fulfill({ json: { items: [{ ibge_code: '4202404', name: 'Blumenau', state: 'SC' }] } })
+  })
+  await enter(page); await page.goto('/app/master-data/warehouses')
+  await page.getByRole('button', { name: 'Cadastrar armazém', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cadastrar armazém' })
+  await dialog.getByRole('combobox', { name: 'Município / UF' }).fill('blumenau')
+  await expect(dialog.getByRole('alert')).toBeVisible({ timeout: 2000 })
+  expect(calls).toBe(1)
+  await expect(dialog.getByText('Consultando IBGE…', { exact: true })).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Tentar novamente', exact: true }).click()
+  await dialog.getByRole('option', { name: /Blumenau\/SC/ }).click()
+  await expect(dialog.getByRole('combobox', { name: 'Município / UF' })).toHaveValue('Blumenau/SC')
+})
