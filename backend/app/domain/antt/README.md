@@ -82,6 +82,17 @@ A composição usa o cálculo ANTT salvo e autorizado da filial. Ela é bloquead
 quando existe retorno vazio obrigatório, pois a fórmula comercial fornecida não
 define como tratar essa parcela.
 
+O ICMS do frete é preenchido pela rota e data do cálculo salvo. A referência
+interestadual cobre as 27 UFs; referências internas verificadas nesta versão:
+AM 20%, SC 17% e SP 12%, para o recorte do módulo a partir de 30/09/2026.
+As demais UFs internas continuam exigindo indicação manual, sem fallback
+interestadual ou substituição pela alíquota de mercadorias. A interface mostra
+a fonte, indica ajustes manuais e permite restaurar a referência. Mudanças de
+parâmetros invalidam resultados e respostas pendentes da composição.
+Datas futuras usam a referência conhecida para simulação, com revalidação.
+A revisão das fontes e suas capturas estão em
+`docs/validation/icms-autofill-20261031` (raiz do repositório).
+
 As alíquotas e a margem são editáveis. A sugestão interestadual é apenas
 referência da [Resolução do Senado 22/1989](https://legis.senado.leg.br/norma/586152/publicacao?tipoDocumento=RSF&tipoTexto=ATU): 7% nas operações do Sul/Sudeste (exceto ES) para Norte/Nordeste/Centro-Oeste/ES e 12% nas demais rotas interestaduais abrangidas. Operações internas, benefícios e regimes especiais podem mudar a regra. A simulação não determina enquadramento tributário nem substitui validação fiscal. A alíquota de 4% da [Resolução do Senado 13/2012](https://legis.senado.leg.br/norma/586999/publicacao?tipoDocumento=RSF&tipoTexto=ATU) refere-se a bens e mercadorias importados; não é aplicada automaticamente à prestação de transporte. As bases comerciais de 4% de ICMS e 0,925% de PIS/COFINS usadas no cenário ELEVA também são premissas editáveis, sem afirmação de aplicabilidade universal.
 

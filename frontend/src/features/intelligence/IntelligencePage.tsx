@@ -16,7 +16,8 @@ import { IntelligenceResults, type FloorResult, type PredictionResult } from './
 import { HistoricalAnalysis } from './HistoricalAnalysis'
 import { MarketEstimatePanel } from './MarketEstimatePanel'
 import { CommercialQuote } from './CommercialQuote'
-import { interstateIcms } from './icms'
+import { freightIcmsReference } from './icms'
+import { IcmsReference } from './IcmsReference'
 import { MunicipalitySelect, type Municipality } from './MunicipalitySelect'
 import '../quotation/quotation.css'
 import './intelligence.css'
@@ -171,7 +172,7 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
           <Field label="UF de destino"><select required value={destinationUf} onChange={event => setDestinationUf(event.target.value)}><option value="">Selecione</option>{UFS.map(uf => <option key={uf} value={uf}>{uf}</option>)}</select></Field>
           <Field label="Data da operação" type="date" lang="pt-BR" required value={date} onChange={event => { resetRegulatoryConfirmation(); setDate(event.target.value); setAxles('') }} />
         </div>}
-        {floor && originUf && destinationUf && <p className="quote-caption">{interstateIcms(originUf, destinationUf) == null ? 'Operação interna: informe e confirme a alíquota aplicável na composição comercial.' : `ICMS interestadual de referência: ${interstateIcms(originUf, destinationUf)}%. Confirme o enquadramento fiscal; a alíquota pode ser ajustada na composição comercial.`} <a href="https://legis.senado.leg.br/norma/586152/publicacao?tipoDocumento=RSF&tipoTexto=ATU" target="_blank" rel="noreferrer">Resolução do Senado nº 22/1989</a>.</p>}
+        {floor && originUf && destinationUf && <IcmsReference reference={freightIcmsReference(originUf, destinationUf, date)} operationDate={date} origin={originUf} destination={destinationUf} />}
         {!floor && <div className="quote-grid">
           {catalogs.filter(([key]) => key === 'route').map(([key, resource, label]) => <SearchableSelect key={key} resource={resource} label={label} companyId={companyId} filters={branchId && !['vehicle-types', 'units'].includes(resource) ? { branch_id: branchId } : {}} value={selected[key]?.id ?? ''} required={false} onChange={row => select(key, row)} />)}
           <MunicipalitySelect label="Origem (município/UF)" value={asMunicipality(selected.origin)} onChange={value => { if (value) void select('origin', asRecord(value)); else void select('origin', null) }} />
@@ -232,7 +233,7 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
         {busy && <Loading title="Calculando referências" compact />}
         {error && <p role="alert">{error} Confira também se a combinação de carga/eixos consta na tabela selecionada.</p>}
         <IntelligenceResults floor={result} prediction={prediction ?? model.data} floorOnly={floor} />
-        {floor && result && <CommercialQuote key={result.calculation_id} floor={result} companyId={companyId} branchId={branchId} suggestedIcms={interstateIcms(result.parameters.origin, result.parameters.destination)} />}
+        {floor && result && <CommercialQuote key={result.calculation_id} floor={result} companyId={companyId} branchId={branchId} />}
         {floor && <AnttDistanceScenario curve={curve} error={curveError} />}
         {floor && <AnttCategoryScenario curve={categoryCurve} error={categoryCurveError} />}
         <details className="antt-history"><summary>Simulações salvas nesta filial</summary>
