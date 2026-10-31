@@ -144,7 +144,7 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
   await page.getByRole('checkbox', { name: /Transportadora de teste/ }).check()
   await page.getByRole('button', { name: 'Revisar e publicar', exact: true }).click()
   await page.getByRole('alertdialog', { name: 'Confirmar publicação' }).getByRole('button', { name: 'Publicar Bid', exact: true }).click()
-  await expect(page.getByRole('alertdialog').getByRole('alert')).toContainText('Não foi possível concluir')
+  await expect(page.getByRole('alertdialog').getByRole('alert')).toContainText('A API está temporariamente indisponível')
   await page.getByRole('button', { name: 'Voltar e revisar' }).click()
   expect(created).toHaveLength(1)
   expect(created[0].branch_id).toBe('b1')

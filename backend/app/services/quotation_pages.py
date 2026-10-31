@@ -2,13 +2,54 @@
 
 from collections import defaultdict
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.models.company import Branch, Company
 from app.models.quotation import Bid, Demand, Proposal
+from app.models.user_profile import UserProfile
 from app.repositories.quotation import proposal_query
 from app.services.master_data import DEMAND_REFERENCES
-from app.services.quotation_views import opportunity_view, proposal_view
+from app.services.quotation_views import demand_view, opportunity_view, proposal_view
+
+
+def demand_page_views(db, demands):
+    if not demands:
+        return []
+    demand_ids = {demand.id for demand in demands}
+    bids_by_demand = defaultdict(list)
+    for bid in db.scalars(
+        select(Bid)
+        .where(Bid.demand_id.in_(demand_ids))
+        .order_by(Bid.round_number.desc())
+    ):
+        bids_by_demand[bid.demand_id].append(bid)
+    proposal_counts = dict(
+        db.execute(
+            select(Bid.demand_id, func.count(Proposal.id))
+            .join(Proposal, Proposal.bid_id == Bid.id)
+            .where(Bid.demand_id.in_(demand_ids))
+            .group_by(Bid.demand_id)
+        ).all()
+    )
+    related = _operation_references(db, demands, [])
+    related.extend(
+        db.scalars(
+            select(UserProfile).where(
+                UserProfile.id.in_({d.created_by for d in demands})
+            )
+        )
+    )
+    items = [
+        demand_view(
+            db,
+            demand,
+            bids=bids_by_demand[demand.id],
+            proposal_count=proposal_counts.get(demand.id, 0),
+        )
+        for demand in demands
+    ]
+    related.clear()
+    return items
 
 
 def opportunity_page_views(db, bids, members):

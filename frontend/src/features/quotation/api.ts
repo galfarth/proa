@@ -5,7 +5,8 @@ export async function request<T>(path: string, body?: unknown, method = 'POST', 
   return response.json() as Promise<T>
 }
 export function errorMessage(error: unknown) {
-  if (error instanceof ApiError) return ({ 401: 'Sua sessão expirou. Entre novamente.', 403: 'Você não tem permissão para esta operação.', 404: 'Registro não encontrado ou indisponível para seu perfil.', 409: 'O registro mudou ou já existe. Atualize a página antes de continuar.', 422: 'Confira os campos, os prazos e os vínculos selecionados.' } as Record<number, string>)[error.status] ?? 'Não foi possível concluir. Tente novamente.'
+  if (error instanceof DOMException && error.name === 'TimeoutError') return 'A API demorou para responder. Tente novamente.'
+  if (error instanceof ApiError) return ({ 502: 'A API está temporariamente indisponível. Tente novamente.', 503: 'A API está temporariamente indisponível. Tente novamente.', 504: 'A API demorou para responder. Tente novamente.', 401: 'Sua sessão expirou. Entre novamente.', 403: 'Você não tem permissão para esta operação.', 404: 'Registro não encontrado ou indisponível para seu perfil.', 409: 'O registro mudou ou já existe. Atualize a página antes de continuar.', 422: 'Confira os campos, os prazos e os vínculos selecionados.' } as Record<number, string>)[error.status] ?? 'Não foi possível concluir. Tente novamente.'
   return 'Não foi possível conectar à API. Tente novamente.'
 }
 export function useResource<T>(path: string | null) {

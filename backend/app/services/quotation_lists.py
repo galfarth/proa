@@ -11,8 +11,11 @@ from app.repositories.quotation import (
     proposal_query,
     proposal_status,
 )
-from app.services.quotation_pages import opportunity_page_views, proposal_page_views
-from app.services.quotation_views import demand_view
+from app.services.quotation_pages import (
+    demand_page_views,
+    opportunity_page_views,
+    proposal_page_views,
+)
 
 
 def filtered(query, filters, kind):
@@ -113,7 +116,7 @@ def listing(db, members, filters, kind):
     elif kind == "proposals":
         items = proposal_page_views(db, rows)
     else:
-        items = [demand_view(db, row) for row in rows]
+        items = demand_page_views(db, rows)
 
     return {
         "items": items,

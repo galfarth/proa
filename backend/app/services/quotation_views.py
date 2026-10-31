@@ -37,7 +37,9 @@ def bid_view(bid):
     return data | {"code": code("BID", bid)}
 
 
-def demand_view(db: Session, row: Demand, private=True):
+def demand_view(
+    db: Session, row: Demand, private=True, *, bids=None, proposal_count=None
+):
     data = fields(
         row,
         "id company_id branch_id origin destination product packaging "
@@ -68,9 +70,12 @@ def demand_view(db: Session, row: Demand, private=True):
             fields(row, "created_by operational_notes commercial_notes target_value")
         )
         owner = db.get(UserProfile, row.created_by)
-        bids = db.scalars(
-            select(Bid).where(Bid.demand_id == row.id).order_by(Bid.round_number.desc())
-        ).all()
+        if bids is None:
+            bids = db.scalars(
+                select(Bid)
+                .where(Bid.demand_id == row.id)
+                .order_by(Bid.round_number.desc())
+            ).all()
         data["bids"] = [bid_view(b) for b in bids]
         data["created_by_name"] = owner.display_name
         data["status"] = (
@@ -82,11 +87,15 @@ def demand_view(db: Session, row: Demand, private=True):
                 else "DECISION"
             )
         )
-        data["proposal_count"] = db.scalar(
-            select(func.count())
-            .select_from(Proposal)
-            .join(Bid, Bid.id == Proposal.bid_id)
-            .where(Bid.demand_id == row.id)
+        data["proposal_count"] = (
+            proposal_count
+            if proposal_count is not None
+            else db.scalar(
+                select(func.count())
+                .select_from(Proposal)
+                .join(Bid, Bid.id == Proposal.bid_id)
+                .where(Bid.demand_id == row.id)
+            )
         )
     return data
 

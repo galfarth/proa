@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { requestSignal } from './requestSignal'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/$/, '')
 
@@ -31,7 +32,7 @@ export async function apiRequest(path: string, options: ApiOptions = {}): Promis
   headers.set('Authorization', `Bearer ${token}`)
   const response = await fetch(`${baseUrl}/${path.replace(/^\/+/, '')}`, {
     ...requestOptions, headers, cache: 'no-store', redirect: 'error',
-    signal: requestOptions.signal ? AbortSignal.any([requestOptions.signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
+    signal: requestSignal(requestOptions.signal),
   })
   if (!response.ok) {
     const fields: Record<string,string> = {}
