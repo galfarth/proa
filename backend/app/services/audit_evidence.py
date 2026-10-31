@@ -9,7 +9,11 @@ from app.models.contract import Contract
 
 def capture(db, invoice, documents):
     contracts = [db.get(Contract, d.contract_id) for d in documents]
-    selections = [db.get(BidSelection, c.bid_selection_id) for c in contracts if c]
+    selections = [
+        db.get(BidSelection, c.bid_selection_id)
+        for c in contracts
+        if c and c.bid_selection_id
+    ]
     return jsonable_encoder(
         dict(
             version=2,

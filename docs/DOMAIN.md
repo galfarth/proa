@@ -836,3 +836,28 @@ pertencer à mesma declaração. O modo estrito é padrão na API;
 sem superar incompatibilidade conhecida. Não implica homologação ou RNTRC atual.
 Convite é registro no PROA após confirmação explícita, sem mensagem externa, e
 mantém idempotência e regras de Bid. Ver entrega `final-acceptance/PROSPECCAO_2026-10-30.md`.
+
+### Contratação direta registrada pelo embarcador — 31/10/2026
+
+Além da contratação por proposta selecionada, o embarcador pode gerar um contrato
+em rascunho diretamente de um Bid publicado (`OPEN`/`UNDER_REVIEW`), informando
+transportadora convidada, filial ativa, valor, vigência, pagamento e justificativa.
+Essa alternativa foi solicitada para a apresentação acadêmica e não exige XML.
+A ativação continua explícita e sujeita à vigência do contrato.
+
+O contrato recebe `contracting_method=DIRECT`, com autoria e condições preservadas
+em `commercial_snapshot`. Não são criadas propostas ou seleções em nome da
+transportadora. As referências a proposta/seleção ficam nulas exclusivamente
+nessa modalidade, protegidas por restrição no banco. No fluxo anterior, permanecem
+obrigatórias. O Bid muda para `AWARDED` na mesma transação, encerrando novos envios;
+propostas submetidas anteriormente ficam `NOT_SELECTED`. Repetir a mesma requisição
+não gera outro contrato. Uma contratação existente impede nova contratação no Bid.
+
+A base de preço do Bid é preservada: `TOTAL` representa o total informado;
+`PER_TON` exige demanda em toneladas e calcula total com Decimal e arredondamento
+monetário; `PER_TRIP` preserva o preço por viagem, sem presumir quantidade de viagens
+ou permitir auditoria automática de preço sem regra contratual correspondente.
+
+A contratação direta não equivale a aceite eletrônico da transportadora nem a
+comprovação fiscal. Importação de CT-e, conferência de faturas e bloqueios de
+divergências permanecem independentes. AUD-2026-000003 não foi alterada.

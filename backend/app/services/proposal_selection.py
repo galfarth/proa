@@ -46,10 +46,23 @@ def selection_history(db, profile, bid_id):
         .order_by(BidSelection.selected_at.desc(), BidSelection.id)
     ).all()
     active = next((row for row in rows if row.reversed_at is None), None)
+    direct = db.scalar(
+        select(Contract).where(
+            Contract.bid_id == bid_id, Contract.contracting_method == "DIRECT"
+        )
+    )
     return {
         "active": active,
         "history": rows,
         "can_reverse": active is not None and not contract_exists(db, active),
+        "direct_contract": {
+            "id": str(direct.id),
+            "contract_number": direct.contract_number,
+            "carrier_name": direct.commercial_snapshot.get("carrier_name", ""),
+            "freight_value": str(direct.freight_value),
+        }
+        if direct
+        else None,
     }
 
 

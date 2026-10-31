@@ -140,12 +140,29 @@ def evaluate(db, invoice, documents):
             f"{expected_destination or 'não informado'}.",
             doc,
         )
-        selection = db.get(BidSelection, contract.bid_selection_id)
-        accepted = selection.decision_snapshot if selection else {}
+        selection = (
+            db.get(BidSelection, contract.bid_selection_id)
+            if contract.bid_selection_id
+            else None
+        )
+        direct = contract.contracting_method == "DIRECT"
+        accepted = (
+            contract.commercial_snapshot
+            if direct
+            else (selection.decision_snapshot if selection else {})
+        )
+        source_valid = (
+            (
+                accepted.get("source") == "SHIPPER_RECORDED"
+                and accepted.get("recorded_by") == str(contract.created_by)
+                and bool(accepted.get("request_id"))
+            )
+            if direct
+            else bool(selection) and selection.reversed_at is None
+        )
         check(
             "ACCEPTED_PROPOSAL",
-            bool(selection)
-            and selection.reversed_at is None
+            source_valid
             and same_amount(accepted.get("freight_value"), contract.freight_value)
             and same_amount(accepted.get("volume"), contract.contracted_volume)
             and accepted.get("pricing_basis", "TOTAL") == contract.pricing_basis
@@ -153,7 +170,9 @@ def evaluate(db, invoice, documents):
                 contract.pricing_basis != "PER_TON"
                 or same_amount(accepted.get("price_per_ton"), contract.price_per_ton)
             ),
-            "Condições contratuais preservam a seleção aceita.",
+            "Condições preservam a contratação direta registrada pelo embarcador."
+            if direct
+            else "Condições contratuais preservam a seleção aceita.",
             doc,
         )
         expected = None

@@ -28,6 +28,13 @@ class Contract(Record, Base):
             name="ck_contract_volume",
         ),
         CheckConstraint("freight_value > 0", name="ck_contract_freight"),
+        CheckConstraint(
+            "(contracting_method = 'SELECTION' AND proposal_id IS NOT NULL "
+            "AND bid_selection_id IS NOT NULL) OR "
+            "(contracting_method = 'DIRECT' AND proposal_id IS NULL "
+            "AND bid_selection_id IS NULL)",
+            name="ck_contract_source",
+        ),
     )
     company_id: Mapped[UUID] = mapped_column(ForeignKey("companies.id"), index=True)
     branch_id: Mapped[UUID] = mapped_column(ForeignKey("branches.id"), index=True)
@@ -39,8 +46,13 @@ class Contract(Record, Base):
     )
     demand_id: Mapped[UUID] = mapped_column(ForeignKey("demands.id"), index=True)
     bid_id: Mapped[UUID] = mapped_column(ForeignKey("bids.id"), index=True)
-    proposal_id: Mapped[UUID] = mapped_column(ForeignKey("proposals.id"), index=True)
-    bid_selection_id: Mapped[UUID] = mapped_column(
+    contracting_method: Mapped[str] = mapped_column(
+        String(12), default="SELECTION", server_default="SELECTION"
+    )
+    proposal_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("proposals.id"), index=True
+    )
+    bid_selection_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("bid_selections.id"), unique=True
     )
     contract_number: Mapped[str] = mapped_column(String(40), unique=True)

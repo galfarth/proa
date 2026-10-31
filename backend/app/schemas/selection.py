@@ -32,10 +32,18 @@ class SelectionOutput(BaseModel):
     created_at: datetime
 
 
+class DirectContractSummary(BaseModel):
+    id: UUID
+    contract_number: str
+    carrier_name: str
+    freight_value: str
+
+
 class SelectionHistory(BaseModel):
     active: SelectionOutput | None
     history: list[SelectionOutput]
     can_reverse: bool
+    direct_contract: DirectContractSummary | None = None
 
 
 class ComparisonProposal(ProposalOutput):

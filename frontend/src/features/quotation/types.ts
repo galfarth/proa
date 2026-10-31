@@ -12,4 +12,4 @@ export type Filters = Record<string, string>
 export type ComparisonProposal = Proposal & { difference_from_lowest: string | null; is_lowest_price: boolean; is_price_tied: boolean; is_highest_capacity: boolean; expires_first: boolean; is_expired: boolean; can_select: boolean }
 export type Comparison = { bid: Bid; lowest_price: string | null; proposals: ComparisonProposal[] }
 export type Selection = { id: string; bid_id: string; proposal_id: string; selected_by: string; selected_at: string; justification: string; decision_snapshot: Record<string, string | null>; reversed_at: string | null; reversal_reason: string | null }
-export type SelectionHistory = { active: Selection | null; history: Selection[]; can_reverse: boolean }
+export type SelectionHistory = { active: Selection | null; history: Selection[]; can_reverse: boolean; direct_contract?: { id: string; contract_number: string; carrier_name: string; freight_value: string } | null }

@@ -9,11 +9,28 @@ from app.schemas.contract import (
     ContractFilters,
     ContractOutput,
     ContractPatch,
+    DirectCarrierOption,
+    DirectContractInput,
 )
 from app.schemas.quotation_output import PageOutput
 from app.services import contracts as service
+from app.services import direct_contracts
 
 router = APIRouter(tags=["contracts"], dependencies=[Depends(no_cache)])
+
+
+@router.get(
+    "/bids/{bid_id}/direct-contract-options", response_model=list[DirectCarrierOption]
+)
+def direct_options(bid_id: UUID, db: DB, profile: Shipper):
+    return direct_contracts.options(db, profile, bid_id)
+
+
+@router.post("/bids/{bid_id}/direct-contract", response_model=ContractOutput)
+def direct_contract(
+    bid_id: UUID, payload: DirectContractInput, db: DB, profile: Shipper
+):
+    return service.view(direct_contracts.create(db, profile, bid_id, payload))
 
 
 @router.get("/contracts", response_model=PageOutput[ContractOutput])

@@ -263,6 +263,15 @@ def explain(audit, item):
             actual = (
                 "O contrato não informa uma base válida para calcular esta cobrança."
             )
+    elif (
+        item.rule == "ACCEPTED_PROPOSAL"
+        and snapshot.get("contracting_method") == "DIRECT"
+    ):
+        guidance = (
+            "Compare o contrato com as condições da contratação direta "
+            "registradas pelo embarcador. Preserve a autoria e a justificativa; "
+            "regularize a condição comercial antes de reauditar."
+        )
     elif item.rule == "VALIDITY":
         expected = " a ".join(
             contract.get(k) or "Não informado" for k in ["valid_from", "valid_until"]

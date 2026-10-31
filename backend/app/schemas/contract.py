@@ -4,7 +4,35 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, model_validator
 
-from app.schemas.quotation import Input, Note
+from app.schemas.quotation import Input, Money, Name, Note
+
+
+class DirectContractInput(Input):
+    request_id: UUID
+    carrier_company_id: UUID
+    carrier_branch_id: UUID
+    amount: Money
+    valid_from: date
+    valid_until: date
+    payment_terms: Name
+    adjustment: str = Field(default="", max_length=240)
+    justification: str = Field(min_length=1, max_length=4000)
+    notes: Note = ""
+
+    @model_validator(mode="after")
+    def dates(self):
+        if self.valid_until < self.valid_from:
+            raise ValueError("Vigência inválida.")
+        return self
+
+
+class DirectCarrierOption(BaseModel):
+    company_id: UUID
+    company_name: str
+    branch_id: UUID
+    branch_name: str
+    city: str
+    state: str
 
 
 class ContractPatch(Input):
@@ -46,8 +74,9 @@ class ContractOutput(BaseModel):
     carrier_branch_id: UUID
     demand_id: UUID
     bid_id: UUID
-    proposal_id: UUID
-    bid_selection_id: UUID
+    contracting_method: Literal["SELECTION", "DIRECT"]
+    proposal_id: UUID | None
+    bid_selection_id: UUID | None
     contract_number: str
     origin_location_id: UUID | None
     destination_location_id: UUID | None
