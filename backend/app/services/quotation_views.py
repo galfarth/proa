@@ -110,12 +110,16 @@ def proposal_view(db: Session, row: Proposal):
     return data
 
 
-def opportunity_view(db: Session, bid: Bid, members):
-    own = db.scalars(proposal_query(members).where(Proposal.bid_id == bid.id)).all()
+def opportunity_view(db: Session, bid: Bid, members, *, own=None, eligible=None):
+    if own is None:
+        own = db.scalars(proposal_query(members).where(Proposal.bid_id == bid.id)).all()
     demand = db.get(Demand, bid.demand_id)
     rank = None
     if bid.quotation_mode == "RANKING" and own:
-        eligible = db.scalars(select(Proposal).where(Proposal.bid_id == bid.id)).all()
+        if eligible is None:
+            eligible = db.scalars(
+                select(Proposal).where(Proposal.bid_id == bid.id)
+            ).all()
         own_value = min(p.freight_value for p in own)
         rank = 1 + sum(
             p.freight_value < own_value

@@ -11,7 +11,8 @@ from app.repositories.quotation import (
     proposal_query,
     proposal_status,
 )
-from app.services.quotation_views import demand_view, opportunity_view, proposal_view
+from app.services.opportunity_listing import opportunity_page_views
+from app.services.quotation_views import demand_view, proposal_view
 
 
 def filtered(query, filters, kind):
@@ -110,12 +111,12 @@ def listing(db, members, filters, kind):
     def present(row):
         if kind == "demands":
             return demand_view(db, row)
-        if kind == "opportunities":
-            return opportunity_view(db, row, members)
         return proposal_view(db, row)
 
     return {
-        "items": [present(row) for row in rows],
+        "items": opportunity_page_views(db, rows, members)
+        if kind == "opportunities"
+        else [present(row) for row in rows],
         "total": total,
         "counts": counts,
         "page": filters.page,

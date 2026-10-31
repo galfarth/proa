@@ -211,3 +211,9 @@ def test_bid_modalities_disclose_only_intended_facts(world, mode):
     assert result["own_price_rank"] == (1 if mode == "RANKING" else None)
     assert len(result["my_proposals"]) == 1
     assert rows[1]["id"] not in str(result)
+    page = world["client"].get(
+        "/api/v1/opportunities", headers=world["carrier"]["headers"]
+    )
+    assert page.status_code == 200, page.text
+    assert page.json()["items"] == [result]
+    assert rows[1]["id"] not in page.text
