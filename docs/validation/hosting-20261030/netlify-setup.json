@@ -1,0 +1,29 @@
+{
+  "checked_on": "2026-10-30",
+  "netlify": {
+    "site_id": "3a7449c3-c4a2-4b90-a0e5-8524f2002f4f",
+    "url": "https://proalogistic.netlify.app",
+    "cli_authenticated": true,
+    "repo_url": "https://github.com/galfarth/proa",
+    "branch": "main",
+    "builds_temporarily_paused": true,
+    "production_public_env_verified": [
+      "VITE_SUPABASE_URL",
+      "VITE_SUPABASE_PUBLISHABLE_KEY"
+    ],
+    "api_url_configured": false,
+    "publication_verified": false
+  },
+  "render": {
+    "cli_authenticated": true,
+    "workspace_id": "tea-d7fqekt7vvec73d850m0",
+    "blueprint_remote_valid": false,
+    "blueprint_error": "branch main could not be found",
+    "service_create_http_status": 400,
+    "service_create_error": "repository URL is invalid or unfetchable: https://github.com/galfarth/proa",
+    "proa_service_created": false,
+    "paid_resources_created": false,
+    "next_required_action": "Authorize galfarth/proa in the Render GitHub integration"
+  },
+  "private_database_credentials_copied": false
+}

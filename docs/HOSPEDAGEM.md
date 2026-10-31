@@ -7,8 +7,9 @@ A URL da API só será registrada depois da criação e validação do serviço.
 ## Repositório
 
 Ambos os serviços devem usar `https://github.com/galfarth/proa`, branch `main`.
-O projeto Netlify foi criado apontando para `galfarth/sistema-carregamentos`;
-esse vínculo precisa ser corrigido. Não copiar o PROA para aquele repositório.
+O projeto Netlify foi criado apontando para `galfarth/sistema-carregamentos`.
+O vínculo foi corrigido via API para `galfarth/proa`, branch `main`, em 30/10/2026.
+O repositório do outro sistema não foi alterado.
 
 ## Backend
 
@@ -88,8 +89,17 @@ versionado carregou com verificação de integridade. Docker não está disponí
 neste computador, portanto a imagem não foi construída/testada aqui.
 
 O projeto Netlify tem ID `3a7449c3-c4a2-4b90-a0e5-8524f2002f4f`; o selo de deploy
-não autoriza acesso à conta nem comprova que o repositório é o PROA. O vínculo
-correto e a publicação remota ainda aguardam autorização. A integração Render
-foi solicitada, mas a conexão não foi confirmada. Nenhum serviço foi criado ou
-plano pago contratado nesta preparação. Evidência local em
+não autoriza acesso à conta nem comprova que o repositório é o PROA. A conta Netlify foi autorizada pela CLI, o vínculo Git foi corrigido e as
+variáveis públicas de Auth foram configuradas no contexto production. Os builds
+automáticos estão temporariamente pausados até existir a URL HTTPS da API;
+serão reativados antes do build de publicação. `VITE_API_BASE_URL` não foi
+preenchida com um destino fictício.
+
+A conta Render também foi autorizada pela CLI e o workspace pessoal selecionado.
+A validação remota do Blueprint falhou porque o Render não conseguiu acessar
+a branch `main` privada. A tentativa de criar o serviço retornou HTTP 400,
+`repository URL is invalid or unfetchable`. A branch existe no GitHub; é
+necessário liberar `galfarth/proa` para a integração Git do Render. Nenhum serviço
+PROA foi criado e nenhum plano pago foi contratado. A variável privada do banco
+ainda precisa ser configurada no backend, sem exibir valores na conversa. Evidência local em
 `validation/hosting-20261030/render-check.json`.
