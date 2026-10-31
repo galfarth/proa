@@ -5,10 +5,10 @@ from collections import defaultdict
 from sqlalchemy import select
 
 from app.models.company import Branch, Company
-from app.models.quotation import Demand, Proposal
+from app.models.quotation import Bid, Demand, Proposal
 from app.repositories.quotation import proposal_query
 from app.services.master_data import DEMAND_REFERENCES
-from app.services.quotation_views import opportunity_view
+from app.services.quotation_views import opportunity_view, proposal_view
 
 
 def opportunity_page_views(db, bids, members):
@@ -35,8 +35,41 @@ def opportunity_page_views(db, bids, members):
         ):
             eligible_by_bid[proposal.bid_id].append(proposal)
 
+    related = _operation_references(db, demands, own)
+
+    items = [
+        opportunity_view(
+            db,
+            bid,
+            members,
+            own=own_by_bid[bid.id],
+            eligible=eligible_by_bid[bid.id],
+        )
+        for bid in bids
+    ]
+    related.clear()
+    return items
+
+
+def proposal_page_views(db, proposals):
+    if not proposals:
+        return []
+    # The input rows were already restricted to the authorized carrier/branch.
+    bids = db.scalars(
+        select(Bid).where(Bid.id.in_({proposal.bid_id for proposal in proposals}))
+    ).all()
+    demands = db.scalars(
+        select(Demand).where(Demand.id.in_({bid.demand_id for bid in bids}))
+    ).all()
+    related = _operation_references(db, demands, proposals)
+    items = [proposal_view(db, proposal) for proposal in proposals]
+    related.clear()
+    return items
+
+
+def _operation_references(db, demands, proposals):
     company_ids = {demand.company_id for demand in demands} | {
-        proposal.carrier_company_id for proposal in own
+        proposal.carrier_company_id for proposal in proposals
     }
     branch_ids = {demand.branch_id for demand in demands}
     # SQLAlchemy's identity map uses weak references. Keep these objects alive
@@ -52,13 +85,4 @@ def opportunity_page_views(db, bids, members):
         if ids:
             related.extend(db.scalars(select(model).where(model.id.in_(ids))))
 
-    return [
-        opportunity_view(
-            db,
-            bid,
-            members,
-            own=own_by_bid[bid.id],
-            eligible=eligible_by_bid[bid.id],
-        )
-        for bid in bids
-    ]
+    return related
