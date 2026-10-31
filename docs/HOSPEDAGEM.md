@@ -33,7 +33,10 @@ o retorno de convites em `/first-access`. No Supabase Auth, autorizar também
 essa URL e os retornos de recuperação definidos no frontend. As URLs de retorno
 nunca substituem autorização de perfil/empresa no backend.
 
-O health check `/api/v1/health` comprova somente que o processo está vivo.
+O endpoint `/api/v1/health` comprova somente que o processo está vivo.
+O health check de implantação `/api/v1/ready` faz `SELECT 1` e verifica a
+integridade do modelo mensal persistido. Responde 503 se alguma dependência
+não estiver pronta, sem expor detalhes da conexão ou consultar dados de negócio.
 Após o deploy, validar autenticação, acesso autorizado ao banco, isolamento,
 estimativa CONAB e cálculo ANTT pela URL publicada. Não declarar o serviço
 funcional apenas porque o health check respondeu.

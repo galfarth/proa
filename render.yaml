@@ -11,7 +11,7 @@ services:
     plan: free
     region: virginia
     autoDeployTrigger: commit
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/ready
     envVars:
       - key: APP_ENV
         value: production

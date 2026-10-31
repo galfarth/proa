@@ -107,7 +107,7 @@ def test_all_business_operations_deny_anonymous_requests_before_queries(app_db):
     operations = 0
     try:
         for path, methods in client.app.openapi()["paths"].items():
-            if "/health" in path:
+            if path in {"/api/v1/health", "/api/v1/ready"}:
                 continue
             url = re.sub(r"\{[^}]+\}", "00000000-0000-0000-0000-000000000001", path)
             for method in methods:
