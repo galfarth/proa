@@ -2,7 +2,9 @@
 
 Destino definido em 30/10/2026: frontend em `https://proalogistic.netlify.app`
 e backend FastAPI em serviço próprio na conta Render do responsável.
-A URL da API só será registrada depois da criação e validação do serviço.
+API criada: `https://proa-api-8i3c.onrender.com`, serviço Render
+`srv-dbik2ovlk1mc73eulukg`, plano gratuito. O processo está no ar, mas a conexão
+com o banco ainda depende da configuração privada de `DATABASE_URL`.
 
 ## Repositório
 
@@ -98,11 +100,21 @@ automáticos estão temporariamente pausados até existir a URL HTTPS da API;
 serão reativados antes do build de publicação. `VITE_API_BASE_URL` não foi
 preenchida com um destino fictício.
 
-A conta Render também foi autorizada pela CLI e o workspace pessoal selecionado.
-A validação remota do Blueprint falhou porque o Render não conseguiu acessar
-a branch `main` privada. A tentativa de criar o serviço retornou HTTP 400,
-`repository URL is invalid or unfetchable`. A branch existe no GitHub; é
-necessário liberar `galfarth/proa` para a integração Git do Render. Nenhum serviço
-PROA foi criado e nenhum plano pago foi contratado. A variável privada do banco
-ainda precisa ser configurada no backend, sem exibir valores na conversa. Evidência local em
+A conta Render foi autorizada pela CLI e o acesso GitHub ao PROA foi liberado.
+O serviço gratuito foi criado a partir de `galfarth/proa`, sem modificar o
+serviço existente `sistema-carregamentos`. A imagem Docker foi construída na
+Render. O commit `2094d5c` está implantado e acrescenta a verificação de prontidão.
+A conexão do banco aguarda a escolha do responsável: transferência autorizada
+somente de `DATABASE_URL` local ou preenchimento direto no painel privado.
+Nenhuma credencial do banco foi transferida até esta etapa.
+
+Verificação externa: health 200; endpoint de mercado sem sessão 401; CORS da
+origem Netlify 200 e origem diferente 400. Prontidão `/api/v1/ready` responde 503
+antes de configurar o banco, com mensagem genérica sem valores privados. Foram
+aprovados 37 testes de health, autenticação e modelo. O build local do frontend,
+com as três variáveis de produção do Netlify, também passou. Ainda não houve
+publicação completa do frontend nem teste autenticado pela URL pública.
+O health check do serviço deve ser alterado de `/api/v1/health` para `/api/v1/ready` quando a
+conexão privada estiver configurada e a resposta de prontidão for 200.
+ Evidência local em
 `validation/hosting-20261030/render-check.json`.
