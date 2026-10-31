@@ -61,9 +61,22 @@ def carriers(
         query.order_by(Company.trade_name, Company.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
+    ).all()
+    details = (
+        list(
+            db.scalars(
+                select(CompanyDetails).where(
+                    CompanyDetails.company_id.in_({row.id for row in rows})
+                )
+            )
+        )
+        if rows
+        else []
     )
+    items = [carrier_public_view(db, row) for row in rows]
+    details.clear()
     return {
-        "items": [carrier_public_view(db, row) for row in rows],
+        "items": items,
         "total": total,
         "page": page,
         "page_size": page_size,

@@ -13,6 +13,7 @@ from app.models.invoice_correction import InvoiceCorrection
 from app.repositories.quotation import memberships, tenant_condition
 from app.schemas.cte import CteOutput
 from app.services import ctes
+from app.services.financial_pages import invoice_page_views
 from app.services.quotation import commit
 from app.services.quotation_views import fields
 
@@ -55,7 +56,7 @@ def documents(db, row):
     ).all()
 
 
-def view(db, row):
+def view(db, row, *, document_rows=None):
     result = fields(
         row,
         "id company_id branch_id carrier_company_id invoice_number "
@@ -63,7 +64,12 @@ def view(db, row):
         "carrier_branch_id notes submitted_at",
     )
     docs = (
-        [ctes.view(db, r) for r in documents(db, row)]
+        [
+            ctes.view(db, r)
+            for r in (
+                document_rows if document_rows is not None else documents(db, row)
+            )
+        ]
         if row.status != "CANCELLED"
         else row.document_snapshot
     )
@@ -128,7 +134,7 @@ def listing(db, profile, filters):
         .limit(filters.page_size)
     ).all()
     return {
-        "items": [view(db, row) for row in rows],
+        "items": invoice_page_views(db, rows),
         "total": total,
         "page": filters.page,
         "page_size": filters.page_size,

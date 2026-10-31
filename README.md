@@ -177,6 +177,13 @@ Resposta HTTP 200: `{"status":"ok","service":"proa-api"}`.
 Documentação interativa: `http://127.0.0.1:8000/docs`.
 O health verifica somente se a API responde; não atesta disponibilidade do banco.
 
+Para conferir também banco e artefato de inteligência, use
+`curl http://127.0.0.1:8000/api/v1/ready`. Com o frontend aberto em
+`http://localhost:5173`, o mesmo teste pelo proxy é
+`curl http://localhost:5173/api/v1/ready`.
+Mantenha `--reload` no desenvolvimento: um processo iniciado sem essa opção
+continua executando o código antigo após atualizar o repositório, até reiniciar.
+
 Com o ambiente virtual ativo, dentro de `backend/`:
 
 ```sh

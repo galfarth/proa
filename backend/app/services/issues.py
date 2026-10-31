@@ -9,6 +9,7 @@ from app.models.issue import Issue, IssueEvent
 from app.models.user_profile import UserProfile
 from app.services import audits, invoices
 from app.services.audit_explanations import RULES, explain
+from app.services.financial_pages import issue_page_views
 from app.services.quotation import commit
 
 
@@ -36,11 +37,17 @@ def owned(db, profile, identifier, lock=False):
     return row
 
 
-def view(db, row, profile):
+def view(db, row, profile, *, events=None):
     item = db.get(AuditItem, row.audit_item_id)
     audit = db.get(Audit, item.audit_id)
     invoice = db.get(Invoice, audit.invoice_id)
     info = explain(audit, item)
+    if events is None:
+        events = db.scalars(
+            select(IssueEvent)
+            .where(IssueEvent.issue_id == row.id)
+            .order_by(IssueEvent.created_at, IssueEvent.id)
+        ).all()
     # The DTO is an allowlist: never expose selection snapshots or other carriers.
     return dict(
         id=row.id,
@@ -75,11 +82,7 @@ def view(db, row, profile):
                 created_at=e.created_at,
                 actor=db.get(UserProfile, e.actor_id).display_name,
             )
-            for e in db.scalars(
-                select(IssueEvent)
-                .where(IssueEvent.issue_id == row.id)
-                .order_by(IssueEvent.created_at, IssueEvent.id)
-            )
+            for e in events
         ],
     )
 
@@ -150,7 +153,7 @@ def listing(db, profile, filters):
         .limit(filters.page_size)
     ).all()
     return dict(
-        items=[view(db, row, profile) for row in rows],
+        items=issue_page_views(db, rows, profile),
         total=total,
         page=filters.page,
         page_size=filters.page_size,

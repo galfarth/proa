@@ -6,6 +6,7 @@ from app.models.cte import Cte
 from app.models.invoice import InvoiceCte
 from app.services.contracts import owned_contract
 from app.services.contracts import scoped_query as contracts_query
+from app.services.financial_pages import cte_page_views
 from app.services.quotation import commit
 from app.services.quotation_views import fields
 
@@ -90,7 +91,7 @@ def listing(db, profile, filters):
         .limit(filters.page_size)
     ).all()
     return {
-        "items": [view(db, row) for row in rows],
+        "items": cte_page_views(db, rows),
         "total": total,
         "page": filters.page,
         "page_size": filters.page_size,

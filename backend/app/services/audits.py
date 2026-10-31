@@ -14,6 +14,7 @@ from app.services import invoices
 from app.services.audit_checks import evaluate
 from app.services.audit_evidence import capture
 from app.services.audit_explanations import explain
+from app.services.financial_pages import audit_page_views
 from app.services.quotation import commit
 
 
@@ -51,10 +52,12 @@ def latest(db, invoice_id):
     )
 
 
-def view(db, row):
+def view(db, row, *, rules=None, latest_id=None):
     invoice = db.get(Invoice, row.invoice_id)
-    rules = items(db, row.id)
-    latest_row = latest(db, invoice.id)
+    if rules is None:
+        rules = items(db, row.id)
+    if latest_id is None:
+        latest_id = latest(db, invoice.id).id
     return dict(
         id=row.id,
         code=row.code,
@@ -72,8 +75,8 @@ def view(db, row):
         cte_count=len(row.evidence["documents"]),
         created_at=row.created_at,
         approved_at=row.approved_at,
-        is_latest=latest_row.id == row.id,
-        can_approve=latest_row.id == row.id
+        is_latest=latest_id == row.id,
+        can_approve=latest_id == row.id
         and row.status == "UNDER_REVIEW"
         and invoice.status == "UNDER_AUDIT"
         and not any(r.blocking for r in rules),
@@ -195,7 +198,7 @@ def listing(db, profile, filters):
         .limit(filters.page_size)
     ).all()
     return dict(
-        items=[view(db, r) for r in rows],
+        items=audit_page_views(db, rows),
         total=total,
         page=filters.page,
         page_size=filters.page_size,
