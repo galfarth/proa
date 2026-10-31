@@ -20,7 +20,9 @@ function SuccessScreen({ title, description, panelTitle, message, action, demons
 }
 
 export function PasswordChangedPage() {
-  return <SuccessScreen title="Senha atualizada" description="Sua nova senha foi salva com sucesso." panelTitle="Tudo certo" message="Agora você já pode entrar com a nova senha." action="Voltar ao login" />
+  const location = useLocation()
+  if (!location.state?.recoveryUpdated) return <Navigate to="/forgot-password" replace />
+  return <SuccessScreen demonstration={false} title="Senha atualizada" description="Sua nova senha foi salva com sucesso." panelTitle="Tudo certo" message="Agora você já pode entrar com a nova senha." action="Voltar ao login" />
 }
 
 export function ActivationCompletePage() {

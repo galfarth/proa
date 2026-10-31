@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { beginRecovery, mockRecovery, verifyRecovery } from './recovery-fixtures'
 
 async function freezeTime(page: Page) {
   await page.clock.install()
@@ -11,11 +12,8 @@ async function expectNoPersistence(page: Page) {
     .toEqual({ local: 0, session: 0, cookies: '' })
 }
 
-test('recuperação completa, validações e ausência de envio/persistência', async ({ page }) => {
-  const requests: string[] = []
-  page.on('request', request => {
-    if (['fetch', 'xhr'].includes(request.resourceType()) || request.method() !== 'GET') requests.push(request.url())
-  })
+test('recuperação valida código no provedor e salva senha somente após validação', async ({ page }) => {
+  const calls = await mockRecovery(page)
   await page.goto('/')
   await expect(page).toHaveURL(/\/login$/)
   await page.getByRole('button', { name: 'Esqueci minha senha' }).click()
@@ -29,13 +27,16 @@ test('recuperação completa, validações e ausência de envio/persistência', 
   await expect(page.getByRole('alert')).toHaveText('Informe um e-mail válido.')
   await email.fill('teste@example.com')
   await page.getByRole('button', { name: 'Enviar código' }).click()
-  await expect(page.getByText('Digite o código de 6 dígitos enviado para teste@example.com.')).toBeVisible()
+  await expect(page.getByText(/Se houver uma conta com teste@example.com/)).toBeVisible()
   await page.getByRole('button', { name: 'Validar código', exact: true }).click()
   await expect(page.getByLabel('Dígito 1 de 6')).toBeFocused()
   await expect(page.getByRole('alert')).toHaveText('Preencha os 6 dígitos do código.')
   await page.getByLabel('Dígito 1 de 6').fill('123456')
   await page.getByRole('button', { name: 'Validar código', exact: true }).click()
-  await expect(page).toHaveURL(/\/reset-password$/)
+  await expect(page.getByRole('alert')).toContainText('Código ou link inválido ou expirado')
+  await expect(page).toHaveURL(/\/verify-code$/)
+  expect(calls.update).toBe(0)
+  await verifyRecovery(page)
   const password = page.getByLabel('Nova senha *', { exact: true })
   const confirmation = page.getByLabel('Confirmar senha *', { exact: true })
   for (const invalid of ['abc1', 'abcdefgh', '12345678']) {
@@ -55,13 +56,18 @@ test('recuperação completa, validações e ausência de envio/persistência', 
   await page.getByRole('button', { name: 'Voltar ao login' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByLabel('Senha', { exact: true })).toBeEmpty()
-  await expectNoPersistence(page)
-  expect(requests).toEqual([])
+  expect(calls.recover).toBe(1)
+  expect(calls.verify).toBe(2)
+  expect(calls.update).toBe(1)
+  expect(calls.logout).toBe(1)
+  expect(await page.evaluate(() => sessionStorage.getItem('proa.password-recovery'))).toBeNull()
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain('Teste1234')
 })
 
-test('código: avanço, Backspace, setas, colagem e reenvio local', async ({ page }) => {
+test('código: avanço, Backspace, setas, colagem e reenvio pelo provedor', async ({ page }) => {
+  const calls = await mockRecovery(page)
   await freezeTime(page)
-  await page.goto('/verify-code')
+  await beginRecovery(page)
   const digit = (n: number) => page.getByLabel(`Dígito ${n} de 6`)
   await digit(1).pressSequentially('12')
   await expect(digit(1)).toHaveValue('1')
@@ -92,7 +98,8 @@ test('código: avanço, Backspace, setas, colagem e reenvio local', async ({ pag
   for (let second = 0; second < 48; second++) await page.clock.runFor(1000)
   await expect(resend).toBeEnabled()
   await resend.click()
-  await expect(page.getByRole('status')).toHaveText('Reenvio simulado. Nenhum e-mail foi enviado.')
+  await expect(page.getByRole('status')).toHaveText('Se houver uma conta com esse e-mail, novas instruções de recuperação serão enviadas.')
+  expect(calls.recover).toBe(2)
   await expect(resend).toBeDisabled()
   for (let n = 1; n <= 6; n++) await expect(digit(n)).toBeEmpty()
   await page.getByRole('link', { name: '← Voltar', exact: true }).click()
