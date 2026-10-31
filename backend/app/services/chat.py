@@ -45,6 +45,17 @@ def respond(db, profile, payload):
         company_id=payload.company_id, branch_id=payload.branch_id, page_size=10
     )
     intent, result, label = "UNKNOWN", None, ""
+    if re.search(r"\b(aprove|autorize|cancele|exclua|altere|contrate)\b", message):
+        return dict(
+            intent="READ_ONLY",
+            answer="O chatbot realiza consultas e orientações. "
+            "Nenhuma aprovação, contratação ou alteração foi executada. "
+            "Utilize a tela correspondente para revisar as evidências "
+            "e confirmar a ação.",
+            items=[],
+            links=[],
+            examples=EXAMPLES,
+        )
     if "resumo financeiro" in message:
         from app.schemas.analytics import AnalyticsFilters
         from app.services.analytics import analytics
@@ -111,6 +122,29 @@ def respond(db, profile, payload):
             links=[],
             examples=[],
         )
+    if "frete" in message and any(
+        term in message
+        for term in ("previst", "previsao", "estimativ", "estimad", "projecao")
+    ):
+        if carrier:
+            return denied("MARKET_ESTIMATE_GUIDANCE")
+        return dict(
+            intent="MARKET_ESTIMATE_GUIDANCE",
+            answer="A análise disponível estima preços pesquisados mensalmente "
+            "pela CONAB para rotas com cobertura. Não é previsão operacional "
+            "validada de uma viagem. Abra a análise de fretes e selecione "
+            "origem, destino e competência entre as opções disponíveis. "
+            "Sem esses dados e a verificação de cobertura, nenhum valor é calculado. "
+            "O piso ANTT é uma referência regulatória separada.",
+            items=[],
+            links=[
+                {
+                    "label": "Abrir análise de fretes",
+                    "to": "/app/intelligence/predictions",
+                }
+            ],
+            examples=[],
+        )
     if "transportadora" in message and ("rota" in message or "atend" in message):
         if carrier:
             return denied("CARRIER_PROSPECTING")
@@ -160,6 +194,8 @@ def respond(db, profile, payload):
                 if number
                 else "DIVERGENT"
                 if "divergen" in message
+                else "UNDER_AUDIT"
+                if "aguard" in message and "aprov" in message
                 else "SUBMITTED"
                 if "aguard" in message
                 else None,
@@ -239,6 +275,17 @@ def respond(db, profile, payload):
     elif "demanda" in message:
         if carrier:
             return denied("DEMAND_STATUS")
+        if "andamento" in message:
+            return dict(
+                intent="DEMAND_STATUS",
+                answer="Informe o estado das demandas que deseja consultar: "
+                "rascunho, em cotação ou em decisão. A expressão 'em andamento' "
+                "não identifica um estado único; nenhum registro foi listado. "
+                "Na tela de Demandas e Bids, selecione o filtro correspondente.",
+                items=[],
+                links=[{"label": "Demandas e Bids", "to": "/app/demands"}],
+                examples=["Quantas demandas estão abertas?"],
+            )
         intent, label = "DEMAND_STATUS", "demandas"
         result = listing(
             db,

@@ -10,6 +10,7 @@ QUERIES = {
     "CONTRACTS_ACTIVE": "Quais contratos estão ativos?",
     "INVOICES_DIVERGENT": "Tenho faturas com divergência?",
     "INVOICES_AWAITING_AUDIT": "Quais faturas aguardam auditoria?",
+    "INVOICES_AWAITING_APPROVAL": "Quais faturas aguardam aprovação?",
     "ISSUES_CRITICAL": "Quais pendências críticas estão abertas?",
     "CTES_DIVERGENT": "Quais CT-es estão com divergência?",
     "PROPOSALS_SELECTED": "Minhas propostas selecionadas",
