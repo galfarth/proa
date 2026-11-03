@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { apiRequest, ApiError } from '../../services/api'
+import { useOrganization } from '../organization/useOrganization'
+import { useAuth } from '../auth/hooks/useAuth'
 export async function request<T>(path: string, body?: unknown, method = 'POST', signal?: AbortSignal): Promise<T> {
   const response = await apiRequest(path, body === undefined ? { signal } : { method, signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   return response.json() as Promise<T>
@@ -10,14 +12,21 @@ export function errorMessage(error: unknown) {
   return 'Não foi possível conectar à API. Tente novamente.'
 }
 export function useResource<T>(path: string | null) {
-  const [state, setState] = useState<{ path: string | null; data?: T; error?: string }>({ path: null })
-  const [version, setVersion] = useState(0)
-  const reload = useCallback(() => setVersion(v => v + 1), [])
-  useEffect(() => {
-    if (!path) return
-    const controller = new AbortController()
-    request<T>(path, undefined, undefined, controller.signal).then(data => setState({ path, data })).catch(error => { if (!controller.signal.aborted) setState({ path, error: errorMessage(error) }) })
-    return () => controller.abort()
-  }, [path, version])
-  return { data: state.path === path ? state.data : undefined, error: state.path === path ? state.error : undefined, loading: !!path && (state.path !== path || (!state.data && !state.error)), reload }
+  const { profile } = useAuth()
+  const { scopeKey } = useOrganization()
+  const query = useQuery({
+    queryKey: ['resource', profile?.id, scopeKey, path],
+    enabled: !!path && !!profile,
+    queryFn: ({ signal }) => request<T>(path!, undefined, undefined, signal),
+    // Share simultaneous reads and short back-navigation. Successful writes
+    // invalidate this cache; the API still authorizes every network request.
+    staleTime: 15_000,
+    retry: false,
+  })
+  return {
+    data: path ? query.data : undefined,
+    error: path && query.error ? errorMessage(query.error) : undefined,
+    loading: !!path && query.isPending,
+    reload: () => { if (path) void query.refetch() },
+  }
 }

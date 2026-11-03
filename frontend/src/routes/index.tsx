@@ -1,32 +1,35 @@
-import { CompanyPage } from '../features/company/CompanyPage'
-import { AdminCompanies } from '../features/administration/AdminCompanies'
-import { AdminUsers } from '../features/administration/AdminUsers'
-import { AdminPanels } from '../features/administration/AdminPanels'
-import { MyProfile, HelpPage, NotificationsPage } from '../features/administration/AccountPages'
+import { lazy } from 'react'
+const CompanyPage = lazy(() => import('../features/company/CompanyPage').then(module => ({ default: module.CompanyPage })))
+const AdminCompanies = lazy(() => import('../features/administration/AdminCompanies').then(module => ({ default: module.AdminCompanies })))
+const AdminUsers = lazy(() => import('../features/administration/AdminUsers').then(module => ({ default: module.AdminUsers })))
+const AdminPanels = lazy(() => import('../features/administration/AdminPanels').then(module => ({ default: module.AdminPanels })))
+const MyProfile = lazy(() => import('../features/administration/AccountPages').then(module => ({ default: module.MyProfile })))
+const HelpPage = lazy(() => import('../features/administration/AccountPages').then(module => ({ default: module.HelpPage })))
+const NotificationsPage = lazy(() => import('../features/administration/AccountPages').then(module => ({ default: module.NotificationsPage })))
 import { IntelligencePage, ProspectingPage } from '../features/intelligence/LazyIntelligencePages'
 import { ChatPage } from '../features/intelligence/LazyChatPage'
-import { IssueList } from '../features/issues/IssueList'
-import { IssueDetail } from '../features/issues/IssueDetail'
-import { AuditList } from '../features/audits/AuditList'
-import { AuditDetail } from '../features/audits/AuditDetail'
-import { InvoiceList } from '../features/invoices/InvoiceList'
-import { InvoiceDetail } from '../features/invoices/InvoiceDetail'
-import { InvoiceForm } from '../features/invoices/InvoiceForm'
-import { CteList } from '../features/ctes/CteList'
-import { CteDetail } from '../features/ctes/CteDetail'
-import { ContractList } from '../features/contracts/ContractList'
-import { ContractDetail } from '../features/contracts/ContractDetail'
-import { MasterDataPage } from '../features/master-data/MasterDataPage'
-import { OperationalRegistryPage } from '../features/master-data/OperationalRegistryPage'
-import { CarrierDirectory } from '../features/carriers/CarrierDirectory'
+const IssueList = lazy(() => import('../features/issues/IssueList').then(module => ({ default: module.IssueList })))
+const IssueDetail = lazy(() => import('../features/issues/IssueDetail').then(module => ({ default: module.IssueDetail })))
+const AuditList = lazy(() => import('../features/audits/AuditList').then(module => ({ default: module.AuditList })))
+const AuditDetail = lazy(() => import('../features/audits/AuditDetail').then(module => ({ default: module.AuditDetail })))
+const InvoiceList = lazy(() => import('../features/invoices/InvoiceList').then(module => ({ default: module.InvoiceList })))
+const InvoiceDetail = lazy(() => import('../features/invoices/InvoiceDetail').then(module => ({ default: module.InvoiceDetail })))
+const InvoiceForm = lazy(() => import('../features/invoices/InvoiceForm').then(module => ({ default: module.InvoiceForm })))
+const CteList = lazy(() => import('../features/ctes/CteList').then(module => ({ default: module.CteList })))
+const CteDetail = lazy(() => import('../features/ctes/CteDetail').then(module => ({ default: module.CteDetail })))
+const ContractList = lazy(() => import('../features/contracts/ContractList').then(module => ({ default: module.ContractList })))
+const ContractDetail = lazy(() => import('../features/contracts/ContractDetail').then(module => ({ default: module.ContractDetail })))
+const MasterDataPage = lazy(() => import('../features/master-data/MasterDataPage').then(module => ({ default: module.MasterDataPage })))
+const OperationalRegistryPage = lazy(() => import('../features/master-data/OperationalRegistryPage').then(module => ({ default: module.OperationalRegistryPage })))
+const CarrierDirectory = lazy(() => import('../features/carriers/CarrierDirectory').then(module => ({ default: module.CarrierDirectory })))
 import type { MasterDataResource } from '../features/master-data/types'
-import { ListPage } from '../features/quotation/ListPage'
-import { DemandWizard } from '../features/quotation/DemandWizard'
-import { DetailPage } from '../features/quotation/DetailPage'
-import { ReceivedPage } from '../features/quotation/ReceivedPage'
-import { ProposalForm } from '../features/quotation/ProposalForm'
-import { AppLayout } from '../layouts/app/AppLayout'
-import { DashboardPage } from '../features/dashboard/DashboardPage'
+const ListPage = lazy(() => import('../features/quotation/ListPage').then(module => ({ default: module.ListPage })))
+const DemandWizard = lazy(() => import('../features/quotation/DemandWizard').then(module => ({ default: module.DemandWizard })))
+const DetailPage = lazy(() => import('../features/quotation/DetailPage').then(module => ({ default: module.DetailPage })))
+const ReceivedPage = lazy(() => import('../features/quotation/ReceivedPage').then(module => ({ default: module.ReceivedPage })))
+const ProposalForm = lazy(() => import('../features/quotation/ProposalForm').then(module => ({ default: module.ProposalForm })))
+const AppLayout = lazy(() => import('../layouts/app/AppLayout').then(module => ({ default: module.AppLayout })))
+const DashboardPage = lazy(() => import('../features/dashboard/DashboardPage').then(module => ({ default: module.DashboardPage })))
 import { ProtectedRoute } from '../features/auth/components/ProtectedRoute'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AuthFlowRoutes } from '../features/auth/components/AuthFlowRoutes'

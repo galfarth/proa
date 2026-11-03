@@ -1,0 +1,121 @@
+{
+  "first-access": {
+    "source": "docs/validation/invitations/first-access.png",
+    "file": "images/first-access.png",
+    "sha256": "d69859f0c09f660419fc51cbdc436b1099a7f98bcd6ddc19025b615a26e131f1",
+    "drive_id": "1_FayEev2J4GftUVfpRnOaWx_uhTaizG7",
+    "drive_url": "https://drive.google.com/file/d/1_FayEev2J4GftUVfpRnOaWx_uhTaizG7/view?usp=drivesdk"
+  },
+  "login": {
+    "source": "docs/validation/login/desktop-1600.png",
+    "file": "images/login.png",
+    "sha256": "da17644bed314df8b43c38807b785d636bfbc66bad9ae2f6124e81c6f0c69261",
+    "drive_id": "1rX41qCWJpfyOPMwoxo6i2TiE9fLBU8tp",
+    "drive_url": "https://drive.google.com/file/d/1rX41qCWJpfyOPMwoxo6i2TiE9fLBU8tp/view?usp=drivesdk"
+  },
+  "forgot-password": {
+    "source": "docs/validation/auth/forgot-password/implementation.png",
+    "file": "images/forgot-password.png",
+    "sha256": "c4775d4c0c5c10eca98e2aca9bd3ac69afa12486110fd06716088552e6d52aaf",
+    "drive_id": "1WOar2vjH02v6j56PEQaae9jsJeOxCmFn",
+    "drive_url": "https://drive.google.com/file/d/1WOar2vjH02v6j56PEQaae9jsJeOxCmFn/view?usp=drivesdk"
+  },
+  "reset-password": {
+    "source": "docs/validation/auth/reset-password/implementation.png",
+    "file": "images/reset-password.png",
+    "sha256": "4b030a3fc79284d5e1a1a261037fed22b160b06195cb0a228ef964f73587a0a0",
+    "drive_id": "1Xm0i2YuVSCQiHR6jEtgqQt0x1AzsP6Jt",
+    "drive_url": "https://drive.google.com/file/d/1Xm0i2YuVSCQiHR6jEtgqQt0x1AzsP6Jt/view?usp=drivesdk"
+  },
+  "dashboard": {
+    "source": "docs/validation/final-dashboard/shipper/implementation-1600.png",
+    "file": "images/dashboard.png",
+    "sha256": "fcf7982395a31b469f10db3b727c5881e3fc8e036ae23e7721dbb93dd612e1ae",
+    "drive_id": "1iTQBR03sX7Nox9u6WUsYXsDDwKz9YCd0",
+    "drive_url": "https://drive.google.com/file/d/1iTQBR03sX7Nox9u6WUsYXsDDwKz9YCd0/view?usp=drivesdk"
+  },
+  "locations": {
+    "source": "docs/validation/master-data/catalogs/locations-1440.png",
+    "file": "images/locations.png",
+    "sha256": "c9dd425da40543ee3627e975fbbd4bc036cb2c24cef023cf8fabc7ee4aea675c",
+    "drive_id": "1eoIB1JK_Ck-nOi8wkk1ptZQMA_tKZmIx",
+    "drive_url": "https://drive.google.com/file/d/1eoIB1JK_Ck-nOi8wkk1ptZQMA_tKZmIx/view?usp=drivesdk"
+  },
+  "products": {
+    "source": "docs/validation/master-data/catalogs/products-1440.png",
+    "file": "images/products.png",
+    "sha256": "46b765072b3adbce06d50bd6f7d53c2c7978ad184c21b0baccce38f820bce565",
+    "drive_id": "18x7JNvsfFPx8xzlswHLg7-WixmhCuRiB",
+    "drive_url": "https://drive.google.com/file/d/18x7JNvsfFPx8xzlswHLg7-WixmhCuRiB/view?usp=drivesdk"
+  },
+  "packagings": {
+    "source": "docs/validation/master-data/catalogs/packagings-1440.png",
+    "file": "images/packagings.png",
+    "sha256": "76b2f7c5d2a25a1f906abaa4e5bdf05a6cc27a4f9bc7e625402b5d4fcc3b0a04",
+    "drive_id": "11CxyHfrgPc61hXycoZPwZSd_9Zw6diKn",
+    "drive_url": "https://drive.google.com/file/d/11CxyHfrgPc61hXycoZPwZSd_9Zw6diKn/view?usp=drivesdk"
+  },
+  "demands": {
+    "source": "docs/validation/master-data/quotation/shipper/list-1600.png",
+    "file": "images/demands.png",
+    "sha256": "52e9f497c27208d33ec49fa69ee39746a0dc4e48f0971f68f9fe267a9d39c1b8",
+    "drive_id": "15G2N8gih2j6-IlUJjFOJdlI-jSMl_O0m",
+    "drive_url": "https://drive.google.com/file/d/15G2N8gih2j6-IlUJjFOJdlI-jSMl_O0m/view?usp=drivesdk"
+  },
+  "operation": {
+    "source": "docs/validation/master-data/quotation/shipper/operation-1600.png",
+    "file": "images/operation.png",
+    "sha256": "3b2067c2425cf7f1f2b71751c9b6db9f2ec7f3000a5b304e2dda5b01102763ec",
+    "drive_id": "1ppyB5NkGRft_Mr4sT2bfpM526m8gKJxk",
+    "drive_url": "https://drive.google.com/file/d/1ppyB5NkGRft_Mr4sT2bfpM526m8gKJxk/view?usp=drivesdk"
+  },
+  "commercial": {
+    "source": "docs/validation/master-data/quotation/shipper/commercial-1600.png",
+    "file": "images/commercial.png",
+    "sha256": "fa16e610c4104e59259551d7fe758c548389936cdb8e6162d3f0eca75594727b",
+    "drive_id": "1fqDKxxdgQC_evLY4ZhveNWenGagl32nZ",
+    "drive_url": "https://drive.google.com/file/d/1fqDKxxdgQC_evLY4ZhveNWenGagl32nZ/view?usp=drivesdk"
+  },
+  "carriers": {
+    "source": "docs/validation/master-data/quotation/shipper/publish-1600.png",
+    "file": "images/carriers.png",
+    "sha256": "74e215774e8c8c139e2cb0c42ecf1d8828582c41945e55d8d738082ef9b9d7e8",
+    "drive_id": "136Q6Ncgt9jVf77CL9Lxi6C54juNlj-hY",
+    "drive_url": "https://drive.google.com/file/d/136Q6Ncgt9jVf77CL9Lxi6C54juNlj-hY/view?usp=drivesdk"
+  },
+  "antt": {
+    "source": "docs/validation/antt-simplification/real-1600.png",
+    "file": "images/antt.png",
+    "sha256": "0fe6079565a603eafb0b7b5eeb5a7ba4d80a72dfe723dbd836391353f946a81b",
+    "drive_id": "149guyjE-w5uCVd1GJxjqGo4JREZvhO8b",
+    "drive_url": "https://drive.google.com/file/d/149guyjE-w5uCVd1GJxjqGo4JREZvhO8b/view?usp=drivesdk"
+  },
+  "demand-detail": {
+    "source": "docs/validation/master-data/quotation/shipper/detail-1600.png",
+    "file": "images/demand-detail.png",
+    "sha256": "103dba508c0a306b34934158178333df2cafcb1e1084885c3a196fa3c54eb4c4",
+    "drive_id": "13nNdZ2iUXKPYYBhcMmmjSy44WilXnI5y",
+    "drive_url": "https://drive.google.com/file/d/13nNdZ2iUXKPYYBhcMmmjSy44WilXnI5y/view?usp=drivesdk"
+  },
+  "proposals": {
+    "source": "docs/validation/master-data/quotation/shipper/received-1600.png",
+    "file": "images/proposals.png",
+    "sha256": "fb9f7f60a4630cb675ca265a309c595674d08813020c8089e94f0fd324b4bbb1",
+    "drive_id": "1PPofIB8CxPYtBMapuRIgYKo9CPSELgke",
+    "drive_url": "https://drive.google.com/file/d/1PPofIB8CxPYtBMapuRIgYKo9CPSELgke/view?usp=drivesdk"
+  },
+  "historical": {
+    "source": "docs/validation/intelligence-central/intelligence-predictions-1600.png",
+    "file": "images/historical.png",
+    "sha256": "b09b5e33e875d9b7f1a8ae60bf7f1f204fe2e6246ed77931629fdd88951ae981",
+    "drive_id": "1jnX_TioKoOmRTWjuW3Dlq1aXxSjA1Nkn",
+    "drive_url": "https://drive.google.com/file/d/1jnX_TioKoOmRTWjuW3Dlq1aXxSjA1Nkn/view?usp=drivesdk"
+  },
+  "chat": {
+    "source": "docs/validation/intelligence/chat-contextual-real.png",
+    "file": "images/chat.png",
+    "sha256": "a209954e87a42b6c72e21275c9b2fb8a0546d775feabcf4a7ae340ec55d152b1",
+    "drive_id": "1vS1N10KOoxIC5MAPTlrm8oH2w4zw1EKK",
+    "drive_url": "https://drive.google.com/file/d/1vS1N10KOoxIC5MAPTlrm8oH2w4zw1EKK/view?usp=drivesdk"
+  }
+}

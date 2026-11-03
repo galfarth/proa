@@ -1,0 +1,205 @@
+{
+  "tasks": [
+    [
+      "01. Primeiro acesso por convite",
+      "O acesso ao PROA é fornecido pelo pesquisador. Use somente a conta demonstrativa destinada a você. Caso receba um convite de ativação, siga suas instruções; não há cadastro público obrigatório. Se a conta já estiver ativa, prossiga para o login.",
+      "first-access"
+    ],
+    [
+      "02. Tela de Login",
+      "Entre com o acesso demonstrativo enviado separadamente pelo pesquisador. Observe as mensagens e a transição para a página inicial. Não informe sua senha neste questionário.",
+      "login"
+    ],
+    [
+      "03. Recuperar acesso",
+      "Localize “Esqueci minha senha” e observe as instruções. Para conta compartilhada, apenas consulte a tela; para testar o envio, use somente uma conta individual demonstrativa e uma caixa de e-mail autorizada.",
+      "forgot-password"
+    ],
+    [
+      "04. Redefinir senha",
+      "Observe os campos e as orientações de redefinição. Execute a alteração somente se o pesquisador disponibilizar uma conta individual e um link válido para essa tarefa. Caso contrário, apenas consulte a imagem e não avalie a execução desse fluxo.",
+      "reset-password"
+    ],
+    [
+      "05. Tela Inicial",
+      "Identifique o ambiente Embarcador, a empresa/filial, os indicadores e os acessos a Demandas e Bids, Cadastros e Inteligência. Observe onde iniciaria uma nova demanda.",
+      "dashboard"
+    ],
+    [
+      "06. Cadastros operacionais",
+      "Abra Cadastros e consulte Locais. Experimente os filtros e identifique as ações permitidas ao perfil de teste. Faça inclusões ou edições somente em registros fictícios reservados para a avaliação.",
+      "locations"
+    ],
+    [
+      "07. Consulta e edição de cadastro",
+      "Consulte um produto demonstrativo e, se houver permissão, abra seu formulário de edição. Identifique os campos e como voltar sem salvar. A imagem mostra a listagem e o formulário de produto.",
+      "products"
+    ],
+    [
+      "08. Produtos e Embalagens",
+      "Consulte produtos, embalagens e unidades. Identifique como essas informações são usadas na operação. Observe que capacidade em litros não deve ser tratada automaticamente como massa em quilogramas.",
+      "packagings"
+    ],
+    [
+      "09. Demandas e Bids",
+      "Consulte as demandas de teste, seus estados e filtros. Abra um registro demonstrativo e identifique as ações disponíveis para o perfil Embarcador.",
+      "demands"
+    ],
+    [
+      "10. Nova demanda — Operação",
+      "Inicie uma demanda no ambiente demonstrativo. Escolha produto, embalagem, quantidade, unidade, origem, destino e datas usando o cenário fornecido pelo pesquisador. Confira as mensagens dos campos obrigatórios.",
+      "operation"
+    ],
+    [
+      "11. Nova demanda — Condições comerciais",
+      "Continue para as condições comerciais. Observe modelo de cotação, base de preço, prazo para propostas e condição de pagamento. Volte à etapa anterior e confira se suas informações foram preservadas.",
+      "commercial"
+    ],
+    [
+      "12. Nova demanda — Transportadoras",
+      "Selecione apenas transportadoras demonstrativas. Use a busca e observe a quantidade selecionada. Empresas reais e operações operacionais não fazem parte desta avaliação.",
+      "carriers"
+    ],
+    [
+      "13. Revisão antes da publicação",
+      "Confira o resumo da cotação ao lado da seleção de transportadoras e abra “Revisar e publicar” para inspecionar a confirmação. Volte para corrigir dados ou salve como rascunho. Publique somente se o pesquisador tiver reservado esse cenário no ambiente demonstrativo. A imagem ilustra o resumo anterior à confirmação.",
+      "carriers"
+    ],
+    [
+      "14. Contexto do usuário e da empresa",
+      "Identifique no cabeçalho e na barra lateral o usuário, o perfil Embarcador, a empresa e a filial. Confira que esses dados correspondem à conta de teste. A captura mostra o contexto do usuário na tela inicial.",
+      "dashboard"
+    ],
+    [
+      "15. Piso Mínimo ANTT",
+      "Consulte o simulador com uma data coberta pela versão normativa disponível e com os parâmetros do cenário demonstrativo. Observe carga, eixos, distância rodoviária confirmada, memória de cálculo e fonte. O piso regulatório é diferente do preço de mercado; não utilize esta atividade para contratar frete real.",
+      "antt"
+    ],
+    [
+      "16. Acompanhamento da demanda",
+      "Abra uma demanda demonstrativa e localize produto, quantidade, rota, datas, status e histórico disponível. Observe como a demanda se relaciona ao Bid e às propostas.",
+      "demand-detail"
+    ],
+    [
+      "17. Propostas recebidas",
+      "Abra as propostas recebidas de um Bid demonstrativo e identifique preço, capacidade, validade e transportadora. Consulte apenas o cenário autorizado. Não selecione um vencedor nem gere contrato para operação real.",
+      "proposals"
+    ],
+    [
+      "18. Análise histórica e resultados retrospectivos",
+      "Consulte a análise histórica de fretes e, quando disponível, execute um recorte de backtest. Observe os gráficos, as métricas e as limitações. A previsão de uma nova operação permanece desativada. O piso ANTT é consultado separadamente; não há comparação automática validada de previsão operacional com piso. Os números deste print são exemplos de interface, não resultados científicos a reportar no TCC.",
+      "historical"
+    ],
+    [
+      "19. Chatbot PROA",
+      "Faça duas consultas compatíveis com os dados demonstrativos, por exemplo “Quais demandas estão abertas?” e “Quais faturas precisam de atenção?”. Reformule uma pergunta e observe a resposta ou o aviso de consulta não suportada. Considere apenas informações às quais o perfil tem acesso.",
+      "chat"
+    ],
+    [
+      "20. Orientações durante o uso",
+      "Observe os textos de apoio junto aos campos, os nomes dos passos e as orientações para voltar, continuar e revisar. A imagem repete a etapa Operação para ilustrar essas instruções; não representa uma página dedicada de Ajuda.",
+      "operation"
+    ]
+  ],
+  "profile": [
+    [
+      "01. Qual sua faixa etária?",
+      [
+        "18 a 24 anos",
+        "25 a 34 anos",
+        "35 a 44 anos",
+        "45 a 54 anos",
+        "55 anos ou mais"
+      ]
+    ],
+    [
+      "02. Com qual frequência você utiliza sistemas on-line para atividades de logística, transporte ou gestão de fretes?",
+      [
+        "Diariamente",
+        "Semanalmente",
+        "Mensalmente",
+        "Nunca utilizei"
+      ]
+    ],
+    [
+      "03. Quando você utiliza ou utilizaria um sistema de gestão de fretes, qual seria o principal motivo?",
+      [
+        "Organização e centralização das informações",
+        "Praticidade e agilidade nas atividades",
+        "Consulta e acompanhamento de fretes",
+        "Apoio à análise de custos e planejamento",
+        "Outro"
+      ]
+    ],
+    [
+      "04. Você já utilizou alguma plataforma para gestão de fretes, demandas de transporte ou carregamentos?",
+      [
+        "👍 Sim",
+        "👎 Não"
+      ]
+    ],
+    [
+      "05. Você já utilizou algum chatbot (assistente virtual ou robô de conversa)?",
+      [
+        "👍 Sim",
+        "👎 Não"
+      ]
+    ]
+  ],
+  "questions": [
+    "06. O chatbot do PROA utiliza uma linguagem simples e fácil de entender durante as interações.",
+    "07. As informações fornecidas pelo chatbot fazem sentido em relação às consultas sobre logística e fretes.",
+    "08. O chatbot permite reformular ou complementar facilmente as perguntas quando necessário.",
+    "09. Sinto que o chatbot me ajuda a compreender melhor informações operacionais e analíticas relacionadas aos fretes.",
+    "10. As respostas e orientações do chatbot NÃO seguem um padrão de linguagem coerente ao longo das conversas.",
+    "11. O sistema fornece feedback visual claro após realizar ações, como cadastrar informações ou salvar uma demanda.",
+    "12. O sistema informa de forma clara a situação de cada demanda ou cotação de frete.",
+    "13. Os nomes dos botões, menus e mensagens são claros e próximos da linguagem utilizada no contexto logístico.",
+    "14. Alguns termos utilizados nas telas NÃO são claros ou NÃO são de fácil compreensão.",
+    "15. O sistema permite revisar as informações de fretes, rotas, custos e transportadoras antes de publicar uma demanda.",
+    "16. O sistema NÃO permite que eu desfaça facilmente ações ou retorne a etapas anteriores.",
+    "17. As telas do sistema seguem um padrão visual coerente, com cores, botões e fontes semelhantes.",
+    "18. Alguns ícones e botões NÃO mantêm a mesma aparência ou comportamento em todas as telas.",
+    "19. O sistema apresenta avisos antes de excluir informações importantes.",
+    "20. NÃO há mensagens de confirmação suficientes para evitar a realização de ações por engano.",
+    "21. Consegui encontrar no menu do PROA onde consultar transportadoras, criar demandas e consultar informações de frete.",
+    "22. NÃO é fácil realizar determinadas ações sem lembrar o caminho exato dentro do sistema.",
+    "23. Consegui localizar a análise histórica de fretes e a consulta ao piso mínimo ANTT, entendendo que apresentam referências diferentes.",
+    "24. Navegar entre a análise histórica de fretes e a consulta ao piso mínimo ANTT exigiu cliques ou passos em excesso.",
+    "25. Ao abrir uma demanda, encontrei no mesmo lugar os dados do produto, da quantidade, da origem, do destino e das transportadoras.",
+    "26. Em alguns momentos, senti que o PROA é MAIS COMPLICADO do que deveria ser.",
+    "27. As telas do sistema são visualmente agradáveis e apresentam bom equilíbrio entre textos, informações e espaços.",
+    "28. Há excesso de informações em algumas telas, DIFICULTANDO minha concentração.",
+    "29. As mensagens de erro são compreensíveis e indicam claramente o que precisa ser feito para resolver o problema.",
+    "30. Algumas mensagens de erro são genéricas e NÃO ajudam a entender o motivo do problema.",
+    "31. O sistema oferece instruções claras sobre como cadastrar informações, criar demandas, consultar análises de fretes e utilizar o chatbot.",
+    "32. SENTI FALTA de dicas ou tutoriais rápidos ao utilizar o sistema pela primeira vez.",
+    "33. Consegui criar uma demanda passando pelas etapas de operação, condições comerciais e escolha de transportadoras.",
+    "34. Na tela de Análise Preditiva, os gráficos e os resultados dos testes com fretes históricos foram fáceis de entender."
+  ],
+  "agreement": [
+    "😁 Concordo Totalmente",
+    "🙂 Concordo",
+    "🤨 Discordo",
+    "😒 Discordo Totalmente"
+  ],
+  "images": {
+    "first-access": "1_FayEev2J4GftUVfpRnOaWx_uhTaizG7",
+    "login": "1rX41qCWJpfyOPMwoxo6i2TiE9fLBU8tp",
+    "forgot-password": "1WOar2vjH02v6j56PEQaae9jsJeOxCmFn",
+    "reset-password": "1Xm0i2YuVSCQiHR6jEtgqQt0x1AzsP6Jt",
+    "dashboard": "1iTQBR03sX7Nox9u6WUsYXsDDwKz9YCd0",
+    "locations": "1eoIB1JK_Ck-nOi8wkk1ptZQMA_tKZmIx",
+    "products": "18x7JNvsfFPx8xzlswHLg7-WixmhCuRiB",
+    "packagings": "11CxyHfrgPc61hXycoZPwZSd_9Zw6diKn",
+    "demands": "15G2N8gih2j6-IlUJjFOJdlI-jSMl_O0m",
+    "operation": "1ppyB5NkGRft_Mr4sT2bfpM526m8gKJxk",
+    "commercial": "1fqDKxxdgQC_evLY4ZhveNWenGagl32nZ",
+    "carriers": "136Q6Ncgt9jVf77CL9Lxi6C54juNlj-hY",
+    "antt": "149guyjE-w5uCVd1GJxjqGo4JREZvhO8b",
+    "demand-detail": "13nNdZ2iUXKPYYBhcMmmjSy44WilXnI5y",
+    "proposals": "1PPofIB8CxPYtBMapuRIgYKo9CPSELgke",
+    "historical": "1jnX_TioKoOmRTWjuW3Dlq1aXxSjA1Nkn",
+    "chat": "1vS1N10KOoxIC5MAPTlrm8oH2w4zw1EKK"
+  }
+}

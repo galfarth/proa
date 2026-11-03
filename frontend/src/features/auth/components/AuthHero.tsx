@@ -1,4 +1,4 @@
-import photo from '../../../assets/auth/port-ship.png'
+import photo from '../../../assets/auth/port-ship.webp'
 import curve from '../../../assets/auth/bottom-curve.svg'
 import centralize from '../../../assets/auth/centralize.svg'
 import contract from '../../../assets/auth/contract.svg'

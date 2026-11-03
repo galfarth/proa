@@ -1,0 +1,527 @@
+{
+  "mode": "APPLY",
+  "created": [
+    {
+      "resource": "units",
+      "id": "e079e675-60a9-47ad-8253-04b34aa24092",
+      "name": "Litro"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "UREIA NPRO MAX / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "UREIA NPRO MAX / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "UREIA NPRO MAX / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "UREIA NPRO MAX / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "VARREDURA / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "VARREDURA / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "VARREDURA / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "VARREDURA / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "SULFATO COMPACTADO / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "SULFATO COMPACTADO / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "SULFATO COMPACTADO / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "SULFATO COMPACTADO / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "SULFATO CRISTAL / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "SULFATO CRISTAL / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "SULFATO CRISTAL / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "SULFATO CRISTAL / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "UREIA SIMPLES / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "UREIA SIMPLES / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "UREIA SIMPLES / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "UREIA SIMPLES / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "UREIA PRILL / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "UREIA PRILL / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "UREIA PRILL / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "UREIA PRILL / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "946cc84e-fb4b-4101-a9ed-95a4f704cd06:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "CLORETO / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "946cc84e-fb4b-4101-a9ed-95a4f704cd06:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "CLORETO / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "946cc84e-fb4b-4101-a9ed-95a4f704cd06:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "CLORETO / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "946cc84e-fb4b-4101-a9ed-95a4f704cd06:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "CLORETO / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "CLORETO BRANCO / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "CLORETO BRANCO / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "CLORETO BRANCO / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "CLORETO BRANCO / SACARIA 50KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5:d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "SSP 20% / BIG BAG 1000KG"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5:b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "SSP 20% / GRANEL"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5:10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "SSP 20% / IBC"
+    },
+    {
+      "resource": "product_packagings",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5:8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "SSP 20% / SACARIA 50KG"
+    },
+    {
+      "resource": "recipients",
+      "id": "86881172-2d32-4e19-8807-cb9aafd72fe1",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "d21762bf-3201-4e48-9160-63c6f8c1ecdf",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "952979e8-4cf4-439c-a4bb-dba8d6307c34",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "537730ab-eb6a-43fc-9e04-cfe611b562f6",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "a6b9159b-aed2-4d1b-a36b-87aed7cffb89",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "2fa50480-1972-4928-83e4-9d4282429925",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "bad635b1-dfb2-4755-bddf-0178ee1d4b10",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "ebabd923-4049-4b27-b8c8-ce8d3e5ff2aa",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "666148c3-8bfd-4aac-ab14-1af06b678ab4",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "c4293679-f36b-4848-b860-57bdc273989e",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "d9c7a3a8-853f-4c21-9d46-fca490b6a7a9",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "63eda305-89d7-47fe-bc94-687573e60dbb",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "1b9ba771-1fe2-484f-9f40-1ca2e47889ea",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "ad3c6955-1e51-4ccf-a24f-c16d253b0d73",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "1eb92eba-b05c-4e22-a208-44f498efc8f4",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "8e9a157d-6e76-4e1c-bdf7-0444a8803b73",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "3b43dc31-5ae2-43cd-9d85-7c534fbb6c94",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "cd0ef3b9-8464-4c9b-b575-fd3f64eece4b",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "addresses",
+      "id": "112b38c0-7e4a-46ff-b052-cd6aa9f65ebe",
+      "name": "COAGRIL - BONFINÓPOLIS DE MINAS/MG"
+    },
+    {
+      "resource": "recipients",
+      "id": "70963432-3bb2-4eb7-805c-52e8fafb787b",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    },
+    {
+      "resource": "recipients",
+      "id": "48c0c651-bf55-43fe-87e7-fb336061849e",
+      "name": "GABRIEL SCHROEDER ALFARTH"
+    }
+  ],
+  "updated": [
+    {
+      "resource": "packagings",
+      "id": "10bc77e3-e30b-4ec0-a80d-d2dc8f59f3ca",
+      "name": "IBC"
+    },
+    {
+      "resource": "addresses",
+      "id": "56072d5d-6226-4238-ab6c-473d0bdf3c68",
+      "name": "CAJURI COMERCIO E REPRESENTACOES LTDA - ERVALIA/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "19e06c98-fb1b-42cd-8451-c849369784bb",
+      "name": "AGRICOLA ANDREIS - CORBELIA/PR"
+    },
+    {
+      "resource": "addresses",
+      "id": "f55e9de3-3155-4e6f-ae53-0d33c312821c",
+      "name": "GARANTIA AGRONEGOCIOS - FORMIGA/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "1b33f8ad-6d74-4e48-bdc7-665b4cdd7894",
+      "name": "FERTILIZANTES NPK - AVARE/SP"
+    },
+    {
+      "resource": "addresses",
+      "id": "b25abbc5-107a-46d0-ad0d-65a0985acf8f",
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A - RIO VERDE/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "dcbd47fa-71c9-4ae5-9788-5b5e43d00fb1",
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A - SANTA BARBARA DO SUL/RS"
+    },
+    {
+      "resource": "addresses",
+      "id": "c0de2aae-1a7b-4d76-bf35-230f35aba0c0",
+      "name": "SYNAGRO - GOIATUBA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "70d3980b-946e-4c24-a950-81d0d2494144",
+      "name": "COOPERCITRUS - SILVANIA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "d432f462-3e61-48c3-bbb9-424f5ab25adf",
+      "name": "COOPERCITRUS - RIBEIRÃO BRANCO/SP"
+    },
+    {
+      "resource": "addresses",
+      "id": "da93fedb-8317-4382-a527-534655a556a1",
+      "name": "FERTILIZANTES SOMAFERTIL - APARECIDA DE GOIANIA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "1f0c76bf-a404-4e0a-8b96-a65ebd3cc0c4",
+      "name": "CALTEC QUIMICA INDUSTRIAL S/A. - ITAPERUÇU/PR"
+    },
+    {
+      "resource": "addresses",
+      "id": "eb19412d-171f-4a0a-8c73-a02c810fb5e0",
+      "name": "IDEAL COMERCIO DE UREIA (BONARDI) - CURITIBA/PR"
+    },
+    {
+      "resource": "addresses",
+      "id": "042beff2-edd5-4d20-800f-9e2b134d6c18",
+      "name": "PMG COMERCIAL - PIMENTA/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "6bc71a0a-e189-416f-9185-e5b8c4a4261f",
+      "name": "CAPEBE - COOP. AGRO PECUARIA DE BOA ESPERANCA LTDA - BOA ESPERANÇA/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "30a4845c-2783-4c91-ba18-8de8e5a24271",
+      "name": "MULTITECNICA - FERTILIZANTES, INGREDIENTES E ADITIVOS - SETE LAGOAS/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "e66f1850-8832-4cfc-bc63-e3a1cc7807d1",
+      "name": "USINA ALTO ALEGRE SANTO INACIO - SANTO INACIO/PR"
+    },
+    {
+      "resource": "addresses",
+      "id": "bd6404f1-1565-42b0-b158-7d6c0593c2a0",
+      "name": "MICROSOLO INDUSTRIAL LTDA - SETE LAGOAS/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "d33f8a4f-3d98-4821-bb30-90b0241190b6",
+      "name": "MINASUL - COOP. AGROIND. DE VARGINHA LTDA - VARGINHA/MG"
+    },
+    {
+      "resource": "addresses",
+      "id": "d6c0dfd0-0287-4cdb-897a-296e4b7a8ac9",
+      "name": "COPLACANA - GOUVELÂNDIA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "ba91cb55-ef9c-4114-9d7f-f900c006f324",
+      "name": "COPLACANA - CACHOEIRA ALTA/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "730557f6-3e15-4dd7-a682-8198ce5bd59a",
+      "name": "COPLACANA - SÃO SIMÃO/GO"
+    },
+    {
+      "resource": "addresses",
+      "id": "969d93a0-baaa-4e56-8903-5cf59cf02423",
+      "name": "AGRO AMAZONIA - CANARANA/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "5c071680-8e4d-483a-a1c6-44597a5e3945",
+      "name": "DIPAGRO - CAMPO VERDE/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "3868cb35-577f-4259-9d6d-4357c1a22f28",
+      "name": "DIPAGRO - DOM AQUINO/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "5fdbb4fa-4664-4b8b-a4e8-23c42f9e488f",
+      "name": "DIPAGRO - CHAPADA DOS GUIMARÃES/MT"
+    },
+    {
+      "resource": "addresses",
+      "id": "84a6c3b0-539e-4e03-9fc5-46b9300fcb8a",
+      "name": "DIPAGRO - SANTA RITA DO TRIVELATO/MT"
+    }
+  ],
+  "reused": [
+    {
+      "resource": "units",
+      "id": "60b9cf28-fe15-44a7-a847-3ddf367e1ec0",
+      "name": "Tonelada"
+    },
+    {
+      "resource": "units",
+      "id": "614fe628-6160-40a7-a2f4-91a94db5bcb2",
+      "name": "Quilograma"
+    },
+    {
+      "resource": "units",
+      "id": "24516bfb-ff44-4f54-9e78-e9c2a4a90919",
+      "name": "Unidade"
+    },
+    {
+      "resource": "units",
+      "id": "5d0c7789-ce85-4428-9532-7563b575e569",
+      "name": "Saco"
+    },
+    {
+      "resource": "packagings",
+      "id": "d9e0ecc2-7acd-43e2-ba9f-2c8955eb6687",
+      "name": "BIG BAG 1000KG"
+    },
+    {
+      "resource": "packagings",
+      "id": "b1418091-738b-4968-bbe1-4f725e875d41",
+      "name": "GRANEL"
+    },
+    {
+      "resource": "packagings",
+      "id": "8597a6ab-8f24-48dd-a7dd-a16246dc546e",
+      "name": "SACARIA 50KG"
+    },
+    {
+      "resource": "products",
+      "id": "b2b79529-49cb-4ff4-96c4-a515755376b1",
+      "name": "UREIA NPRO MAX"
+    },
+    {
+      "resource": "products",
+      "id": "b51c9e01-a9d1-4c15-ab89-902a9a7f3b6b",
+      "name": "VARREDURA"
+    },
+    {
+      "resource": "products",
+      "id": "33d9d8e9-19c5-42c1-82d7-933c7fb96f2b",
+      "name": "SULFATO COMPACTADO"
+    },
+    {
+      "resource": "products",
+      "id": "f30987af-bfdd-4c16-944c-8966ea1513f1",
+      "name": "SULFATO CRISTAL"
+    },
+    {
+      "resource": "products",
+      "id": "c6ec6fe4-2fa3-42dc-9500-cbccab15192d",
+      "name": "UREIA SIMPLES"
+    },
+    {
+      "resource": "products",
+      "id": "2b64db33-7596-428e-a0ad-b0c0b0ee7c2d",
+      "name": "UREIA PRILL"
+    },
+    {
+      "resource": "products",
+      "id": "946cc84e-fb4b-4101-a9ed-95a4f704cd06",
+      "name": "CLORETO"
+    },
+    {
+      "resource": "products",
+      "id": "cc6d9763-6311-4b73-bcdf-739a0bb1bbbe",
+      "name": "CLORETO BRANCO"
+    },
+    {
+      "resource": "products",
+      "id": "72736510-84bd-487c-8196-f8e1a4d721d5",
+      "name": "SSP 20%"
+    },
+    {
+      "resource": "warehouses",
+      "id": "f1e10418-f867-41bf-adb4-93cd1d767cbc",
+      "name": "COPAS"
+    },
+    {
+      "resource": "warehouses",
+      "id": "3cc2d70d-e531-455c-914c-a2719b8cddca",
+      "name": "ANDALI"
+    }
+  ],
+  "conflicts": [],
+  "pending": [],
+  "generated_at": "2026-10-24T00:49:34.705874+00:00"
+}

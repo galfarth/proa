@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { requestSignal } from './requestSignal'
+import { apiEvents, API_MUTATION_EVENT } from './apiEvents'
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '/api/v1').replace(/\/$/, '')
 
@@ -52,6 +53,9 @@ export async function apiRequest(path: string, options: ApiOptions = {}): Promis
       }
     }
     throw new ApiError(response.status, fields, detail)
+  }
+  if (!['GET', 'HEAD', 'OPTIONS'].includes((requestOptions.method ?? 'GET').toUpperCase())) {
+    apiEvents.dispatchEvent(new Event(API_MUTATION_EVENT))
   }
   return response
 }

@@ -1,0 +1,330 @@
+{
+  "checked_at": "2026-10-24T00:45:42.807136+00:00",
+  "source": "CNPJÁ, CNPJ.ws e Minha Receita / dados públicos RFB",
+  "confirmed": [
+    {
+      "name": "CAJURI COMERCIO E REPRESENTACOES LTDA",
+      "legal_name": "CAJURI COMERCIO E REPRESENTACOES LTDA",
+      "trade_name": "",
+      "cnpj": "20277638000181",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RUA ANDRADES IRMAOS",
+        "number": "308",
+        "complement": "",
+        "district": "CENTRO",
+        "postal_code": "36555000",
+        "city": "ERVALIA",
+        "state": "MG",
+        "ibge_code": "3124005"
+      },
+      "source": "https://minhareceita.org/20277638000181"
+    },
+    {
+      "name": "AGRICOLA ANDREIS",
+      "legal_name": "AGRICOLA ANDREIS LTDA",
+      "trade_name": "AGRICOLA ANDREIS",
+      "cnpj": "02507962000167",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RUA RODOVIA BR 369",
+        "number": "176",
+        "complement": "",
+        "district": "AREA INDUSTRIAL",
+        "postal_code": "85420000",
+        "city": "CORBELIA",
+        "state": "PR",
+        "ibge_code": "4106308"
+      },
+      "source": "https://minhareceita.org/02507962000167"
+    },
+    {
+      "name": "GARANTIA AGRONEGOCIOS",
+      "legal_name": "GARANTIA AGRONEGOCIOS LTDA",
+      "trade_name": "GARANTIA AGRONEGOCIOS",
+      "cnpj": "17843074000192",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RUA MARIA RIBEIRO GHELLI",
+        "number": "525",
+        "complement": "",
+        "district": "PLANALTO",
+        "postal_code": "35574801",
+        "city": "FORMIGA",
+        "state": "MG",
+        "ibge_code": "3126109"
+      },
+      "source": "https://minhareceita.org/17843074000192"
+    },
+    {
+      "name": "FERTILIZANTES NPK",
+      "legal_name": "FERTILIZANTES NPK LTDA",
+      "trade_name": "FERTILIZANTES NPK",
+      "cnpj": "46618804000150",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "AVENIDA PROFESSOR CELSO FERREIRA DA SILVA",
+        "number": "1260",
+        "complement": "",
+        "district": "JARDIM EUROPA I",
+        "postal_code": "18707150",
+        "city": "AVARE",
+        "state": "SP",
+        "ibge_code": "3504503"
+      },
+      "source": "https://minhareceita.org/46618804000150"
+    },
+    {
+      "name": "TRES TENTOS AGROINDUSTRIAL S/A",
+      "legal_name": "TRES TENTOS AGROINDUSTRIAL S/A",
+      "trade_name": "",
+      "cnpj": "94813102008740",
+      "status": "ATIVA",
+      "head_or_branch": "FILIAL",
+      "address": {
+        "street": "RUA UBERABA",
+        "number": "740",
+        "complement": "LOTE 08 LOTE 09 LOTE 10 LOTE 11 QUADRA20",
+        "district": "VILA MARIA",
+        "postal_code": "75905320",
+        "city": "RIO VERDE",
+        "state": "GO",
+        "ibge_code": "5218805"
+      },
+      "source": "https://minhareceita.org/94813102008740"
+    },
+    {
+      "name": "SYNAGRO",
+      "legal_name": "SINOVA INOVACOES AGRICOLAS S.A",
+      "trade_name": "SINOVA INOVACOES AGRICOLAS",
+      "cnpj": "04294897009200",
+      "status": "ATIVA",
+      "head_or_branch": "FILIAL",
+      "address": {
+        "street": "AVENIDA PRESIDENTE VARGAS",
+        "number": "280",
+        "complement": "SALA 01 E 02",
+        "district": "SETOR IMPERIAL",
+        "postal_code": "75600000",
+        "city": "GOIATUBA",
+        "state": "GO",
+        "ibge_code": "5209101"
+      },
+      "source": "https://minhareceita.org/04294897009200"
+    },
+    {
+      "name": "FERTILIZANTES SOMAFERTIL",
+      "legal_name": "FERTILIZANTES SOMAFERTIL LTDA",
+      "trade_name": "FERTILIZANTES SOMAFERTIL",
+      "cnpj": "21599072000177",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RODOVIA BR-153",
+        "number": "S/N",
+        "complement": "KM: 511.60; QUADRA: AREA; LOTE: 000B; SALA: 05;",
+        "district": "FAZENDA SANTO ANTONIO",
+        "postal_code": "74993600",
+        "city": "APARECIDA DE GOIANIA",
+        "state": "GO",
+        "ibge_code": "5201405"
+      },
+      "source": "https://minhareceita.org/21599072000177"
+    },
+    {
+      "name": "CALTEC QUIMICA INDUSTRIAL S/A.",
+      "legal_name": "CALTEC QUIMICA INDUSTRIAL S/A",
+      "trade_name": "CALTEC",
+      "cnpj": "03713592000187",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RODOVIA AGRIMENSOR GILDO PINHEIRO DA LUZ",
+        "number": "569",
+        "complement": "",
+        "district": "SAO JOAO",
+        "postal_code": "83566520",
+        "city": "ITAPERUCU",
+        "state": "PR",
+        "ibge_code": "4111258"
+      },
+      "source": "https://minhareceita.org/03713592000187"
+    },
+    {
+      "name": "IDEAL COMERCIO DE UREIA (BONARDI)",
+      "legal_name": "IDEAL COMERCIO DE UREIA LTDA",
+      "trade_name": "",
+      "cnpj": "60755571000168",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RUA DR. JOAQUIM I. SILVEIRA DA MOTTA",
+        "number": "917",
+        "complement": "CONJ 06 ANDAR TR COND CARMELL III CD CMRL",
+        "district": "GUABIROTUBA",
+        "postal_code": "81520280",
+        "city": "CURITIBA",
+        "state": "PR",
+        "ibge_code": "4106902"
+      },
+      "source": "https://minhareceita.org/60755571000168"
+    },
+    {
+      "name": "CAPEBE - COOP. AGRO PECUARIA DE BOA ESPERANCA LTDA",
+      "legal_name": "COOPERATIVA AGRO PECUARIA DE BOA ESPERANCA LTDA",
+      "trade_name": "CAPEBE",
+      "cnpj": "18780254000135",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RODOVIA BR 265 KM 01",
+        "number": "S/N",
+        "complement": "GALPAO 04",
+        "district": "ZONA RURAL",
+        "postal_code": "37170000",
+        "city": "BOA ESPERANCA",
+        "state": "MG",
+        "ibge_code": "3107109"
+      },
+      "source": "https://minhareceita.org/18780254000135"
+    },
+    {
+      "name": "MULTITECNICA - FERTILIZANTES, INGREDIENTES E ADITIVOS",
+      "legal_name": "MULTITECNICA INDUSTRIAL S.A.",
+      "trade_name": "MULTITECNICA - FERTILIZANTES, INGREDIENTES E ADITIVOS",
+      "cnpj": "71013916000124",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RODOVIA MG-238",
+        "number": "S/N",
+        "complement": ": KM 53,6, ZONA RURAL; CXPST: 388 - CEP 35701970;",
+        "district": "QUINDUCHA",
+        "postal_code": "35701700",
+        "city": "SETE LAGOAS",
+        "state": "MG",
+        "ibge_code": "3167202"
+      },
+      "source": "https://minhareceita.org/71013916000124"
+    },
+    {
+      "name": "USINA ALTO ALEGRE SANTO INACIO",
+      "legal_name": "USINA ALTO ALEGRE S/A - ACUCAR E ALCOOL",
+      "trade_name": "USINA ALTO ALEGRE S.A. - ACUCAR E ALCOOL",
+      "cnpj": "48295562001884",
+      "status": "ATIVA",
+      "head_or_branch": "FILIAL",
+      "address": {
+        "street": "COLÔNIA ZACARIAS DE GOIS",
+        "number": "S/N",
+        "complement": "",
+        "district": "COLONIA ZACARIAS DE GOIS",
+        "postal_code": "86650000",
+        "city": "SANTO INACIO",
+        "state": "PR",
+        "ibge_code": "4124509"
+      },
+      "source": "https://minhareceita.org/48295562001884"
+    },
+    {
+      "name": "MICROSOLO INDUSTRIAL LTDA",
+      "legal_name": "MICROSOLO INDUSTRIAL LTDA",
+      "trade_name": "MICROSOLO INDUSTRIAL",
+      "cnpj": "26840997000181",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RODOVIA MG-238",
+        "number": "SN",
+        "complement": "KM 53.6 SETOR 04",
+        "district": "QUINDUCHA",
+        "postal_code": "35701700",
+        "city": "SETE LAGOAS",
+        "state": "MG",
+        "ibge_code": "3167202"
+      },
+      "source": "https://minhareceita.org/26840997000181"
+    },
+    {
+      "name": "MINASUL - COOP. AGROIND. DE VARGINHA LTDA",
+      "legal_name": "COOPERATIVA AGROINDUSTRIAL DE VARGINHA LTDA",
+      "trade_name": "MINASUL",
+      "cnpj": "25863341000111",
+      "status": "ATIVA",
+      "head_or_branch": "MATRIZ",
+      "address": {
+        "street": "RUA JOAO ALVES DE MIRANDA",
+        "number": "165",
+        "complement": "",
+        "district": "VILA PAIVA",
+        "postal_code": "37018070",
+        "city": "VARGINHA",
+        "state": "MG",
+        "ibge_code": "3170701"
+      },
+      "source": "https://minhareceita.org/25863341000111"
+    },
+    {
+      "name": "AGRO AMAZONIA",
+      "legal_name": "AGRO AMAZONIA PRODUTOS AGROPECUARIOS S.A.",
+      "trade_name": "",
+      "cnpj": "13563680001175",
+      "status": "ATIVA",
+      "head_or_branch": "FILIAL",
+      "address": {
+        "street": "RUA SALVADOR",
+        "number": "S/N",
+        "complement": "LOTE 02 QUADRA03",
+        "district": "LOTEAMENTO INDUSTRIAL",
+        "postal_code": "78640000",
+        "city": "CANARANA",
+        "state": "MT",
+        "ibge_code": "5102702"
+      },
+      "source": "https://minhareceita.org/13563680001175"
+    },
+    {
+      "name": "DIPAGRO",
+      "legal_name": "DIPAGRO LTDA",
+      "trade_name": "",
+      "cnpj": "06338993003884",
+      "status": "ATIVA",
+      "head_or_branch": "FILIAL",
+      "address": {
+        "street": "AVENIDA NELSON CAMILO FERNANDES",
+        "number": "1328",
+        "complement": "QUADRA01 LOTE 01",
+        "district": "DISTRITO INDUSTRIAL",
+        "postal_code": "78842150",
+        "city": "CAMPO VERDE",
+        "state": "MT",
+        "ibge_code": "5102678"
+      },
+      "source": "https://minhareceita.org/06338993003884"
+    }
+  ],
+  "pending": [
+    {
+      "name": "COPLACANA",
+      "reason": "Destinos informados não coincidem com estabelecimento fiscal confirmado."
+    },
+    {
+      "name": "COAGRIL",
+      "reason": "CNPJ raiz localizado em Unaí/MG, sem filial confirmada em Bonfinópolis de Minas."
+    },
+    {
+      "name": "COOPERCITRUS",
+      "reason": "Não foi encontrada filial confiável nos destinos operacionais informados."
+    },
+    {
+      "name": "PMG COMERCIAL",
+      "cnpj": "08332796000272",
+      "reason": "CNPJ, situação ou município/UF não confirmou a correspondência."
+    }
+  ],
+  "errors": []
+}

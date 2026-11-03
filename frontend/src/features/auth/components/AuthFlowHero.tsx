@@ -1,7 +1,7 @@
 import { AuthHero } from './AuthHero'
 import { AuthBrand } from './AuthBrand'
 import background from '../../../assets/auth/flow/port-background.png'
-import photo from '../../../assets/auth/port-ship.png'
+import photo from '../../../assets/auth/port-ship.webp'
 import dot from '../../../assets/auth/flow/benefit-dot.svg'
 
 export function AuthFlowHero({ appearance }: { appearance: 'photo' | 'editorial' }) {
