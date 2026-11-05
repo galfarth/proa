@@ -33,12 +33,19 @@
 
 ## Estado de publicação e limites
 
-As alterações desta rodada foram verificadas localmente. A publicação e a
-validação final das contas de demonstração precisam ocorrer antes da apresentação.
+O commit `f9447b5` foi enviado para `main`. Na verificação pública, a API do
+Render respondeu `200` em `/api/v1/ready`, e o site Netlify respondeu `200`, mas
+continuou servindo um bundle JavaScript anterior ao commit. O conector do Netlify
+solicitou reautenticação, então o deploy do frontend ainda precisa ser confirmado
+após restabelecer essa conexão. Não usar a URL pública para apresentar esta rodada
+até o bundle atualizado ser servido e os logins de demonstração serem validados.
 
 O Render Free continua podendo suspender a API por inatividade ou reiniciá-la;
 consulte `scripts/render-presentation-warmup.sh` para aquecimento temporário no
-dia da apresentação. A estimativa CONAB continua mensal por rota; a previsão
+dia da apresentação. O script reduz o risco de suspensão por inatividade,
+mas não oferece garantia de disponibilidade. O chatbot executa apenas consultas
+operacionais permitidas; perguntas sem correspondência são recusadas ou pedem
+mais contexto, sem SQL livre. A estimativa CONAB continua mensal por rota; a previsão
 operacional por viagem não está validada. A cobertura ANTT documentada foi
 confirmada até 28/10/2026 e precisa de nova conferência antes de tratar o cálculo
 como atual em data posterior. A avaliação pós-implementação com usuários e a
