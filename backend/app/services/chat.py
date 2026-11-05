@@ -194,8 +194,14 @@ def respond(db, profile, payload):
                 if number
                 else "DIVERGENT"
                 if "divergen" in message
+                else "APPROVED_FOR_PAYMENT"
+                if "aprovad" in message and "pagamento" in message
                 else "UNDER_AUDIT"
-                if "aguard" in message and "aprov" in message
+                if (
+                    ("aguard" in message and "aprov" in message)
+                    or "em auditoria" in message
+                    or "sob auditoria" in message
+                )
                 else "SUBMITTED"
                 if "aguard" in message
                 else None,
@@ -336,24 +342,57 @@ def respond(db, profile, payload):
             ],
         }
     elif "resumo" in message or "dashboard" in message:
-        intent, label = "DASHBOARD_SUMMARY", "registros na visão geral"
-        pending = issues.listing(db, profile, IssueFilters(**scope, status="OPEN"))[
-            "total"
+        from app.services.dashboard import operational_summary
+
+        totals = operational_summary(
+            db, profile, payload.company_id, payload.branch_id
+        )
+        metric_names = {
+            "open_demands": "Demandas abertas",
+            "active_bids": "Bids ativos",
+            "received_proposals": "Propostas recebidas",
+            "opportunities": "Oportunidades abertas",
+            "proposals": "Propostas enviadas",
+            "selected_proposals": "Propostas selecionadas",
+            "active_contracts": "Contratos ativos",
+            "ctes": "CT-es",
+            "divergent_ctes": "CT-es com divergência",
+            "invoices_pending_audit": "Faturas enviadas ou em auditoria",
+            "divergent_invoices": "Faturas divergentes",
+            "open_issues": "Pendências abertas ou em tratamento",
+            "critical_issues": "Pendências críticas",
+            "sent_invoices": "Cobranças enviadas",
+        }
+        items = [
+            {"metric": metric_names[key], "value": value}
+            for key, value in totals.items()
+            if key in metric_names
         ]
-        divergent = invoices.listing(
-            db, profile, InvoiceFilters(**scope, status="DIVERGENT")
-        )["total"]
+        if "value_in_divergent_invoices" in totals:
+            value = Decimal(str(totals["value_in_divergent_invoices"]))
+            items.append(
+                {
+                    "metric": "Valor total das faturas divergentes (não é a diferença)",
+                    "value": (
+                        f"R$ {value:,.2f}"
+                        .replace(",", "_")
+                        .replace(".", ",")
+                        .replace("_", ".")
+                    ),
+                }
+            )
         return dict(
-            intent=intent,
+            intent="DASHBOARD_SUMMARY",
             answer=(
-                f"Sua operação tem {pending} pendências abertas e "
-                f"{divergent} faturas divergentes."
+                "Resumo atual calculado pela API do PROA no contexto autorizado. "
+                "São totais atuais, sem filtro por período."
             ),
-            items=[],
+            items=items,
             links=[
                 {"label": "Abrir visão geral", "to": "/carrier" if carrier else "/app"}
             ],
-            examples=EXAMPLES,
+            examples=[],
+            source="PROA",
         )
     if result is None:
         return dict(

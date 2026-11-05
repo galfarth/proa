@@ -23,6 +23,43 @@ def ask(world, role, message, **options):
 
 
 @pytest.mark.parametrize("role", ["shipper", "carrier"])
+def test_chat_summary_uses_the_same_scoped_aggregates_as_dashboard(world, role):
+    actor = world[role]
+    scope = {k: actor[k] for k in ["company_id", "branch_id"]}
+    dashboard = world["client"].get(
+        "/api/v1/dashboard/summary", headers=actor["headers"], params=scope
+    )
+    assert dashboard.status_code == 200
+    with patch("app.services.chat_ai.guidance") as external:
+        response = ask(world, role, "Resumo da operação")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["source"] == "PROA"
+        assert "sem filtro por período" in data["answer"]
+        metrics = {row["metric"]: row["value"] for row in data["items"]}
+        expected_key = "open_demands" if role == "shipper" else "opportunities"
+        expected_label = (
+            "Demandas abertas" if role == "shipper" else "Oportunidades abertas"
+        )
+        assert metrics[expected_label] == dashboard.json()[expected_key]
+        assert all("id" not in row for row in data["items"])
+        external.assert_not_called()
+
+
+def test_chat_will_not_answer_an_operational_question_from_general_ai(world):
+    with patch(
+        "app.services.chat_ai.guidance",
+        return_value={"intent": "AI_GUIDANCE", "answer": "Você tem 7 viagens."},
+    ) as external:
+        response = ask(world, "shipper", "Quantas viagens estão previstas?")
+    assert response.status_code == 200
+    assert response.json()["intent"] == "UNKNOWN"
+    assert "7 viagens" not in response.json()["answer"]
+    assert "nenhum registro foi alterado" in response.json()["answer"].casefold()
+    external.assert_called_once()
+
+
+@pytest.mark.parametrize("role", ["shipper", "carrier"])
 def test_chat_distinguishes_approval_from_audit_queue_without_approving(world, role):
     invoice = submitted_invoice(world, per_ton=True)
     audit = run(world, invoice).json()

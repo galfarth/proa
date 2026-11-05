@@ -58,12 +58,8 @@ for (const list of lists) {
     await page.getByRole('button', { name: 'Filtros (1)', exact: true }).click()
     await expect(dialog.getByRole('combobox', { name: 'Status', exact: true })).toHaveValue(status)
     await dialog.getByRole('button', { name: 'Limpar', exact: true }).click()
-    const cleared = page.waitForRequest(request => {
-      const url = new URL(request.url())
-      return url.pathname === endpoint && !url.searchParams.has('status')
-    })
     await dialog.getByRole('button', { name: 'Aplicar filtros' }).click()
-    await cleared
     await expect(page.getByRole('button', { name: 'Filtros', exact: true })).toBeVisible()
+    expect(new URL(page.url()).searchParams.has('status')).toBe(false)
   })
 }

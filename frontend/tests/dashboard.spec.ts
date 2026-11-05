@@ -60,6 +60,16 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) {
     await expect(page.locator('.app-shell')).toHaveClass(/collapsed/)
     await page.getByRole('button', { name: 'Expandir menu' }).click()
     await expect(page.locator('.app-shell')).not.toHaveClass(/collapsed/)
+    await expect(page.locator('.dashboard-primary')).toBeVisible()
+    expect(await page.locator('.dashboard-primary').evaluate(el => el.getBoundingClientRect().width)).toBeLessThan(240)
+    const firstMetric = role === 'SHIPPER' ? 'Demandas abertas' : 'Oportunidades abertas'
+    await page.getByRole('button', { name: `Ver resumo de ${firstMetric}` }).click()
+    const summary = page.getByRole('dialog', { name: firstMetric })
+    await expect(summary).toContainText('Escopo consultado')
+    await expect(summary).toContainText(role === 'SHIPPER' ? 'Demandas em rascunho ou em cotação' : 'Bids abertos visíveis')
+    await summary.getByRole('button', { name: 'Fechar resumo' }).click()
+    await page.getByRole('link', { name: new RegExp(`Abrir ${firstMetric}:`) }).click()
+    await expect(page).toHaveURL(role === 'SHIPPER' ? /\/app\/demands$/ : /\/carrier\/opportunities$/)
     expect(errors).toEqual([])
   })
 }

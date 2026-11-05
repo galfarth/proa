@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components -- This module exports the router configuration, not page components. */
 import { lazy } from 'react'
 const CompanyPage = lazy(() => import('../features/company/CompanyPage').then(module => ({ default: module.CompanyPage })))
 const AdminCompanies = lazy(() => import('../features/administration/AdminCompanies').then(module => ({ default: module.AdminCompanies })))

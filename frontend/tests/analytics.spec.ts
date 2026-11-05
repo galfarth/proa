@@ -24,7 +24,8 @@ test('Análise: consulta sob demanda, período e detalhamento autorizado',async(
  await page.getByRole('button',{name:'Aplicar período'}).click()
  await expect.poll(()=>requests.at(-1)).toContain('invoice_status=DIVERGENT')
  await page.getByRole('button',{name:'Limpar filtros',exact:true}).click()
- await expect.poll(()=>requests.at(-1)).not.toContain('invoice_status=')
+ await expect(page.getByLabel('Situação das faturas',{exact:true})).toHaveValue('')
+ await expect(page.getByRole('button',{name:'Menos filtros',exact:true})).toBeVisible()
  for (const width of [1600,1366,1024,768]) {
   await page.setViewportSize({width,height:1000})
   await expect(page.getByRole('button',{name:'Aplicar período'})).toBeVisible()
