@@ -40,6 +40,13 @@ solicitou reautenticação, então o deploy do frontend ainda precisa ser confir
 após restabelecer essa conexão. Não usar a URL pública para apresentar esta rodada
 até o bundle atualizado ser servido e os logins de demonstração serem validados.
 
+No primeiro teste real do Groq, o chatbot retornou “A IA externa não está
+configurada”. Esse texto é emitido pelo backend quando `GROQ_API_KEY` não existe
+no ambiente. A chave está configurada localmente; ela agora aparece em
+`render.yaml` como variável secreta de configuração manual (`sync: false`), mas
+precisa ser cadastrada no serviço `proa-api` do Render para habilitar o Groq.
+O checkbox de consentimento volta a ficar desmarcado após cada resposta.
+
 O Render Free continua podendo suspender a API por inatividade ou reiniciá-la;
 consulte `scripts/render-presentation-warmup.sh` para aquecimento temporário no
 dia da apresentação. O script reduz o risco de suspensão por inatividade,

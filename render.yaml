@@ -25,3 +25,5 @@ services:
         sync: false
       - key: SUPABASE_URL
         sync: false
+      - key: GROQ_API_KEY
+        sync: false
