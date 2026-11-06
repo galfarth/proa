@@ -28,7 +28,7 @@ from app.models.operational_registry import (
 from app.models.quotation import Demand
 from app.models.user_profile import ProfileType, UserProfile
 
-SOURCE = "Cadastro oficial inicial informado pela empresa de origem em 23/10/2026"
+SOURCE = "Carga inicial do PROA para demonstração em 23/10/2026"
 PRODUCTS = [
     "UREIA NPRO MAX",
     "VARREDURA",
