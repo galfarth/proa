@@ -138,6 +138,17 @@ dois contratos autorizados; FAT-2026-000002: R$ 51.840,00, diferença zero e
 última auditoria sem verificações reprovadas. Captura em
 `validation/intelligence/chat-contextual-real.png`; API, Auth e banco reais.
 
+### Ajuste de linguagem e consistência com o painel — 06/11/2026
+
+No perfil SHIPPER, “ofertas”/“propostas recebidas” consulta as propostas enviadas
+por transportadoras às demandas da empresa/filial ativa; não é tratado como Bid.
+“Demandas abertas” inclui rascunhos e cotações ativas, seguindo o mesmo cálculo
+de `open_demands` do dashboard. O Groq continua opcional por mensagem e só
+interpreta perguntas não reconhecidas; a busca de registros é sempre feita pela
+API PROA com autorização de perfil, empresa e filial. A interface explicita
+quando o Groq interpretou uma pergunta e esclarece que registros não são enviados
+ao provedor.
+
 ## ANTT — revisão oficial de 17/10/2026
 
 Coeficientes no PostgreSQL, SUROC 22/2026 integral, cinco cenários confrontados

@@ -21,6 +21,8 @@ from app.services.quotation_lists import listing
 
 EXAMPLES = [
     "Quantas demandas estão abertas?",
+    "Quantas ofertas recebemos?",
+    "Quais propostas de transportadoras recebemos?",
     "Quais Bids vencem esta semana?",
     "Quais contratos estão ativos?",
     "Tenho faturas com divergência?",
@@ -257,27 +259,50 @@ def respond(db, profile, payload):
                 **scope, status="DIVERGENT" if "divergen" in message else None
             ),
         )
-    elif "proposta" in message:
-        if not carrier:
-            return dict(
-                intent="PROPOSAL_STATUS",
-                answer="Abra o Bid para consultar e comparar as propostas autorizadas.",
-                items=[],
-                links=[{"label": "Demandas e Bids", "to": "/app/demands"}],
-                examples=[],
+    elif "proposta" in message or "oferta" in message:
+        from sqlalchemy import func, select
+
+        from app.models.quotation import Bid, Demand, Proposal
+        from app.repositories.quotation import demand_query
+
+        if carrier:
+            intent, label = "PROPOSAL_STATUS", "propostas próprias"
+            result = listing(
+                db,
+                members,
+                ListFilters(
+                    **scope,
+                    status="SELECTED"
+                    if "selecion" in message or "venced" in message
+                    else None,
+                ),
+                "proposals",
             )
-        intent, label = "PROPOSAL_STATUS", "propostas próprias"
-        result = listing(
-            db,
-            members,
-            ListFilters(
-                **scope,
-                status="SELECTED"
-                if "selecion" in message or "venced" in message
-                else None,
-            ),
-            "proposals",
-        )
+        else:
+            # In the shipper vocabulary, an offer is a carrier proposal. Keep
+            # the result aligned with the dashboard's received_proposals KPI.
+            visible_demands = demand_query(members).where(
+                Demand.company_id == payload.company_id,
+                Demand.branch_id == payload.branch_id,
+            ).with_only_columns(Demand.id)
+            query = (
+                select(Proposal)
+                .join(Bid, Bid.id == Proposal.bid_id)
+                .where(Bid.demand_id.in_(visible_demands))
+            )
+            if "selecion" in message or "venced" in message:
+                query = query.where(Proposal.status == "SELECTED")
+            total = db.scalar(select(func.count()).select_from(query.subquery()))
+            rows = db.scalars(
+                query.order_by(Proposal.created_at.desc(), Proposal.id).limit(10)
+            ).all()
+            from app.services.quotation_views import proposal_view
+
+            result = {
+                "total": total,
+                "items": [proposal_view(db, row) for row in rows],
+            }
+            intent, label = "PROPOSAL_STATUS", "propostas recebidas"
     elif "demanda" in message:
         if carrier:
             return denied("DEMAND_STATUS")
@@ -292,13 +317,31 @@ def respond(db, profile, payload):
                 links=[{"label": "Demandas e Bids", "to": "/app/demands"}],
                 examples=["Quantas demandas estão abertas?"],
             )
+        from sqlalchemy import func, select
+
+        from app.models.quotation import Demand
+        from app.repositories.quotation import demand_query, demand_status
+        from app.services.quotation_pages import demand_page_views
+
         intent, label = "DEMAND_STATUS", "demandas"
-        result = listing(
-            db,
-            members,
-            ListFilters(**scope, status="QUOTATION" if "abert" in message else None),
-            "demands",
+        query = demand_query(members).where(
+            Demand.company_id == payload.company_id,
+            Demand.branch_id == payload.branch_id,
         )
+        effective_status = demand_status()
+        if "abert" in message:
+            # Match the dashboard KPI: drafts and active quotations are both
+            # open demands. The old QUOTATION-only filter omitted drafts.
+            query = query.where(effective_status.in_(["DRAFT", "QUOTATION"]))
+        elif "rascunho" in message:
+            query = query.where(effective_status == "DRAFT")
+        elif "cotacao" in message:
+            query = query.where(effective_status == "QUOTATION")
+        total = db.scalar(select(func.count()).select_from(query.subquery()))
+        rows = db.scalars(
+            query.order_by(Demand.created_at.desc(), Demand.id).limit(10)
+        ).all()
+        result = {"total": total, "items": demand_page_views(db, rows)}
     elif "bid" in message or "oportunidade" in message:
         intent, label = "BID_STATUS", "Bids"
         from sqlalchemy import select

@@ -21,6 +21,7 @@ def message(payload: ChatInput, db: DB, profile: Current):
             result = respond(db, profile, payload.model_copy(update={"message": query}))
             result["source"] = "PROA"
             result["interpreted_query"] = query
+            result["ai_interpreted"] = True
             return result
         return result
     except ValueError as exc:

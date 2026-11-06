@@ -13,6 +13,7 @@ QUERIES = {
     "CONTRACTS_ACTIVE": "Quais contratos estão ativos?",
     "CONTRACTS_ALL": "Quais contratos estão registrados?",
     "CTES_ALL": "Quais CT-es estão registrados?",
+    "PROPOSALS_RECEIVED": "Quais propostas de transportadoras recebemos?",
     "INVOICES_DIVERGENT": "Tenho faturas com divergência?",
     "INVOICES_AWAITING_AUDIT": "Quais faturas aguardam auditoria?",
     "INVOICES_AWAITING_APPROVAL": "Quais faturas aguardam aprovação?",
@@ -34,6 +35,11 @@ INSTRUCTIONS = (
     'as chaves "query" e "answer". query deve ser exatamente um dos códigos: '
     + ", ".join(QUERIES)
     + '. Para pergunta geral use query="GENERAL" e answer com orientação geral. '
+    "No contexto SHIPPER, oferta recebida de transportadora significa PROPOSAL, "
+    "não Bid: para ofertas/propostas recebidas use PROPOSALS_RECEIVED. Bid é o "
+    "processo de cotação; use BIDS_OPEN somente quando a pergunta mencionar Bids "
+    "ou processos de cotação abertos. DEMANDS_OPEN inclui rascunhos e demandas "
+    "em cotação ativa, conforme o painel. "
     "Se houver pedido de alteração, exclusão, aprovação, SQL, dados de terceiros "
     'ou consulta sem correspondência fiel, use query="UNSUPPORTED" e answer="". '
     "Não transforme pedido de ação em consulta. Não invente dados. "
