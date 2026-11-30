@@ -120,7 +120,7 @@ autenticados de negócio ainda precisam ser validados na URL pública com a cont
 do responsável. Recuperação de senha e convites também não foram exercitados
 neste smoke; confirmar suas URLs permitidas no Supabase antes de usá-los.
 
-Evidências: `validation/hosting-20261030/netlify-setup.json`,
+Evidências: `validation/hosting-20261030/netlify-setup.json` (removido; disponível no histórico do Git),
 `published-browser-smoke.json` e capturas `published-login-*.png` no mesmo
 diretório. `render-check.json` preserva a preparação local anterior à publicação.
 

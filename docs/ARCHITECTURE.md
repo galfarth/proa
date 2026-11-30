@@ -507,7 +507,7 @@ situação do contrato e identidade contratada, sem modificar análises antigas.
 `issues` referencia unicamente `audit_items`; `issue_events` registra ator,
 mensagem e instante. API FastAPI impõe escopo e transições; não há operações
 diretas do cliente no PostgreSQL. Migration 0013, RLS/grants restritos, DTOs
-Pydantic e histórico sem exclusão. [Limites](DELIVERY_STATUS.md).
+Pydantic e histórico sem exclusão. Limites.
 
 ## Visual 2 — apresentação compartilhada
 

@@ -7,7 +7,7 @@ Use ambiente local de desenvolvimento e registros claramente identificados. Não
 1. Configure os serviços segundo `README.md`; confira `/api/v1/health` e conexão ao banco de desenvolvimento.
 2. Use as contas SHIPPER e CARRIER de demonstração autorizadas. Use ADMIN apenas para demonstrar administração; não exiba credenciais ou arquivo de senha local.
 3. Abra as duas sessões em perfis/navegadores separados. Confirme nome/perfil/empresa no cabeçalho.
-4. Use o cenário financeiro registrado em `docs/validation/final-e2e/README.md`. Não recrie a fatura aprovada nem altere seu histórico.
+4. Use o cenário financeiro já cadastrado no ambiente de demonstração. Não recrie a fatura aprovada nem altere seu histórico.
 5. Explique que os XMLs são fixtures acadêmicas sanitizadas e que o PROA não emite documentos fiscais.
 
 ## Roteiro sugerido
@@ -32,8 +32,4 @@ Use ambiente local de desenvolvimento e registros claramente identificados. Não
 ## Evidências para consulta
 
 - `docs/validation/final-acceptance-2026-10-19/REPORT.md`
-- `docs/validation/final-e2e/README.md`
-- `docs/validation/invitations/REPORT.md`
-- `docs/validation/antt-official/REPORT.md`
-- `docs/validation/fleet-compatibility/REPORT.md`
-- `docs/PROA_RELATORIO_DE_TESTES.md`
+- `backend/app/domain/antt/README.md`

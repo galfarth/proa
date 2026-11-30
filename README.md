@@ -1,18 +1,8 @@
 # PROA
 
-Validação técnica atual: [relatório de 28/10/2026](docs/final-acceptance/RELATORIO_FINAL.md), [matriz de testes](docs/final-acceptance/MATRIZ_TESTES.md) e [evidências visuais](docs/final-acceptance/EVIDENCIAS.md). O relatório registra limites e a decisão de aceite integral.
-
-> **Estado da auditoria final (19/10/2026):** o fluxo funcional demonstrado,
-> o ciclo financeiro de desenvolvimento e o convite real foram validados. Isso
-> não equivale a liberação para produção nem a dizer que todos os requisitos de
-> qualquer rubrica acadêmica foram satisfeitos. O experimento preditivo não foi
-> promovido; ANTT só calcula para cobertura normativa confirmada. Consulte
-> [auditoria geral](docs/PROA_AUDITORIA_GERAL.md), [aceite acadêmico](docs/PROA_ACEITE_ACADEMICO.md),
-> [pendências](docs/PROA_PENDENCIAS_FINAIS.md), [testes](docs/PROA_RELATORIO_DE_TESTES.md)
-> e [guia de demonstração](docs/PROA_GUIA_DE_DEMONSTRACAO.md). Essas evidências
-> datadas prevalecem sobre contadores e pendências dos registros históricos abaixo.
-> A matriz dos objetivos específicos, requisitos RF/RN e implementação está em
-> [TCC2_RASTREABILIDADE.md](docs/TCC2_RASTREABILIDADE.md).
+Sistema publicado em https://proalogistic.netlify.app (frontend no Netlify, API no Render; ver [hospedagem](docs/HOSPEDAGEM.md)).
+O roteiro de utilização e o questionário da avaliação de usabilidade do TCC estão em
+[docs/PROA_Roteiro_e_Questionario_Avaliacao_RURUCAg.pdf](docs/PROA_Roteiro_e_Questionario_Avaliacao_RURUCAg.pdf).
 
 Sistema de gestão de fretes desenvolvido para um Trabalho de Conclusão de Curso
 (TCC). Centraliza o fluxo de Demanda → Bid → Propostas → Contratação → CT-es →
@@ -28,13 +18,11 @@ e indicadores demonstrativos identificados. Demandas/oportunidades e propostas
 já consultam a API. A Fase 2C implementa cadastros privados, contexto de
 empresa/filial, seletores por ID, quick-create e integração com a cotação.
 `/admin` e `/admin/vehicle-types` permitem manter unidades e tipos de veículo.
-Fase 2C aprovada com fluxo SHIPPER → CARRIER → SHIPPER real; consulte o
-[fechamento da Fase 2C](docs/validation/master-data/closure.md).
+Fase 2C aprovada com fluxo SHIPPER → CARRIER → SHIPPER real.
 A migration `602f9ebde364` gera códigos internos automaticamente para cadastros
 mestres e filiais; padrões e limites estão documentados no [domínio](docs/DOMAIN.md).
 A Fase 2C.1 acrescenta [Smart Forms](docs/SMART_FORMS.md): CEP/CNPJ pelo FastAPI,
 defaults de produto, rota assistida e proteção de escolhas manuais, sem migration.
-[Evidências e limites dos dashboards](docs/validation/dashboard/README.md).
 Recuperação de senha e ativação continuam demonstrações locais da Fase 1B.
 
 Veja [autenticação e criação dos usuários de teste](docs/AUTH.md).
@@ -248,7 +236,7 @@ e regenerar o arquivo resolvido com `uv pip compile requirements.in --python
 - [Fases de implementação](docs/IMPLEMENTATION_PLAN.md)
 - [Instruções de desenvolvimento](AGENTS.md)
 
-A [Central de Inteligência](docs/PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md)
+A [Central de Inteligência](docs/INTELLIGENCE.md)
 separa pesquisa histórica CONAB, experimento preditivo e Piso ANTT. Municípios
 usam a API oficial do IBGE; o simulador ANTT exige enquadramento e confirmações,
 exibe pedágio fora do piso e bloqueia datas sem versão normativa validada.

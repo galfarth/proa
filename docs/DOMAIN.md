@@ -694,7 +694,7 @@ perfil responsável explicitamente escolhido, prazo opcional sem SLA inventado,
 histórico imutável de ações. CARRIER acessa somente itens atribuídos ao seu
 perfil e às empresas/filiais autorizadas. SHIPPER abre/cancela; perfil responsável
 assume/resolve. Casos ambíguos não são atribuídos automaticamente.
-Ver [estado da entrega](DELIVERY_STATUS.md) para limites e bloqueios.
+Ver estado da entrega para limites e bloqueios.
 
 ## Inteligência — fechamento 08/10/2026
 
@@ -786,7 +786,7 @@ identidade Supabase vinculada ao envio pode aceitar; perfil e membership surgem
 juntos na aceitação, antes disso não há acesso operacional. Convites expiram em
 24h e podem ser revogados; histórico de envio/falha/aceitação é preservado.
 Contas existentes continuam pelo fluxo de manutenção de vínculos. SMTP/entrega
-real pendentes conforme `docs/validation/invitations/REPORT.md`.
+real pendentes conforme `docs/validation/invitations/REPORT.md` (removido; disponível no histórico do Git).
 
 ### Compatibilidade na cotação (17/10/2026)
 
@@ -835,7 +835,7 @@ pertencer à mesma declaração. O modo estrito é padrão na API;
 `include_unconfirmed=true` inclui potenciais com capacidade/período desconhecidos,
 sem superar incompatibilidade conhecida. Não implica homologação ou RNTRC atual.
 Convite é registro no PROA após confirmação explícita, sem mensagem externa, e
-mantém idempotência e regras de Bid. Ver entrega `final-acceptance/PROSPECCAO_2026-10-30.md`.
+mantém idempotência e regras de Bid. Ver entrega `final-acceptance/PROSPECCAO_2026-10-30.md` (removido; disponível no histórico do Git).
 
 ### Contratação direta registrada pelo embarcador — 31/10/2026
 

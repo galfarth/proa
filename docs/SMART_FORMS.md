@@ -34,7 +34,7 @@ Os demais campos sem fonte suficiente continuam editáveis: valores comerciais, 
 - Consultas reais adicionais, sem dados internos: CEP público 01001000 e exemplo CNPJ publicado na documentação da BrasilAPI responderam com sucesso em 29/10. A consulta CNPJ trouxe telefone, sem e-mail; nenhum contato ausente foi fabricado. Valores de contato não foram publicados como evidência.
 - Consulta real ao cadastro IBGE confirmou uma única correspondência São Paulo/SP, código 3550308. Os testes negativos recusam outra UF e nomes apenas parecidos.
 - Regressões de interface verificam CNPJ/CEP válidos, falha externa, troca de identificador, resposta atrasada, campos manuais vazios, ausência de gravação automática, payloads compatíveis, IBGE por nome/UF exatos, nome de rota e tipo de veículo declarado. Limpar o vínculo de frota remove um veículo derivado que não consta na declaração da empresa.
-- Lint, TypeScript e build aprovados; permanece o aviso preexistente de chunk acima de 500 kB. Capturas de viewport conferidas em 1440 e 390 px, em [autofill-20261029](validation/autofill-20261029/).
+- Lint, TypeScript e build aprovados; permanece o aviso preexistente de chunk acima de 500 kB. Capturas de viewport conferidas em 1440 e 390 px, em autofill-20261029.
 - API local reiniciada com os novos campos opcionais. Nenhum cadastro operacional existente, contrato ou auditoria foi atualizado automaticamente por esta implementação.
 
 Implementação incremental sobre a Fase 2C. Comparação/seleção de propostas,

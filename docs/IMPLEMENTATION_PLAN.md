@@ -72,7 +72,7 @@ pertencem às fases seguintes.
 - Na entrega 1A, as ações exibiam somente feedback local; na 1B, recuperação e
   acesso passaram a navegar para as etapas locais descritas abaixo.
 - Comparação visual com correções, responsividade e verificações técnicas
-  registradas em [Validação do Login](validation/login/README.md).
+  registradas em Validação do Login.
 
 ### Recorte entregue — Fase 1B: fluxo visual/local
 
@@ -92,7 +92,7 @@ pertencem às fases seguintes.
   idêntica às capturas aprovadas em desktop e mobile neste ambiente.
 - Build, lint e TypeScript aprovados; nove testes de navegador e verificações
   nas larguras 1600, 1366, 1024, 768 e 390 px. Evidências e reprodução em
-  [Validação da Fase 1B](validation/auth/README.md).
+  Validação da Fase 1B.
 - Backend, domínio, arquitetura e mapa do Figma preservados.
 
 ### Recorte entregue — Fase 1C: autenticação real
@@ -130,7 +130,7 @@ LIVE `145:5541` e `145:6783`, sem implementação de Demandas/Bids.
 - Correções do contexto Transportadora e ausência de empresa fictícia atribuída.
 - Filtros locais, estados sem resultados e avisos para módulos ainda indisponíveis.
 - Responsividade em 1600, 1366, 1024 e 768 px e comparação em 1440 × 900.
-- Build/lint e regressão de autenticação; [evidências e pendências](validation/dashboard/README.md).
+- Build/lint e regressão de autenticação; evidências e pendências.
 - Nenhuma alteração de backend, tabela ou migration.
 
 ## Fase 2C — Master Data e contexto organizacional (concluída e aprovada)
@@ -168,7 +168,7 @@ Banco remoto confirmado no head `20260924_0004`; teste transacional de
 Demanda → Bid → Proposta aprovado com rollback. Build/TypeScript, ESLint,
 39 testes locais de backend, 27 testes de navegador (um worker), Ruff e
 formatação aprovados. Resultados de
-navegador e limitações estão no [relatório de validação](validation/master-data/README.md).
+navegador e limitações estão no relatório de validação.
 Corrigido o reaproveitamento de rascunho ao trocar de contexto após falha
 na publicação, com teste de regressão. A conexão local do banco foi ajustada
 para o session pooler após falha na conexão direta.
@@ -189,7 +189,7 @@ Demanda com cadastros e publica Bid → CARRIER envia proposta → SHIPPER consu
 proposta recebida. Supabase Auth, FastAPI e PostgreSQL reais, sem mocks.
 Build/lint, 47 testes frontend, 51 backend e 1 remoto aprovados; Ruff e Alembic
 validados; revisão visual concluída. Resultados e limites no
-[fechamento da Fase 2C](validation/master-data/closure.md).
+fechamento da Fase 2C.
 O [snapshot de publicação](BID_SNAPSHOT_PROPOSAL.md) permanece somente uma
 proposta separada. Comparação/seleção e contratação continuam fora deste recorte.
 
@@ -212,7 +212,7 @@ campos existentes, sem migration e sem regras regulatórias novas.
   disponível, mas esses CRUDs ainda não existem; não foram criados nesta fase.
 
 Contratos de integração, políticas e limites em [SMART_FORMS.md](SMART_FORMS.md).
-Resultados e evidências em [validação 2C.1](validation/smart-forms/README.md).
+Resultados e evidências em validação 2C.1.
 Comparação e seleção seguem na Fase 2D abaixo.
 
 ## Fase 2D — Comparação e seleção de propostas
@@ -228,7 +228,7 @@ Comparação e seleção seguem na Fase 2D abaixo.
 - [x] Testes automatizados e regressões; validação visual 1600/1366/1024/768.
 - [ ] Fechamento do fluxo real com contas SHIPPER/CARRIER — em validação.
 
-Evidências e limites: [validação 2D](validation/proposal-selection/README.md).
+Evidências e limites: validação 2D.
 Seleção parcial, múltiplas vencedoras, scoring e recomendação automática não
 fazem parte desta versão. Nenhum Contrato foi implementado.
 
@@ -361,7 +361,7 @@ Não interpretar a existência de testes simulados como aceite com contas reais.
 - [x] Integração pela fatura e isolamento CARRIER/empresa/filial.
 - [x] Migration 0012 aplicada, RLS/grants e Alembic check verificados.
 - [x] Testes locais, navegador e PostgreSQL transacional.
-- [x] Validação da auditoria com sessão SHIPPER real em 05/10/2026: FAT-2026-000001 divergente, quatro bloqueios e aprovação desabilitada; evidências em `docs/validation/sprint/audit-live-*`.
+- [x] Validação da auditoria com sessão SHIPPER real em 05/10/2026: FAT-2026-000001 divergente, quatro bloqueios e aprovação desabilitada; evidências em `docs/validation/sprint/audit-live-*` (removido; disponível no histórico do Git).
 - [ ] Pendências vinculadas aos itens e fluxo de resolução — próxima entrega.
 
 SLA e aprovação com ressalva não foram inventados: SLA aparece não definido,
@@ -378,7 +378,7 @@ e divergências impeditivas bloqueiam aprovação conforme DOMAIN.md.
 - [x] Prospecção, Chatbot, Empresa CARRIER, administração essencial e agregados reais.
 - [ ] Revisão integral e E2E final.
 
-Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_STATUS.md).
+Registro objetivo, insumos faltantes e limites: DELIVERY_STATUS.md.
 
 ## PROA Visual 2 — 07/10/2026
 
@@ -388,7 +388,7 @@ Registro objetivo, insumos faltantes e limites: [DELIVERY_STATUS.md](DELIVERY_ST
   de métricas/prioridades. Distribuição por status sem biblioteca adicional.
 - [x] Revisão dos módulos implementados e preservação dos campos Material,
   permissões, confirmações e unsaved changes guard.
-- [x] Capturas 1600 e verificações 1366/1024/768 em `validation/visual-2/`.
+- [x] Capturas 1600 e verificações 1366/1024/768 em `validation/visual-2/` (removido; disponível no histórico do Git).
 - [x] Inteligência funcional; somente treinamento final depende do dataset.
 
 O registro de 06/10 que inclui dashboards reais como pendentes foi superado para
@@ -500,7 +500,7 @@ Essas pendências não são consideradas concluídas pelo fechamento deste incre
 - [ ] Atos futuros exigem revisão/importação; confirmação atual até 17/10.
 - [ ] Sem validação automática do trajeto: distância requer conferência humana.
 
-Evidências: `docs/validation/antt-official/REPORT.md`. Não é homologação ANTT.
+Evidências: `docs/validation/antt-official/REPORT.md` (removido; disponível no histórico do Git). Não é homologação ANTT.
 
 ### Fechamento adicional — contas (17/10/2026)
 
@@ -550,7 +550,7 @@ Suporte às chaves modernas SUPABASE_SECRET_KEY e legadas implementado/testado; 
 
 Convite real aceito, conta CARRIER ativa, único vínculo correto de empresa/filial,
 log de aceitação e primeiro login posterior confirmados em PostgreSQL/Supabase.
-Evidência: `docs/validation/invitations/real-acceptance-20261019.json` (raiz do repositório).
+Evidência: `docs/validation/invitations/real-acceptance-20261019.json` (removido; disponível no histórico do Git) (raiz do repositório).
 Esta atualização encerra a ressalva de onboarding descrita nas seções anteriores.
 
 - A. Aceite funcional do escopo demonstrado: **APROVADO**.
@@ -565,7 +565,7 @@ automatizados já registrados. Nenhum pagamento realizado.
 
 ## Auditoria integral — estado definitivo verificado em 19/10/2026
 
-O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_AUDITORIA_GERAL.md), com evidências em [PROA_RELATORIO_DE_TESTES.md](PROA_RELATORIO_DE_TESTES.md), [PROA_PENDENCIAS_FINAIS.md](PROA_PENDENCIAS_FINAIS.md), [PROA_ACEITE_ACADEMICO.md](PROA_ACEITE_ACADEMICO.md) e [PROA_GUIA_DE_DEMONSTRACAO.md](PROA_GUIA_DE_DEMONSTRACAO.md). Esta seção prevalece sobre checklists históricos desatualizados anteriores, preservados como registro de progresso.
+O encerramento e a matriz atualizados estão em PROA_AUDITORIA_GERAL.md, com evidências em PROA_RELATORIO_DE_TESTES.md, PROA_PENDENCIAS_FINAIS.md, PROA_ACEITE_ACADEMICO.md e [PROA_GUIA_DE_DEMONSTRACAO.md](PROA_GUIA_DE_DEMONSTRACAO.md). Esta seção prevalece sobre checklists históricos desatualizados anteriores, preservados como registro de progresso.
 
 - [x] Fluxo financeiro de demonstração concluído e reauditado; convite real aceito e primeiro login confirmado.
 - [x] Suítes finais desta execução: backend 196 passed/1 skipped; frontend 100; Ruff, lint, TypeScript, build e Alembic check aprovados; PostgreSQL opt-in 1 passed.
@@ -594,4 +594,4 @@ O encerramento e a matriz atualizados estão em [PROA_AUDITORIA_GERAL.md](PROA_A
 - [x] Validar regressão: 534 backend aprovados / 2 opt-in ignorados; 133 E2E aprovados.
 - [ ] Publicação remota: conexão Netlify exige reautenticação; falta API pública HTTPS.
 
-Detalhes e pendências reais em `final-acceptance/PROSPECCAO_2026-10-30.md`.
+Detalhes e pendências reais em `final-acceptance/PROSPECCAO_2026-10-30.md` (removido; disponível no histórico do Git).

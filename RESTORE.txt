@@ -1,9 +1,0 @@
-PROA - backup local criptografado de 23/10/2026
-
-Conteudo:
-- base historica e catalogo IBGE usados pelo modulo preditivo;
-- artefatos locais dos experimentos;
-- backup anterior a reconstrucao dos cadastros Eleva.
-
-Este pacote nao contem arquivos .env, senhas ou tokens.
-Extraia o ZIP restaurado na raiz do repositorio PROA, preservando os caminhos.

@@ -91,7 +91,7 @@ a fonte, indica ajustes manuais e permite restaurar a referência. Mudanças de
 parâmetros invalidam resultados e respostas pendentes da composição.
 Datas futuras usam a referência conhecida para simulação, com revalidação.
 A revisão das fontes e suas capturas estão em
-`docs/validation/icms-autofill-20261031` (raiz do repositório).
+`docs/validation/icms-autofill-20261031` (removido; disponível no histórico do Git) (raiz do repositório).
 
 As alíquotas e a margem são editáveis. A sugestão interestadual é apenas
 referência da [Resolução do Senado 22/1989](https://legis.senado.leg.br/norma/586152/publicacao?tipoDocumento=RSF&tipoTexto=ATU): 7% nas operações do Sul/Sudeste (exceto ES) para Norte/Nordeste/Centro-Oeste/ES e 12% nas demais rotas interestaduais abrangidas. Operações internas, benefícios e regimes especiais podem mudar a regra. A simulação não determina enquadramento tributário nem substitui validação fiscal. A alíquota de 4% da [Resolução do Senado 13/2012](https://legis.senado.leg.br/norma/586999/publicacao?tipoDocumento=RSF&tipoTexto=ATU) refere-se a bens e mercadorias importados; não é aplicada automaticamente à prestação de transporte. As bases comerciais de 4% de ICMS e 0,925% de PIS/COFINS usadas no cenário ELEVA também são premissas editáveis, sem afirmação de aplicabilidade universal.
@@ -113,7 +113,7 @@ impedem UPDATE/DELETE de coeficientes e memórias; RLS sem acesso direto anon/au
 Histórico autenticado retorna somente a filial autorizada. Simulação salva permanece
 reproduzível após refresh, sem recalcular com coeficientes novos.
 
-Evidências e cenários da calculadora oficial em `docs/validation/antt-official/`.
+Evidências e cenários da calculadora oficial em `docs/validation/antt-official/` (removido; disponível no histórico do Git).
 
 ## Limite da revisão regulatória
 
@@ -122,4 +122,4 @@ mesmo quando `effective_until` é nulo. A revisão de 28/10/2026 confrontou os
 272 pares CCD/CC com o ato oficial consultado; quatro cenários A/B/C/D foram
 comparados no navegador com a calculadora oficial. Uma nova data exige nova
 consulta às fontes e importação controlada dos metadados revisados.
-Veja `docs/final-acceptance/VALIDACAO_ANTT.md`.
+Veja `docs/final-acceptance/VALIDACAO_ANTT.md` (removido; disponível no histórico do Git).

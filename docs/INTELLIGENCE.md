@@ -1,8 +1,8 @@
-> Atualização de 29/10/2026: o simulador ANTT aceita cotações futuras com `purpose=QUOTE_SIMULATION`, usando os coeficientes conhecidos e aviso persistente de revalidação. O modo padrão da API continua exigindo data conferida. Limites de início/fim conhecidos são respeitados nos dois modos. Esta regra substitui os bloqueios gerais por data descritos nas revisões históricas abaixo. Ver [validação atual](final-acceptance/VALIDACAO_ANTT.md).
+> Atualização de 29/10/2026: o simulador ANTT aceita cotações futuras com `purpose=QUOTE_SIMULATION`, usando os coeficientes conhecidos e aviso persistente de revalidação. O modo padrão da API continua exigindo data conferida. Limites de início/fim conhecidos são respeitados nos dois modos. Esta regra substitui os bloqueios gerais por data descritos nas revisões históricas abaixo. Ver validação atual.
 
 # Inteligência — implementação em 08/10/2026
 
-Atualização de 29/10/2026: foi implementada a estimativa da próxima competência da pesquisa mensal CONAB, com base real persistida, baseline/RLM/SVR/MLP, validação temporal e API/interface autenticadas. Consulte a [entrega e limitações atuais](final-acceptance/PREDITIVA_ENTREGA_2026-10-29.md). Essa funcionalidade é distinta da previsão operacional por viagem, que continua sem validação. As seções datadas abaixo registram a evolução anterior.
+Atualização de 29/10/2026: foi implementada a estimativa da próxima competência da pesquisa mensal CONAB, com base real persistida, baseline/RLM/SVR/MLP, validação temporal e API/interface autenticadas. Consulte a entrega e limitações atuais. Essa funcionalidade é distinta da previsão operacional por viagem, que continua sem validação. As seções datadas abaixo registram a evolução anterior.
 
 ## Piso ANTT
 
@@ -136,7 +136,7 @@ o serviço do dashboard e não confunde faturado com pago.
 Validação real: pergunta sobre acordos vigentes interpretada pelo Groq retornou
 dois contratos autorizados; FAT-2026-000002: R$ 51.840,00, diferença zero e
 última auditoria sem verificações reprovadas. Captura em
-`validation/intelligence/chat-contextual-real.png`; API, Auth e banco reais.
+`validation/intelligence/chat-contextual-real.png` (removido; disponível no histórico do Git); API, Auth e banco reais.
 
 ### Ajuste de linguagem e consistência com o painel — 06/11/2026
 
@@ -155,7 +155,7 @@ Coeficientes no PostgreSQL, SUROC 22/2026 integral, cinco cenários confrontados
 com a calculadora oficial. Origem/destino, contexto, data e fonte rodoviária
 obrigatórios; memória/histórico com versão/hash. Confirmação até 17/10/2026.
 Importação, limites de vigência, DOU e atualização documentados em
-`backend/app/domain/antt/README.md` e `docs/validation/antt-official/REPORT.md`.
+`backend/app/domain/antt/README.md` e `docs/validation/antt-official/REPORT.md` (removido; disponível no histórico do Git).
 
 ### Verificação de procedência antes do treinamento (17/10/2026)
 
@@ -245,7 +245,7 @@ Essa experiência é uma avaliação retrospectiva exploratória, não demonstra
 
 O Piso ANTT mantém cálculo e auditoria independentes. A tela lista somente versões persistidas, vigência, data de confirmação, origem oficial, hashes e quantidade de coeficientes. Selecionar uma data exige coeficiente confirmado para aquele dia; não há preenchimento de lacunas com outra vigência nem atualização automática. Atualmente existe uma versão em `antt_versions`: SUROC 22/2026, 272 coeficientes, vigente desde 30/09/2026 e confirmada até 19/10/2026. `POST /intelligence/antt/distance-curve` usa os mesmos coeficientes persistidos e Decimal para comparar distâncias com a fórmula-base aplicável; exclui retorno vazio obrigatório e pedágio, que continuam sendo apresentados separadamente no cálculo completo. `POST /intelligence/antt/category-curve` compara apenas combinações carga/eixos publicadas; C/D ficam omitidas sem confirmação de alto desempenho. A legenda esclarece que as categorias representam configurações distintas, sem declarar equivalência operacional. A memória do cálculo completo também mostra a composição de CCD × distância, CC, retorno e pedágio. As curvas ANTT não são pesquisa de preço de mercado.
 
-Validação desta entrega: `backend/.venv/bin/pytest tests/test_intelligence.py -q` (6 aprovados), Ruff check/format; `frontend/npm run build`, `npm run lint` e o Playwright `tests/intelligence.spec.ts` (1 aprovado). O teste visual usa respostas mockadas para verificar navegação, filtros, backtest, exportação, composição e memória ANTT; as capturas 1600/1366/1024/768 estão em `docs/validation/intelligence-central/`. O teste backend executa o backtest com o CSV local vinculado ao relatório de procedência e calcula cenários ANTT no banco de teste. A validação não usa a base operacional de clientes nem constitui homologação estatística ou certificação pela ANTT. Métricas exatas e ressalvas desta execução constam em `docs/validation/intelligence-central/REPORT.md`.
+Validação desta entrega: `backend/.venv/bin/pytest tests/test_intelligence.py -q` (6 aprovados), Ruff check/format; `frontend/npm run build`, `npm run lint` e o Playwright `tests/intelligence.spec.ts` (1 aprovado). O teste visual usa respostas mockadas para verificar navegação, filtros, backtest, exportação, composição e memória ANTT; as capturas 1600/1366/1024/768 estão em `docs/validation/intelligence-central/` (removido; disponível no histórico do Git). O teste backend executa o backtest com o CSV local vinculado ao relatório de procedência e calcula cenários ANTT no banco de teste. A validação não usa a base operacional de clientes nem constitui homologação estatística ou certificação pela ANTT. Métricas exatas e ressalvas desta execução constam em `docs/validation/intelligence-central/REPORT.md` (removido; disponível no histórico do Git).
 
 ## Central de Inteligência — padronização e experiência (20/10/2026)
 
@@ -300,8 +300,8 @@ Fontes consultadas: [API de Localidades IBGE](https://servicodados.ibge.gov.br/a
 O PROA não é homologado ou certificado pela ANTT.
 
 Validação desta rodada: relatório detalhado em
-`docs/PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md` e capturas responsivas em
-`docs/validation/intelligence-central/`. Capturas e Playwright usam respostas
+`docs/PROA_INTELIGENCIA_PADRONIZACAO_ACEITE.md` (removido; disponível no histórico do Git) e capturas responsivas em
+`docs/validation/intelligence-central/` (removido; disponível no histórico do Git). Capturas e Playwright usam respostas
 controladas, não representam consultas nem gravações operacionais. Nenhum teste
 foi gravado no Supabase hospedado, pois o `DATABASE_URL` local aponta para uma
 instância Supabase hospedada e não há ambiente de homologação separado declarado.
@@ -317,4 +317,4 @@ nome/CNPJ/RNTRC. `include_unconfirmed` distingue potenciais com dados de
 capacidade/período desconhecidos; a interface explicita essas pendências.
 Produto/município não são deduzidos da UF e RNTRC em snapshot não é situação atual.
 Sem percentuais de aderência, homologação ou economia fabricados.
-Ver [implementação, testes e limitações](final-acceptance/PROSPECCAO_2026-10-30.md).
+Ver implementação, testes e limitações.

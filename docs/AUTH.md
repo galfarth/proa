@@ -15,7 +15,7 @@ ProtectedRoute bloqueia visitantes e direciona cada perfil ao próprio destino:
 SHIPPER → `/app`, CARRIER → `/carrier`, ADMIN → `/admin`.
 Na entrega 1C eram páginas mínimas de identificação e saída. A Fase 2A
 substituiu `/app` e `/carrier` pelos dashboards com dados demonstrativos;
-`/admin` permanece mínimo. [Validação dos dashboards](validation/dashboard/README.md).
+`/admin` permanece mínimo. Validação dos dashboards.
 
 FastAPI verifica assinatura ES256/RS256 usando JWKS do projeto configurado,
 `kid`, issuer, audience `authenticated`, expiração, emissão, role e `sub` UUID.

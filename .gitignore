@@ -94,3 +94,10 @@ backend/app/ml/data/processed/*
 !backend/app/ml/data/processed/.gitkeep
 backend/app/ml/artifacts/*
 !backend/app/ml/artifacts/.gitkeep
+
+# Evidências geradas por testes e validações locais (não versionar)
+docs/validation/*
+!docs/validation/final-acceptance-2026-10-19/
+docs/validation/final-acceptance-2026-10-19/*.png
+docs/final-acceptance/
+docs/evaluation/
