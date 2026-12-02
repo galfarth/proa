@@ -125,6 +125,13 @@ test('produto sugere unidade/embalagem e preserva escolha manual e re-render', a
   await expect(page.getByLabel('Volume total')).toHaveValue('96')
 })
 
+test('produto com uma única embalagem compatível já a deixa selecionada', async ({ page }) => {
+  await setup(page)
+  await page.goto('/app/demands/new')
+  await selectCatalog(page, 'Produto', 'KCL', 'KCL')
+  await expect(page.getByRole('combobox', { name: 'Embalagem compatível' })).toHaveValue(catalogIds.packaging_id)
+})
+
 test('rota preenche endpoints, mostra distância e invalida somente ao mudar combinação', async ({ page }) => {
   const catalogs = await setup(page)
   catalogs.routes.push({ id: 'route1', code: 'ROTA', name: 'Rota cadastrada', is_active: true, company_id: shipperCompany, origin_location_id: catalogIds.origin_location_id, destination_location_id: catalogIds.destination_location_id, distance_km: '1234.500' })

@@ -20,7 +20,7 @@ import { MaterialField } from '../../components/forms/MaterialField'
 type Props = { resource: MasterDataResource; companyId?: string; record?: MasterDataRecord; initialName?: string; onClose: () => void; onSaved: (record: MasterDataRecord) => void }
 const fields: Record<MasterDataResource, string[]> = {
   locations: ['location_type', 'tax_id', 'postal_code', 'street', 'number', 'complement', 'district', 'city', 'state', 'country', 'latitude', 'longitude', 'contact_name', 'contact_phone'],
-  products: ['description', 'default_unit_id', 'default_packaging_id', 'compatible_packaging_ids', 'density_kg_per_l', 'density_status', 'density_source'], packagings: ['description', 'packaging_kind', 'nominal_weight_kg', 'count_unit_symbol', 'measurement_dimension', 'nominal_capacity', 'capacity_unit_symbol'],
+  products: ['description', 'default_unit_id', 'compatible_packaging_ids', 'density_kg_per_l', 'density_source'], packagings: ['description', 'packaging_kind', 'nominal_weight_kg', 'count_unit_symbol', 'measurement_dimension', 'nominal_capacity', 'capacity_unit_symbol'],
   routes: ['origin_location_id', 'destination_location_id', 'distance_km'], units: ['symbol', 'measurement_dimension', 'decimal_precision'], 'vehicle-types': ['description'], 'vehicle-implements': [],
 }
 export function FormDrawer({ resource, companyId, record, initialName = '', onClose, onSaved }: Props) {
@@ -29,7 +29,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
   const lockedUnit = resource === 'units' && !!record
   const dialog = useRef<HTMLDialogElement>(null)
   const { values, set, applyAuto, clearAuto, automatic } = useSmartValues(() => {
-    const initial: MasterDataPayload = { name: initialName, ...(resource === 'locations' ? { location_type: 'OTHER', country: 'BR' } : {}), ...(resource === 'products' ? { density_kg_per_l: null, density_status: 'PENDING', density_source: '' } : {}), ...(resource === 'packagings' ? { packaging_kind: 'UNKNOWN', nominal_weight_kg: null, count_unit_symbol: null, measurement_dimension: 'MASS', nominal_capacity: null, capacity_unit_symbol: null } : {}), ...(resource === 'units' ? { symbol: '', measurement_dimension: '', decimal_precision: 3 } : {}) }
+    const initial: MasterDataPayload = { name: initialName, ...(resource === 'locations' ? { location_type: 'OTHER', country: 'BR' } : {}), ...(resource === 'products' ? { density_kg_per_l: null, density_source: '' } : {}), ...(resource === 'packagings' ? { packaging_kind: 'UNKNOWN', nominal_weight_kg: null, count_unit_symbol: null, measurement_dimension: 'MASS', nominal_capacity: null, capacity_unit_symbol: null } : {}), ...(resource === 'units' ? { symbol: '', measurement_dimension: '', decimal_precision: 3 } : {}) }
     if (record) for (const key of ['name', ...fields[resource]]) { const value = record[key as keyof MasterDataRecord]; if (typeof value !== 'object' && value !== undefined) initial[key] = value; else if (value === null) initial[key] = null }
     return initial
   })
@@ -46,6 +46,7 @@ export function FormDrawer({ resource, companyId, record, initialName = '', onCl
     if (!global && !companyId) { setError('Selecione a empresa do cadastro.'); setBusy(false); return }
     const payload: MasterDataPayload = { ...values, ...(!global && companyId ? { company_id: companyId } : {}) }
     for (const key of ['latitude', 'longitude', 'distance_km', 'nominal_weight_kg', 'count_unit_symbol', 'nominal_capacity', 'capacity_unit_symbol', 'density_kg_per_l', 'default_unit_id', 'default_packaging_id']) if (payload[key] === '') payload[key] = null
+    if (resource === 'products') { const informed = payload.density_kg_per_l != null; payload.density_status = informed ? 'CONFIRMED' : 'PENDING'; if (!informed) payload.density_source = '' }
     const changes = record ? Object.fromEntries(Object.entries(payload).filter(([key, value]) => value !== record[key as keyof MasterDataRecord])) : payload
     try { const result = await saveCatalog(resource, changes, record?.id); guard.markSaved(); onSaved(result) } catch (e) { setError(catalogError(e)); setFieldErrors(e instanceof ApiError ? e.fieldErrors : {}) } finally { setBusy(false) }
   }

@@ -224,15 +224,14 @@ def save_record(db, profile, resource, values, row=None):
             if row
             else []
         )
+        # The suggested packaging is no longer edited: it follows the
+        # compatible list (kept only while still compatible).
         default_packaging_id = complete.get("default_packaging_id")
         if (
             default_packaging_id
             and default_packaging_id not in complete["compatible_packaging_ids"]
         ):
-            raise HTTPException(
-                422,
-                "A embalagem sugerida deve estar entre as compatíveis do produto.",
-            )
+            values["default_packaging_id"] = complete["default_packaging_id"] = None
     if resource == "vehicle-types":
         validate_vehicle_name(db, complete["name"], row.id if row else None)
     validate_links(db, resource, complete, set(values) if row else None)

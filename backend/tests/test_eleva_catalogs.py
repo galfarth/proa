@@ -171,8 +171,9 @@ def test_product_packaging_compatibility_and_calculated_quantity(world):
             "compatible_packaging_ids": [],
         },
     )
-    assert inconsistent.status_code == 422
-    assert "entre as compat" in inconsistent.text
+    # The suggested packaging follows the compatible list instead of failing.
+    assert inconsistent.status_code == 201, inconsistent.text
+    assert inconsistent.json()["default_packaging_id"] is None
     product = create(
         world,
         "products",
@@ -447,3 +448,33 @@ def test_warehouse_rejects_operator_from_another_company(world):
     )
     assert response.status_code == 422
     assert "Parceiro" in response.text
+
+
+def test_product_density_status_follows_the_informed_density(world):
+    c, headers = world["client"], world["shipper"]["headers"]
+    missing_source = create(
+        world, "products", {"name": "UAN LIQUIDO", "density_kg_per_l": "1.32"}
+    )
+    assert missing_source.status_code == 422
+    assert "fonte da densidade" in missing_source.text
+    product = create(
+        world,
+        "products",
+        {
+            "name": "UAN LIQUIDO",
+            "density_kg_per_l": "1.32",
+            "density_source": "Ficha técnica do fabricante",
+            "density_status": "PENDING",
+        },
+    )
+    assert product.status_code == 201, product.text
+    assert product.json()["density_status"] == "CONFIRMED"
+    cleared = c.patch(
+        f"/api/v1/products/{product.json()['id']}",
+        headers=headers,
+        json={"density_kg_per_l": None, "density_source": "", "density_status": "PENDING"},
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["density_status"] == "PENDING"
+    plain = create(world, "products", {"name": "UREIA"})
+    assert plain.json()["density_status"] == "PENDING"

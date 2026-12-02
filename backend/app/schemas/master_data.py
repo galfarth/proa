@@ -107,14 +107,22 @@ class ProductInput(PrivateInput):
     density_status: Literal["PENDING", "CONFIRMED"] = "PENDING"
     density_source: str = Field(default="", max_length=2000)
 
+    @model_validator(mode="before")
+    @classmethod
+    def derive_density_status(cls, data):
+        # The status is not chosen by the user: an informed density (with its
+        # source) is what enables litre/mass conversion.
+        if isinstance(data, dict):
+            density = data.get("density_kg_per_l")
+            data = data | {
+                "density_status": "PENDING" if density in (None, "") else "CONFIRMED"
+            }
+        return data
+
     @model_validator(mode="after")
     def validate_density(self):
-        if self.density_status == "CONFIRMED" and (
-            self.density_kg_per_l is None or not self.density_source
-        ):
-            raise ValueError("Densidade confirmada exige valor e fonte.")
-        if self.density_status != "CONFIRMED" and self.density_kg_per_l is not None:
-            raise ValueError("Densidade só pode ser usada quando estiver confirmada.")
+        if self.density_kg_per_l is not None and not self.density_source.strip():
+            raise ValueError("Informe a fonte da densidade.")
         return self
 
 
