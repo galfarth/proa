@@ -138,6 +138,24 @@ dois contratos autorizados; FAT-2026-000002: R$ 51.840,00, diferença zero e
 última auditoria sem verificações reprovadas. Captura em
 `validation/intelligence/chat-contextual-real.png` (removido; disponível no histórico do Git); API, Auth e banco reais.
 
+### Dúvidas de uso com conhecimento do produto — 02/12/2026
+
+Com a opção marcada, o Groq também orienta o uso do PROA (“como envio uma
+proposta?”, “onde cadastro um armazém?”, “o que é o piso ANTT?”). As instruções
+de sistema incluem conhecimento estático do produto em
+`backend/app/services/chat_knowledge.py`: fluxo Demanda → Pendência, menus e
+botões do perfil autenticado (Embarcador ou Transportadora, nunca os dois) e
+conceitos como piso ANTT × estimativa de mercado. Esse texto é documentação
+pública: não contém registros, nomes de empresa, valores nem histórico; o Groq
+continua recebendo apenas a mensagem atual. Perguntas de uso vão à IA mesmo que
+uma palavra coincida com uma consulta local; perguntas sobre os registros do
+usuário (“quantas faturas tenho vencidas?”) nunca recebem resposta geral e
+seguem para a consulta PROA autorizada. A resposta da IA traz atalhos apenas
+para telas do próprio perfil e um aviso de que não consultou registros. O
+consentimento segue explícito por mensagem: a caixa “Usar Groq nesta mensagem”
+ou as sugestões marcadas com ✦. Sem chave do Groq, a resposta é
+`AI_UNAVAILABLE` e as consultas locais continuam funcionando.
+
 ### Ajuste de linguagem e consistência com o painel — 06/11/2026
 
 No perfil SHIPPER, “ofertas”/“propostas recebidas” consulta as propostas enviadas

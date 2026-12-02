@@ -10,11 +10,19 @@ router = APIRouter(tags=["chatbot"], dependencies=[Depends(no_cache)])
 @router.post("/chat/messages")
 def message(payload: ChatInput, db: DB, profile: Current):
     try:
-        result = respond(db, profile, payload)
-        if result["intent"] == "UNKNOWN" and payload.use_ai:
-            from app.services.chat_routing import interpret
+        from app.services.chat_routing import interpret, is_how_to
 
-            query, fallback = interpret(profile.id, payload.message)
+        # The local answer always runs first: it validates the company/branch
+        # scope. With explicit consent, a usage question ("como envio uma
+        # proposta?") then gets guidance instead of records that merely match
+        # a keyword.
+        result = respond(db, profile, payload)
+        if payload.use_ai and (
+            result["intent"] == "UNKNOWN" or is_how_to(payload.message)
+        ):
+            query, fallback = interpret(
+                profile.id, payload.message, profile.profile_type
+            )
             if query is None:
                 return fallback
             # Never accept tenant, identifiers, SQL or permissions from the model.

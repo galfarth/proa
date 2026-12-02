@@ -298,3 +298,86 @@ def test_invoice_explanation_is_local_and_scoped(world):
                 assert result["items"] == []
                 assert not any("/audits/" in link["to"] for link in result["links"])
         external.assert_not_called()
+
+
+def test_ai_guidance_knows_the_user_profile_without_any_record(world):
+    from app.services import chat_knowledge
+
+    answer = '{"query":"GENERAL","answer":"Abra Oportunidades e use Enviar proposta."}'
+    for role, own, other in [
+        ("carrier", "TRANSPORTADORA", "EMBARCADOR"),
+        ("shipper", "EMBARCADOR", "TRANSPORTADORA"),
+    ]:
+        actor = world[role]
+        with patch(
+            "app.services.chat_ai.guidance",
+            return_value=chat_ai.reply("AI_GUIDANCE", answer),
+        ) as provider:
+            r = world["client"].post(
+                "/api/v1/chat/messages",
+                headers=actor["headers"],
+                json={
+                    "company_id": actor["company_id"],
+                    "branch_id": actor["branch_id"],
+                    "message": "Como envio uma proposta?",
+                    "use_ai": True,
+                },
+            )
+        assert r.status_code == 200 and r.json()["intent"] == "AI_GUIDANCE"
+        sent = provider.call_args.kwargs["instructions"]
+        assert f"Perfil do usuário: {own}" in sent
+        assert f"Perfil do usuário: {other}" not in sent
+        assert provider.call_args.args[1] == "Como envio uma proposta?"
+        assert actor["company_id"] not in str(provider.call_args)
+        assert chat_knowledge.SHARED in sent
+        targets = [link["to"] for link in r.json()["links"]]
+        if role == "carrier":
+            assert targets == ["/carrier/opportunities", "/carrier/proposals"]
+        else:
+            # Shipper navigation never points to carrier screens.
+            assert all(target.startswith("/app/") for target in targets)
+
+
+@pytest.mark.parametrize(
+    ("message", "accepted"),
+    [
+        ("Onde cadastro um armazém?", True),
+        ("Qual a diferença entre piso ANTT e frete de mercado?", True),
+        ("Como faço para abrir uma demanda?", True),
+        ("O que é um CT-e?", True),
+        ("Como aprovo minhas faturas?", True),
+        ("Quantas faturas eu tenho vencidas?", False),
+        ("Liste meus contratos", False),
+        ("Quais pendências estão abertas na filial?", False),
+        ("Tenho propostas recebidas hoje?", False),
+    ],
+)
+def test_general_answers_only_for_how_to_questions(message, accepted):
+    from app.services.chat_routing import interpret
+
+    plan = '```json\n{"query":"GENERAL","answer":"Use o menu Faturas."}\n```'
+    with patch(
+        "app.services.chat_ai.guidance", return_value=chat_ai.reply("AI_GUIDANCE", plan)
+    ):
+        query, result = interpret(uuid4(), message)
+    assert query is None
+    assert result["intent"] == ("AI_GUIDANCE" if accepted else "UNKNOWN")
+    if accepted:
+        assert result["source"] == "GROQ" and result["answer"] == "Use o menu Faturas."
+
+
+def test_how_to_question_still_validates_scope_before_ai(world):
+    shipper = world["shipper"]
+    with patch("app.services.chat_ai.guidance") as provider:
+        r = world["client"].post(
+            "/api/v1/chat/messages",
+            headers=world["other_shipper"]["headers"],
+            json={
+                "company_id": shipper["company_id"],
+                "branch_id": shipper["branch_id"],
+                "message": "Como envio uma proposta?",
+                "use_ai": True,
+            },
+        )
+    assert r.status_code == 403
+    provider.assert_not_called()

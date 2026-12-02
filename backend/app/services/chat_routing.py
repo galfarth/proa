@@ -3,7 +3,7 @@
 import json
 import re
 
-from app.services import chat_ai
+from app.services import chat_ai, chat_knowledge
 
 QUERIES = {
     "DEMANDS_OPEN": "Quantas demandas estão abertas?",
@@ -34,7 +34,13 @@ INSTRUCTIONS = (
     + " Interprete a mensagem sem executar ações. Responda somente JSON com "
     'as chaves "query" e "answer". query deve ser exatamente um dos códigos: '
     + ", ".join(QUERIES)
-    + '. Para pergunta geral use query="GENERAL" e answer com orientação geral. '
+    + ". Para dúvida de uso do PROA (onde clicar, como fazer, o que significa), "
+    'conceito de logística ou pergunta geral use query="GENERAL" e answer com a '
+    "orientação em texto simples (listas com '- ' permitidas, sem markdown de "
+    'títulos ou tabelas). Pergunta de como fazer uma ação ("como aprovo uma '
+    'fatura?") é GENERAL com os passos; pedido para executar a ação é '
+    "UNSUPPORTED. Se a mensagem pedir os registros do usuário e nenhum código "
+    "corresponder, use UNSUPPORTED; nunca responda com números inventados. "
     "No contexto SHIPPER, oferta recebida de transportadora significa PROPOSAL, "
     "não Bid: para ofertas/propostas recebidas use PROPOSALS_RECEIVED. Bid é o "
     "processo de cotação; use BIDS_OPEN somente quando a pergunta mencionar Bids "
@@ -45,19 +51,47 @@ INSTRUCTIONS = (
     "Não transforme pedido de ação em consulta. Não invente dados. "
     "Para query operacional, answer deve ser vazio. Não inclua outros campos."
 )
-OPERATIONAL_QUESTION = re.compile(
-    r"\b(quant[oa]s?|quant[oa]?|quantidade|total|valor|quem|quando|onde|quais?|liste|listar|mostre|existe|temos?|tenho|"
-    r"minh[ao]s?|meus?|no sistema|da empresa|da filial|status de|"
-    r"situacao de|situacao das|situacao dos|vence|vencem|diverg)\b"
+# A general answer is refused when the message asks for the user's own records
+# ("quantas faturas tenho", "liste meus contratos"), unless it is clearly a
+# how-to or concept question ("onde cadastro um armazém?", "o que é CT-e?").
+DATA_REQUEST = re.compile(
+    r"\b(quant[oa]s?|quantidade|total|liste|listar|lista|mostre|mostrar|"
+    r"tenho|temos|existem?|ha (alguma?|algum)|minh[ao]s?|meus?|nossos?|nossas?|"
+    r"no sistema|da empresa|da filial|status (de|da|do|das|dos)|"
+    r"situacao (de|da|do|das|dos)|vence|vencem|vencid[oa]s?|abert[oa]s|"
+    r"ativ[oa]s|pendentes|recebemos|recebi)\b"
+)
+HOW_TO = re.compile(
+    r"\b(onde|o que (e|sao|significa)|qual (e )?a diferenca|para que serve|"
+    r"passo a passo|preciso fazer|"
+    r"como (eu |se |posso |devo |faco|fazer|funciona|calcul|cri|cadastr|abr|"
+    r"envi|registr|import|lanc|aprov|selecion|public|ativ|audit|resolv|us))"
 )
 
 
-def interpret(user_id, message):
-    response = chat_ai.guidance(user_id, message, instructions=INSTRUCTIONS)
+def is_how_to(message: str) -> bool:
+    """A usage or concept question, phrased without asking for records."""
+    text = chat_knowledge.plain(message)
+    return bool(HOW_TO.search(text)) and not DATA_REQUEST.search(text)
+
+
+def is_data_request(message: str) -> bool:
+    text = chat_knowledge.plain(message)
+    return bool(DATA_REQUEST.search(text)) and not HOW_TO.search(text)
+
+
+def interpret(user_id, message, profile_type=None):
+    response = chat_ai.guidance(
+        user_id,
+        message,
+        instructions=chat_knowledge.instructions(INSTRUCTIONS, profile_type),
+    )
     if response["intent"] != "AI_GUIDANCE":
         return None, response
     try:
-        plan = json.loads(response["answer"])
+        # Tolerate a ```json fence around the object; nothing else is parsed.
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", response["answer"].strip())
+        plan = json.loads(raw)
         if not isinstance(plan, dict) or set(plan) != {"query", "answer"}:
             raise ValueError("Invalid routing result")
         query, answer = plan["query"], plan["answer"]
@@ -68,14 +102,19 @@ def interpret(user_id, message):
                 return QUERIES[query], None
             raise ValueError("Operational plans must not contain generated answers")
         if query == "GENERAL" and answer.strip():
-            if OPERATIONAL_QUESTION.search(message.lower()):
+            if is_data_request(message):
                 raise ValueError("An operational question cannot use general guidance")
-            return None, chat_ai.reply("AI_GUIDANCE", answer.strip())
+            result = chat_ai.reply("AI_GUIDANCE", answer.strip())
+            result["links"] = chat_knowledge.links(profile_type, answer)
+            return None, result
     except (ValueError, TypeError):
         pass
-    return None, chat_ai.reply(
+    result = chat_ai.reply(
         "UNKNOWN",
-        "Não consegui identificar uma consulta PROA autorizada. "
-        "Informe o tipo de registro e, se necessário, o status ou período; "
-        "você também pode escolher uma consulta rápida. Nenhum registro foi alterado.",
+        "Não consegui responder com segurança. Para dados da operação, diga o "
+        "tipo de registro e o status (por exemplo, “faturas com divergência”); "
+        "para dúvidas de uso, pergunte “como” ou “onde” fazer. Nenhum registro "
+        "foi alterado.",
     )
+    result["links"] = chat_knowledge.links(profile_type, message)
+    return None, result

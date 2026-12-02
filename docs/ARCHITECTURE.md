@@ -591,6 +591,9 @@ cada operação permanecem verificadas no backend.
 `chat.respond` executa serviços usando empresa/filial da requisição autorizada.
 `chat_invoice` explica composição e auditoria localmente. Groq recebe somente
 a mensagem, nunca os resultados do banco. Não há SQL gerado ou escrita pelo chat.
+As instruções do Groq somam conhecimento estático do produto por perfil
+(`chat_knowledge`), sem dados de empresa; o escopo empresa/filial é validado
+antes de qualquer chamada externa.
 
 ## ANTT persistida — 20261016_0019
 

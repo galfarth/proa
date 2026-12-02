@@ -35,6 +35,18 @@
 .proa-chat-input textarea:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 1px; }
 .proa-chat-form > .button { height: 52px; }
 .proa-chat-form .proa-chat-consent { grid-column: 1 / -1; margin: 0; }
+.proa-chat-consent { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #d9cdf5; border-radius: 10px; background: #faf8ff; color: var(--app-secondary); font-size: 12px; line-height: 1.45; cursor: pointer; }
+.proa-chat-consent strong { display: block; color: #5b3cc4; font-size: 13px; }
+.proa-chat-consent input { margin-top: 2px; accent-color: #6d4ae0; }
+.proa-chat-consent.is-on { border-color: #6d4ae0; background: #f1ecff; box-shadow: 0 0 0 1px #6d4ae0 inset; }
+.proa-chat-consent:focus-within { outline: 2px solid #6d4ae0; outline-offset: 2px; }
+.proa-chat-author--ai { color: #5b3cc4; }
+.proa-chat-answer { white-space: pre-line; }
+.proa-chat-chips--ai button { border-color: #d3c6f6; color: #5b3cc4; }
+.proa-chat-chips--ai button:hover:not(:disabled) { background: #f4f0ff; }
+.proa-chat-side .proa-chat-side-title { margin: 22px 0 10px; }
+.proa-chat-side .proa-chat-chips--ai button { text-align: left; }
+.proa-chat-side-title small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #f1ecff; color: #5b3cc4; font-size: 11px; font-weight: 700; vertical-align: middle; }
 
 .proa-chat-quick { display: grid; gap: 8px; }
 .proa-chat-quick .button { width: 100%; height: auto; min-height: 40px; justify-content: flex-start; text-align: left; white-space: normal; }
