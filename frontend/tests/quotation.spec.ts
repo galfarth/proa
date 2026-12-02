@@ -65,6 +65,17 @@ test('SHIPPER: validação orientada e navegação pelas etapas sem perder os ca
   await expect(page.getByText('Selecione um produto cadastrado.')).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Produto', exact: true })).toBeFocused()
   await expect(page.getByText('Preencha este campo.')).toHaveCount(0)
+  // Summary of what is missing; focusing a field never opens a list over the messages.
+  const pending = page.locator('.quote-pending')
+  await expect(pending).toContainText('Faltam 8 campos para continuar')
+  await expect(page.getByRole('listbox', { name: 'Produto' })).toHaveCount(0)
+  await expect(page.getByLabel('Volume total')).toHaveAttribute('aria-invalid', 'true')
+  await pending.getByRole('button', { name: 'Volume total' }).click()
+  await expect(page.getByLabel('Volume total')).toBeFocused()
+  await page.getByLabel('Volume total').fill('96')
+  await expect(pending).toContainText('Faltam 7 campos para continuar')
+  await selectCatalog(page, 'Produto', 'KCL', 'KCL')
+  await expect(pending.getByRole('button', { name: 'Produto', exact: true })).toHaveCount(0)
 })
 
 test('CARRIER: oportunidade, envio de proposta, filtros e sessão', async ({ page }) => {

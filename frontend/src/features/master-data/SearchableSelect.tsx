@@ -11,6 +11,14 @@ import { FormDrawer } from './FormDrawer'
 import './master-data.css'
 
 type Props = { resource: MasterDataResource; label: string; value: string; onChange: (record: MasterDataRecord | null) => void; companyId?: string; required?: boolean; disabled?: boolean; allowCreate?: boolean; includeInactive?: boolean; filters?: CatalogParams; error?: string }
+// Open the list when the field is reached with Tab, not when a form moves focus
+// to a pending field (the popup would cover the other messages).
+let tabbing = false
+if (typeof document !== 'undefined') {
+  document.addEventListener('keydown', event => { tabbing = event.key === 'Tab' }, true)
+  document.addEventListener('pointerdown', () => { tabbing = false }, true)
+}
+
 export function SearchableSelect({ resource, label, value, onChange, companyId, required, disabled, allowCreate = false, includeInactive = false, filters = {}, error }: Props) {
   const { profile } = useAuth()
   const org = useOrganization()
@@ -37,7 +45,7 @@ export function SearchableSelect({ resource, label, value, onChange, companyId, 
   return <div className="md-select" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}>
     <MaterialField htmlFor={id} label={label} error={error}>
     <div className="md-select__control"><input ref={input} id={id} aria-label={label} role="combobox" autoComplete="off" aria-autocomplete="list" aria-expanded={open} aria-controls={`${id}-options`} aria-activedescendant={open && items[highlight] ? `${id}-${items[highlight].id}` : undefined} required={required} disabled={!enabled}
-      value={open ? search : selected.data ? recordLabel(selected.data) : value ? 'Carregando seleção…' : ''} placeholder="Pesquisar código ou nome" onFocus={() => { if (!value) setOpen(true) }} onClick={() => setOpen(true)} onChange={e => { setSearch(e.target.value); setPage(1); setHighlight(0); setOpen(true) }}
+      value={open ? search : selected.data ? recordLabel(selected.data) : value ? 'Carregando seleção…' : ''} placeholder="Pesquisar código ou nome" onFocus={() => { if (!value && tabbing) setOpen(true) }} onClick={() => setOpen(true)} onChange={e => { setSearch(e.target.value); setPage(1); setHighlight(0); setOpen(true) }}
       onKeyDown={e => {
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setOpen(true); setHighlight(h => Math.max(0, Math.min(items.length - 1, h + (e.key === 'ArrowDown' ? 1 : -1)))) }
         if (e.key === 'Tab') setOpen(false)
