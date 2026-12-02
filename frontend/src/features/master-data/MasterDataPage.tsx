@@ -13,6 +13,7 @@ import { useDebouncedValue } from './useDebouncedValue'
 import './master-data.css'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ActiveBadge, RegistryBody, RegistryPagination, RegistryToolbar } from './RegistryControls'
+import { vehicleTypeSummary } from './vehicleTypes'
 import type { AppLayoutContext } from '../../layouts/app/AppLayout'
 export function MasterDataPage({ resource }: { resource: MasterDataResource }) {
   const org = useOrganization()
@@ -44,7 +45,7 @@ function CatalogPage({ resource, companyId, userId, loadingOrganization, admin, 
     {(global || !companyId) && <p className="md-caption">{global ? 'Catálogo global • manutenção pela Administração' : 'Selecione uma empresa na barra superior.'}</p>}
     {loadingOrganization && <Loading compact title="Carregando contexto…" message="" />}
     {(global || companyId) && <div className="md-card"><RegistryToolbar search={search} placeholder={globalSearch || 'Código ou nome'} onSearch={value => { setSearch(value); setPage(1) }} active={active} onActive={value => { setActive(value); setPage(1) }} />
-      <RegistryBody loading={query.isPending} error={query.error ? catalogError(query.error) : null} empty={!query.data?.items.length} searching={!!q} onRetry={() => { void query.refetch() }}><table className="md-table"><thead><tr><th>Código</th><th>Nome</th><th>Situação</th>{canManage && <th>Ações</th>}</tr></thead><tbody>{query.data?.items.map(record => <tr key={record.id}><td>{record.code}</td><td><strong>{record.name}</strong>{record.city && <small>{record.city} / {record.state}</small>}{record.symbol && <small>{record.symbol}</small>}</td><td><ActiveBadge active={record.is_active} /></td>{canManage && <td><div className="md-table-actions"><button type="button" aria-label={`Editar ${record.name}`} onClick={() => setEditing(record)}>Editar</button><button type="button" onClick={() => { setError(''); setConfirm(record) }}>{record.is_active ? 'Inativar' : 'Ativar'}</button></div></td>}</tr>)}</tbody></table></RegistryBody>
+      <RegistryBody loading={query.isPending} error={query.error ? catalogError(query.error) : null} empty={!query.data?.items.length} searching={!!q} onRetry={() => { void query.refetch() }}><table className="md-table"><thead><tr><th>Código</th><th>Nome</th><th>Situação</th>{canManage && <th>Ações</th>}</tr></thead><tbody>{query.data?.items.map(record => <tr key={record.id}><td>{record.code}</td><td><strong>{record.name}</strong>{record.city && <small>{record.city} / {record.state}</small>}{record.symbol && <small>{record.symbol}</small>}{resource === 'vehicle-types' && <small>{vehicleTypeSummary(record.category, record.axle_count)}</small>}</td><td><ActiveBadge active={record.is_active} /></td>{canManage && <td><div className="md-table-actions"><button type="button" aria-label={`Editar ${record.name}`} onClick={() => setEditing(record)}>Editar</button><button type="button" onClick={() => { setError(''); setConfirm(record) }}>{record.is_active ? 'Inativar' : 'Ativar'}</button></div></td>}</tr>)}</tbody></table></RegistryBody>
       <RegistryPagination total={query.data?.total ?? 0} page={page} pageSize={20} onPage={setPage} />
     </div>}
     {message && <p role="status" className="md-success">{message}</p>}

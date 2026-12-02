@@ -134,6 +134,8 @@ class UnitInput(NamedInput):
 
 class VehicleTypeInput(NamedInput):
     description: Description = ""
+    category: Literal["LIGHT", "RIGID", "TRACTOR", "COMBINATION"] = "RIGID"
+    axle_count: int | None = Field(default=None, ge=2, le=12)
 
 
 class RouteInput(PrivateInput):

@@ -126,8 +126,24 @@ class Unit(NamedRecord, Base):
 
 class VehicleType(NamedRecord, Base):
     __tablename__ = "vehicle_types"
-    __table_args__ = (UniqueConstraint("code", name="uq_vehicle_types_code"),)
+    __table_args__ = (
+        UniqueConstraint("code", name="uq_vehicle_types_code"),
+        CheckConstraint(
+            "category IN ('LIGHT','RIGID','TRACTOR','COMBINATION')",
+            name="ck_vehicle_type_category",
+        ),
+        CheckConstraint(
+            "axle_count IS NULL OR axle_count BETWEEN 2 AND 12",
+            name="ck_vehicle_type_axles",
+        ),
+    )
     description: Mapped[str] = mapped_column(Text, default="")
+    # LIGHT: VUC/3-4; RIGID: single-unit truck; TRACTOR: tractor unit only;
+    # COMBINATION: tractor + trailer(s), axles of the whole composition.
+    category: Mapped[str] = mapped_column(
+        String(20), default="RIGID", server_default="RIGID"
+    )
+    axle_count: Mapped[int | None] = mapped_column(Integer)
 
 
 class Product(NamedRecord, Base):

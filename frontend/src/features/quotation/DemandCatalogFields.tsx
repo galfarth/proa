@@ -60,14 +60,6 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
         setProductNotice('Padrões do produto sugeridos nos campos disponíveis. Unidade e embalagem continuam editáveis.')
       } catch { if (!controller.signal.aborted) setProductNotice('Não foi possível consultar os padrões do produto. Selecione unidade e embalagem manualmente.') }
     }))
-    // Products now keep only their compatible packagings: a single one is the obvious choice.
-    if (record.default_packaging_id || manual.current.packaging) return
-    try {
-      const compatible = (await getCompatiblePackagings(record.id, form.company_id, controller.signal)).filter(item => item.is_active)
-      if (controller.signal.aborted || manual.current.packaging || compatible.length !== 1) return
-      const [only] = compatible
-      setForm(f => f.product_id === record.id && f.company_id === form.company_id && !f.packaging_id ? { ...f, packaging_id: only.id, packaging: only.name } : f)
-    } catch { /* packaging stays a manual choice */ }
   }
   async function route(record: MasterDataRecord | null) {
     routeRequest.current?.abort()

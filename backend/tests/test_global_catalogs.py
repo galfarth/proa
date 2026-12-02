@@ -23,10 +23,12 @@ CATALOGS = [
     ),
     pytest.param(
         "vehicle-types",
-        {"name": "Truck", "description": "Veículo de carga"},
+        {"name": "Truck", "description": "Veículo de carga", "axle_count": 3},
         {
-            "name": "Truck de três eixos",
+            "name": "Bitrem 7 eixos",
             "description": "Descrição revisada",
+            "category": "COMBINATION",
+            "axle_count": 7,
         },
         id="vehicle-types",
     ),
@@ -185,3 +187,19 @@ def test_unit_semantics_are_immutable_and_rejected_updates_are_atomic(
     assert accepted.status_code == 200, accepted.text
     assert accepted.json()["name"] == "Quilograma revisado"
     assert accepted.json()[field] == row[field]
+
+
+def test_vehicle_type_axles_and_category_are_validated(catalog_actors):
+    client, headers = catalog_actors
+    admin = headers[ProfileType.ADMIN]
+    for invalid in ({"axle_count": 1}, {"axle_count": 13}, {"category": "TRAILER"}):
+        response = client.post(
+            "/api/v1/vehicle-types", headers=admin, json={"name": "Toco"} | invalid
+        )
+        assert response.status_code == 422, invalid
+    created = client.post(
+        "/api/v1/vehicle-types", headers=admin, json={"name": "Toco 2 eixos"}
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["category"] == "RIGID"
+    assert created.json()["axle_count"] is None

@@ -22,6 +22,8 @@ export type MasterDataRecord = {
   contact_name?: string | null
   contact_phone?: string | null
   default_unit_id?: string | null
+  category?: string | null
+  axle_count?: number | null
   default_packaging_id?: string | null
   compatible_packaging_ids?: string[]
   packaging_kind?: 'UNITIZED' | 'BULK' | 'UNKNOWN'
