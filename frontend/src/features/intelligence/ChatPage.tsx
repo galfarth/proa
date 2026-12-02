@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useAuth } from '../auth/hooks/useAuth'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -9,41 +9,115 @@ import { invoiceStatuses } from '../invoices/types'
 import { contractStatuses } from '../contracts/types'
 import { issueStatuses } from '../issues/types'
 import { labels } from '../quotation/format'
-import { Field, Heading } from '../quotation/ui'
+import { Heading } from '../quotation/ui'
 import './intelligence.css'
+import './chat.css'
+
 type Reply = { interpreted_query?: string; ai_interpreted?: boolean; intent: string; answer: string; items: Record<string, string | number>[]; links: { label: string; to: string }[]; examples: string[] }
+type Entry = { question: string; reply: Reply; usedAi: boolean }
+
+const shipperExamples = ['Resumo da operação', 'Quantas demandas estão abertas?', 'Quantas ofertas recebemos?', 'Qual o frete estimado para Santos?', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
+const carrierExamples = ['Resumo da operação', 'Minhas propostas', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
+
 export function ChatPage() {
   const org = useOrganization()
   return <ChatSession key={org.scopeKey} company={org.activeCompany?.id} branch={org.activeBranch?.id} />
 }
+
 function ChatSession({ company, branch }: { company?: string; branch?: string }) {
-  const [message, setMessage] = useState(''), [history, setHistory] = useState<{ question: string; reply: Reply }[]>([])
+  const [message, setMessage] = useState(''), [history, setHistory] = useState<Entry[]>([])
   const { profile } = useAuth()
   const [useAi, setUseAi] = useState(false)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const controller = useRef<AbortController | null>(null)
+  const log = useRef<HTMLDivElement>(null)
   useEffect(() => () => controller.current?.abort(), [])
-  async function send() {
-    if (busy || !message.trim()) return
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: 'smooth' }) }, [history.length, busy])
+  const ready = !!company && !!branch
+
+  // AI consent is explicit and per message: the checkbox or the retry button.
+  async function send(text = message, ai = useAi) {
+    const question = text.trim()
+    if (busy || !question || !ready) return
     const pending = new AbortController(); controller.current = pending
     setBusy(true); setError('')
-    try { const reply = await request<Reply>('/chat/messages', { message, company_id: company, branch_id: branch, use_ai: useAi }, 'POST', pending.signal); if (!pending.signal.aborted) { setHistory(h => [...h.slice(-29), { question: message, reply }]); setMessage(''); setUseAi(false) } }
-    catch (e) { if (!pending.signal.aborted) setError(errorMessage(e)) }
+    try {
+      const reply = await request<Reply>('/chat/messages', { message: question, company_id: company, branch_id: branch, use_ai: ai }, 'POST', pending.signal)
+      if (!pending.signal.aborted) { setHistory(h => [...h.slice(-29), { question, reply, usedAi: ai }]); setMessage(''); setUseAi(false) }
+    } catch (e) { if (!pending.signal.aborted) setError(errorMessage(e)) }
     finally { if (!pending.signal.aborted) setBusy(false) }
   }
-  const examples = profile?.profile_type === 'CARRIER' ? ['Resumo da operação', 'Minhas propostas', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?'] : ['Resumo da operação', 'Quantas demandas estão abertas?', 'Quantas ofertas recebemos?', 'Quais Bids vencem esta semana?', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?', 'Qual o Piso ANTT desta operação?']
-  return <section className="quote-page"><Heading title="Chatbot PROA" subtitle="Consulte os dados autorizados da empresa e filial ativas."><Button variant="outline" disabled={busy} onClick={() => setHistory([])}>Limpar conversa</Button></Heading><div className="intelligence-grid"><section className="quote-panel"><h2>Conversa</h2><div className="proa-chat-history" role="log" aria-live="polite">{!history.length && <p>Como posso ajudar? Pergunte sobre demandas, Bids, propostas, contratos, CT-es, faturas, auditorias, pendências ou indicadores. Se faltar um filtro, o PROA pedirá esclarecimento.</p>}{history.map((entry, index) => <article key={index}><strong>Você</strong><p>{entry.question}</p><strong>{entry.reply.intent === 'AI_GUIDANCE' ? 'Orientação geral da IA' : 'PROA — dados da operação'}</strong><p>{entry.reply.answer}</p>{entry.reply.ai_interpreted && <small className="quote-caption">Pergunta interpretada pelo Groq; dados consultados pelo PROA.</small>}{entry.reply.interpreted_query && <small className="quote-caption">Consulta autorizada: {entry.reply.interpreted_query}</small>}<ReplyItems reply={entry.reply} />{entry.reply.links.map(link => <Link key={link.to} to={link.to}>{link.label}</Link>)}{entry.reply.examples.length > 0 && <p>Exemplos: {entry.reply.examples.slice(0, 3).join(' • ')}</p>}</article>)}</div>{busy && <Loading title="Consultando sua operação" compact />}{error && <p role="alert">{error}</p>}<form onSubmit={e => { e.preventDefault(); void send() }}><Field label="Sua mensagem"><textarea required maxLength={1500} value={message} onChange={e => setMessage(e.target.value)} disabled={busy} /></Field><label className="proa-chat-consent"><input type="checkbox" checked={useAi} disabled={busy} onChange={e=>setUseAi(e.target.checked)} />Permitir que o Groq interprete esta mensagem. O PROA buscará os dados autorizados; os registros não são enviados à IA.</label><p className="quote-caption">A autorização vale só para esta mensagem. Perguntas que o PROA já reconhece podem ser respondidas diretamente pela API.</p><div className="quote-actions"><Button type="submit" disabled={busy || !company || !branch || !message.trim()}>Enviar consulta</Button></div></form></section><aside className="quote-panel"><h2>Consultas rápidas</h2>{examples.map(example => <Button key={example} variant="outline" disabled={busy} onClick={() => setMessage(example)}>{example}</Button>)}<h3>Fontes e limites</h3><p>Consultas operacionais são executadas pelo PROA no banco, com o perfil e a empresa/filial ativos. Quando o Groq é autorizado, recebe somente a pergunta para identificar uma consulta permitida; os registros retornados pelo banco não são enviados à IA. Orientações gerais podem não refletir dados atuais. O chatbot não executa alterações ou aprovações e informa quando não consegue responder com segurança.</p><p>O histórico existe apenas nesta sessão; trocar empresa ou filial limpa a conversa.</p></aside></div></section>
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send() }
+  }
+  const examples = profile?.profile_type === 'CARRIER' ? carrierExamples : shipperExamples
+
+  return <section className="quote-page proa-chat-page">
+    <Heading title="Chatbot PROA" subtitle="Consulte os dados autorizados da empresa e filial ativas.">
+      <Button variant="outline" disabled={busy || !history.length} onClick={() => setHistory([])}>Limpar conversa</Button>
+    </Heading>
+    <div className="proa-chat-layout">
+      <section className="quote-panel proa-chat-panel" aria-labelledby="proa-chat-title">
+        <h2 id="proa-chat-title">Conversa</h2>
+        <div ref={log} className="proa-chat-history" role="log" aria-live="polite">
+          {!history.length && <div className="proa-chat-welcome">
+            <p><strong>Como posso ajudar?</strong> Pergunte sobre demandas, Bids, propostas, contratos, CT-es, faturas, auditorias, pendências ou indicadores.</p>
+            <div className="proa-chat-chips" aria-label="Sugestões">{examples.slice(0, 4).map(example => <button key={example} type="button" disabled={busy || !ready} onClick={() => void send(example, false)}>{example}</button>)}</div>
+          </div>}
+          {history.map((entry, index) => <article key={index} className="proa-chat-turn">
+            <div className="proa-chat-bubble proa-chat-bubble--user"><span className="sr-only">Você: </span>{entry.question}</div>
+            <div className="proa-chat-bubble proa-chat-bubble--bot">
+              <strong className="proa-chat-author">{entry.reply.intent === 'AI_GUIDANCE' ? 'Orientação geral da IA' : 'PROA — dados da operação'}</strong>
+              <p>{entry.reply.answer}</p>
+              <ReplyItems reply={entry.reply} />
+              {(entry.reply.ai_interpreted || entry.reply.interpreted_query) && <small className="proa-chat-meta">{entry.reply.ai_interpreted ? 'Pergunta interpretada pelo Groq; dados consultados pelo PROA. ' : ''}{entry.reply.interpreted_query && `Consulta autorizada: ${entry.reply.interpreted_query}`}</small>}
+              {(entry.reply.links.length > 0 || (entry.reply.intent === 'UNKNOWN' && !entry.usedAi)) && <div className="proa-chat-actions">
+                {entry.reply.links.map(link => <Link key={link.to} className="button button--outline" to={link.to}>{link.label}</Link>)}
+                {entry.reply.intent === 'UNKNOWN' && !entry.usedAi && <Button variant="outline" disabled={busy || !ready} onClick={() => void send(entry.question, true)}>Tentar novamente com IA</Button>}
+              </div>}
+              {entry.reply.examples.length > 0 && <div className="proa-chat-chips" aria-label="Perguntas sugeridas">{entry.reply.examples.slice(0, 3).map(example => <button key={example} type="button" disabled={busy || !ready} onClick={() => void send(example, false)}>{example}</button>)}</div>}
+            </div>
+          </article>)}
+          {busy && <Loading title="Consultando sua operação" compact />}
+        </div>
+        {error && <p role="alert" className="intel-alert">{error}</p>}
+        {!ready && <p className="quote-caption" role="status">Selecione uma empresa e uma filial na barra superior para conversar.</p>}
+        <form className="proa-chat-form" onSubmit={e => { e.preventDefault(); void send() }}>
+          <label className="proa-chat-input">
+            <span className="sr-only">Sua mensagem</span>
+            <textarea required rows={2} maxLength={1500} value={message} placeholder="Escreva sua pergunta… (Enter envia, Shift+Enter quebra linha)" onChange={e => setMessage(e.target.value)} onKeyDown={onKeyDown} readOnly={busy} aria-busy={busy} />
+          </label>
+          <Button type="submit" disabled={busy || !ready || !message.trim()}>Enviar consulta</Button>
+          <label className="proa-chat-consent"><input type="checkbox" checked={useAi} disabled={busy} onChange={e => setUseAi(e.target.checked)} />Usar Groq para interpretar esta mensagem. Só a pergunta é enviada à IA; os registros da operação ficam no PROA.</label>
+        </form>
+      </section>
+      <aside className="quote-panel proa-chat-side">
+        <h2>Consultas rápidas</h2>
+        <div className="proa-chat-quick">{examples.map(example => <Button key={example} variant="outline" disabled={busy || !ready} onClick={() => void send(example, false)}>{example}</Button>)}</div>
+        <details className="proa-chat-limits">
+          <summary>Fontes e limites</summary>
+          <p>Consultas operacionais são executadas pelo PROA no banco, com o perfil e a empresa/filial ativos. Quando o Groq é autorizado, recebe somente a pergunta para identificar uma consulta permitida; os registros retornados pelo banco não são enviados à IA. Orientações gerais podem não refletir dados atuais. O chatbot não executa alterações ou aprovações e informa quando não consegue responder com segurança.</p>
+          <p>O histórico existe apenas nesta sessão; trocar empresa ou filial limpa a conversa.</p>
+        </details>
+      </aside>
+    </div>
+  </section>
+}
+
+const fields: Record<string, string> = {
+  code: 'Código', contract_number: 'Contrato', invoice_number: 'Fatura', number: 'Documento',
+  status: 'Situação', title: 'Pendência', deadline: 'Prazo', carrier_name: 'Transportadora',
+  proposal_count: 'Propostas', contract_count: 'Contratos', explanation: 'Histórico',
+  route: 'Rota', estimate: 'Estimativa', reference: 'Referência CONAB',
 }
 
 function ReplyItems({ reply }: { reply: Reply }) {
-  const fields: Record<string, string> = {
-    code: 'Código', contract_number: 'Contrato', invoice_number: 'Fatura', number: 'Documento',
-    status: 'Situação', title: 'Pendência', deadline: 'Prazo', carrier_name: 'Transportadora',
-    proposal_count: 'Propostas', contract_count: 'Contratos', explanation: 'Histórico',
+  if (!reply.items.length) return null
+  if (reply.intent === 'DASHBOARD_SUMMARY' || reply.intent === 'FINANCIAL_SUMMARY') {
+    return <dl className="proa-chat-metrics">{reply.items.map((row, index) => <div key={index}><dt>{row.metric}</dt><dd>{row.value}</dd></div>)}</dl>
   }
   const statuses = reply.intent === 'INVOICE_STATUS' ? invoiceStatuses : reply.intent === 'CONTRACT_STATUS' ? contractStatuses : reply.intent === 'ISSUE_STATUS' ? issueStatuses : labels
-  return <>{reply.items.map((row, index) => {
-    if (reply.intent === 'DASHBOARD_SUMMARY') return <p key={index} className="quote-info"><strong>{row.metric}</strong>{row.value}</p>
-    return <p key={index} className="quote-info">{Object.entries(row).filter(([key]) => key !== 'id').map(([key, value]) => `${fields[key] ?? key}: ${key === 'status' ? statuses[String(value)] ?? value : value}`).join(' • ')}</p>
-  })}</>
+  return <ul className="proa-chat-items">{reply.items.map((row, index) => <li key={index}>
+    {Object.entries(row).filter(([key]) => key !== 'id' && typeof row[key] !== 'object').map(([key, value]) => <span key={key}><small>{fields[key] ?? key}</small>{key === 'status' ? statuses[String(value)] ?? value : value}</span>)}
+  </li>)}</ul>
 }

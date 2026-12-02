@@ -126,10 +126,22 @@ def respond(db, profile, payload):
         )
     if "frete" in message and any(
         term in message
-        for term in ("previst", "previsao", "estimativ", "estimad", "projecao")
+        for term in (
+            "previst",
+            "previsao",
+            "estimativ",
+            "estimad",
+            "projecao",
+            "quanto custa",
+        )
     ):
         if carrier:
             return denied("MARKET_ESTIMATE_GUIDANCE")
+        from app.services.chat_market import market_answer
+
+        estimate = market_answer(message)
+        if estimate:
+            return estimate
         return dict(
             intent="MARKET_ESTIMATE_GUIDANCE",
             answer="A análise disponível estima preços pesquisados mensalmente "
