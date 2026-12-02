@@ -1,5 +1,3 @@
-.carrier-search { display:flex; align-items:end; gap:12px; }
-.carrier-search > :first-child { flex:1; }
 .md-confirm-dialog.carrier-detail-dialog { box-sizing:border-box; width:min(1088px, calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); padding:0; overflow-x:hidden; overflow-y:auto; }
 .carrier-detail { box-sizing:border-box; width:100%; padding:24px; color:#122033; overflow-wrap:anywhere; }
 .carrier-detail-header { display:flex; align-items:start; justify-content:space-between; gap:16px; padding-bottom:18px; border-bottom:1px solid #dde4ec; }
@@ -14,4 +12,4 @@
 .carrier-detail-grid h3, .carrier-branches h3 { margin:0 0 10px; font-size:15px; }
 .carrier-detail-grid p, .carrier-branches p { color:#62738a; font-size:13px; }
 @media(max-width:800px) { .carrier-facts,.carrier-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(max-width:500px) { .carrier-search { align-items:stretch; flex-direction:column; } .carrier-facts,.carrier-detail-grid { grid-template-columns:1fr; } .carrier-detail { padding:16px; } }
+@media(max-width:500px) { .carrier-facts,.carrier-detail-grid { grid-template-columns:1fr; } .carrier-detail { padding:16px; } }
