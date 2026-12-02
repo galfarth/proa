@@ -40,6 +40,25 @@ class InvoiceFilters(Input):
     page_size: int = Field(default=20, ge=1, le=100)
 
 
+class AuditFinding(BaseModel):
+    rule: str
+    title: str
+    responsible: str | None
+    guidance: str
+    documents: list[str]
+    amount: str | None
+
+
+class InvoiceAuditSummary(BaseModel):
+    id: UUID
+    code: str
+    status: str
+    created_at: datetime
+    expected_value: str | None
+    difference: str | None
+    findings: list[AuditFinding]
+
+
 class InvoiceOutput(BaseModel):
     id: UUID
     company_id: UUID
@@ -56,6 +75,11 @@ class InvoiceOutput(BaseModel):
     total_value: str
     ctes_total: str
     difference: str
+    # Contract-defined freight for the invoiced CT-es; None when a CT-e has no
+    # defined pricing (the audit reports it instead of inventing a value).
+    expected_total: str | None = None
+    divergence: str | None = None
+    audit: InvoiceAuditSummary | None = None
     status: str
     cte_count: int
     ctes: list[CteOutput]

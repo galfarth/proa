@@ -13,6 +13,7 @@ from app.schemas.invoice import (
 )
 from app.schemas.quotation_output import PageOutput
 from app.services import invoices as service
+from app.services.invoice_audit_summary import latest_audit_summary
 
 router = APIRouter(tags=["invoices"], dependencies=[Depends(no_cache)])
 
@@ -24,7 +25,8 @@ def listing(db: DB, profile: Current, filters: Annotated[InvoiceFilters, Query()
 
 @router.get("/invoices/{invoice_id}", response_model=InvoiceOutput)
 def detail(invoice_id: UUID, db: DB, profile: Current):
-    return service.view(db, service.owned(db, profile, invoice_id))
+    row = service.owned(db, profile, invoice_id)
+    return service.view(db, row) | {"audit": latest_audit_summary(db, row)}
 
 
 @router.post("/invoices", response_model=InvoiceOutput)

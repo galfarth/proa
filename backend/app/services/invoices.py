@@ -13,6 +13,7 @@ from app.models.invoice_correction import InvoiceCorrection
 from app.repositories.quotation import memberships, tenant_condition
 from app.schemas.cte import CteOutput
 from app.services import ctes
+from app.services.audit_checks import expected_freight
 from app.services.financial_pages import invoice_page_views
 from app.services.quotation import commit
 from app.services.quotation_views import fields
@@ -63,17 +64,29 @@ def view(db, row, *, document_rows=None):
         "issue_date due_date total_value status created_at updated_at "
         "carrier_branch_id notes submitted_at",
     )
-    docs = (
-        [
-            ctes.view(db, r)
-            for r in (
-                document_rows if document_rows is not None else documents(db, row)
-            )
-        ]
-        if row.status != "CANCELLED"
-        else row.document_snapshot
+    active = row.status != "CANCELLED"
+    rows = (
+        (document_rows if document_rows is not None else documents(db, row))
+        if active
+        else []
     )
+    docs = [ctes.view(db, r) for r in rows] if active else row.document_snapshot
     total = sum((Decimal(r["freight_value"]) for r in docs), Decimal("0.00"))
+    expected_total = None
+    if active:
+        expected = []
+        for doc, source in zip(docs, rows, strict=True):
+            value = expected_freight(db.get(Contract, source.contract_id), source)
+            doc["expected_value"] = None if value is None else str(value)
+            expected.append(value)
+        if expected and all(value is not None for value in expected):
+            expected_total = sum(expected, Decimal("0.00"))
+    result.update(
+        expected_total=None if expected_total is None else str(expected_total),
+        divergence=None
+        if expected_total is None
+        else str(row.total_value - expected_total),
+    )
     result.update(
         company_name=db.get(Company, row.company_id).trade_name,
         carrier_name=db.get(Company, row.carrier_company_id).trade_name,

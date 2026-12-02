@@ -12,6 +12,11 @@ from test_ctes import active_contract
 from test_quotation import world  # noqa: F401
 
 
+def without_audit(row):
+    # Only the invoice detail adds the latest audit summary.
+    return {key: value for key, value in row.items() if key != "audit"}
+
+
 @pytest.mark.parametrize("resource", ["ctes", "invoices", "audits", "issues"])
 def test_financial_page_has_bounded_queries_and_matches_details(world, resource):
     client, engine = world["client"], world["engine"]
@@ -90,7 +95,7 @@ def test_financial_page_has_bounded_queries_and_matches_details(world, resource)
             f"/api/v1/{resource}/{row['id']}", headers=world["shipper"]["headers"]
         )
         assert detail.status_code == 200
-        assert detail.json() == row
+        assert without_audit(detail.json()) == without_audit(row)
         if resource == "audits":
             assert row["is_latest"] and not row["can_approve"]
     assert (
@@ -106,7 +111,7 @@ def test_financial_page_has_bounded_queries_and_matches_details(world, resource)
             detail = client.get(
                 f"/api/v1/{resource}/{row['id']}", headers=world["carrier"]["headers"]
             )
-            assert detail.json() == row
+            assert without_audit(detail.json()) == without_audit(row)
         assert (
             client.get(
                 f"/api/v1/{resource}", headers=world["other_carrier"]["headers"]

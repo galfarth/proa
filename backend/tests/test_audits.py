@@ -321,3 +321,19 @@ def test_remediation_uses_preserved_evidence_and_explicit_uncertainty(world):
         next(i for i in after["items"] if i["id"] == item["id"])["actual_data"]
         == before
     )
+
+
+def test_invoice_detail_groups_latest_audit_findings(world):
+    invoice = submitted_invoice(world)
+    audit = run(world, invoice).json()
+    c, h = world["client"], world["shipper"]["headers"]
+    detail = c.get("/api/v1/invoices/" + invoice["id"], headers=h).json()
+    # Partial TOTAL volumes have no contract-defined freight: nothing invented.
+    assert detail["expected_total"] is None and detail["divergence"] is None
+    summary = detail["audit"]
+    assert summary["id"] == audit["id"] and summary["status"] == "DIVERGENT"
+    rules = [finding["rule"] for finding in summary["findings"]]
+    assert "PRICING_BASIS" in rules and len(rules) == len(set(rules))
+    pricing = next(f for f in summary["findings"] if f["rule"] == "PRICING_BASIS")
+    assert pricing["title"] and pricing["guidance"]
+    assert len(pricing["documents"]) == 2

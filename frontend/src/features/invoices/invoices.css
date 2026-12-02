@@ -21,3 +21,48 @@
 
 .invoice-audit-actions { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
 .invoice-audit-actions .button { white-space: normal; }
+
+/* Reconciliation summary (Figma LIVE 145:6277). */
+.invoice-detail > .invoice-kpis { padding: 22px 24px; min-height: 0; }
+.invoice-kpis dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.invoice-kpis dt { font-size: 11px; color: #6f7e90; margin-bottom: 8px; }
+.invoice-detail > .invoice-kpis dd { margin: 0 0 6px; font-size: 22px; line-height: 30px; font-weight: 700; color: #122033; overflow-wrap: anywhere; }
+.invoice-kpis small { font-size: 11px; color: #6f7e90; }
+.invoice-detail > .invoice-kpis dd.invoice-kpis__bad { color: #b42318; }
+.invoice-detail > .invoice-kpis dd.invoice-kpis__ok { color: #187a51; }
+.invoice-detail > .invoice-kpis dd.invoice-kpis__count { color: #0872d6; }
+.invoice-kpis__note { margin: 18px 0 0; padding: 10px 14px; border-radius: 8px; background: #eef6ff; color: #485a6e; font-size: 12px; line-height: 18px; }
+.invoice-kpis__note--bad { background: #fff0f0; color: #a52228; }
+
+.invoice-detail .invoice-ctes .quote-table-wrap { border: 0; border-radius: 0; margin-top: 12px; }
+.invoice-detail .invoice-ctes .quote-table th { background: transparent; }
+.invoice-detail .invoice-ctes .quote-table td { height: 56px; }
+.invoice-detail .invoice-ctes td > a.quote-link { color: #0872d6; font-size: 13px; }
+.invoice-detail .invoice-ctes td small, .invoice-detail .invoice-ctes td small a.quote-link { font-size: 11px; font-weight: 500; color: #6f7e90; }
+.invoice-row--bad td { background: #fff5f5; }
+.invoice-bad { color: #b42318; font-weight: 600; }
+.invoice-muted { color: #6f7e90; }
+.invoice-ctes__total { text-align: right; font-size: 13px; margin: 16px 0 0; color: #485a6e; }
+.invoice-ctes__total strong { color: #122033; }
+
+.invoice-checks { list-style: none; margin: 16px 0; padding: 0; display: grid; gap: 8px; }
+.invoice-checks li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; background: #f1f5f9; font-size: 12px; font-weight: 600; color: #122033; }
+.invoice-checks li > span[aria-hidden] { color: #187a51; font-weight: 700; width: 12px; text-align: center; }
+.invoice-checks li.invoice-checks--bad { background: #fff0f0; }
+.invoice-checks li.invoice-checks--bad > span[aria-hidden] { color: #b42318; }
+
+.invoice-findings { font-size: 12px; line-height: 18px; color: #485a6e; }
+.invoice-findings > p { margin: 0 0 10px; }
+.invoice-findings__ok { color: #187a51; font-weight: 600; }
+.invoice-findings ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.invoice-findings li { padding: 12px 14px; border: 1px solid #f3c7c7; border-radius: 8px; background: #fffafa; }
+.invoice-findings li strong { color: #122033; }
+.invoice-findings li small { display: block; color: #6f7e90; margin-top: 4px; }
+.invoice-findings li p { margin: 6px 0 0; }
+
+@media (max-width: 1000px) {
+  .invoice-kpis dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 550px) {
+  .invoice-kpis dl { grid-template-columns: minmax(0, 1fr); }
+}
