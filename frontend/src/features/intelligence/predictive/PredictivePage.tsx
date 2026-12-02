@@ -2,10 +2,10 @@ import { useRef, type KeyboardEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Heading } from '../../quotation/ui'
 import { useResource } from '../../quotation/api'
-import { HistoricalAnalysis } from '../HistoricalAnalysis'
 import { IntelligencePage } from '../IntelligencePage'
 import type { PredictionResult } from '../IntelligenceResults'
 import { RouteEstimates } from './RouteEstimates'
+import { RouteHistory } from './RouteHistory'
 import '../../quotation/quotation.css'
 import '../intelligence.css'
 import './predictive.css'
@@ -18,7 +18,7 @@ export function PredictivePage() {
   const operation = useResource<PredictionResult>('/intelligence/predictions/status')
   const views: [View, string][] = [
     ['routes', 'Estimativas por rota'],
-    ['validation', 'Validação do modelo'],
+    ['validation', 'Histórico e backtesting'],
     ...(operation.data?.status === 'READY' ? [['operation', 'Estimar operação'] as [View, string]] : []),
   ]
   const requested = params.get('view')
@@ -58,7 +58,7 @@ export function PredictivePage() {
     </div>
     <div role="tabpanel" id={`predictive-view-${view}`} aria-labelledby={`predictive-tab-${view}`} className="predictive-view">
       {view === 'routes' && <RouteEstimates onOpenValidation={() => open('validation')} />}
-      {view === 'validation' && <HistoricalAnalysis />}
+      {view === 'validation' && <RouteHistory />}
       {view === 'operation' && <IntelligencePage embedded />}
     </div>
   </section>

@@ -116,7 +116,7 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
             <li>Não considera produto, volume, veículo ou eixos. O piso ANTT é uma referência regulatória separada.</li>
           </ul>
           <div className="predictive-method__actions">
-            <Button type="button" variant="outline" onClick={onOpenValidation}>Ver validação completa</Button>
+            <Button type="button" variant="outline" onClick={onOpenValidation}>Ver histórico e backtesting</Button>
             <Link to="/app/intelligence/antt">Simular piso ANTT →</Link>
           </div>
           {data.limitations.length > 0 && <details>

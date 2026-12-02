@@ -2,7 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
 from app.api.dependencies.auth import require_profile_types
 from app.api.routes.quotation import DB, no_cache
@@ -19,11 +19,14 @@ from app.ml.evaluation.experiment_registry import list_experiments
 from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
 from app.ml.evaluation.interactive_backtest import run_backtest, source_status
+from app.ml.market import history as market_history
 from app.ml.market.schemas import (
+    HistoryRoutes,
     MarketCatalog,
     MarketEstimate,
     MarketOverview,
     MarketRequest,
+    RouteHistory,
 )
 from app.ml.market.service import catalog as market_catalog
 from app.ml.market.service import estimate as market_estimate
@@ -60,6 +63,32 @@ def monthly_survey_overview(profile: Shipper):
 @router.post("/market-estimates", response_model=MarketEstimate)
 def monthly_survey_estimate(request: MarketRequest, profile: Shipper):
     return market_estimate(request)
+
+
+@router.get("/market-estimates/history", response_model=HistoryRoutes)
+def monthly_survey_history_routes(profile: Shipper):
+    try:
+        return market_history.routes()
+    except (OSError, ValueError, KeyError):
+        return HistoryRoutes(
+            status="UNAVAILABLE",
+            message="A base histórica do modelo não está disponível no servidor.",
+        )
+
+
+@router.get("/market-estimates/history/{route_id}", response_model=RouteHistory)
+def monthly_survey_route_history(
+    route_id: Annotated[str, Path(pattern=r"^\d{7}>\d{7}$")], profile: Shipper
+):
+    try:
+        result = market_history.route_history(route_id)
+    except (OSError, ValueError, KeyError) as exc:
+        raise HTTPException(
+            503, "A base histórica do modelo não está disponível."
+        ) from exc
+    if result is None:
+        raise HTTPException(404, "Rota sem histórico na pesquisa CONAB.")
+    return result
 
 
 @router.post("/antt/commercial")

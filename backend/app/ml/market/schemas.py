@@ -98,3 +98,79 @@ class MarketEstimate(BaseModel):
     route: Route | None = None
     test_metrics: Metrics | None = None
     limitations: list[str] = []
+
+
+class HistoryRouteOption(BaseModel):
+    route_id: str
+    origin_city: str
+    origin_state: str
+    destination_city: str
+    destination_state: str
+    observations: int
+    first_month: str
+    last_month: str
+    last_price_brl_t: float
+    covered: bool
+    backtested: bool
+
+
+class HistoryRoutes(BaseModel):
+    status: Literal["READY", "UNAVAILABLE"]
+    message: str = ""
+    model_version: str | None = None
+    reference_month: str | None = None
+    test_months: list[str] = Field(default_factory=list)
+    routes: list[HistoryRouteOption] = Field(default_factory=list)
+
+
+class HistoryPoint(BaseModel):
+    month: str
+    price_brl_t: float
+    source_url: str
+    source_page: int
+
+
+class HistoryStats(BaseModel):
+    last_month: str
+    last_price_brl_t: float
+    change_1m_pct: float | None
+    change_12m_pct: float | None
+    min_brl_t: float
+    max_brl_t: float
+    mean_last_12_brl_t: float
+
+
+class BacktestMonth(BaseModel):
+    month: str
+    actual: float
+    predictions: dict[str, float]
+
+
+class RouteMetrics(BaseModel):
+    MAE: float
+    MAPE: float
+    rows: int
+
+
+class HistoryRoute(BaseModel):
+    route_id: str
+    origin_city: str
+    origin_state: str
+    destination_city: str
+    destination_state: str
+    reported_distance_km: float
+
+
+class RouteHistory(BaseModel):
+    status: Literal["READY"]
+    route: HistoryRoute
+    series: list[HistoryPoint]
+    stats: HistoryStats
+    covered: bool
+    selected_model: str
+    reference_month: str
+    target_month: str
+    test_months: list[str]
+    backtest: list[BacktestMonth]
+    route_metrics: dict[str, RouteMetrics]
+    overall_test: dict[str, Metrics]

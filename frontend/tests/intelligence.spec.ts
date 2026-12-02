@@ -3,6 +3,21 @@ import { expect, test } from '@playwright/test'
 import { login, mockAuth } from './auth-fixtures'
 import { mockQuotation } from './quotation-fixtures'
 import { mockMasterData } from './master-data-fixtures'
+const covered = { route_id: '5300108>3548500', origin_city: 'Brasília', origin_state: 'DF', destination_city: 'Santos', destination_state: 'SP', observations: 26, first_month: '2024-01', last_month: '2026-10', last_price_brl_t: 363.3, covered: true, backtested: true }
+const historical = { route_id: '2919553>2913606', origin_city: 'Luís Eduardo Magalhães', origin_state: 'BA', destination_city: 'Ilhéus', destination_state: 'BA', observations: 20, first_month: '2024-03', last_month: '2026-10', last_price_brl_t: 275, covered: false, backtested: false }
+const testMetrics = (MAE: number, MAPE: number) => ({ MAE, RMSE: MAE * 1.3, MAPE, R2: 0.98, rows: 132 })
+const coveredHistory = {
+  status: 'READY', route: { ...covered, reported_distance_km: 1085 }, covered: true, selected_model: 'BASELINE', reference_month: '2026-10', target_month: '2026-11', test_months: ['2026-08', '2026-09', '2026-10'],
+  series: [['2026-07', 350], ['2026-08', 356.67], ['2026-09', 360], ['2026-10', 363.3]].map(([month, price]) => ({ month, price_brl_t: price, source_url: 'https://www.gov.br/conab/boletim.pdf', source_page: 14 })),
+  stats: { last_month: '2026-10', last_price_brl_t: 363.3, change_1m_pct: 0.92, change_12m_pct: 11.21, min_brl_t: 306.67, max_brl_t: 371.67, mean_last_12_brl_t: 348.75 },
+  backtest: [
+    { month: '2026-08', actual: 356.67, predictions: { BASELINE: 366.67, RLM: 380.23, SVR: 362.51, MLP: 345.19 } },
+    { month: '2026-09', actual: 360, predictions: { BASELINE: 356.67, RLM: 368.75, SVR: 348.4, MLP: 323.4 } },
+    { month: '2026-10', actual: 363.3, predictions: { BASELINE: 360, RLM: 369.15, SVR: 353.66, MLP: 319.84 } },
+  ],
+  route_metrics: { BASELINE: { MAE: 5.54, MAPE: 1.55, rows: 3 }, RLM: { MAE: 12.72, MAPE: 3.55, rows: 3 }, SVR: { MAE: 9.03, MAPE: 2.5, rows: 3 }, MLP: { MAE: 30.51, MAPE: 8.45, rows: 3 } },
+  overall_test: { BASELINE: testMetrics(8.1, 3.51), RLM: testMetrics(16.2, 7.08), SVR: testMetrics(41.5, 19.09), MLP: testMetrics(24.7, 10.13) },
+}
 test('Inteligência: navegação e indisponibilidade explícita sem resultados fictícios', async ({ page }) => {
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true)
   const catalogs = await mockMasterData(page)
@@ -23,6 +38,8 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
       expect(body.table).toBe('A')
       return route.fulfill({ json: { parameters: { origin: 'São Francisco do Sul/SC', destination: 'Campo Verde/MT', operation_date: '2026-10-09', distance_reference: 'Rota cadastrada: ROTA-ANTT', toll_value: '0.00', return_distance_km: null, distance_km: '840.000', distance_source: 'CONFIRMED_ROUTE', cargo_type: 'Granel sólido', axle_count: 7, table: 'A', vehicle_type: '' }, version: coefficients.version, coefficients_sha256: 'integrity-hash', calculation_id: 'calculation-demo', confirmed_through: '2026-10-19', effective_until: null, effective_axle_count: 7, displacement_cost: '6349.844', floor_total: '7029.85', minimum_freight: '7029.85', empty_return_cost: '0.00', total_with_additions: '7029.85', return_CCD: null, CCD: '7.5641', CC: '680.01', regulation: coefficients.regulation, effective_from: '2026-09-30', source: coefficients.source, exclusions: 'Piso regulatório, sem pedágio.' } })
     }
+    if (path.endsWith('/market-estimates/history')) return route.fulfill({ json: { status: 'READY', message: '', reference_month: '2026-10', test_months: ['2026-08', '2026-09', '2026-10'], routes: [covered, historical] } })
+    if (path.includes('/market-estimates/history/')) return route.fulfill({ json: decodeURIComponent(path.split('/').pop() ?? '') === covered.route_id ? coveredHistory : { ...coveredHistory, route: { ...historical, reported_distance_km: 1100 }, covered: false, backtest: [], route_metrics: {} } })
     if (path.endsWith('/history')) return route.fulfill({ json: [] })
     if (path.endsWith('/versions')) return route.fulfill({ json: [{ id: 'version-22', code: 'portaria-suroc-22-2026', regulation: coefficients.regulation, act_type: 'Portaria SUROC', act_number: '22/2026', publication_date: '2026-09-29', effective_from: '2026-09-30', effective_until: null, confirmed_through: coefficients.confirmed_through, source: coefficients.source, source_sha256: 'source-hash', coefficients_sha256: 'coefficient-hash', diesel_reference_price: '7.33', coefficient_count: 272 }] })
     if (path.endsWith('/coefficients')) {
@@ -57,41 +74,26 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mode === 'antt' ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes')
     if (mode === 'predictions') {
     await expect(page.getByRole('heading', { name: 'Análise histórica e backtesting' })).toBeVisible()
-    await page.getByLabel('Local de embarque (histórico)').selectOption('Baixa Grande do Ribeiro|PI')
-    await page.getByLabel('Local de entrega (histórico)').selectOption('São Luís|MA')
-    await page.getByRole('button', { name: 'Executar análise histórica' }).click()
-    await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Erro médio em cada competência (R$/t)' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Comparação entre métodos' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Distribuição dos preços históricos' })).toBeVisible()
-    await expect(page.getByText('R$ 8,00', { exact: true })).toBeVisible()
-    for (const name of ['Valor observado e estimado', 'Erro absoluto por competência', 'Distribuição dos preços históricos', 'Distribuição dos erros']) {
-      const chart = page.getByRole('region', { name, exact: true })
-      await expect(chart.getByRole('table')).toBeVisible()
-      const point = chart.getByRole('button').first()
-      await point.hover()
-      await expect(chart.getByRole('tooltip')).toBeVisible()
-      await point.focus()
-      await expect(chart.getByRole('tooltip')).toBeVisible()
-      await point.press('Escape')
-      await expect(chart.getByRole('tooltip')).toHaveCount(0)
-      await point.click()
-      await expect(chart.getByRole('tooltip')).toBeVisible()
-    }
-    const prices = page.getByRole('region', { name: 'Valor observado e estimado', exact: true })
-    await expect(prices.getByRole('row').filter({ hasText: '2025-08' })).toContainText('R$ 240,00/t')
-    await expect(prices.getByRole('row').filter({ hasText: '2025-08' })).toContainText('R$ 250,00/t')
-    const methods = page.getByRole('button', { name: /^RLM: MAE/ })
-    await methods.hover()
-    await expect(page.getByRole('tooltip').filter({ hasText: 'RLM: MAE' })).toBeVisible()
-
-    await page.getByLabel('Compet\u00eancia inicial').selectOption('2024-10')
-    await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Executar an\u00e1lise hist\u00f3rica' }).click()
-    await expect(page.getByRole('heading', { name: 'Valor observado e estimado (R$/t)' })).toBeVisible()
-    const exportPromise = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'Exportar CSV' }).click()
-    expect((await exportPromise).suggestedFilename()).toBe('proa-backtest-rlm.csv')
+    const routeSelect = page.getByLabel('Rota', { exact: true })
+    await expect(routeSelect).toHaveValue(covered.route_id)
+    await expect(page.getByText('Último preço publicado')).toBeVisible()
+    await expect(page.locator('.route-history__kpis')).toContainText('R$ 363,30/t')
+    await expect(page.locator('.route-history__kpis')).toContainText('+0,9%')
+    const chart = page.getByRole('region', { name: 'Histórico de Brasília/DF → Santos/SP', exact: true })
+    await expect(chart.getByRole('table')).toBeVisible()
+    const point = chart.getByRole('button').first()
+    await point.hover(); await expect(chart.getByRole('tooltip')).toBeVisible()
+    await point.focus(); await expect(chart.getByRole('tooltip')).toBeVisible()
+    await point.press('Escape'); await expect(chart.getByRole('tooltip')).toHaveCount(0)
+    const backtest = page.locator('.route-history__table')
+    await expect(backtest.getByRole('row').filter({ hasText: 'ago/2026' })).toContainText('R$ 356,67')
+    await expect(backtest.locator('tbody tr').first().locator('.route-history__best')).toContainText('R$ 362,51')
+    await expect(page.locator('.route-history__ranking li.is-selected')).toContainText('Selecionado na validação')
+    await page.getByPlaceholder('Filtrar por cidade ou UF').fill('ilheus')
+    await expect(routeSelect.locator('option:not([disabled])')).toHaveCount(1)
+    await routeSelect.selectOption(historical.route_id)
+    await expect(page.getByText('Esta rota não teve publicação suficiente nos meses de teste')).toBeVisible()
+    await page.getByPlaceholder('Filtrar por cidade ou UF').fill('')
     await expect(page.getByRole('tab', { name: 'Estimar operação' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Consultar estimativa', exact: true })).toHaveCount(0)
     await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
