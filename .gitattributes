@@ -1,3 +1,26 @@
+# Normalize text to LF on every machine (Windows + macOS).
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets: never touch.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.xlsx binary
+*.pkl binary
+*.joblib binary
+
 # Official source evidence must retain original bytes and whitespace for SHA-256.
 backend/app/domain/antt/sources/*.html -text -whitespace
 # Versioned public datasets and model manifests are verified by byte hashes.
