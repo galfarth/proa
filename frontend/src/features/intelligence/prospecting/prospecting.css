@@ -63,3 +63,8 @@
   .prospect-detail-dialog { padding: 20px; }
   .prospect-kpis { grid-template-columns: 1fr 1fr; }
 }
+.prospect-search-actions { justify-content: flex-end; }
+.prospect-advanced-checks { display: grid; gap: 10px; margin: 16px 0 8px; }
+.prospect-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 20px 0 0; padding: 12px 16px; background: #fff; border: 1px solid #e3e9f0; border-radius: 12px; color: #485a6e; font-size: 13px; }
+.prospect-summary strong { color: #122033; font-size: 15px; margin-right: 4px; }
+.prospect-summary span { padding: 3px 10px; border-radius: 999px; background: #f1f5f9; }
