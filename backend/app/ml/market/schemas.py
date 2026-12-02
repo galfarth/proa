@@ -72,6 +72,17 @@ class MarketCatalog(BaseModel):
     refit_description: str | None = None
 
 
+class RouteEstimate(BaseModel):
+    route: Route
+    price_brl_t: float
+
+
+class MarketOverview(MarketCatalog):
+    """Catalog plus the next-month estimate of every covered route."""
+
+    estimates: list[RouteEstimate] = []
+
+
 class MarketEstimate(BaseModel):
     status: Literal["ESTIMATED", "OUT_OF_COVERAGE", "UNAVAILABLE"]
     message: str

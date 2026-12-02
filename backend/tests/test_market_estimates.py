@@ -13,7 +13,7 @@ from app.ml.market.acquire import page_date, sha256
 from app.ml.market.estimators import PreviousMonthRegressor
 from app.ml.market.importer import number, period, place
 from app.ml.market.schemas import MarketRequest
-from app.ml.market.service import catalog, estimate
+from app.ml.market.service import catalog, estimate, overview
 from app.ml.market.training import (
     FEATURES,
     code_digest,
@@ -179,6 +179,24 @@ def test_persisted_baseline_loads_from_importable_module(bundle):
         assert response.status == "OUT_OF_COVERAGE" and response.price_brl_t is None
 
 
+def test_overview_matches_single_route_estimates(bundle):
+    summary = overview(bundle)
+    assert summary.status == "READY" and summary.target_month == "2026-10"
+    assert [item.price_brl_t for item in summary.estimates] == [120]
+    single = estimate(
+        MarketRequest(route_id="4209102>4208203", target_month="2026-10"), bundle
+    )
+    assert summary.estimates[0].price_brl_t == single.price_brl_t
+    assert summary.estimates[0].route == single.route
+
+
+def test_overview_never_deserializes_tampered_artifact(bundle, monkeypatch):
+    (bundle / "market-test/model.joblib").write_bytes(b"untrusted pickle")
+    monkeypatch.setattr(joblib, "load", lambda *a: pytest.fail("deserialized"))
+    result = overview(bundle)
+    assert result.status == "UNAVAILABLE" and result.estimates == []
+
+
 def test_integrity_checked_before_deserializing(bundle, monkeypatch):
     (bundle / "market-test/model.joblib").write_bytes(b"untrusted pickle")
 
@@ -219,9 +237,19 @@ def test_api_requires_auth_and_shipper_profile(app_db, identity, bundle, monkeyp
     monkeypatch.setattr(
         intelligence, "market_estimate", lambda body: estimate(body, bundle)
     )
+    monkeypatch.setattr(intelligence, "market_overview", lambda: overview(bundle))
     client, engine = app_db
     path = "/api/v1/intelligence/market-estimates"
     assert client.get(path + "/catalog").status_code == 401
+    assert client.get(path + "/overview").status_code == 401
+    carrier = insert_profile(engine, profile_type=ProfileType.CARRIER)
+    assert (
+        client.get(
+            path + "/overview",
+            headers={"Authorization": "Bearer " + identity(carrier)},
+        ).status_code
+        == 403
+    )
     for profile in ProfileType:
         subject = insert_profile(engine, profile_type=profile)
         headers = {"Authorization": "Bearer " + identity(subject)}

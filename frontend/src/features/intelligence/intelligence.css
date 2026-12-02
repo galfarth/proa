@@ -160,3 +160,5 @@
 .intel-market thead { background: #f7f9fc; }
 .intel-market th:first-child { min-width: 180px; max-width: 220px; text-align: left; white-space: normal; }
 @media (max-width: 900px) { .intel-market-layout { grid-template-columns: 1fr; } }
+.intel-backtest-layout--single { grid-template-columns: minmax(0, 1fr); }
+.intel-data-quality > summary { cursor: pointer; color: var(--app-blue, #0872d6); font-size: 13px; font-weight: 600; }

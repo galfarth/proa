@@ -13,8 +13,6 @@ import { Field, Heading } from '../quotation/ui'
 import { request, errorMessage, useResource } from '../quotation/api'
 import { Loading } from '../../components/feedback/Loading'
 import { IntelligenceResults, type FloorResult, type PredictionResult } from './IntelligenceResults'
-import { HistoricalAnalysis } from './HistoricalAnalysis'
-import { MarketEstimatePanel } from './MarketEstimatePanel'
 import { CommercialQuote } from './CommercialQuote'
 import { freightIcmsReference } from './icms'
 import { IcmsReference } from './IcmsReference'
@@ -34,10 +32,11 @@ const catalogs: [Selection, MasterDataResource, string][] = [
   ['route', 'routes', 'Rota cadastrada (opcional)'],
   ['product', 'products', 'Produto'], ['packaging', 'packagings', 'Embalagem'], ['vehicle', 'vehicle-types', 'Tipo de veículo'],
 ]
-export function IntelligencePage({ floor = false }: { floor?: boolean }) {
+/** `floor` renders the ANTT simulator page; `embedded` renders only the per-operation form (used inside the predictive page). */
+export function IntelligencePage({ floor = false, embedded = false }: { floor?: boolean; embedded?: boolean }) {
   const org = useOrganization()
   if (org.loading) return <Loading title="Carregando contexto da operação" />
-  return <IntelligenceForm key={`${floor}:${org.scopeKey}`} floor={floor} companyId={org.activeCompany?.id} companyName={org.activeCompany?.name} branchId={org.activeBranch?.id} />
+  return <IntelligenceForm key={`${floor}:${org.scopeKey}`} floor={floor} embedded={embedded && !floor} companyId={org.activeCompany?.id} companyName={org.activeCompany?.name} branchId={org.activeBranch?.id} />
 }
 
 type AnttVersion = { id: string; code: string; regulation: string; act_type: string; act_number: string; publication_date: string; effective_from: string; effective_until: string | null; confirmed_through: string; source: string; source_sha256: string; coefficients_sha256: string; diesel_reference_price: string; coefficient_count: number }
@@ -53,7 +52,7 @@ function AnttVersionHistory({ versions, onSelectDate }: { versions: ReturnType<t
   </details>
 }
 
-function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: boolean; companyId?: string; companyName?: string; branchId?: string }) {
+function IntelligenceForm({ floor, embedded, companyId, companyName, branchId }: { floor: boolean; embedded: boolean; companyId?: string; companyName?: string; branchId?: string }) {
   const [selected, setSelected] = useState<Partial<Record<Selection, MasterDataRecord>>>({})
   const [step, setStep] = useState(1)
   const [volume, setVolume] = useState(''), [date, setDate] = useState('')
@@ -152,17 +151,9 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
     if (key === 'origin' || key === 'destination') { setDistance(''); setReference(''); setConfirmed(false); setApplicable(false) }
     if (key === 'route') { setDistance(''); setReference('') }
   }
-  return <section className="quote-page intelligence-page">
-    <Heading title={floor ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes'} subtitle={floor ? 'Calcule o valor mínimo regulatório para a operação informada.' : 'Consulte a estimativa mensal da pesquisa CONAB e compare resultados históricos. O piso ANTT é consultado separadamente.'} />
-    <nav className="intelligence-tabs" aria-label="Ferramentas de inteligência">
-      <NavLink to="/app/intelligence/predictions">Análise preditiva</NavLink>
-      <NavLink to="/app/intelligence/antt">Piso Mínimo ANTT</NavLink>
-    </nav>
-    {!floor && <><MarketEstimatePanel /><HistoricalAnalysis /></>}
+  const content = <>
     {!floor && model.loading && <Loading title="Verificando disponibilidade da estimativa por operação" />}
     {!floor && model.error && <p className="intel-alert" role="alert">Não foi possível verificar a disponibilidade do modelo. <button type="button" onClick={model.reload}>Tentar novamente</button></p>}
-    {!floor && model.data && model.data.status !== 'READY' && <section className="quote-panel intel-model-unavailable"><span className="intel-eyebrow">COBERTURA OPERACIONAL</span><h2>Estimativa para uma nova operação indisponível</h2><p>A estimativa mensal acima considera a pesquisa CONAB nas rotas cobertas. Preço por viagem, produto específico, volume e veículo ainda exigem histórico operacional correspondente e validação própria.</p></section>}
-    {!floor && model.data?.experimental_evaluation && <section className="quote-panel"><h2>Resumo do experimento registrado</h2><p>Relatório anterior, independente da disponibilidade da base detalhada neste computador. Não é previsão para uma nova operação.</p><p>{model.data.experimental_evaluation.period.join(' a ')} · {model.data.experimental_evaluation.records.used} observações usadas de {model.data.experimental_evaluation.records.input} · {model.data.experimental_evaluation.records.rejected} rejeitadas.</p><ul>{Object.entries(model.data.experimental_evaluation.models).map(([name, values]) => <li key={name}>{name}: erro absoluto médio no teste R$ {values.test.MAE.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}/t</li>)}</ul><p>{model.data.experimental_evaluation.limitations.join(' ')}</p></section>}
     {(floor || model.data?.status === 'READY') && <div className={`intelligence-grid${floor && step === 3 ? ' intelligence-grid--result' : ''}`}>
       <form ref={formRef} className="quote-panel" onSubmit={event => { event.preventDefault(); void calculate() }} onChange={invalidate}>
         <h2>{floor ? 'Calcular Piso Mínimo de Frete' : 'Informações da carga e da rota'}</h2>
@@ -241,6 +232,15 @@ function IntelligenceForm({ floor, companyId, companyName, branchId }: { floor: 
         </details>
       </aside>
     </div>}
+  </>
+  if (embedded) return content
+  return <section className="quote-page intelligence-page">
+    <Heading title="Simulador de Piso Mínimo ANTT" subtitle="Calcule o valor mínimo regulatório para a operação informada." />
+    <nav className="intelligence-tabs" aria-label="Ferramentas de inteligência">
+      <NavLink to="/app/intelligence/predictions">Análise preditiva</NavLink>
+      <NavLink to="/app/intelligence/antt">Piso Mínimo ANTT</NavLink>
+    </nav>
+    {content}
   </section>
 }
 

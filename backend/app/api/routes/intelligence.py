@@ -19,9 +19,15 @@ from app.ml.evaluation.experiment_registry import list_experiments
 from app.ml.evaluation.experiment_summary import load_experiment_summary
 from app.ml.evaluation.interactive_backtest import catalog as experiment_catalog
 from app.ml.evaluation.interactive_backtest import run_backtest, source_status
-from app.ml.market.schemas import MarketCatalog, MarketEstimate, MarketRequest
+from app.ml.market.schemas import (
+    MarketCatalog,
+    MarketEstimate,
+    MarketOverview,
+    MarketRequest,
+)
 from app.ml.market.service import catalog as market_catalog
 from app.ml.market.service import estimate as market_estimate
+from app.ml.market.service import overview as market_overview
 from app.ml.prediction.service import predict, status
 from app.ml.schemas.dataset import FreightFeatures
 from app.models.user_profile import ProfileType, UserProfile
@@ -44,6 +50,11 @@ Shipper = Annotated[UserProfile, Depends(require_profile_types(ProfileType.SHIPP
 @router.get("/market-estimates/catalog", response_model=MarketCatalog)
 def monthly_survey_catalog(profile: Shipper):
     return market_catalog()
+
+
+@router.get("/market-estimates/overview", response_model=MarketOverview)
+def monthly_survey_overview(profile: Shipper):
+    return market_overview()
 
 
 @router.post("/market-estimates", response_model=MarketEstimate)

@@ -10,24 +10,25 @@ import { mockMasterData } from './master-data-fixtures'
 
 test.describe.configure({ mode: 'serial' })
 const backend = resolve('../backend')
+const python = resolve(backend, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python')
 const installed = ['app/ml/artifacts/market-current.json', 'app/ml/bundled/market/market-current.json'].some(path => existsSync(resolve(backend, path)))
 const token = randomUUID()
 let server: ChildProcess | undefined
 test.beforeAll(async () => {
   if (!installed) return
-  server = spawn(resolve(backend, '.venv/bin/python'), ['-m', 'tests.market_demo_server'], { cwd: backend, env: { ...process.env, PROA_MARKET_TEST_TOKEN: token }, stdio: 'pipe' })
+  server = spawn(python, ['-m', 'tests.market_demo_server'], { cwd: backend, env: { ...process.env, PROA_MARKET_TEST_TOKEN: token }, stdio: 'pipe' })
   let stderr = ''; server.stderr?.on('data', chunk => { stderr += String(chunk) })
-  for (let attempt = 0; attempt < 40; attempt++) {
+  for (let attempt = 0; attempt < 80; attempt++) {
     if (server.exitCode !== null) throw new Error(`Backend harness failed: ${stderr}`)
     const ready = await fetch('http://127.0.0.1:8766/health').then(response => response.ok).catch(() => false)
     if (ready) return
-    await new Promise(resolve => setTimeout(resolve, 150))
+    await new Promise(resolve => setTimeout(resolve, 250))
   }
   throw new Error(`Backend harness did not start: ${stderr}`)
 })
-test.afterAll(() => { server?.kill('SIGTERM') })
+test.afterAll(() => { server?.kill() })
 
-test('consulta com artefato CONAB real e limpa resultado ao trocar rota', async ({ page }) => {
+test('análise preditiva lista estimativas reais por rota e explica o modelo', async ({ page }) => {
   test.skip(!installed, 'Adquira e treine o artefato real CONAB antes desta integração.')
   await mockAuth(page, 'SHIPPER'); await mockQuotation(page, 'SHIPPER', true); await mockMasterData(page)
   await page.route('**/api/v1/intelligence/**', async route => {
@@ -37,34 +38,49 @@ test('consulta com artefato CONAB real e limpa resultado ao trocar rota', async 
       return route.fulfill({ response })
     }
     if (path.endsWith('/experiments/catalog')) return route.fulfill({ status: 503, json: { detail: 'Historical view outside this integration' } })
-    if (path.endsWith('/history') || path.endsWith('/versions')) return route.fulfill({ json: [] })
-    return route.fulfill({ json: { status: 'MODEL_NOT_TRAINED', tables: {} } })
+    if (path.endsWith('/history')) return route.fulfill({ json: [] })
+    return route.fulfill({ json: { status: 'MODEL_NOT_TRAINED' } })
   })
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await login(page, 'SHIPPER')
   await expect(page).toHaveURL(/\/app$/)
   await page.goto('/app/intelligence/predictions')
-  const panel = page.getByRole('region', { name: 'Estimar a pesquisa de frete por rota' })
-  await expect(panel.getByRole('heading', { name: 'Estimar a pesquisa de frete por rota' })).toBeVisible()
-  const origins = panel.getByLabel('Origem da pesquisa')
-  await expect(origins.locator('option')).not.toHaveCount(1)
-  await origins.selectOption({ index: 1 })
-  await panel.getByLabel('Destino da pesquisa').selectOption({ index: 1 })
-  await panel.getByRole('button', { name: 'Estimar pesquisa mensal', exact: true }).click()
-  await expect(panel.getByTestId('market-estimate-price')).toBeVisible()
-  await expect(panel.getByText(/Método: Persistência/)).toBeVisible()
-  await panel.getByText('Cobertura, desempenho e limitações da estimativa').click()
-  await expect(panel.getByRole('table')).toBeVisible()
-  await expect(panel.getByText(/3.035 observações/)).toBeVisible()
-  for (const width of [1440, 390]) {
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Análise preditiva de fretes')
+  const routes = page.getByRole('region', { name: 'Rotas monitoradas' })
+  await expect(routes.getByTestId('route-estimate-price').first()).toBeVisible()
+  const total = await routes.getByRole('listitem').count()
+  expect(total).toBeGreaterThan(1)
+  await expect(page.getByText('3.035', { exact: true })).toBeVisible()
+  const models = page.getByRole('complementary', { name: 'Desempenho dos modelos' })
+  await expect(models.getByText('selecionado')).toBeVisible()
+  await expect(models.getByRole('list', { name: 'Erro médio por método' }).getByRole('listitem')).toHaveCount(4)
+
+  // No contradictory "unavailable" blocks on the main view.
+  await expect(page.getByText('Indisponível', { exact: true })).toHaveCount(0)
+  await expect(page.getByText('Previsão não habilitada')).toHaveCount(0)
+  // Per-operation form is hidden while no operational model is promoted.
+  await expect(page.getByRole('tab', { name: 'Estimar operação' })).toHaveCount(0)
+
+  await routes.getByPlaceholder('Filtrar por cidade ou UF').fill('campinas')
+  await expect(routes.getByRole('listitem')).toHaveCount(1)
+  await routes.getByPlaceholder('Filtrar por cidade ou UF').fill('zzzz')
+  await expect(routes.getByRole('status')).toContainText('Nenhuma rota')
+  await routes.getByPlaceholder('Filtrar por cidade ou UF').fill('')
+  await expect(routes.getByRole('listitem')).toHaveCount(total)
+
+  for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 })
+    await page.evaluate(() => window.scrollTo(0, 0))
     const overflow = await page.evaluate(() => [...document.querySelectorAll('body *')].filter(element => element.getBoundingClientRect().right > innerWidth + 1).slice(0, 6).map(element => ({ tag: element.tagName, className: element.className })))
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}px: ${JSON.stringify(overflow)}`).toBeTruthy()
-    await panel.scrollIntoViewIfNeeded()
-    await page.screenshot({ path: `../docs/validation/market-20261029/market-real-${width}.png`, fullPage: false })
+    await page.screenshot({ path: test.info().outputPath(`predictive-${width}.png`), fullPage: true })
   }
-  await origins.selectOption({ index: 2 })
-  await expect(panel.getByTestId('market-estimate-price')).toHaveCount(0)
-  await expect(panel.getByRole('button', { name: 'Estimar pesquisa mensal', exact: true })).toBeDisabled()
+
+  const firstTab = page.getByRole('tab', { name: 'Estimativas por rota' })
+  await firstTab.focus(); await firstTab.press('ArrowRight')
+  await expect(page.getByRole('tab', { name: 'Validação do modelo' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page).toHaveURL(/view=validation/)
+  await expect(page.getByRole('heading', { name: 'Análise histórica e backtesting' })).toBeVisible()
   expect(errors).toEqual([])
 })

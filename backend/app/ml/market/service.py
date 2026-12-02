@@ -10,7 +10,13 @@ import pandas as pd
 import sklearn
 
 from app.ml.market.acquire import sha256
-from app.ml.market.schemas import MarketCatalog, MarketEstimate, MarketRequest
+from app.ml.market.schemas import (
+    MarketCatalog,
+    MarketEstimate,
+    MarketOverview,
+    MarketRequest,
+    RouteEstimate,
+)
 from app.ml.market.training import ARTIFACTS, FEATURES, code_digest, encode_month
 
 BUNDLED = Path(__file__).resolve().parents[1] / "bundled/market"
@@ -77,6 +83,40 @@ def catalog(artifacts: Path = ARTIFACTS) -> MarketCatalog:
         return MarketCatalog(status="UNAVAILABLE", message=UNAVAILABLE)
 
 
+def _features(month: str, routes: list[dict]) -> pd.DataFrame:
+    rows = [
+        {
+            "month": month,
+            "origin_id": route["origin_id"],
+            "destination_id": route["destination_id"],
+            "lag_price": route["last_price_brl_t"],
+            "lag_distance": route["reported_distance_km"],
+        }
+        for route in routes
+    ]
+    return encode_month(pd.DataFrame(rows))[FEATURES]
+
+
+def overview(artifacts: Path = ARTIFACTS) -> MarketOverview:
+    """Estimate every covered route for the target month with one model load."""
+    summary = catalog(artifacts)
+    if summary.status != "READY":
+        return MarketOverview(**summary.model_dump())
+    try:
+        card, model_path = load(artifacts)
+        routes = card["covered_routes"]
+        model = joblib.load(model_path)
+        values = model.predict(_features(card["target_month"], routes))
+        estimates = [
+            RouteEstimate(route=route, price_brl_t=round(float(value), 2))
+            for route, value in zip(routes, values, strict=True)
+            if math.isfinite(float(value)) and float(value) > 0
+        ]
+        return MarketOverview(**summary.model_dump(), estimates=estimates)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ImportError):
+        return MarketOverview(status="UNAVAILABLE", message=UNAVAILABLE)
+
+
 def estimate(request: MarketRequest, artifacts: Path = ARTIFACTS) -> MarketEstimate:
     try:
         card, model_path = load(artifacts)
@@ -93,18 +133,10 @@ def estimate(request: MarketRequest, artifacts: Path = ARTIFACTS) -> MarketEstim
                 ),
                 model_version=card["model_version"],
             )
-        row = {
-            "month": request.target_month,
-            "origin_id": route["origin_id"],
-            "destination_id": route["destination_id"],
-            "lag_price": route["last_price_brl_t"],
-            "lag_distance": route["reported_distance_km"],
-        }
-        frame = encode_month(pd.DataFrame([row]))
         # No remote pickle/upload is accepted. Both manifest and model bytes were
         # verified above; the artifact is produced by the local training CLI.
         model = joblib.load(model_path)
-        value = float(model.predict(frame[FEATURES])[0])
+        value = float(model.predict(_features(request.target_month, [route]))[0])
         if not math.isfinite(value) or value <= 0:
             return MarketEstimate(
                 status="OUT_OF_COVERAGE",

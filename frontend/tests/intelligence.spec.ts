@@ -53,7 +53,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await login(page, 'SHIPPER'); await expect(page).toHaveURL(/\/app$/)
   for (const mode of ['predictions']) {
-    await page.goto(`/app/intelligence/${mode}`)
+    await page.goto(`/app/intelligence/${mode}?view=validation`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(mode === 'antt' ? 'Simulador de Piso Mínimo ANTT' : 'Análise preditiva de fretes')
     if (mode === 'predictions') {
     await expect(page.getByRole('heading', { name: 'Análise histórica e backtesting' })).toBeVisible()
@@ -92,7 +92,7 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     const exportPromise = page.waitForEvent('download')
     await page.getByRole('button', { name: 'Exportar CSV' }).click()
     expect((await exportPromise).suggestedFilename()).toBe('proa-backtest-rlm.csv')
-    await expect(page.getByRole('heading', { name: 'Estimativa para uma nova operação indisponível' })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Estimar operação' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Consultar estimativa', exact: true })).toHaveCount(0)
     await expect(page.getByLabel('Volume (t)', { exact: true })).toHaveCount(0)
     for (const width of [1600, 1366, 1024, 768]) {
