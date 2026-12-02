@@ -35,6 +35,8 @@ def upgrade() -> None:
     for table, prefix, private in CATALOGS:
         scope = "company_id::text" if private else "'GLOBAL'"
         scope_x = "x.company_id::text" if private else "'GLOBAL'"
+        # PostgreSQL rejects GROUP BY on a constant; global catalogs need none.
+        group_by = f"GROUP BY {scope}" if private else ""
         pattern = f"^{prefix}-[0-9]{{6}}$"
         params = dict(prefix=prefix, pattern=pattern)
         op.execute(f"ALTER TABLE {table} DISABLE TRIGGER immutable_{table}_code")
@@ -70,7 +72,8 @@ def upgrade() -> None:
             sa.text(
                 f"""INSERT INTO catalog_code_sequences(prefix, scope_key, value)
                     SELECT :prefix, {scope}, MAX(split_part(code, '-', 2)::bigint)
-                    FROM {table} WHERE code ~ :pattern GROUP BY {scope}
+                    FROM {table} WHERE code ~ :pattern {group_by}
+                    HAVING count(*) > 0
                     ON CONFLICT (prefix, scope_key) DO UPDATE SET value =
                       GREATEST(catalog_code_sequences.value, EXCLUDED.value)"""
             ).bindparams(**params)
