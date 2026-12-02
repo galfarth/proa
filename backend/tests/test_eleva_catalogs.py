@@ -478,3 +478,24 @@ def test_product_density_status_follows_the_informed_density(world):
     assert cleared.json()["density_status"] == "PENDING"
     plain = create(world, "products", {"name": "UREIA"})
     assert plain.json()["density_status"] == "PENDING"
+
+
+def test_warehouse_records_an_optional_valid_cnpj(world):
+    c, h = world["client"], world["shipper"]["headers"]
+    base = {
+        "company_id": world["shipper"]["company_id"],
+        "operational_identifier": "RIO",
+        "city": "RIO VERDE",
+        "state": "GO",
+    }
+    url = "/api/v1/operational/warehouses"
+    invalid = c.post(url, headers=h, json=base | {"name": "A", "tax_id": "11222333000100"})
+    assert invalid.status_code == 422
+    saved = c.post(
+        url, headers=h, json=base | {"name": "COMIGO", "tax_id": "11.222.333/0001-81"}
+    )
+    assert saved.status_code == 201, saved.text
+    assert saved.json()["tax_id"] == "11222333000181"
+    plain = c.post(url, headers=h, json=base | {"name": "SEM", "operational_identifier": "SEM"})
+    assert plain.status_code == 201, plain.text
+    assert plain.json()["tax_id"] == ""

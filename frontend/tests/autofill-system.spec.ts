@@ -163,6 +163,23 @@ for (const kind of ['addresses', 'warehouses'] as const) test(`CEP preenche ${ki
   expect(writes[0].latitude).toBeUndefined()
 })
 
+test('armazém por CNPJ preenche nome e endereço e salva o CNPJ sem máscara', async ({ page }) => {
+  await setup(page); const writes = await operational(page)
+  await enter(page)
+  await page.goto('/app/master-data/warehouses')
+  await page.getByRole('button', { name: 'Cadastrar armazém', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: 'Cadastrar armazém' })
+  await dialog.getByLabel('CNPJ do armazém', { exact: true }).fill('11.222.333/0001-81')
+  await expect(dialog.getByLabel('Nome', { exact: true })).toHaveValue(company.trade_name)
+  await expect(dialog.getByLabel('Logradouro', { exact: true })).toHaveValue(company.street)
+  await expect(dialog.getByRole('combobox', { name: 'Município / UF' })).toHaveValue('São Paulo/SP')
+  await dialog.getByLabel('Identificador operacional', { exact: true }).fill('ARM-CNPJ')
+  await dialog.getByRole('button', { name: 'Salvar cadastro', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(writes[0]).toMatchObject({ tax_id: company.tax_id, name: company.trade_name, street: company.street, number: company.number, city: 'São Paulo', state: 'SP' })
+  expect(writes[0]).not.toHaveProperty('contact_phone')
+})
+
 test('rota preenche nome por locais e preserva um nome revisado', async ({ page }) => {
   await setup(page); await enter(page); await page.goto('/app/master-data/routes')
   await page.getByRole('button', { name: 'Cadastrar rota', exact: true }).click()

@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.integrations import identifiers
+
 
 class BaseInput(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
@@ -62,6 +64,7 @@ class AddressInput(BaseModel):
 
 class WarehouseInput(BaseInput):
     operational_identifier: str = Field(min_length=1, max_length=20)
+    tax_id: str = Field(default="", max_length=20)
     operator_partner_id: UUID | None = None
     city: str = Field(min_length=1, max_length=120)
     state: str = Field(min_length=2, max_length=2)
@@ -77,6 +80,12 @@ class WarehouseInput(BaseInput):
     operational_restrictions: str = Field(default="", max_length=4000)
     notes: str = Field(default="", max_length=4000)
     supplier_ids: list[UUID] = Field(default_factory=list)
+
+    @field_validator("tax_id")
+    @classmethod
+    def valid_cnpj(cls, value):
+        # Optional: when informed it must be a valid CNPJ, stored without mask.
+        return identifiers.cnpj(value) if value else ""
 
 
 class Output(BaseModel):

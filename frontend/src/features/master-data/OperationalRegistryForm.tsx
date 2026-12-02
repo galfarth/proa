@@ -37,14 +37,14 @@ export function OperationalRegistryForm({ kind, companyId, record, partnerId, pa
     setBusy(true); setError('')
     const payload: OperationalRecord = { ...values, ...(municipality ? { city: municipality.city, state: municipality.state, ibge_code: municipality.ibge_code } : {}) }
     delete payload.id; delete payload.code; delete payload.created_at; delete payload.updated_at; delete payload.is_incomplete
-    if (kind === 'warehouses') { delete payload.ibge_code; delete payload.partner_id }
+    if (kind === 'warehouses') { delete payload.ibge_code; delete payload.partner_id; delete payload.contact_phone; delete payload.contact_email; payload.tax_id = text(payload.tax_id).replace(/[./\s-]/g, '').toUpperCase() }
     for (const key of ['latitude', 'longitude']) if (payload[key] === '') payload[key] = null
     if (record?.id) delete payload.company_id
     try {
       await apiRequest(`/operational/${kind}${record?.id ? `/${record.id}` : ''}`, { method: record?.id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       guard.markSaved(); onSaved()
     } catch (cause) {
-      setError(cause instanceof ApiError && cause.status === 409 ? 'Já existe um cadastro com estes dados.' : cause instanceof ApiError && cause.status === 422 ? 'Confira os campos e os vínculos informados.' : 'Não foi possível salvar o cadastro.')
+      setError(cause instanceof ApiError && cause.status === 422 && cause.fieldErrors.tax_id ? 'CNPJ inválido. Confira os dígitos ou deixe o campo em branco.' : cause instanceof ApiError && cause.status === 409 ? 'Já existe um cadastro com estes dados.' : cause instanceof ApiError && cause.status === 422 ? 'Confira os campos e os vínculos informados.' : 'Não foi possível salvar o cadastro.')
     } finally { setBusy(false) }
   }
   const supplierIds = Array.isArray(values.supplier_ids) ? values.supplier_ids as string[] : []
@@ -70,7 +70,9 @@ export function OperationalRegistryForm({ kind, companyId, record, partnerId, pa
         <MaterialField className="md-field--wide" label="Observações de entrega"><textarea rows={3} value={text(values.delivery_notes)} onChange={event => set('delivery_notes', event.target.value)} /></MaterialField>
       </>}
       {kind === 'warehouses' && <>
+        {field('tax_id','CNPJ do armazém')}
         {field('operational_identifier','Identificador operacional',true)}
+        <p className="md-caption md-field--wide">Informe o CNPJ para preencher nome e endereço automaticamente. Para armazém sem CNPJ próprio, deixe em branco.</p>
         <MaterialField label="Operador responsável"><select value={text(values.operator_partner_id)} onChange={event => set('operator_partner_id', event.target.value || null)}><option value="">Não confirmado</option>{partners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></MaterialField>
         <div className="md-field--wide"><MunicipalitySelect label="Município / UF" required value={municipality} onChange={selectMunicipality} /></div>
         {field('postal_code','CEP')}{field('street','Logradouro')}{field('number','Número')}{field('complement','Complemento')}{field('district','Bairro')}{field('latitude','Latitude',false,'number')}{field('longitude','Longitude',false,'number')}

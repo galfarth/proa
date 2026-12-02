@@ -138,6 +138,7 @@ class Warehouse(OperationalRecord, Base):
         ),
     )
     operational_identifier: Mapped[str] = mapped_column(String(20))
+    tax_id: Mapped[str] = mapped_column(String(20), default="", server_default="")
     operator_partner_id: Mapped[UUID | None] = mapped_column()
     city: Mapped[str] = mapped_column(String(120))
     state: Mapped[str] = mapped_column(String(2))
