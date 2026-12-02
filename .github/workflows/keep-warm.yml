@@ -1,0 +1,28 @@
+# Keeps the free Render API (and the Supabase database behind /ready) awake
+# during the day, so the first request of a demo does not wait for a cold start.
+# Render's free plan sleeps after ~15 min idle; one always-on service fits its
+# monthly free hours. Run it manually ("Run workflow") right before presenting.
+name: keep-warm
+
+on:
+  schedule:
+    # Every 10 minutes, 10:00–01:59 UTC (07:00–22:59 in Brasília).
+    - cron: "*/10 0-1,10-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Wake API and database
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 90 https://proa-api-8i3c.onrender.com/api/v1/ready || true)
+            echo "attempt $attempt: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 15
+          done
+          echo "::warning::API did not report ready"
