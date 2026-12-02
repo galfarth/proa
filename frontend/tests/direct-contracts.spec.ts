@@ -11,12 +11,12 @@ const token = randomUUID()
 let server: ChildProcess | undefined
 test.beforeAll(async () => {
   const backend = resolve('../backend')
-  server = spawn(resolve(backend, '.venv/bin/python'), ['-m', 'tests.direct_contract_demo_server'], { cwd: backend, env: { ...process.env, PROA_DIRECT_TEST_TOKEN: token }, stdio: 'pipe' })
+  server = spawn(resolve(backend, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'), ['-m', 'tests.direct_contract_demo_server'], { cwd: backend, env: { ...process.env, PROA_DIRECT_TEST_TOKEN: token }, stdio: 'pipe' })
   let stderr = ''; server.stderr?.on('data', chunk => { stderr += String(chunk) })
-  for (let attempt = 0; attempt < 40; attempt++) {
+  for (let attempt = 0; attempt < 80; attempt++) {
     if (server.exitCode !== null) throw new Error(stderr)
     if (await fetch('http://127.0.0.1:8767/test-health').then(r => r.ok).catch(() => false)) return
-    await new Promise(resolve => setTimeout(resolve, 150))
+    await new Promise(resolve => setTimeout(resolve, 250))
   }
   throw new Error(`Backend did not start: ${stderr}`)
 })

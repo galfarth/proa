@@ -21,13 +21,13 @@ test.beforeAll(async () => {
   port = address.port
   await new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()))
   const backend = resolve('../backend')
-  server = spawn(resolve(backend, '.venv/bin/python'), ['-m', 'tests.antt_demo_server'], { cwd: backend, env: { ...process.env, PROA_ANTT_TEST_TOKEN: token, PROA_ANTT_TEST_PORT: String(port), PROA_ANTT_TEST_DB: join(directory, 'test.sqlite') }, stdio: 'pipe' })
+  server = spawn(resolve(backend, process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'), ['-m', 'tests.antt_demo_server'], { cwd: backend, env: { ...process.env, PROA_ANTT_TEST_TOKEN: token, PROA_ANTT_TEST_PORT: String(port), PROA_ANTT_TEST_DB: join(directory, 'test.sqlite') }, stdio: 'pipe' })
   let stderr = ''; server.stderr?.on('data', chunk => { stderr += String(chunk) })
-  for (let attempt = 0; attempt < 50; attempt++) {
+  for (let attempt = 0; attempt < 80; attempt++) {
     if (server.exitCode !== null) throw new Error(`ANTT harness failed: ${stderr}`)
     const ready = await fetch(`http://127.0.0.1:${port}/health`, { headers: { Authorization: `Bearer ${token}` } }).then(response => response.ok).catch(() => false)
     if (ready) return
-    await new Promise(resolve => setTimeout(resolve, 150))
+    await new Promise(resolve => setTimeout(resolve, 250))
   }
   throw new Error(`ANTT harness did not start: ${stderr}`)
 })
@@ -106,7 +106,8 @@ test('ICMS interno AM é automático e chega à composição comercial real', as
     const url = new URL(route.request().url())
     const response = await route.fetch({ url: `http://127.0.0.1:${port}${url.pathname}${url.search}`, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } })
     expect(response.status(), await response.text()).toBe(200)
-    return route.fulfill({ response })
+    // The page aborts superseded calculations; fulfilling an aborted request is a no-op.
+    return route.fulfill({ response }).catch(error => { if (!String(error).includes('already handled')) throw error })
   })
   await login(page, 'SHIPPER'); await expect(page).toHaveURL(/\/app$/)
   await page.goto('/app/intelligence/antt')
