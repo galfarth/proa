@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { carrierGroups, shipperGroups } from '../../layouts/app/navigation'
+// Header, action and button styles live in quotation.css; load them wherever the header renders.
+import '../../features/quotation/quotation.css'
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle: string; children?: ReactNode }) {
   const { pathname } = useLocation()
   const carrier = pathname.startsWith('/carrier')
