@@ -47,3 +47,12 @@
 
 .issue-treatment-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 20px 0; }
 .quote-page .issue-treatment-actions .button { width: 100%; min-width: 0; white-space: normal; }
+
+/* Issue SLA column */
+.issue-due { display: inline-flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.issue-due small { display: inline-flex; width: fit-content; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.issue-due--overdue { color: #ad2938; font-weight: 600; }
+.issue-due--overdue small { background: #fadcdf; color: #ad2938; }
+.issue-due--today { color: #865c0c; font-weight: 600; }
+.issue-due--today small { background: #fdeccb; color: #865c0c; }
+.issue-due--none { color: #6f7e90; }

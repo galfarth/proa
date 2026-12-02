@@ -161,3 +161,14 @@
 .proa-dialog-icon { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 11px; background: var(--proa-info-bg); margin-bottom: 14px; }
 .proa-dialog-icon .app-icon { filter: brightness(.5); }
 .proa-dialog-icon--danger { background: var(--proa-danger-bg); }
+
+/* Status pills: a dot, a tinted border and a stronger fill so status reads at a glance,
+   even on highlighted rows. One rule set for every list and detail screen. */
+.app-shell .quote-badge, .app-shell .md-badge, .proa-badge { gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+.app-shell .quote-badge::before, .app-shell .md-badge::before, .proa-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.app-shell :is(.quote-badge--selected,.quote-badge--approved,.quote-badge--approved_for_payment,.quote-badge--paid,.quote-badge--active,.quote-badge--completed,.quote-badge--resolved,.quote-badge--valid,.audit-status--approved,.md-badge--active,.proa-badge--success) { background: #dcf2e5; }
+.app-shell :is(.quote-badge--pending,.quote-badge--under_review,.quote-badge--under_audit,.quote-badge--in_progress,.quote-badge--high,.quote-badge--medium,.audit-status--under_review,.proa-badge--warning) { color: var(--proa-warning); background: #fdeccb; }
+.app-shell :is(.quote-badge--divergent,.quote-badge--critical,.quote-badge--cancelled,.audit-status--divergent,.proa-badge--danger) { background: #fadcdf; }
+.app-shell :is(.quote-badge--open,.quote-badge--submitted,.quote-badge--quotation,.quote-badge--decision,.proa-badge--info) { background: #dbeafb; }
+.app-shell :is(.quote-badge--draft,.quote-badge--expired,.quote-badge--withdrawn,.quote-badge--low,.quote-badge--not_selected,.md-badge:not(.md-badge--active),.proa-badge--neutral) { color: #4a5a6e; background: #e6ebf1; }
+.app-shell .quote-badge--high { color: #a2470c; background: #fde3d0; }
