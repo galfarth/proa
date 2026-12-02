@@ -32,8 +32,10 @@ def operational_summary(
     members = scoped_members(db, profile, company_id, branch_id)
     carrier = profile.profile_type == ProfileType.CARRIER
 
+    # Every figure is a scalar subquery of ONE statement: the API and the
+    # database are far apart, so each extra statement costs a network round trip.
     def count(query):
-        return db.scalar(select(func.count()).select_from(query.subquery()))
+        return select(func.count()).select_from(query.subquery()).scalar_subquery()
 
     company_col = Contract.carrier_company_id if carrier else Contract.company_id
     branch_col = Contract.carrier_branch_id if carrier else Contract.branch_id
@@ -50,7 +52,7 @@ def operational_summary(
     cte_query = ctes.scoped_query(db, profile).where(Cte.contract_id.in_(contract_ids))
     divergent = invoice_query.where(Invoice.status == "DIVERGENT")
     totals = divergent.with_only_columns(Invoice.total_value).subquery()
-    result: dict[str, int | str] = {
+    figures = {
         "active_contracts": count(
             contract_query.where(contracts.contract_status() == "ACTIVE")
         ),
@@ -60,9 +62,9 @@ def operational_summary(
             invoice_query.where(Invoice.status.in_(["SUBMITTED", "UNDER_AUDIT"]))
         ),
         "divergent_invoices": count(divergent),
-        "value_in_divergent_invoices": str(
-            db.scalar(select(func.coalesce(func.sum(totals.c.total_value), 0)))
-        ),
+        "value_in_divergent_invoices": select(
+            func.coalesce(func.sum(totals.c.total_value), 0)
+        ).scalar_subquery(),
         "open_issues": count(
             issue_query.where(Issue.status.in_(["OPEN", "IN_PROGRESS"]))
         ),
@@ -78,7 +80,7 @@ def operational_summary(
             Proposal.carrier_company_id == company_id,
             Proposal.carrier_branch_id == branch_id,
         )
-        result.update(
+        figures.update(
             opportunities=count(
                 opportunity_query(members).where(bid_status() == "OPEN")
             ),
@@ -96,7 +98,7 @@ def operational_summary(
         )
         demand_ids = demands.with_only_columns(Demand.id)
         bids = select(Bid).where(Bid.demand_id.in_(demand_ids))
-        result.update(
+        figures.update(
             open_demands=count(
                 demands.where(demand_status().in_(["DRAFT", "QUOTATION"]))
             ),
@@ -105,4 +107,9 @@ def operational_summary(
                 select(Proposal).where(Proposal.bid_id.in_(bids.with_only_columns(Bid.id)))
             ),
         )
+    row = db.execute(
+        select(*(value.label(name) for name, value in figures.items()))
+    ).one()
+    result: dict[str, int | str] = dict(row._mapping)
+    result["value_in_divergent_invoices"] = str(result["value_in_divergent_invoices"])
     return result

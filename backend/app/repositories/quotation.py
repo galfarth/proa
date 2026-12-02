@@ -1,26 +1,48 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import and_, case, exists, or_, select
+from sqlalchemy import and_, case, event, exists, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.company import Branch, Company, CompanyMembership
 from app.models.quotation import Bid, BidCarrier, Demand, Proposal
 from app.models.user_profile import UserProfile
 
+_MEMBERSHIPS = "proa.memberships"
+
 
 def memberships(db: Session, profile: UserProfile):
-    return db.scalars(
-        select(CompanyMembership)
-        .join(Company, Company.id == CompanyMembership.company_id)
-        .outerjoin(Branch, Branch.id == CompanyMembership.branch_id)
-        .where(
-            CompanyMembership.user_profile_id == profile.id,
-            CompanyMembership.is_active.is_(True),
-            Company.is_active.is_(True),
-            Company.company_type == profile.profile_type.value,
-            or_(CompanyMembership.branch_id.is_(None), Branch.is_active.is_(True)),
-        )
-    ).all()
+    # Tenant scoping asks for the same memberships several times per request and
+    # each query is a round trip to the database. Memoize them on the request's
+    # session; any flush or rollback drops the cache (see listeners below).
+    cache = db.info.setdefault(_MEMBERSHIPS, {})
+    key = (profile.id, profile.profile_type)
+    if key not in cache:
+        cache[key] = db.scalars(
+            select(CompanyMembership)
+            .join(Company, Company.id == CompanyMembership.company_id)
+            .outerjoin(Branch, Branch.id == CompanyMembership.branch_id)
+            .where(
+                CompanyMembership.user_profile_id == profile.id,
+                CompanyMembership.is_active.is_(True),
+                Company.is_active.is_(True),
+                Company.company_type == profile.profile_type.value,
+                or_(
+                    CompanyMembership.branch_id.is_(None),
+                    Branch.is_active.is_(True),
+                ),
+            )
+        ).all()
+    return list(cache[key])
+
+
+@event.listens_for(Session, "after_flush")
+def _forget_memberships_after_flush(session, _context):
+    session.info.pop(_MEMBERSHIPS, None)
+
+
+@event.listens_for(Session, "after_soft_rollback")
+def _forget_memberships_after_rollback(session, _transaction):
+    session.info.pop(_MEMBERSHIPS, None)
 
 
 def tenant_condition(members, company_column, branch_column):
