@@ -14,3 +14,8 @@ Fonte por ícone: Dashboard `10:5`, Demandas `10:12`, Contratos `10:25`, CT-es
 `10:74`, Inteligência `10:78`, Chatbot `10:83`, Fechar `10:122`, Notificações
 `10:126`, Sair `10:135`, Buscar `10:139`, Adicionar `10:144`, Chevron `10:148`.
 Os quatro ícones de KPI usam as variantes de cor exportadas dos cards do frame.
+
+Ícones de cadastro (`registry-*.svg`): o Figma não tem um ícone por cadastro,
+então seguem o mesmo traço Lucide e a mesma cor dos exports (pessoas, armazém,
+marcador de mapa, caixa aberta, balança e veículo), para que cada item do menu
+Cadastros seja distinguível.

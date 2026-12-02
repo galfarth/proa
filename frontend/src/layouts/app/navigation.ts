@@ -26,10 +26,10 @@ export const shipperGroups: NavigationGroup[] = [
     { label: 'Auditorias', icon: 'audits', to: '/app/audits' }, { label: 'Pendências', icon: 'issues', to: '/app/issues' },
   ] },
   { id: 'master-data', label: 'Cadastros', icon: 'company', items: [
-    { label: 'Clientes e fornecedores', icon: 'company', to: '/app/master-data/partners' }, { label: 'Armazéns', icon: 'company', to: '/app/master-data/warehouses' },
-    { label: 'Locais', icon: 'company', to: '/app/master-data/locations' }, { label: 'Produtos', icon: 'demands', to: '/app/master-data/products' },
-    { label: 'Embalagens', icon: 'demands', to: '/app/master-data/packagings' }, { label: 'Unidades', icon: 'documents', to: '/app/master-data/units' },
-    { label: 'Tipos de veículo', icon: 'carriers', to: '/app/master-data/vehicle-types' }, { label: 'Rotas', icon: 'opportunities', to: '/app/master-data/routes' },
+    { label: 'Clientes e fornecedores', icon: 'registry-partners', to: '/app/master-data/partners' }, { label: 'Armazéns', icon: 'registry-warehouses', to: '/app/master-data/warehouses' },
+    { label: 'Locais', icon: 'registry-locations', to: '/app/master-data/locations' }, { label: 'Produtos', icon: 'demands', to: '/app/master-data/products' },
+    { label: 'Embalagens', icon: 'registry-packagings', to: '/app/master-data/packagings' }, { label: 'Unidades', icon: 'registry-units', to: '/app/master-data/units' },
+    { label: 'Tipos de veículo', icon: 'registry-vehicles', to: '/app/master-data/vehicle-types' }, { label: 'Rotas', icon: 'opportunities', to: '/app/master-data/routes' },
     { label: 'Transportadoras', icon: 'carriers', to: '/app/master-data/carriers' },
   ] },
   { id: 'intelligence', label: 'Inteligência', icon: 'intelligence', items: [
