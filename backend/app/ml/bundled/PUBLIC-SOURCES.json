@@ -7,7 +7,7 @@
   "transformation": "Unchanged IBGE municipality objects referenced by public survey names/UFs",
   "ibge_source": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
   "municipalities": 65,
-  "model_version": "market-conab-next-month-1-a2278da0d79a-4424fa4d",
-  "monthly_dataset_sha256": "a2278da0d79aa0cd5f0f54eb9b6657e63589cb8d7367fb338b3c19ff5a0bc2cb",
-  "monthly_provenance_sha256": "82768dcdebea40c434bb373c44fe22347b433bae86ca61180b8337bee4709801"
+  "model_version": "market-conab-next-month-1-ec051dad8a12-7667437a",
+  "monthly_dataset_sha256": "ec051dad8a125ce8276f2139304a1a49b8260195ffcc00460100ad49ac4e02ba",
+  "monthly_provenance_sha256": "2b9fc24f553c814b2f037fb48acc5cb81e8a20dad7d0004f3f46b79ebe4e0dc7"
 }
