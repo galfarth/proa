@@ -54,5 +54,10 @@ class CteOutput(BaseModel):
     status: str
     validation_status: str
     has_divergence: bool
+    # XML (fiscal import), PROA_GENERATED (non-fiscal, from the contract),
+    # DEMONSTRATION (seeded record) or MANUAL (legacy entry).
+    document_source: str = "XML"
+    # Filled in invoice context: freight the contract defines for this CT-e.
+    expected_value: str | None = None
     created_at: datetime
     updated_at: datetime

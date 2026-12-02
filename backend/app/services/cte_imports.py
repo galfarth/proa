@@ -17,6 +17,7 @@ from app.schemas.cte import CteInput
 from app.services import ctes
 from app.services.audit_checks import normalized
 from app.services.contracts import owned_contract, route_reference, scoped_query
+from app.services.generated_ctes import replaceable
 from app.services.quotation import commit
 
 
@@ -139,7 +140,8 @@ class CteImportService:
                 Contract.status.in_(["ACTIVE", "COMPLETED"]),
             )
         ):
-            if contract.status == "COMPLETED" and not replacement:
+            generated = None if replacement else replaceable(db, contract.id)
+            if contract.status == "COMPLETED" and not replacement and not generated:
                 continue
             shipper, branch = (
                 db.get(Company, contract.company_id),
@@ -148,6 +150,8 @@ class CteImportService:
             remaining = contract.contracted_volume - contract.consumed_volume
             if replacement and replacement.contract_id == contract.id:
                 remaining += replacement.volume
+            if generated:
+                remaining += generated.volume
             if (
                 p["taker_tax_id"] in {tax(shipper.tax_id), tax(branch.tax_id)}
                 and contract.valid_from
@@ -237,6 +241,14 @@ class CteImportService:
             replacement.status = "SUBSTITUTED"
             if contract.status == "COMPLETED":
                 contract.status = "ACTIVE"
+        else:
+            # The fiscal XML supersedes the CT-e PROA generated at activation.
+            generated = replaceable(db, contract.id)
+            if generated:
+                contract.consumed_volume -= generated.volume
+                generated.status = "SUBSTITUTED"
+                if contract.status == "COMPLETED":
+                    contract.status = "ACTIVE"
         if not existing and db.scalar(
             select(Cte.id).where(Cte.access_key == p["access_key"])
         ):

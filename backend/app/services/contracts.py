@@ -225,17 +225,32 @@ def patch(db, profile, contract_id, payload):
 
 def activate(db, profile, contract_id):
     row = owned_contract(db, profile, contract_id, lock=True)
-    if row.status == "ACTIVE":
+    if row.status in {"ACTIVE", "COMPLETED"}:
         return row
     if row.status != "DRAFT" or row.valid_until < datetime.now(UTC).date():
         raise HTTPException(409, "Contrato não pode ser ativado.")
     row.status = "ACTIVE"
+    # No fiscal CT-e integration: activation records the operational CT-e.
+    from app.services.generated_ctes import generate_for_contract
+
+    generate_for_contract(db, profile, row)
     commit(db)
     return row
 
 
 def cancel(db, profile, contract_id, reason):
     row = owned_contract(db, profile, contract_id, lock=True)
+    from app.services.generated_ctes import replaceable
+
+    # The CT-e PROA generated at activation does not represent a real operation
+    # while unbilled: it is cancelled together with the contract.
+    generated = (
+        replaceable(db, row.id) if row.status in {"ACTIVE", "COMPLETED"} else None
+    )
+    if generated and generated.volume == row.consumed_volume:
+        generated.status = "CANCELLED"
+        row.consumed_volume -= generated.volume
+        row.status = "ACTIVE"
     if row.status not in {"DRAFT", "ACTIVE"} or row.consumed_volume > 0:
         raise HTTPException(
             409, "Contrato com operação ou encerrado não pode ser cancelado."

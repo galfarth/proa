@@ -53,7 +53,8 @@ def test_contract_lifecycle_snapshot_isolation(world):
         "notes": "Desenvolvimento",
     }
     assert c.patch(path, headers=h, json=payload).status_code == 200
-    assert c.post(path + "/activate", headers=h).json()["status"] == "ACTIVE"
+    # Activation records the operational CT-e for the whole contracted volume.
+    assert c.post(path + "/activate", headers=h).json()["status"] == "COMPLETED"
     assert c.patch(path, headers=h, json=payload).status_code == 409
     assert c.post(path + "/cancel", headers=h, json={"reason": " "}).status_code == 422
     assert (

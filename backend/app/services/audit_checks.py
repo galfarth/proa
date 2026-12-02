@@ -24,6 +24,23 @@ def same_amount(left, right):
         return False
 
 
+def expected_freight(contract, doc):
+    """Freight the contract defines for this CT-e, or None when it is undefined."""
+    imported = doc.imported_data or {}
+    if (
+        contract.pricing_basis == "PER_TON"
+        and contract.price_per_ton is not None
+        and imported.get("unit") == "t"
+        and contract.commercial_snapshot.get("unit") == "t"
+    ):
+        return (contract.price_per_ton * doc.volume).quantize(
+            Decimal(".01"), rounding=ROUND_HALF_UP
+        )
+    if contract.pricing_basis == "TOTAL" and doc.volume == contract.contracted_volume:
+        return contract.freight_value
+    return None
+
+
 def evaluate(db, invoice, documents):
     checks = []
     expected_values = []
@@ -125,11 +142,10 @@ def evaluate(db, invoice, documents):
         expected_destination = route_reference(
             contract.commercial_snapshot, "destination"
         )
-        document_label = (
-            "Registro de demonstração"
-            if imported.get("document_classification") == "DEMONSTRATION_ONLY"
-            else "XML"
-        )
+        document_label = {
+            "DEMONSTRATION_ONLY": "Registro de demonstração",
+            "PROA_GENERATED": "CT-e gerado pelo PROA",
+        }.get(imported.get("document_classification"), "XML")
         check(
             "ROUTE",
             route_ok,
@@ -175,21 +191,7 @@ def evaluate(db, invoice, documents):
             else "Condições contratuais preservam a seleção aceita.",
             doc,
         )
-        expected = None
-        if (
-            contract.pricing_basis == "PER_TON"
-            and contract.price_per_ton is not None
-            and imported.get("unit") == "t"
-            and contract.commercial_snapshot.get("unit") == "t"
-        ):
-            expected = (contract.price_per_ton * doc.volume).quantize(
-                Decimal(".01"), rounding=ROUND_HALF_UP
-            )
-        elif (
-            contract.pricing_basis == "TOTAL"
-            and doc.volume == contract.contracted_volume
-        ):
-            expected = contract.freight_value
+        expected = expected_freight(contract, doc)
         check(
             "PRICING_BASIS",
             expected is not None,

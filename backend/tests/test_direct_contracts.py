@@ -83,7 +83,9 @@ def test_bid_direct_contract_activate_and_carrier_access_without_xml(world):
         c.get(contract_path, headers=h).json()["commercial_snapshot"]["payment_terms"]
         == payload["payment_terms"]
     )
-    assert c.post(contract_path + "/activate", headers=h).json()["status"] == "ACTIVE"
+    assert (
+        c.post(contract_path + "/activate", headers=h).json()["status"] == "COMPLETED"
+    )
     ch = world["carrier"]["headers"]
     assert c.get(contract_path, headers=ch).status_code == 200
     assert c.get("/api/v1/contracts", headers=ch).json()["total"] == 1

@@ -13,7 +13,7 @@ for (const carrier of [false, true]) test(`Contratos ${carrier ? 'CARRIER' : 'SH
     if (path === '/selections/selection-1/contract') return route.fulfill({ json: contract })
     if (path === '/contracts') { const items = url.searchParams.get('route') === 'INEXISTENTE' ? [] : [contract]; return route.fulfill({ json: { items, total: items.length, page: 1, page_size: 20, counts: {} } }) }
     if (path.startsWith('/contracts/')) {
-      if (path.endsWith('/activate')) contract = { ...contract, status: 'ACTIVE' }
+      if (path.endsWith('/activate')) contract = { ...contract, status: 'COMPLETED' }
       if (path.endsWith('/cancel')) contract = { ...contract, status: 'CANCELLED', cancellation_reason: route.request().postDataJSON().reason }
       if (route.request().method() === 'PATCH') contract = { ...contract, ...route.request().postDataJSON() }
       return route.fulfill({ json: contract })
@@ -29,8 +29,9 @@ for (const carrier of [false, true]) test(`Contratos ${carrier ? 'CARRIER' : 'SH
     await page.getByLabel('Vigência — fim', { exact: true }).fill('2026-12-25')
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
     await page.getByRole('button', { name: 'Ativar contrato' }).click()
+    await expect(page.getByText(/o PROA gera o CT-e operacional/)).toBeVisible()
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
-    await expect(page.getByText('Ativo', { exact: true })).toBeVisible()
+    await expect(page.getByText('Concluído', { exact: true })).toBeVisible()
   } else { await page.goto(`${base}/contracts/contract-1`); await expect(page.getByRole('button', { name: 'Ativar contrato' })).toHaveCount(0) }
   await page.reload(); await expect(page.getByRole('heading', { name: contract.contract_number })).toBeVisible()
   await page.getByRole('progressbar', { name: 'Volume realizado' }).hover()
