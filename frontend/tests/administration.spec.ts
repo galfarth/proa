@@ -11,11 +11,18 @@ test('Empresa CARRIER: confirmação, persistência e revisão responsiva', asyn
   await page.route('**/api/v1/companies/*/details', async route => { details = route.request().postDataJSON(); await route.fulfill({ json: { details } }) })
   await login(page, 'CARRIER', true); await expect(page).toHaveURL(/\/carrier$/)
   await page.goto('/carrier/company'); await page.getByLabel('Contato', { exact: true }).fill('Contato operacional')
+  // Coverage is picked by UF/region, never typed as free text.
+  await expect(page.getByRole('checkbox', { name: 'SP', exact: true })).toBeChecked()
+  await page.getByRole('button', { name: 'Sul', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Sul', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('4 de 27 UFs')).toBeVisible()
   await page.getByRole('button', { name: 'Revisar alterações' }).click()
   await expect(page.getByRole('alertdialog')).toContainText('Atualizar dados da empresa')
   await page.getByRole('alertdialog').getByRole('button', { name: 'Salvar alterações' }).click()
   await expect(page.getByText('Cadastro atualizado.')).toBeVisible()
   await page.reload(); await expect(page.getByLabel('Contato', { exact: true })).toHaveValue('Contato operacional')
+  expect([...details.coverage_states].sort()).toEqual(['PR', 'RS', 'SC', 'SP'])
+  await expect(page.getByRole('checkbox', { name: 'RS', exact: true })).toBeChecked()
   for (const width of [1600, 1366, 1024, 768]) {
     await page.setViewportSize({ width, height: 1000 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

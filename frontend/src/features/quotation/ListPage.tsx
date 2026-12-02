@@ -12,6 +12,7 @@ import { Badge, Field, Heading, State } from './ui'
 import { dateLabel, labels, money } from './format'
 import './quotation.css'
 import { useOrganization } from '../organization/useOrganization'
+import { deadlineHint } from './deadline'
 const titles = { demands: ['Demandas e Bids', 'Gerencie suas demandas de transporte e acompanhe as cotações.'], opportunities: ['Oportunidades', 'Encontre cotações disponíveis para sua transportadora.'], proposals: ['Minhas propostas', 'Acompanhe as propostas enviadas pela sua transportadora.'] }
 export function ListPage({ kind }: { kind: ListKind }) {
   const org = useOrganization()
@@ -34,9 +35,21 @@ export function ListPage({ kind }: { kind: ListKind }) {
     <div className="quote-table-wrap">{data.loading || data.error ? <State loading={data.loading} error={data.error} retry={data.reload} /> : data.data?.items.length ? <table className="quote-table"><thead><tr><th>ID</th><th>ROTA / PRODUTO</th><th>VOLUME</th><th>STATUS</th><th>{kind === 'demands' ? 'PROPOSTAS' : kind === 'proposals' ? 'VALOR TOTAL' : 'EMBARCADOR'}</th><th>{kind === 'proposals' ? 'ENVIO' : 'PRAZO / ATUALIZAÇÃO'}</th><th><span className="sr-only">Ações</span></th></tr></thead><tbody>{data.data.items.map(item => {
       const demand = 'demand' in item ? item.demand : item
       const href = kind === 'demands' ? `/app/demands/${item.id}` : `/carrier/opportunities/${'bid_id' in item ? item.bid_id : item.id}`
-      return <tr key={item.id}><td><Link className="quote-link" to={href}>{item.code}</Link></td><td><strong>{demand.origin} → {demand.destination}</strong><small>{demand.product} • {demand.packaging}</small></td><td>{Number(demand.volume).toLocaleString('pt-BR')} {demand.unit}</td><td><Badge status={item.status} /></td><td>{'proposal_count' in item ? item.proposal_count : 'freight_value' in item ? money(item.freight_value) : demand.company_name}</td><td>{dateLabel('deadline' in item ? item.deadline : item.created_at)}</td><td><Link className="quote-link" to={href}>Ver detalhes</Link></td></tr>
+      return <tr key={item.id}><td><Link className="quote-link" to={href}>{item.code}</Link></td><td><strong>{demand.origin} → {demand.destination}</strong><small>{demand.product} • {demand.packaging}</small></td><td>{Number(demand.volume).toLocaleString('pt-BR')} {demand.unit}</td><td><Badge status={item.status} /></td><td>{'proposal_count' in item ? item.proposal_count : 'freight_value' in item ? money(item.freight_value) : demand.company_name}</td><td>{dateLabel('deadline' in item ? item.deadline : item.created_at)}{kind === 'opportunities' && 'deadline' in item && item.status === 'OPEN' && <DeadlineHint deadline={item.deadline} />}</td><td>{kind === 'opportunities' && 'my_proposals' in item ? <OpportunityAction item={item} href={href} /> : <Link className="quote-link" to={href}>Ver detalhes</Link>}</td></tr>
     })}</tbody></table> : <State>{effective.size ? 'Nenhum resultado para esta consulta.' : kind === 'demands' ? 'Nenhuma demanda cadastrada. Crie sua primeira demanda.' : kind === 'opportunities' ? 'Nenhuma oportunidade disponível para sua empresa.' : 'Você ainda não enviou propostas.'}</State>}
     {data.data && <footer className="quote-pagination"><span>{data.data.total} registro(s)</span><div className="quote-actions"><Button variant="outline" disabled={data.data.page <= 1} onClick={() => setParams({ ...filters, page: String(data.data!.page - 1) })}>Anterior</Button><span>Página {data.data.page}</span><Button variant="outline" disabled={data.data.page * data.data.page_size >= data.data.total} onClick={() => setParams({ ...filters, page: String(data.data!.page + 1) })}>Próxima</Button></div></footer>}</div>
     {drawer && <FilterDrawer kind={kind} value={filters} close={() => setDrawer(false)} apply={values => setParams(Object.fromEntries(Object.entries(values).filter(([, v]) => v)))} />}
   </section>
+}
+
+function DeadlineHint({ deadline }: { deadline: string }) {
+  const hint = deadlineHint(deadline)
+  return <small className={`quote-deadline quote-deadline--${hint.tone}`}>{hint.label}</small>
+}
+
+/** Carrier next step: send a proposal while the Bid is open, or show that one was sent. */
+function OpportunityAction({ item, href }: { item: Opportunity; href: string }) {
+  if (item.my_proposals.length) return <span className="quote-row-actions"><span className="quote-sent">Proposta enviada</span><Link className="quote-link" to={href}>Ver detalhes</Link></span>
+  const open = item.status === 'OPEN' && deadlineHint(item.deadline).tone !== 'closed'
+  return <span className="quote-row-actions">{open && <Link className="button button--primary quote-row-cta" to={`${href}/proposal`}>Enviar proposta</Link>}<Link className="quote-link" to={href}>Ver detalhes</Link></span>
 }

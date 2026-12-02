@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { cnpjLabel } from '../../utils/cnpj'
 import { useMemo, useState } from 'react'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { Button } from '../../components/ui/Button'
@@ -6,7 +7,6 @@ import { apiRequest } from '../../services/api'
 import { useOrganization } from '../organization/useOrganization'
 import { OperationalRegistryForm, type OperationalKind, type OperationalRecord } from './OperationalRegistryForm'
 import { ActiveBadge, RegistryBody, RegistryPagination, RegistryToolbar } from './RegistryControls'
-const cnpjLabel = (value: string) => value.length === 14 ? value.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5') : value
 import './master-data.css'
 
 type Partner = OperationalRecord & { id: string; code: string; name: string; tax_id: string | null; roles: string[]; identity_status: 'PENDING' | 'CONFIRMED'; is_active: boolean }

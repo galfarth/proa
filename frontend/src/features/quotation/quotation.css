@@ -69,3 +69,12 @@
 .quote-wizard-form :is(input,select,textarea)[aria-invalid=true]{border-color:#b3261e!important;box-shadow:inset 0 0 0 1px #b3261e;background-color:#fffafa}
 .quote-wizard-form .material-field[data-error=true]>.material-field__label,.quote-wizard-form .material-field__error,.quote-wizard-form .quote-field-error,.quote-wizard-form .md-select .material-field__error{color:#b3261e!important}
 .quote-wizard-form .quote-field-error{display:block;margin-top:4px;font-size:12px;font-weight:400}
+
+/* Carrier opportunities: deadline urgency and the next step on each row. */
+.quote-table td small.quote-deadline{display:table;line-height:18px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#24527f;background:#eaf2fb}
+.quote-table td small.quote-deadline--soon{color:#8a5100;background:#fff3dc}
+.quote-table td small.quote-deadline--urgent{color:#a1261b;background:#fde8e6}
+.quote-table td small.quote-deadline--closed{color:#5b6878;background:#eef1f5}
+.quote-row-actions{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;white-space:nowrap}
+.quote-row-actions .quote-row-cta{height:34px;min-width:0;padding:0 14px;font-size:12px}
+.quote-sent{padding:3px 10px;border-radius:999px;background:#e3f6ec;color:#17663f;font-size:12px;font-weight:700}
