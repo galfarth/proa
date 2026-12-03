@@ -89,7 +89,7 @@ function Wizard({ members, carriers, existing, draftBid }: { members: Membership
   const formRef = useRef<HTMLFormElement>(null)
   const locked = !!existing && existing.status !== 'DRAFT'
   const set = (key: keyof Form, value: string) => { setForm(f => ({ ...f, [key]: value })); setFieldErrors(current => { const next = { ...current }; delete next[key]; return next }) }
-  const field = (key: keyof Form, label: string, type = 'text', required = true) => <Field error={fieldErrors[key]} label={label} type={type} lang={type.includes('date') ? 'pt-BR' : undefined} aria-label={label} required={required} value={form[key]} onChange={e => set(key, e.target.value)} maxLength={type === 'text' ? 240 : undefined} min={type === 'number' ? key === 'minimum_validity_days' ? '1' : key === 'target_value' ? '0.01' : '0.001' : undefined} step={type === 'number' ? key === 'volume' ? '0.001' : key === 'minimum_validity_days' ? '1' : '0.01' : undefined} />
+  const field = (key: keyof Form, label: string, type = 'text', required = true) => <Field error={fieldErrors[key]} label={label} type={type} lang={type.includes('date') ? 'pt-BR' : undefined} aria-label={label} required={required} value={form[key]} onChange={e => set(key, e.target.value)} maxLength={type === 'text' ? 240 : undefined} max={key === 'deadline' && form.loading_date ? `${form.loading_date}T23:59` : undefined} min={type === 'number' ? key === 'minimum_validity_days' ? '1' : key === 'target_value' ? '0.01' : '0.001' : undefined} step={type === 'number' ? key === 'volume' ? '0.001' : key === 'minimum_validity_days' ? '1' : '0.01' : undefined} />
   function validateStep(currentStep: number) {
     const next: Record<string, string> = {}
     if (currentStep === 0) {
@@ -102,14 +102,14 @@ function Wizard({ members, carriers, existing, draftBid }: { members: Membership
     if (currentStep === 1) {
       if (!form.deadline) next.deadline = 'Informe até quando as transportadoras podem enviar propostas.'
       else if (new Date(form.deadline).getTime() <= Date.now()) next.deadline = 'Escolha um prazo futuro.'
-      else if (form.loading_end_date && form.deadline.slice(0, 10) > form.loading_end_date) next.deadline = 'O prazo de propostas não pode ultrapassar o fim do carregamento.'
+      else if (form.loading_date && form.deadline.slice(0, 10) > form.loading_date) next.deadline = `O prazo deve ser até o início do carregamento (${dateLabel(form.loading_date)}).`
       if (!form.payment_terms.trim()) next.payment_terms = 'Informe a condição de pagamento.'
       const days = Number(form.minimum_validity_days)
       if (!Number.isInteger(days) || days < 1 || days > 365) next.minimum_validity_days = 'Informe um prazo entre 1 e 365 dias.'
       if (form.target_value && (!Number.isFinite(Number(form.target_value)) || Number(form.target_value) <= 0)) next.target_value = 'O valor-alvo deve ser maior que zero.'
     }
     if (currentStep === 2 && selected.length === 0) next.carriers = 'Selecione pelo menos uma transportadora para receber esta cotação.'
-    if (currentStep === 2 && locked && (!form.deadline || new Date(form.deadline).getTime() <= Date.now() || (form.loading_end_date && form.deadline.slice(0, 10) > form.loading_end_date))) next.deadline = 'Informe um prazo futuro que não ultrapasse o fim do carregamento.'
+    if (currentStep === 2 && locked && (!form.deadline || new Date(form.deadline).getTime() <= Date.now() || (form.loading_date && form.deadline.slice(0, 10) > form.loading_date))) next.deadline = `Informe um prazo futuro, até o início do carregamento (${dateLabel(form.loading_date)}).`
     setFieldErrors(next)
     if (Object.keys(next).length) {
       requestAnimationFrame(() => focusField(Object.keys(next)[0]))

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -170,6 +170,36 @@ def proposal_payload(world):
         "loading_availability": str(datetime.now(UTC).date() + timedelta(days=10)),
         "notes": "Teste de cotação",
     }
+
+
+def test_proposals_close_by_the_first_loading_day(world):
+    c, h = world["client"], world["shipper"]["headers"]
+    demand = c.post("/api/v1/demands", headers=h, json=demand_payload(world)).json()
+    first_day = date.fromisoformat(demand["loading_date"])
+
+    def closing(day, hour="22:00"):
+        # 22:00 in Brazil is already the next day in UTC.
+        return {
+            "deadline": f"{day}T{hour}:00-03:00",
+            "carrier_company_ids": [world["carrier"]["company_id"]],
+        }
+
+    late = closing(first_day + timedelta(days=1), "08:00")
+    url = f"/api/v1/demands/{demand['id']}/bids"
+    refused = c.post(url, headers=h, json=late)
+    assert refused.status_code == 422
+    assert f"{first_day:%d/%m/%Y}" in refused.json()["detail"]
+
+    created = c.post(url, headers=h, json=closing(first_day))
+    assert created.status_code == 201, created.text
+    bid_url = f"/api/v1/bids/{created.json()['id']}"
+    assert c.patch(bid_url, headers=h, json=late).status_code == 422
+
+    # Bringing the loading forward also stops the publication.
+    earlier = {"loading_date": str(first_day - timedelta(days=1))}
+    patched = c.patch(f"/api/v1/demands/{demand['id']}", headers=h, json=earlier)
+    assert patched.status_code == 200, patched.text
+    assert c.post(f"{bid_url}/publish", headers=h).status_code == 422
 
 
 def test_full_flow_and_decimal_integrity(world):

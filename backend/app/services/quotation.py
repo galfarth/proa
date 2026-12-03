@@ -1,6 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
 from pydantic import ValidationError
@@ -134,14 +135,24 @@ def validate_pricing_unit(demand: Demand, pricing_basis: str) -> None:
         )
 
 
+def validate_deadline(deadline: datetime, demand: Demand):
+    """Proposals close in the future and no later than the first loading day."""
+    last_day = utc(deadline).astimezone(ZoneInfo("America/Sao_Paulo")).date()
+    if utc(deadline) <= datetime.now(UTC):
+        raise HTTPException(422, "O prazo para propostas deve ser futuro.")
+    if last_day > demand.loading_date:
+        raise HTTPException(
+            422,
+            "O prazo para propostas deve ser até a data de início do carregamento "
+            f"({demand.loading_date:%d/%m/%Y}).",
+        )
+
+
 def create_bid(db: Session, profile: UserProfile, demand_id: UUID, payload: BidInput):
     row = owned_demand(db, profile, demand_id, lock=True)
     validate_pricing_unit(row, payload.pricing_basis)
     now = datetime.now(UTC)
-    if payload.deadline <= now or utc(payload.deadline).date() > row.loading_end_date:
-        raise HTTPException(
-            422, "O prazo deve ser futuro e não ultrapassar a janela de carregamento."
-        )
+    validate_deadline(payload.deadline, row)
     bids = db.scalars(select(Bid).where(Bid.demand_id == row.id)).all()
     if any(
         b.status == "DRAFT" or (b.status == "OPEN" and utc(b.deadline) > now)
@@ -193,6 +204,7 @@ def publish_bid(db: Session, profile: UserProfile, bid_id: UUID):
         raise HTTPException(
             409, "Prazo vencido. Crie uma nova cotação com datas futuras."
         )
+    validate_deadline(bid.deadline, row)
     invited = db.scalar(
         select(func.count())
         .select_from(BidCarrier)
@@ -306,11 +318,7 @@ def update_bid(db: Session, profile: UserProfile, bid_id: UUID, payload: BidInpu
         raise HTTPException(409, "Somente uma rodada em rascunho pode ser alterada.")
     demand = db.get(Demand, bid.demand_id)
     validate_pricing_unit(demand, payload.pricing_basis)
-    if (
-        utc(payload.deadline) <= datetime.now(UTC)
-        or utc(payload.deadline).date() > demand.loading_end_date
-    ):
-        raise HTTPException(422, "Prazo fora da janela de carregamento.")
+    validate_deadline(payload.deadline, demand)
     carriers = db.scalars(
         select(Company.id).where(
             Company.id.in_(payload.carrier_company_ids),
