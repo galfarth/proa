@@ -1,0 +1,24 @@
+.app-notifications { position: relative; }
+.notification-count { position: absolute; top: -6px; right: -6px; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #fff; border-radius: 10px; background: #c8321f; color: #fff; font-size: 11px; font-weight: 700; line-height: 16px; text-align: center; }
+
+.notification-day { margin-top: 24px; }
+.notification-day h2 { margin: 0 0 10px; color: #52647a; font-size: 13px; font-weight: 600; }
+.notification-day h2::first-letter { text-transform: uppercase; }
+.notification-day ul { margin: 0; padding: 0; border: 1px solid var(--proa-border); border-radius: 12px; background: #fff; list-style: none; overflow: hidden; }
+.notification-day li + li { border-top: 1px solid #edf1f5; }
+.notification { display: flex; align-items: center; gap: 16px; padding: 15px 20px; color: inherit; text-decoration: none; }
+.notification:hover { background: #f4f8fc; }
+.notification:focus-visible { outline: 2px solid #0872d6; outline-offset: -2px; }
+.notification::before { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #0872d6; content: ''; }
+.notification--success::before { background: #1d8a53; }
+.notification--warning::before { background: #d08a12; }
+.notification--danger::before { background: #c8321f; }
+.notification__text { flex: 1; min-width: 0; }
+.notification__text > strong, .notification__text > span, .notification__side > * { display: block; }
+.notification__text > strong { font-size: 14px; font-weight: 600; line-height: 21px; }
+.notification__text > span { color: var(--proa-muted); font-size: 13px; line-height: 19px; }
+.notification em { margin-left: 8px; padding: 1px 7px; border-radius: 5px; background: #e4f0fc; color: #075fae; font-size: 11px; font-style: normal; }
+.notification__side { flex: none; text-align: right; }
+.notification__side strong { font-size: 14px; }
+.notification__side time { color: var(--proa-muted); font-size: 12px; }
+@media (max-width: 600px) { .notification { flex-wrap: wrap; } .notification__side { width: 100%; padding-left: 26px; text-align: left; } }

@@ -6,6 +6,7 @@ import { profileRoutes } from '../auth/types'
 import { useOrganization } from '../organization/useOrganization'
 import { Field, Heading, State } from '../quotation/ui'
 import { request, useResource } from '../quotation/api'
+import { NotificationCenter } from '../notifications/NotificationCenter'
 import { ActionReviewDialog } from '../safety/ActionReviewDialog'
 import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
 export function MyProfile() {
@@ -18,4 +19,11 @@ export function MyProfile() {
 }
 const articles=[['Primeiros passos','Selecione a empresa e a filial na barra superior. Cada perfil acessa somente os dados permitidos.'],['Demanda, Bid e proposta','O Embarcador cria a demanda e publica o Bid. A Transportadora convidada envia sua proposta. A seleção exige justificativa.'],['Contrato e documentos','O contrato nasce da seleção. CT-es são emitidos externamente e importados por XML; confirme o vínculo quando houver mais de um contrato compatível.'],['Faturamento e auditoria','A Transportadora reúne CT-es elegíveis e envia a cobrança. O Embarcador audita e trata divergências antes de aprovar.'],['Pendências','Abra a pendência para consultar evidências e registrar tratamento. Resolver a pendência não altera documentos fiscais ou comerciais automaticamente. Reaudite após regularização.'],['Inteligência','Piso ANTT, previsão de mercado e histórico são referências diferentes. Modelo aguardando histórico não produz previsão fictícia.'],['Segurança','Não compartilhe senhas. O perfil de acesso é validado na API. Alterações não salvas exigem confirmação ao sair.']]
 export function HelpPage(){const[q,setQ]=useState('');return <section className="quote-page"><Heading title="Ajuda" subtitle="Orientações para o fluxo operacional do PROA."/><Field label="Buscar ajuda" value={q} onChange={e=>setQ(e.target.value)}/><div className="quote-grid">{articles.filter(a=>a.join(' ').toLowerCase().includes(q.toLowerCase())).map(([title,text])=><details className="quote-panel" key={title}><summary>{title}</summary><p>{text}</p></details>)}</div></section>}
-export function NotificationsPage(){const{profile}=useAuth(),org=useOrganization(),admin=profile?.profile_type==='ADMIN';const scope=new URLSearchParams({company_id:org.activeCompany?.id??'',branch_id:org.activeBranch?.id??'',status:'OPEN'});const data=useResource<{items:Record<string,string>[]}>(admin?'/admin/logs':org.activeCompany&&org.activeBranch?`/issues?${scope}`:null);const base=profile?profileRoutes[profile.profile_type]:'/app';return <section className="quote-page"><Heading title="Central de notificações" subtitle={admin?'Alterações administrativas recentes.':'Pendências abertas no contexto autorizado.'}/>{data.loading||data.error||!data.data?.items.length?<State loading={data.loading} error={data.error} retry={data.reload}>Nenhum alerta disponível.</State>:data.data.items.map(row=><section key={row.id} className="quote-panel"><h2>{row.title||row.event}</h2><p>{row.description||row.summary}</p>{!admin&&<Link to={`${base}/issues/${row.id}`}>Abrir pendência</Link>}</section>)}</section>}
+export function NotificationsPage() {
+  const { profile } = useAuth()
+  return profile?.profile_type === 'ADMIN' ? <AdminNotifications /> : <NotificationCenter />
+}
+function AdminNotifications() {
+  const data = useResource<{ items: Record<string, string>[] }>('/admin/logs')
+  return <section className="quote-page"><Heading title="Central de notificações" subtitle="Alterações administrativas recentes." />{data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhum alerta disponível.</State> : data.data.items.map(row => <section key={row.id} className="quote-panel"><h2>{row.event}</h2><p>{row.summary}</p></section>)}</section>
+}
