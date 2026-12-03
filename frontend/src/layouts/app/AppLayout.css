@@ -130,3 +130,7 @@
   .app-topbar .app-profile__trigger { width: 145px; }
   .app-new-demand { font-size: 12px; }
 }
+/* The wordmark returns to the profile's home page (reloads when already there). */
+.app-home-link { display: inline-flex; align-items: center; color: inherit; text-decoration: none; border-radius: 6px; }
+.app-home-link:hover .app-wordmark { opacity: .85; }
+.app-home-link:focus-visible { outline: 2px solid #7cc4ff; outline-offset: 3px; }

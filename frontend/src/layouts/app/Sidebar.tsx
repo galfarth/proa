@@ -8,6 +8,7 @@ import { LogoutButton } from './LogoutButton'
 type Props = { profile: UserProfile; role: UserProfile['profile_type']; collapsed: boolean; onToggle: () => void; onUnavailable: (label: string) => void; onNavigate: () => void }
 export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onNavigate }: Props) {
   const { pathname } = useLocation()
+  const home = role === 'ADMIN' ? '/admin' : role === 'CARRIER' ? '/carrier' : '/app'
   const org = useOrganization()
   const [flyout, setFlyout] = useState<{ id: string; top: number } | null>(null)
   const popover = useRef<HTMLDivElement>(null)
@@ -34,7 +35,7 @@ export function Sidebar({ profile, role, collapsed, onToggle, onUnavailable, onN
       : <button key={item.label} type="button" className="app-nav-item" aria-label={item.label} title={`${item.label} — em breve`} onClick={() => onUnavailable(item.label)}>{content}</button>
   }
   return <aside className="app-sidebar" aria-label={`Menu ${profileLabels[role]}`}>
-    <div className="app-sidebar__header">{role === 'ADMIN' ? <div className="app-admin-brand"><span className="app-admin-mark" aria-hidden="true">P</span><span className="app-wordmark">PROA<small>Administração</small></span></div> : <span className="app-wordmark">PROA</span>}<button type="button" className="app-icon-button" aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="app-navigation" onClick={() => { setFlyout(null); onToggle() }}><AppIcon name={collapsed ? 'dashboard' : 'close'} /></button></div>
+    <div className="app-sidebar__header"><Link to={home} className="app-home-link" aria-label="PROA — página inicial" title="Voltar à página inicial" onClick={event => { onNavigate(); if (pathname === home) { event.preventDefault(); window.location.reload() } }}>{role === 'ADMIN' ? <span className="app-admin-brand"><span className="app-admin-mark" aria-hidden="true">P</span><span className="app-wordmark">PROA<small>Administração</small></span></span> : <span className="app-wordmark">PROA</span>}</Link><button type="button" className="app-icon-button" aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!collapsed} aria-controls="app-navigation" onClick={() => { setFlyout(null); onToggle() }}><AppIcon name={collapsed ? 'dashboard' : 'close'} /></button></div>
     {role !== 'ADMIN' && <div className="app-sidebar__context"><span>AMBIENTE</span><strong>{profileLabels[role]}</strong></div>}
     {role === 'SHIPPER' && org.activeCompany && org.activeBranch && <Link className="app-sidebar-cta" to="/app/demands/new" title="Nova demanda" onClick={onNavigate}><AppIcon name="plus" size={18} /><span>Nova demanda</span></Link>}
     <nav id="app-navigation" className="app-navigation" aria-label="Navegação principal">{role === 'ADMIN' ? adminNavigation.filter(i => i.to).map(itemNode) : groups.map(group => {
