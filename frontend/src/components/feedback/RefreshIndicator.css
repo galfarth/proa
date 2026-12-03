@@ -1,0 +1,5 @@
+.refresh-indicator { position: fixed; top: 88px; left: 50%; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 10px 18px; border: 1px solid #d5e3f2; border-radius: 999px; background: #fff; color: #122033; font-size: 13px; font-weight: 600; transform: translateX(-50%); }
+.refresh-indicator__spinner { width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #d5e6f7; border-top-color: #0872d6; border-radius: 50%; animation: refresh-spin .7s linear infinite; }
+.refresh-indicator ~ main :is(tbody, .opportunity-list) { opacity: .4; transition: opacity .12s; pointer-events: none; }
+@keyframes refresh-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .refresh-indicator__spinner { animation-duration: 2.5s; } }

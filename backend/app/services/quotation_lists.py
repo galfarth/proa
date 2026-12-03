@@ -136,7 +136,7 @@ def listing(db, members, filters, kind):
     )
     if filters.status:
         query = query.where(status == filters.status)
-    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    total = counts.get(filters.status, 0) if filters.status else sum(counts.values())
     rows = db.scalars(
         query.order_by(
             *ordering(

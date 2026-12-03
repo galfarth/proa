@@ -3,8 +3,10 @@
 from collections import defaultdict
 
 from sqlalchemy import func, select
+from sqlalchemy.orm import aliased, lazyload
 
 from app.models.company import Branch, Company
+from app.models.master_data import Product
 from app.models.quotation import Bid, Demand, Proposal
 from app.models.user_profile import UserProfile
 from app.repositories.quotation import proposal_query
@@ -17,34 +19,26 @@ def demand_page_views(db, demands):
         return []
     demand_ids = {demand.id for demand in demands}
     bids_by_demand = defaultdict(list)
-    for bid in db.scalars(
-        select(Bid)
+    proposal_counts = defaultdict(int)
+    proposals = (
+        select(func.count(Proposal.id))
+        .where(Proposal.bid_id == Bid.id)
+        .scalar_subquery()
+    )
+    for bid, count in db.execute(
+        select(Bid, proposals)
         .where(Bid.demand_id.in_(demand_ids))
         .order_by(Bid.round_number.desc())
     ):
         bids_by_demand[bid.demand_id].append(bid)
-    proposal_counts = dict(
-        db.execute(
-            select(Bid.demand_id, func.count(Proposal.id))
-            .join(Proposal, Proposal.bid_id == Bid.id)
-            .where(Bid.demand_id.in_(demand_ids))
-            .group_by(Bid.demand_id)
-        ).all()
-    )
-    related = _operation_references(db, demands, [])
-    related.extend(
-        db.scalars(
-            select(UserProfile).where(
-                UserProfile.id.in_({d.created_by for d in demands})
-            )
-        )
-    )
+        proposal_counts[bid.demand_id] += count
+    related = _with_references(db, Demand.id.in_(demand_ids), owner=True)
     items = [
         demand_view(
             db,
             demand,
             bids=bids_by_demand[demand.id],
-            proposal_count=proposal_counts.get(demand.id, 0),
+            proposal_count=proposal_counts[demand.id],
         )
         for demand in demands
     ]
@@ -56,9 +50,6 @@ def opportunity_page_views(db, bids, members):
     if not bids:
         return []
     bid_ids = {bid.id for bid in bids}
-    demands = db.scalars(
-        select(Demand).where(Demand.id.in_({bid.demand_id for bid in bids}))
-    ).all()
     own = db.scalars(proposal_query(members).where(Proposal.bid_id.in_(bid_ids))).all()
     own_by_bid = defaultdict(list)
     for proposal in own:
@@ -76,7 +67,11 @@ def opportunity_page_views(db, bids, members):
         ):
             eligible_by_bid[proposal.bid_id].append(proposal)
 
-    related = _operation_references(db, demands, own)
+    related = _with_references(
+        db,
+        Demand.id.in_({bid.demand_id for bid in bids}),
+        carriers={proposal.carrier_company_id for proposal in own},
+    )
 
     items = [
         opportunity_view(
@@ -96,34 +91,45 @@ def proposal_page_views(db, proposals):
     if not proposals:
         return []
     # The input rows were already restricted to the authorized carrier/branch.
-    bids = db.scalars(
-        select(Bid).where(Bid.id.in_({proposal.bid_id for proposal in proposals}))
-    ).all()
-    demands = db.scalars(
-        select(Demand).where(Demand.id.in_({bid.demand_id for bid in bids}))
-    ).all()
-    related = _operation_references(db, demands, proposals)
+    related = _with_references(
+        db,
+        Bid.id.in_({proposal.bid_id for proposal in proposals}),
+        carriers={proposal.carrier_company_id for proposal in proposals},
+        bids=True,
+    )
     items = [proposal_view(db, proposal) for proposal in proposals]
     related.clear()
     return items
 
 
-def _operation_references(db, demands, proposals):
-    company_ids = {demand.company_id for demand in demands} | {
-        proposal.carrier_company_id for proposal in proposals
-    }
-    branch_ids = {demand.branch_id for demand in demands}
-    # SQLAlchemy's identity map uses weak references. Keep these objects alive
-    # until serialization finishes so existing db.get calls remain memory-only.
-    related = list(db.scalars(select(Company).where(Company.id.in_(company_ids))))
-    related.extend(db.scalars(select(Branch).where(Branch.id.in_(branch_ids))))
-    catalog_ids = defaultdict(set)
-    for field, (model, _) in DEMAND_REFERENCES.items():
-        catalog_ids[model].update(
-            value for demand in demands if (value := getattr(demand, field))
-        )
-    for model, ids in catalog_ids.items():
-        if ids:
-            related.extend(db.scalars(select(model).where(model.id.in_(ids))))
+def _with_references(db, condition, *, owner=False, carriers=(), bids=False):
+    """Demands and everything their rows name, read in a single round trip.
 
-    return related
+    The database is far from the API, so one wide statement is much faster than
+    one small statement per catalog. SQLAlchemy's identity map uses weak
+    references: keep the returned objects alive until serialization finishes so
+    the serializers' ``db.get`` calls stay memory-only.
+    """
+    query = (
+        select(Demand, Company, Branch)
+        .join(Company, Company.id == Demand.company_id)
+        .join(Branch, Branch.id == Demand.branch_id)
+    )
+    if bids:
+        query = query.add_columns(Bid).join(Bid, Bid.demand_id == Demand.id)
+    if owner:
+        query = query.add_columns(UserProfile).join(
+            UserProfile, UserProfile.id == Demand.created_by
+        )
+    if carriers:
+        # The carrier sees only its own proposals: normally a single company.
+        carrier = aliased(Company)
+        query = query.add_columns(carrier).join(carrier, carrier.id.in_(carriers))
+    for field, (model, _) in DEMAND_REFERENCES.items():
+        record = aliased(model)
+        query = query.add_columns(record).outerjoin(
+            record, record.id == getattr(Demand, field)
+        )
+        if model is Product:
+            query = query.options(lazyload(record.packaging_links))
+    return [item for row in db.execute(query.where(condition)) for item in row]

@@ -37,7 +37,7 @@ function CatalogPage({ resource, companyId, userId, loadingOrganization, admin, 
   const [busy, setBusy] = useState(false)
   const q = useDebouncedValue(search || globalSearch, 300)
   const global = isGlobalResource(resource)
-  const query = useQuery<MasterDataPageResult>({ queryKey: ['catalog', userId, companyId, resource, 'list', q, active, page, sort], enabled: global || !!companyId, placeholderData: (previous, last) => last?.queryKey.at(-1) !== sort ? previous : undefined,
+  const query = useQuery<MasterDataPageResult>({ queryKey: ['catalog', userId, companyId, resource, 'list', q, active, page, sort], enabled: global || !!companyId, placeholderData: (previous, last) => last && last.queryKey[1] === userId && last.queryKey[2] === companyId && last.queryKey[3] === resource ? previous : undefined,
     queryFn: ({ signal }) => listCatalog(resource, { company_id: global ? undefined : companyId, q, active: active === '' ? undefined : active, page, page_size: 20, sort }, signal) })
   function refresh() { void cache.invalidateQueries({ queryKey: ['catalog', userId, companyId, resource] }) }
   async function changeActive() { if (!confirm || busy) return; setBusy(true); setError(''); try { await saveCatalog(resource, { is_active: !confirm.is_active }, confirm.id); setMessage(confirm.is_active ? 'Cadastro inativado. O histórico foi preservado.' : 'Cadastro ativado.'); setConfirm(null); refresh() } catch (e) { setError(catalogError(e)) } finally { setBusy(false) } }

@@ -11,13 +11,13 @@ export function errorMessage(error: unknown) {
   if (error instanceof ApiError) return ({ 502: 'A API está temporariamente indisponível. Tente novamente.', 503: 'A API está temporariamente indisponível. Tente novamente.', 504: 'A API demorou para responder. Tente novamente.', 401: 'Sua sessão expirou. Entre novamente.', 403: 'Você não tem permissão para esta operação.', 404: 'Registro não encontrado ou indisponível para seu perfil.', 409: 'O registro mudou ou já existe. Atualize a página antes de continuar.', 422: 'Confira os campos, os prazos e os vínculos selecionados.' } as Record<number, string>)[error.status] ?? 'Não foi possível concluir. Tente novamente.'
   return 'Não foi possível conectar à API. Tente novamente.'
 }
-/** Splits a list path into its sorted column and everything but order and page. */
-function splitSort(path: unknown) {
+/** The list a path reads, whatever its order, page, status tab or search. */
+function listOf(path: unknown) {
   const [base, search] = String(path).split('?')
+  if (!search) return null
   const params = new URLSearchParams(search)
-  const sort = params.get('sort') ?? ''
-  params.delete('sort'); params.delete('page')
-  return { sort, list: `${base}?${params}` }
+  for (const key of ['sort', 'page', 'status', 'q']) params.delete(key)
+  return `${base}?${params}`
 }
 
 export function useResource<T>(path: string | null) {
@@ -30,12 +30,11 @@ export function useResource<T>(path: string | null) {
     // Share simultaneous reads and short back-navigation. Successful writes
     // invalidate this cache; the API still authorizes every network request.
     staleTime: 15_000,
-    // Sorting a column reloads the list without swapping the table for a spinner.
+    // The previous rows stay, dimmed under the RefreshIndicator, until the new ones arrive.
     placeholderData: (previous, query) => {
       const [, owner, scope, last] = query?.queryKey ?? []
       if (owner !== profile?.id || scope !== scopeKey) return undefined
-      const before = splitSort(last), now = splitSort(path)
-      return before.list === now.list && before.sort !== now.sort ? previous : undefined
+      return listOf(path) && listOf(last) === listOf(path) ? previous : undefined
     },
     retry: false,
   })

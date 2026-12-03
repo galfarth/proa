@@ -4,6 +4,7 @@ import { NavigationGuard } from '../../features/safety/NavigationGuard'
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router'
 import { useAuth } from '../../features/auth/hooks/useAuth'
+import { RefreshIndicator } from '../../components/feedback/RefreshIndicator'
 import { AppIcon } from '../../components/ui/AppIcon'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -45,6 +46,7 @@ export function AppLayout() {
     {mobileOpen && <button type="button" tabIndex={-1} className="app-sidebar-backdrop" aria-label="Fechar menu" onClick={() => setMobileOpen(false)} />}
     <div className="app-workspace" inert={mobileOpen || undefined}>
       <Topbar profile={profile} query={query} onQuery={setQuery} onUnavailable={notifyUnavailable} onToggle={() => setMobileOpen(!mobileOpen)} mobileOpen={mobileOpen} />
+      <RefreshIndicator />
       <main id="app-main" tabIndex={-1}><Outlet key={organization.scopeKey} context={{ query, notifyUnavailable } satisfies AppLayoutContext} /></main>
       <ChatLauncher key={organization.scopeKey} />
     </div>
