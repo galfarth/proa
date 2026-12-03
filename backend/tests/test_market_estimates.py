@@ -345,37 +345,3 @@ def test_bundled_public_artifact_and_historical_sources_work_offline(monkeypatch
     frame, quality = interactive_backtest.reviewed_frame()
     assert len(frame) == 846
     assert quality["observation_unit"] == "MONTHLY_PRICE_SURVEY"
-
-
-def test_november_2026_layout_regression_when_sources_installed():
-    """Nov/2026 renamed the unit to "R$ / tonelada" and merged footnotes into
-    the grid; both used to drop every table of the bulletin."""
-    from app.ml.market.acquire import DEFAULT
-    from app.ml.market.importer import extract_document, registry_from
-
-    manifest_path = DEFAULT / "sources.json"
-    if not manifest_path.exists():
-        pytest.skip("Public PDF originals are not installed")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    source = next(
-        (
-            d
-            for d in manifest["documents"]
-            if d["file"] == "boletim-logistico-novembro-2026.pdf"
-        ),
-        None,
-    )
-    if source is None:
-        pytest.skip("Nov/2026 bulletin not installed")
-    registry = registry_from(DEFAULT / manifest["municipalities"]["file"])
-    accepted, _ = extract_document(DEFAULT / source["file"], source, registry)
-    # Printed Brasília (DF) -> Araguari (MG), Out/26, page 14 of the original.
-    row = next(
-        r
-        for r in accepted
-        if r["origin_city"] == "Brasília"
-        and r["destination_city"] == "Araguari"
-        and r["month"] == "2026-10"
-    )
-    assert row["price_brl_t"] == 173.7 and row["source_distance_km"] == 392
-    assert row["source_page"] == 14

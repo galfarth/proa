@@ -13,7 +13,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = "https://www.gov.br/conab/pt-br/atuacao/logistica/boletim-logistico"
 IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/municipios"
-DEFAULT = ROOT / "data/raw/conab-public-20261202"
+DEFAULT = ROOT / "data/raw/conab-public-20261029"
 
 
 def sha256(path: Path) -> str:

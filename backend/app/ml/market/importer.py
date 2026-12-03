@@ -82,11 +82,7 @@ def extract_document(path: Path, source: dict, registry: dict) -> tuple[list, li
             for table_index, table in enumerate(page.find_tables(), 1):
                 rows = table.extract()
                 top = " ".join(str(cell or "") for row in rows[:4] for cell in row)
-                # "R$/t" until Oct/2026; "R$ / tonelada" from the Nov/2026 bulletin.
-                if (
-                    not re.search(r"R\$\s*/\s*t(?:on(?:elada)?)?\b", top)
-                    or "saca" in top.casefold()
-                ):
+                if not re.search(r"R\$\s*/\s*t\b", top) or "saca" in top.casefold():
                     continue
                 header_index = next(
                     (
@@ -150,11 +146,7 @@ def extract_document(path: Path, source: dict, registry: dict) -> tuple[list, li
                             unsafe = True
                         if key == "distance" and re.search(r"\d\s*\n\s*\d", text):
                             unsafe = True
-                    # A lone KM fragment is unsafe; a source/footnote line merged
-                    # into the grid (Nov/2026 layout) carries no figure at all.
-                    if set(fields) == {"distance"} and re.search(
-                        r"\d", fields["distance"]
-                    ):
+                    if set(fields) == {"distance"}:
                         unsafe = True
                 if unsafe:
                     excluded.append(

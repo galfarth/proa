@@ -20,7 +20,7 @@ A demonstração roda online: frontend em https://proalogistic.netlify.app e API
 5. **Transportadora (2 min):** confirmar que vê somente seu documento, contrato e pendência.
 6. **ANTT (3 min):** calcular operação com rota/distância confirmada, explicitar tabela, carga, eixos, coeficientes, ato e memória. Mostrar o período de cobertura confirmado exibido na tela e dizer que não é homologação da Agência nem preço de mercado.
 7. **Inteligência (4 min):**
-   - **Análise preditiva** (Inteligência → Análise preditiva), aba *Estimativas por rota*: estimativa de mercado (R$/t) para nov/2026 nas 22 rotas com histórico CONAB (3.436 registros, até o boletim de nov/2026, com preços de out/2026), com a referência do mês anterior. Use o filtro para achar uma rota.
+   - **Análise preditiva** (Inteligência → Análise preditiva), aba *Estimativas por rota*: estimativa de mercado (R$/t) para out/2026 nas 11 rotas com histórico CONAB (3.035 registros, com preços até set/2026), com a referência do mês anterior. Use o filtro para achar uma rota.
    - Aba *Validação*: os quatro métodos testados. O selecionado foi o de referência (persistência), com erro médio de R$ 9,10/t no teste, contra RLM 20,14, MLP 30,97 e SVR 34,31. Explicar que um modelo simples vencer é um resultado legítimo da validação.
    - Reforçar a diferença: a estimativa de mercado é uma referência estatística, o piso ANTT é regulatório, e um não substitui o outro.
    - **Chatbot PROA**: usar as sugestões ("Resumo da operação", "Quais contratos estão ativos?") e perguntar "Qual o frete estimado para Santos?", que responde com as rotas e a estimativa do modelo. Mostrar que o Groq só é usado com consentimento marcado e que os registros não saem do PROA.
