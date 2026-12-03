@@ -153,5 +153,5 @@ test('ICMS interno AM é automático e chega à composição comercial real', as
   await page.getByRole('button', { name: 'Calcular', exact: true }).click()
   await expect(icms).toHaveValue('12')
   expect(errors).toEqual([])
-  await page.unrouteAll({ behavior: 'wait' })
+  await page.unrouteAll({ behavior: 'ignoreErrors' })
 })

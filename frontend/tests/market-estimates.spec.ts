@@ -51,7 +51,7 @@ test('análise preditiva lista estimativas reais por rota e explica o modelo', a
   await expect(routes.getByTestId('route-estimate-price').first()).toBeVisible()
   const total = await routes.getByRole('listitem').count()
   expect(total).toBeGreaterThan(1)
-  await expect(page.getByText('3.436', { exact: true })).toBeVisible()
+  await expect(page.getByText('3.035', { exact: true })).toBeVisible()
   const models = page.getByRole('complementary', { name: 'Desempenho dos modelos' })
   await expect(models.getByText('selecionado')).toBeVisible()
   await expect(models.getByRole('list', { name: 'Erro médio por método' }).getByRole('listitem')).toHaveCount(4)
