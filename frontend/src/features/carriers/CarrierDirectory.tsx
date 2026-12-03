@@ -1,3 +1,4 @@
+import { SortableHead } from '../../components/ui/SortableHead'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { cnpjLabel } from '../../utils/cnpj'
@@ -37,10 +38,10 @@ function relationLabel(history?: Relationship): { text: string; tone: string } {
 export function CarrierDirectory() {
   const organization = useOrganization()
   const company = organization.activeCompany?.id, branch = organization.activeBranch?.id
-  const [search, setSearch] = useState(''), [page, setPage] = useState(1), [selected, setSelected] = useState<string>(), [historyOnly, setHistoryOnly] = useState(false)
+  const [search, setSearch] = useState(''), [page, setPage] = useState(1), [selected, setSelected] = useState<string>(), [historyOnly, setHistoryOnly] = useState(false), [sort, setSort] = useState('')
   const q = useDebouncedValue(search.trim(), 300)
   const scope = new URLSearchParams({ company_id: company ?? '', branch_id: branch ?? '' })
-  const directory = useResource<CarrierPage>(company && branch ? `/carriers?${scope}&q=${encodeURIComponent(q)}&page=${page}${historyOnly ? '&history_only=true' : ''}` : null)
+  const directory = useResource<CarrierPage>(company && branch ? `/carriers?${scope}&q=${encodeURIComponent(q)}&page=${page}${historyOnly ? '&history_only=true' : ''}${sort ? `&sort=${sort}` : ''}` : null)
   const detail = useResource<Carrier>(selected && company && branch ? `/carriers/${selected}?${scope}` : null)
   return <section className="md-page carrier-directory"><Heading title="Transportadoras" subtitle="Base cadastral (ANTT e plataforma) e o histórico de cada transportadora com a sua filial." />
     {!company || !branch ? <p className="md-state">Selecione uma empresa e filial para consultar as transportadoras.</p> : <div className="md-card">
@@ -49,7 +50,7 @@ export function CarrierDirectory() {
         <button type="button" className={!historyOnly ? 'active' : ''} aria-pressed={!historyOnly} onClick={() => { setHistoryOnly(false); setPage(1) }}>Todas</button>
         <button type="button" className={historyOnly ? 'active' : ''} aria-pressed={historyOnly} onClick={() => { setHistoryOnly(true); setPage(1) }}>Com histórico na filial</button>
       </nav>
-      <RegistryBody loading={directory.loading} error={directory.error} empty={!directory.data?.items.length} searching={!!q || historyOnly} onRetry={directory.reload}><table className="md-table carrier-table"><thead><tr><th>Transportadora</th><th>Localidade</th><th>Cobertura</th><th>Relacionamento</th><th><span className="sr-only">Ações</span></th></tr></thead><tbody>{directory.data?.items.map(carrier => {
+      <RegistryBody loading={directory.loading} error={directory.error} empty={!directory.data?.items.length} searching={!!q || historyOnly} onRetry={directory.reload}><table className="md-table carrier-table"><SortableHead columns={[['name', 'Transportadora'], ['location', 'Localidade'], ['coverage', 'Cobertura'], ['relationship', 'Relacionamento'], ['', <span className="sr-only">Ações</span>]]} sort={sort} onSort={value => { setSort(value); setPage(1) }} /><tbody>{directory.data?.items.map(carrier => {
         const relation = relationLabel(carrier.relationship)
         return <tr key={carrier.id}>
           <td><strong>{carrier.name}</strong><small>{carrier.tax_id ? `CNPJ ${cnpjLabel(carrier.tax_id)}` : 'CNPJ não informado'}{carrier.rntrc ? ` · RNTRC ${carrier.rntrc}` : ''}</small></td>

@@ -1,3 +1,5 @@
+import { SortableHead } from '../../components/ui/SortableHead'
+import { useSortedRows } from '../../hooks/useSortedRows'
 import { Link } from 'react-router'
 import { dateLabel, money, quantity } from '../quotation/format'
 import type { Invoice } from './types'
@@ -32,14 +34,17 @@ export function InvoiceKpis({ invoice }: { invoice: Invoice }) {
   </section>
 }
 
+const cteGap = (cte: Invoice['ctes'][number]) => cte.expected_value == null ? null : Number(cte.freight_value) - Number(cte.expected_value)
+
 export function InvoiceCtes({ invoice, base, carrier }: { invoice: Invoice; base: string; carrier: boolean }) {
+  const table = useSortedRows(invoice.ctes, { code: cte => cte.number, volume: cte => Number(cte.volume), expected: cte => cte.expected_value == null ? null : Number(cte.expected_value), value: cte => Number(cte.freight_value), difference: cteGap })
   return <section className="quote-panel invoice-ctes">
     <h2>CT-es da fatura</h2>
     <p className="quote-caption">Uma fatura pode agrupar vários documentos de transporte.</p>
     <div className="quote-table-wrap"><table className="quote-table">
-      <thead><tr><th>CT-e</th><th>Volume</th><th>Esperado</th><th>Faturado</th><th>Dif.</th></tr></thead>
-      <tbody>{invoice.ctes.map(cte => {
-        const difference = cte.expected_value == null ? null : Number(cte.freight_value) - Number(cte.expected_value)
+      <SortableHead columns={[['code', 'CT-e'], ['volume', 'Volume'], ['expected', 'Esperado'], ['value', 'Faturado'], ['difference', 'Dif.']]} sort={table.sort} onSort={table.onSort} />
+      <tbody>{table.rows.map(cte => {
+        const difference = cteGap(cte)
         return <tr key={cte.id} className={difference ? 'invoice-row--bad' : ''}>
           <td><Link className="quote-link" to={`${base}/${carrier ? 'documents' : 'ctes'}/${cte.id}`}>{cte.number}</Link><small><Link className="quote-link" to={`${base}/contracts/${cte.contract_id}`}>{cte.contract_number}</Link>{cte.document_source === 'PROA_GENERATED' && ' · Gerado pelo PROA'}</small></td>
           <td>{quantity(cte.volume)} {cte.unit}</td>

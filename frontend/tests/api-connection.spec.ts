@@ -12,7 +12,7 @@ for (const role of ['SHIPPER', 'CARRIER'] as const) test(`${role}: API funciona 
   const root = role === 'SHIPPER' ? '/app' : '/carrier'
   await expect(page).toHaveURL(root)
   await page.goto(role === 'SHIPPER' ? '/app/demands' : '/carrier/opportunities')
-  await expect(page.locator('.quote-table tbody tr')).toHaveCount(1)
+  await expect(role === 'SHIPPER' ? page.locator('.quote-table tbody tr') : page.locator('.opportunity-card')).toHaveCount(1)
   await expect(page.getByText('Não foi possível conectar à API. Tente novamente.', { exact: true })).toHaveCount(0)
 })
 

@@ -1,3 +1,4 @@
+import { SortableHead } from '../../components/ui/SortableHead'
 import { Loading } from '../../components/feedback/Loading'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { useState } from 'react'
@@ -7,7 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { useAuth } from '../auth/hooks/useAuth'
 import { useOrganization } from '../organization/useOrganization'
 import { listCatalog, saveCatalog, catalogError } from './api'
-import { catalogLabels, isGlobalResource, type MasterDataResource, type MasterDataRecord } from './types'
+import { catalogLabels, isGlobalResource, type MasterDataPageResult, type MasterDataResource, type MasterDataRecord } from './types'
 import { FormDrawer } from './FormDrawer'
 import { useDebouncedValue } from './useDebouncedValue'
 import './master-data.css'
@@ -28,6 +29,7 @@ function CatalogPage({ resource, companyId, userId, loadingOrganization, admin, 
   const [search, setSearch] = useState('')
   const [active, setActive] = useState('true')
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState('')
   const [editing, setEditing] = useState<MasterDataRecord | 'new' | null>(null)
   const [confirm, setConfirm] = useState<MasterDataRecord | null>(null)
   const [message, setMessage] = useState('')
@@ -35,8 +37,8 @@ function CatalogPage({ resource, companyId, userId, loadingOrganization, admin, 
   const [busy, setBusy] = useState(false)
   const q = useDebouncedValue(search || globalSearch, 300)
   const global = isGlobalResource(resource)
-  const query = useQuery({ queryKey: ['catalog', userId, companyId, resource, 'list', q, active, page], enabled: global || !!companyId,
-    queryFn: ({ signal }) => listCatalog(resource, { company_id: global ? undefined : companyId, q, active: active === '' ? undefined : active, page, page_size: 20 }, signal) })
+  const query = useQuery<MasterDataPageResult>({ queryKey: ['catalog', userId, companyId, resource, 'list', q, active, page, sort], enabled: global || !!companyId, placeholderData: (previous, last) => last?.queryKey.at(-1) !== sort ? previous : undefined,
+    queryFn: ({ signal }) => listCatalog(resource, { company_id: global ? undefined : companyId, q, active: active === '' ? undefined : active, page, page_size: 20, sort }, signal) })
   function refresh() { void cache.invalidateQueries({ queryKey: ['catalog', userId, companyId, resource] }) }
   async function changeActive() { if (!confirm || busy) return; setBusy(true); setError(''); try { await saveCatalog(resource, { is_active: !confirm.is_active }, confirm.id); setMessage(confirm.is_active ? 'Cadastro inativado. O histórico foi preservado.' : 'Cadastro ativado.'); setConfirm(null); refresh() } catch (e) { setError(catalogError(e)) } finally { setBusy(false) } }
   return <section className="md-page">
@@ -45,7 +47,7 @@ function CatalogPage({ resource, companyId, userId, loadingOrganization, admin, 
     {(global || !companyId) && <p className="md-caption">{global ? 'Catálogo global • manutenção pela Administração' : 'Selecione uma empresa na barra superior.'}</p>}
     {loadingOrganization && <Loading compact title="Carregando contexto…" message="" />}
     {(global || companyId) && <div className="md-card"><RegistryToolbar search={search} placeholder={globalSearch || 'Código ou nome'} onSearch={value => { setSearch(value); setPage(1) }} active={active} onActive={value => { setActive(value); setPage(1) }} />
-      <RegistryBody loading={query.isPending} error={query.error ? catalogError(query.error) : null} empty={!query.data?.items.length} searching={!!q} onRetry={() => { void query.refetch() }}><table className="md-table"><thead><tr><th>Código</th><th>Nome</th><th>Situação</th>{canManage && <th>Ações</th>}</tr></thead><tbody>{query.data?.items.map(record => <tr key={record.id}><td>{record.code}</td><td><strong>{record.name}</strong>{record.city && <small>{record.city} / {record.state}</small>}{record.symbol && <small>{record.symbol}</small>}{resource === 'vehicle-types' && <small>{vehicleTypeSummary(record.category, record.axle_count)}</small>}</td><td><ActiveBadge active={record.is_active} /></td>{canManage && <td><div className="md-table-actions"><button type="button" aria-label={`Editar ${record.name}`} onClick={() => setEditing(record)}>Editar</button><button type="button" onClick={() => { setError(''); setConfirm(record) }}>{record.is_active ? 'Inativar' : 'Ativar'}</button></div></td>}</tr>)}</tbody></table></RegistryBody>
+      <RegistryBody loading={query.isPending} error={query.error ? catalogError(query.error) : null} empty={!query.data?.items.length} searching={!!q} onRetry={() => { void query.refetch() }}><table className="md-table"><SortableHead columns={[['code', 'Código'], ['name', 'Nome'], ['status', 'Situação'], ...(canManage ? [['', 'Ações'] as const] : [])]} sort={sort} onSort={value => { setSort(value); setPage(1) }} /><tbody>{query.data?.items.map(record => <tr key={record.id}><td>{record.code}</td><td><strong>{record.name}</strong>{record.city && <small>{record.city} / {record.state}</small>}{record.symbol && <small>{record.symbol}</small>}{resource === 'vehicle-types' && <small>{vehicleTypeSummary(record.category, record.axle_count)}</small>}</td><td><ActiveBadge active={record.is_active} /></td>{canManage && <td><div className="md-table-actions"><button type="button" aria-label={`Editar ${record.name}`} onClick={() => setEditing(record)}>Editar</button><button type="button" onClick={() => { setError(''); setConfirm(record) }}>{record.is_active ? 'Inativar' : 'Ativar'}</button></div></td>}</tr>)}</tbody></table></RegistryBody>
       <RegistryPagination total={query.data?.total ?? 0} page={page} pageSize={20} onPage={setPage} />
     </div>}
     {message && <p role="status" className="md-success">{message}</p>}

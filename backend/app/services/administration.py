@@ -10,6 +10,7 @@ from app.models.user_profile import ProfileType, UserProfile
 from app.services.master_data import scoped_members
 from app.services.quotation import commit
 from app.services.quotation_views import fields
+from app.services.sorting import ordering
 
 
 def log(db, profile, event, row, company_id=None):
@@ -154,7 +155,15 @@ def save_branch(db, profile, company_id, payload, branch_id=None):
     return fields(row, "id code name tax_id city state is_active")
 
 
-def users(db, q="", page=1):
+USER_COLUMNS = {
+    "name": UserProfile.display_name,
+    "email": UserProfile.email,
+    "profile": UserProfile.profile_type,
+    "status": UserProfile.is_active,
+}
+
+
+def users(db, q="", page=1, sort=""):
     query = select(UserProfile)
     if q:
         query = query.where(
@@ -166,7 +175,11 @@ def users(db, q="", page=1):
         "items": [
             fields(r, "id display_name email profile_type is_active")
             for r in db.scalars(
-                query.order_by(UserProfile.display_name)
+                query.order_by(
+                    *ordering(
+                        sort, USER_COLUMNS, UserProfile.display_name, UserProfile.id
+                    )
+                )
                 .offset((page - 1) * 20)
                 .limit(20)
             )

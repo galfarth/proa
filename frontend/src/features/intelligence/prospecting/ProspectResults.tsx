@@ -1,3 +1,4 @@
+import { SortableHead } from '../../../components/ui/SortableHead'
 import { useState } from 'react'
 import { Button } from '../../../components/ui/Button'
 import { Badge } from '../../../components/ui/Badge'
@@ -5,14 +6,14 @@ import { quantity } from '../../quotation/format'
 import { ProspectDetails } from './ProspectDetails'
 import type { Prospect, ProspectPage } from './types'
 
-export function ProspectResults({ data, selected, onSelect, page, onPage, onInvite, canInvite }: {
+export function ProspectResults({ data, selected, onSelect, page, onPage, sort, onSort, onInvite, canInvite }: {
   data: ProspectPage; selected: Prospect[]; onSelect: (row: Prospect, value: boolean) => void
-  page: number; onPage: (page: number) => void; onInvite: (rows: Prospect[]) => void; canInvite: boolean
+  page: number; onPage: (page: number) => void; sort: string; onSort: (sort: string) => void; onInvite: (rows: Prospect[]) => void; canInvite: boolean
 }) {
   const [detail, setDetail] = useState<Prospect>()
   const pageSize = data.page_size ?? 20
   return <>
-    <div className="prospect-results-table"><table className="quote-table"><caption className="sr-only">Transportadoras potenciais e evidências da busca</caption><thead><tr><th><span className="sr-only">Selecionar</span></th><th>Transportadora</th><th>Evidência de atendimento</th><th>Capacidade e histórico</th><th>Ações</th></tr></thead><tbody>
+    <div className="prospect-results-table"><table className="quote-table"><caption className="sr-only">Transportadoras potenciais e evidências da busca</caption><SortableHead columns={[['', <span className="sr-only">Selecionar</span>], ['carrier', 'Transportadora'], ['evidence', 'Evidência de atendimento'], ['capacity', 'Capacidade e histórico'], ['', 'Ações']]} sort={sort} onSort={onSort} /><tbody>
       {data.items.map(row => <tr key={row.carrier_company_id}>
         <td data-label="Selecionar"><input type="checkbox" aria-label={`Selecionar ${row.carrier_name}`} disabled={row.can_invite === false} checked={selected.some(item => item.carrier_company_id === row.carrier_company_id)} onChange={event => onSelect(row, event.target.checked)} /></td>
         <td data-label="Transportadora"><strong>{row.carrier_name}</strong><p className="quote-caption">{row.tax_id ? `CNPJ ${row.tax_id}` : 'CNPJ não informado'}</p><p className="quote-caption">{[row.city, row.state].filter(Boolean).join('/') || 'Sede não informada'}</p>{row.rntrc && <p className="quote-caption">RNTRC {row.rntrc} • snapshot ANTT</p>}</td>

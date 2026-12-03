@@ -62,6 +62,7 @@ class ContractFilters(Input):
     route: str = Field(default="", max_length=240)
     date_from: date | None = None
     date_to: date | None = None
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

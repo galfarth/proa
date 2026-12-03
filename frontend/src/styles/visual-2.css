@@ -54,9 +54,9 @@
 .app-shell .quote-pagination .button { min-height: 30px; height: 30px; padding-inline: 12px; font-size: 11px; }
 .app-shell .quote-badge, .app-shell .md-badge, .proa-badge { font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 6px; line-height: 16px; display: inline-flex; align-items: center; white-space: nowrap; }
 .app-shell :is(.quote-badge--selected,.quote-badge--approved,.quote-badge--approved_for_payment,.quote-badge--paid,.quote-badge--active,.quote-badge--completed,.quote-badge--resolved,.quote-badge--valid,.audit-status--approved,.md-badge--active,.proa-badge--success) { color: var(--proa-success); background: var(--proa-success-bg); }
-.app-shell :is(.quote-badge--pending,.quote-badge--under_review,.quote-badge--under_audit,.quote-badge--in_progress,.quote-badge--high,.audit-status--under_review,.proa-badge--warning) { color: var(--proa-warning); background: var(--proa-warning-bg); }
+.app-shell :is(.quote-badge--quotation,.quote-badge--pending,.quote-badge--under_review,.quote-badge--under_audit,.quote-badge--in_progress,.quote-badge--high,.audit-status--under_review,.proa-badge--warning) { color: var(--proa-warning); background: var(--proa-warning-bg); }
 .app-shell :is(.quote-badge--divergent,.quote-badge--critical,.quote-badge--cancelled,.audit-status--divergent,.proa-badge--danger) { color: var(--proa-danger); background: var(--proa-danger-bg); }
-.app-shell :is(.quote-badge--open,.quote-badge--submitted,.quote-badge--quotation,.quote-badge--decision,.proa-badge--info) { color: var(--proa-info); background: var(--proa-info-bg); }
+.app-shell :is(.quote-badge--open,.quote-badge--submitted,.quote-badge--decision,.proa-badge--info) { color: var(--proa-info); background: var(--proa-info-bg); }
 .app-shell :is(.quote-badge--draft,.quote-badge--expired,.quote-badge--withdrawn,.proa-badge--neutral) { background: #edf1f5; color: #536176; }
 .proa-filter-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 16px; }
 .proa-filter-chips button { display: inline-flex; align-items: center; gap: 10px; border: 1px solid #cde0f0; background: #edf5fd; color: #175e9c; border-radius: 6px; padding: 6px 10px; font-size: 11px; }
@@ -76,7 +76,7 @@
 .app-shell .dashboard-kpi__detail { color: var(--proa-muted); font-size: 10px; }
 .app-shell .dashboard-metrics { gap: 16px; }
 .app-shell .dashboard-panels { margin-top: 22px; gap: 20px; }
-.app-shell .dashboard-operation { background: #f8fafc; border: 1px solid #e9eef4; border-radius: 8px; grid-template-columns: 100px minmax(0,1fr) 110px; }
+.app-shell .dashboard-operation { background: #f8fafc; border: 1px solid #e9eef4; border-radius: 8px; }
 .app-shell .dashboard-operations { padding: 22px; }
 .app-shell .dashboard-period select { background: white; color: var(--proa-secondary); border: 1px solid var(--proa-border); border-radius: 8px; font-size: 12px; }
 .md-confirm-dialog { border-radius: 16px; border-color: var(--proa-border); box-shadow: 0 16px 48px #06172726; }
@@ -106,8 +106,6 @@
   .app-shell--mobile-open .app-navigation { padding-top: 0; }
   .app-shell .quote-page, .app-shell .md-page, .app-shell .dashboard { padding: 24px; }
   .app-shell .app-topbar { padding-inline: 24px; }
-  .app-shell .dashboard-operation { grid-template-columns: 90px minmax(0,1fr); }
-  .app-shell .dashboard-operation__status { grid-column: 2; }
 }
 @media(max-width: 800px) {
   .app-shell .dashboard-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -167,8 +165,8 @@
 .app-shell .quote-badge, .app-shell .md-badge, .proa-badge { gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .1px; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
 .app-shell .quote-badge::before, .app-shell .md-badge::before, .proa-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .app-shell :is(.quote-badge--selected,.quote-badge--approved,.quote-badge--approved_for_payment,.quote-badge--paid,.quote-badge--active,.quote-badge--completed,.quote-badge--resolved,.quote-badge--valid,.audit-status--approved,.md-badge--active,.proa-badge--success) { background: #dcf2e5; }
-.app-shell :is(.quote-badge--pending,.quote-badge--under_review,.quote-badge--under_audit,.quote-badge--in_progress,.quote-badge--high,.quote-badge--medium,.audit-status--under_review,.proa-badge--warning) { color: var(--proa-warning); background: #fdeccb; }
+.app-shell :is(.quote-badge--quotation,.quote-badge--pending,.quote-badge--under_review,.quote-badge--under_audit,.quote-badge--in_progress,.quote-badge--high,.quote-badge--medium,.audit-status--under_review,.proa-badge--warning) { color: var(--proa-warning); background: #fdeccb; }
 .app-shell :is(.quote-badge--divergent,.quote-badge--critical,.quote-badge--cancelled,.audit-status--divergent,.proa-badge--danger) { background: #fadcdf; }
-.app-shell :is(.quote-badge--open,.quote-badge--submitted,.quote-badge--quotation,.quote-badge--decision,.proa-badge--info) { background: #dbeafb; }
+.app-shell :is(.quote-badge--open,.quote-badge--submitted,.quote-badge--decision,.proa-badge--info) { background: #dbeafb; }
 .app-shell :is(.quote-badge--draft,.quote-badge--expired,.quote-badge--withdrawn,.quote-badge--low,.quote-badge--not_selected,.md-badge:not(.md-badge--active),.proa-badge--neutral) { color: #4a5a6e; background: #e6ebf1; }
 .app-shell .quote-badge--high { color: #a2470c; background: #fde3d0; }

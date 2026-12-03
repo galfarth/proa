@@ -36,6 +36,7 @@ class InvoiceFilters(Input):
     due_from: date | None = None
     due_to: date | None = None
     cte_validation_status: str | None = None
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

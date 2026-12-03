@@ -16,6 +16,38 @@ from app.services.quotation_pages import (
     opportunity_page_views,
     proposal_page_views,
 )
+from app.services.sorting import company_name, ordering, rank
+
+STATUS_ORDER = {
+    "demands": ["DRAFT", "QUOTATION", "DECISION"],
+    "opportunities": ["OPEN", "UNDER_REVIEW", "AWARDED", "CLOSED", "CANCELLED"],
+    "proposals": ["SUBMITTED", "SELECTED", "NOT_SELECTED", "EXPIRED", "WITHDRAWN"],
+}
+
+
+def sort_columns(kind, model, status):
+    columns = {
+        "code": model.code,
+        "route": (Demand.origin, Demand.destination),
+        "volume": Demand.volume,
+        "status": rank(status, STATUS_ORDER[kind]),
+        "created": model.created_at,
+    }
+    if kind == "demands":
+        columns["proposals"] = (
+            select(func.count(Proposal.id))
+            .join(Bid, Bid.id == Proposal.bid_id)
+            .where(Bid.demand_id == Demand.id)
+            .correlate(Demand)
+            .scalar_subquery()
+        )
+    elif kind == "opportunities":
+        columns["deadline"] = Bid.deadline
+        columns["loading"] = Demand.loading_date
+        columns["company"] = company_name(Demand.company_id)
+    else:
+        columns["value"] = Proposal.freight_value
+    return columns
 
 
 def filtered(query, filters, kind):
@@ -106,7 +138,14 @@ def listing(db, members, filters, kind):
         query = query.where(status == filters.status)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     rows = db.scalars(
-        query.order_by(model.created_at.desc(), model.id)
+        query.order_by(
+            *ordering(
+                filters.sort,
+                sort_columns(kind, model, status),
+                model.created_at.desc(),
+                model.id,
+            )
+        )
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()

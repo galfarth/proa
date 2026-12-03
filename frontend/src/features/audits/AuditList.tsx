@@ -1,3 +1,4 @@
+import { SortableHead } from '../../components/ui/SortableHead'
 import { ActiveFilters } from '../../components/ui/ActiveFilters'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -18,8 +19,9 @@ export function AuditList() {
   const org = useOrganization()
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState('')
   const [drawer, setDrawer] = useState(false)
-  const params = new URLSearchParams({ ...filters, page: String(page), ...(org.activeCompany ? { company_id: org.activeCompany.id } : {}), ...(org.activeBranch ? { branch_id: org.activeBranch.id } : {}) })
+  const params = new URLSearchParams({ ...filters, page: String(page), ...(sort ? { sort } : {}), ...(org.activeCompany ? { company_id: org.activeCompany.id } : {}), ...(org.activeBranch ? { branch_id: org.activeBranch.id } : {}) })
   const resource = useResource<AuditPage>(`/audits?${params}`)
   const data = resource.data
   return <section className="quote-page audit-page">
@@ -32,7 +34,7 @@ export function AuditList() {
         <article className="audit-metric audit-metric--sla"><h2>Auditorias no período</h2><strong>{data.total}</strong><p>Análise mais recente de cada fatura filtrada</p></article>
       </div>
       <div className="quote-table-wrap audit-table">{!data.items.length ? <State>{Object.keys(filters).length ? 'Nenhuma auditoria corresponde aos filtros.' : 'Nenhuma auditoria iniciada. Abra uma fatura enviada para iniciar a análise.'}</State> : <>
-        <table className="quote-table"><thead><tr>{['Auditoria / fatura', 'Transportadora', 'Valor faturado', 'Divergência', 'Responsável', 'Iniciada em', 'Status'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{data.items.map(row => <tr key={row.id} className={row.status === 'DIVERGENT' ? 'audit-row--danger' : row.status === 'UNDER_REVIEW' ? 'audit-row--info' : ''}>
+        <table className="quote-table"><SortableHead columns={[['code', 'Auditoria / fatura'], ['carrier', 'Transportadora'], ['value', 'Valor faturado'], ['difference', 'Divergência'], ['responsible', 'Responsável'], ['created', 'Iniciada em'], ['status', 'Status']]} sort={sort} onSort={value => { setSort(value); setPage(1) }} /><tbody>{data.items.map(row => <tr key={row.id} className={row.status === 'DIVERGENT' ? 'audit-row--danger' : row.status === 'UNDER_REVIEW' ? 'audit-row--info' : ''}>
           <td><Link className="quote-link" to={`/app/audits/${row.id}`}>{row.code}</Link><small>{row.invoice_number}</small></td><td>{row.carrier_name}</td><td>{money(row.charged_value)}</td><td>{row.difference === null ? 'Não calculável' : money(row.difference)}</td><td>{row.responsible_name}</td><td>{dateLabel(row.created_at)}</td><td><span className={`quote-badge audit-status--${row.status.toLowerCase()}`}>{auditStatuses[row.status]}</span></td>
         </tr>)}</tbody></table>
         <footer className="quote-pagination">{data.total} auditoria(s) • análise mais recente por fatura<div className="quote-actions"><Button variant="outline" disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</Button><span>Página {page}</span><Button variant="outline" disabled={page * data.page_size >= data.total} onClick={() => setPage(p => p + 1)}>Próxima</Button></div></footer>

@@ -184,6 +184,7 @@ class RouteOutput(RouteInput, Output):
 class CatalogFilters(BaseModel):
     model_config = ConfigDict(extra="forbid")
     q: str = Field(default="", max_length=200)
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
     active: bool | None = None

@@ -1,6 +1,7 @@
 """Potential carriers from public declarations and scoped shipper history."""
 
 from datetime import UTC, datetime
+from decimal import Decimal
 
 from fastapi import HTTPException
 from sqlalchemy import func, or_, select
@@ -15,6 +16,15 @@ from app.models.user_profile import ProfileType
 from app.repositories.quotation import demand_query
 from app.services.master_data import scoped_members
 from app.services.quotation import commit, owned_bid
+from app.services.sorting import sorted_rows
+
+SORT_COLUMNS = {
+    "carrier": lambda row: row["carrier_name"].casefold(),
+    "evidence": lambda row: (row["proposal_count"], len(row["coverage_states"])),
+    "capacity": lambda row: (
+        Decimal(row["declared_capacity"]) if row["declared_capacity"] else None
+    ),
+}
 
 
 def prospect(db, profile, filters):
@@ -394,6 +404,8 @@ def prospect(db, profile, filters):
             row["carrier_company_id"],
         )
     )
+    if filters.sort:
+        results = sorted_rows(results, filters.sort, SORT_COLUMNS)
     start = (filters.page - 1) * filters.page_size
     return {
         "items": results[start : start + filters.page_size],

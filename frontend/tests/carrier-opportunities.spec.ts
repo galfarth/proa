@@ -6,7 +6,7 @@ test('Oportunidades: prazo em destaque e próximo passo da transportadora', asyn
   await mockAuth(page, 'CARRIER'); await mockQuotation(page, 'CARRIER', true)
   await login(page, 'CARRIER')
   await page.goto('/carrier/opportunities')
-  const row = page.getByRole('row').filter({ hasText: bid.code })
+  const row = page.getByRole('listitem').filter({ hasText: bid.code })
   await expect(row.getByText(/^Encerra (hoje|amanhã|em \d+ dias)$|^Prazo encerrado$/)).toBeVisible()
   const send = row.getByRole('link', { name: 'Enviar proposta' })
   await expect(send).toHaveAttribute('href', `/carrier/opportunities/${bid.id}/proposal`)

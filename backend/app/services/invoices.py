@@ -17,6 +17,7 @@ from app.services.audit_checks import expected_freight
 from app.services.financial_pages import invoice_page_views
 from app.services.quotation import commit
 from app.services.quotation_views import fields
+from app.services.sorting import company_name, ordering, rank, sorted_rows
 
 
 def scoped_query(db, profile):
@@ -103,16 +104,57 @@ def view(db, row, *, document_rows=None):
 OPEN_STATUSES = ("SUBMITTED", "UNDER_AUDIT", "DIVERGENT", "APPROVED_FOR_PAYMENT")
 
 
+def sort_columns(profile):
+    carrier = profile.profile_type.value == "CARRIER"
+    return {
+        "code": Invoice.invoice_number,
+        "company": company_name(
+            Invoice.company_id if carrier else Invoice.carrier_company_id
+        ),
+        "value": Invoice.total_value,
+        "due": Invoice.due_date,
+        "status": rank(
+            Invoice.status,
+            [
+                "DRAFT",
+                "SUBMITTED",
+                "UNDER_AUDIT",
+                "DIVERGENT",
+                "APPROVED_FOR_PAYMENT",
+                "PAID",
+                "CANCELLED",
+            ],
+        ),
+    }
+
+
+# Columns derived from the invoice's documents and contracts, not stored.
+DERIVED_COLUMNS = {
+    "ctes": lambda item: item["cte_count"],
+    "divergence": lambda item: (
+        Decimal(item["difference"]) or Decimal(item["divergence"] or 0)
+    ),
+}
+
+
 def listing(db, profile, filters):
     query = filtered_query(db, profile, filters)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
-    rows = db.scalars(
-        query.order_by(Invoice.created_at.desc(), Invoice.id)
-        .offset((filters.page - 1) * filters.page_size)
-        .limit(filters.page_size)
-    ).all()
+    start = (filters.page - 1) * filters.page_size
+    default = (Invoice.created_at.desc(), Invoice.id)
+    if filters.sort.removeprefix("-") in DERIVED_COLUMNS:
+        every = invoice_page_views(db, db.scalars(query.order_by(*default)).all())
+        items = sorted_rows(every, filters.sort, DERIVED_COLUMNS)
+        items = items[start : start + filters.page_size]
+    else:
+        rows = db.scalars(
+            query.order_by(*ordering(filters.sort, sort_columns(profile), *default))
+            .offset(start)
+            .limit(filters.page_size)
+        ).all()
+        items = invoice_page_views(db, rows)
     return {
-        "items": invoice_page_views(db, rows),
+        "items": items,
         "total": total,
         "page": filters.page,
         "page_size": filters.page_size,

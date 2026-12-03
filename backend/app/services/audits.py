@@ -16,6 +16,7 @@ from app.services.audit_evidence import capture
 from app.services.audit_explanations import explain
 from app.services.financial_pages import audit_page_views
 from app.services.quotation import commit
+from app.services.sorting import company_name, ordering, rank
 
 
 def scoped(db, profile):
@@ -113,6 +114,19 @@ def history(db, profile, invoice_id):
     ]
 
 
+SORT_COLUMNS = {
+    "code": Audit.code,
+    "carrier": company_name(Invoice.carrier_company_id),
+    "value": Audit.charged_value,
+    "difference": Audit.difference,
+    "responsible": select(UserProfile.display_name)
+    .where(UserProfile.id == Audit.responsible_id)
+    .scalar_subquery(),
+    "created": Audit.created_at,
+    "status": rank(Audit.status, ["PENDING", "UNDER_REVIEW", "DIVERGENT", "APPROVED"]),
+}
+
+
 def listing(db, profile, filters):
     latest_ids = select(
         Audit.id.label("id"),
@@ -193,7 +207,11 @@ def listing(db, profile, filters):
     )
     total = summary["total"]
     rows = db.scalars(
-        query.order_by(Audit.created_at.desc(), Audit.id.desc())
+        query.order_by(
+            *ordering(
+                filters.sort, SORT_COLUMNS, Audit.created_at.desc(), Audit.id.desc()
+            )
+        )
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()

@@ -1,3 +1,5 @@
+import { SortableHead } from '../../../components/ui/SortableHead'
+import { useSortedRows } from '../../../hooks/useSortedRows'
 import { useMemo, useState } from 'react'
 import { DataChart } from '../../../components/charts/DataChart'
 import { Loading } from '../../../components/feedback/Loading'
@@ -71,6 +73,8 @@ function RouteDetail({ data }: { data: RouteHistoryData }) {
   const { stats, route } = data
   const selected = data.selected_model
   const recent = data.series.slice(-12)
+  const backtest = useSortedRows(data.backtest, { month: row => row.month, actual: row => row.actual, ...Object.fromEntries(MODELS.map(model => [model, (row: RouteHistoryData['backtest'][number]) => row.predictions[model]])) })
+  const publications = useSortedRows([...data.series].reverse(), { month: row => row.month, price: row => row.price_brl_t, source: row => row.source_url })
   const ranking = MODELS.filter(model => data.overall_test[model]).sort((a, b) => data.overall_test[a].MAE - data.overall_test[b].MAE)
   return <>
     <div className="predictive-kpis route-history__kpis">
@@ -109,8 +113,8 @@ function RouteDetail({ data }: { data: RouteHistoryData }) {
       {!data.backtest.length ? <p className="predictive-empty">Esta rota não teve publicação suficiente nos meses de teste. O histórico acima é apenas descritivo.</p> : <>
         <p className="predictive-caption">Previsões feitas com dados até o mês anterior, comparadas com o valor publicado. Em destaque, o menor erro de cada mês.</p>
         <div className="quote-table-wrap"><table className="quote-table route-history__table">
-          <thead><tr><th>Competência</th><th>Publicado</th>{MODELS.map(model => <th key={model}>{modelShortNames[model] ?? model}{model === selected ? ' *' : ''}</th>)}</tr></thead>
-          <tbody>{data.backtest.map(row => {
+          <SortableHead columns={[['month', 'Competência'], ['actual', 'Publicado'], ...MODELS.map(model => [model, `${modelShortNames[model] ?? model}${model === selected ? ' *' : ''}`] as const)]} sort={backtest.sort} onSort={backtest.onSort} />
+          <tbody>{backtest.rows.map(row => {
             const errors = MODELS.map(model => row.predictions[model] == null ? Infinity : Math.abs(row.predictions[model] - row.actual))
             const best = Math.min(...errors)
             return <tr key={row.month}>
@@ -131,8 +135,8 @@ function RouteDetail({ data }: { data: RouteHistoryData }) {
     <details className="predictive-panel route-history__sources">
       <summary>Ver as {integer(data.series.length)} publicações da rota</summary>
       <div className="quote-table-wrap"><table className="quote-table">
-        <thead><tr><th>Competência</th><th>Preço (R$/t)</th><th>Fonte</th></tr></thead>
-        <tbody>{[...data.series].reverse().map(point => <tr key={point.month}><td>{monthLabel(point.month)}</td><td>{brl(point.price_brl_t)}</td><td><a className="quote-link" href={point.source_url} target="_blank" rel="noreferrer">Boletim CONAB, p. {point.source_page}</a></td></tr>)}</tbody>
+        <SortableHead columns={[['month', 'Competência'], ['price', 'Preço (R$/t)'], ['source', 'Fonte']]} sort={publications.sort} onSort={publications.onSort} />
+        <tbody>{publications.rows.map(point => <tr key={point.month}><td>{monthLabel(point.month)}</td><td>{brl(point.price_brl_t)}</td><td><a className="quote-link" href={point.source_url} target="_blank" rel="noreferrer">Boletim CONAB, p. {point.source_page}</a></td></tr>)}</tbody>
       </table></div>
     </details>
   </>

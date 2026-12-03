@@ -14,6 +14,7 @@ from app.models.quotation import Demand, Proposal
 from app.repositories.quotation import memberships, tenant_condition
 from app.services.quotation import commit, owned_bid
 from app.services.quotation_views import fields
+from app.services.sorting import ordering, rank
 
 
 def contract_status():
@@ -74,6 +75,28 @@ def view(row):
     return result
 
 
+def party_name(profile):
+    """The other side of the contract, as shown to ``profile``."""
+    key = "carrier_name" if profile.profile_type.value == "SHIPPER" else "company_name"
+    return Contract.commercial_snapshot[key].as_string()
+
+
+def sort_columns(profile):
+    snapshot = Contract.commercial_snapshot
+    return {
+        "code": Contract.contract_number,
+        "company": party_name(profile),
+        "route": (snapshot["origin"].as_string(), snapshot["destination"].as_string()),
+        "volume": Contract.contracted_volume,
+        "balance": Contract.contracted_volume - Contract.consumed_volume,
+        "validity": Contract.valid_until,
+        "status": rank(
+            contract_status(),
+            ["DRAFT", "ACTIVE", "COMPLETED", "EXPIRED", "CANCELLED"],
+        ),
+    }
+
+
 def listing(db, profile, filters):
     query = scoped_query(db, profile)
     for key in ["company_id", "carrier_company_id", "product_id"]:
@@ -123,7 +146,14 @@ def listing(db, profile, filters):
         query = query.where(Contract.valid_from <= filters.date_to)
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     rows = db.scalars(
-        query.order_by(Contract.created_at.desc(), Contract.id)
+        query.order_by(
+            *ordering(
+                filters.sort,
+                sort_columns(profile),
+                Contract.created_at.desc(),
+                Contract.id,
+            )
+        )
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()

@@ -1,3 +1,4 @@
+import { SortableHead } from '../../components/ui/SortableHead'
 import { useState } from 'react'
 import { AccountInvitations } from './AccountInvitations'
 import { AdminSummary } from './AdminSummary'
@@ -11,10 +12,10 @@ import { useSafety } from '../safety/context'
 import type { CompanyView } from '../company/CompanyPage'
 type User = { id: string; display_name: string; email: string; profile_type: string; is_active: boolean }
 export function AdminUsers() {
-  const [q, setQ] = useState(''), [page, setPage] = useState(1), [editing, setEditing] = useState<User>()
-  const data = useResource<{ items: User[]; total: number }>(`/admin/users?q=${encodeURIComponent(q)}&page=${page}`)
+  const [q, setQ] = useState(''), [page, setPage] = useState(1), [sort, setSort] = useState(''), [editing, setEditing] = useState<User>()
+  const data = useResource<{ items: User[]; total: number }>(`/admin/users?q=${encodeURIComponent(q)}&page=${page}${sort ? `&sort=${sort}` : ''}`)
   return <section className="quote-page"><Heading title="Usuários" subtitle="Gerencie contas, convites e vínculos empresariais." />{!editing&&<AdminSummary/>}<Field label="Buscar usuário ou e-mail" type="search" value={q} onChange={e => { setQ(e.target.value); setPage(1) }} />
-    {editing ? <UserEditor key={editing.id} user={editing} onClose={() => { setEditing(undefined); data.reload() }} /> : data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhum usuário encontrado.</State> : <div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Usuário</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Ação</th></tr></thead><tbody>{data.data.items.map(user => <tr key={user.id}><td>{user.display_name}</td><td>{user.email}</td><td>{user.profile_type}</td><td><Badge status={user.is_active ? 'ACTIVE' : 'CANCELLED'}>{user.is_active ? 'Ativo' : 'Inativo'}</Badge></td><td><Button variant="outline" onClick={() => setEditing(user)}>Editar usuário</Button></td></tr>)}</tbody></table><div className="quote-actions"><Button disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</Button><span>Página {page}</span><Button disabled={page * 20 >= data.data.total} onClick={() => setPage(p => p + 1)}>Próxima</Button></div></div>}
+    {editing ? <UserEditor key={editing.id} user={editing} onClose={() => { setEditing(undefined); data.reload() }} /> : data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhum usuário encontrado.</State> : <div className="quote-table-wrap"><table className="quote-table"><SortableHead columns={[['name', 'Usuário'], ['email', 'E-mail'], ['profile', 'Perfil'], ['status', 'Situação'], ['', 'Ação']]} sort={sort} onSort={value => { setSort(value); setPage(1) }} /><tbody>{data.data.items.map(user => <tr key={user.id}><td>{user.display_name}</td><td>{user.email}</td><td>{user.profile_type}</td><td><Badge status={user.is_active ? 'ACTIVE' : 'CANCELLED'}>{user.is_active ? 'Ativo' : 'Inativo'}</Badge></td><td><Button variant="outline" onClick={() => setEditing(user)}>Editar usuário</Button></td></tr>)}</tbody></table><div className="quote-actions"><Button disabled={page === 1} onClick={() => setPage(p => p - 1)}>Anterior</Button><span>Página {page}</span><Button disabled={page * 20 >= data.data.total} onClick={() => setPage(p => p + 1)}>Próxima</Button></div></div>}
     {!editing && <AccountInvitations />}
   </section>
 }

@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 
 from app.models.audit import Audit, AuditItem
 from app.models.invoice import Invoice
@@ -11,6 +11,7 @@ from app.services import audits, invoices
 from app.services.audit_explanations import RULES, explain
 from app.services.financial_pages import issue_page_views
 from app.services.quotation import commit
+from app.services.sorting import ordering, rank
 
 
 def scoped(db, profile):
@@ -87,6 +88,23 @@ def view(db, row, profile, *, events=None):
     )
 
 
+SORT_COLUMNS = {
+    "code": Issue.code,
+    "category": rank(AuditItem.rule, sorted(RULES, key=lambda rule: RULES[rule][1])),
+    "responsible": func.coalesce(
+        select(UserProfile.display_name)
+        .where(UserProfile.id == Issue.responsible_id)
+        .scalar_subquery(),
+        case(
+            (Issue.responsible_party == "CARRIER", "Transportadora"), else_="Embarcador"
+        ),
+    ),
+    "due": Issue.due_date,
+    "severity": rank(Issue.severity, ["LOW", "MEDIUM", "HIGH", "CRITICAL"]),
+    "status": rank(Issue.status, ["OPEN", "IN_PROGRESS", "RESOLVED", "CANCELLED"]),
+}
+
+
 def listing(db, profile, filters):
     query = scoped(db, profile).join(Invoice, Invoice.id == Audit.invoice_id)
     for key in ["status", "severity", "responsible_party"]:
@@ -148,7 +166,9 @@ def listing(db, profile, filters):
     )
     total = summary["total"]
     rows = db.scalars(
-        query.order_by(Issue.created_at.desc(), Issue.id)
+        query.order_by(
+            *ordering(filters.sort, SORT_COLUMNS, Issue.created_at.desc(), Issue.id)
+        )
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()

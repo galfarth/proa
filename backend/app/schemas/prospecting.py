@@ -23,6 +23,7 @@ class ProspectFilters(Input):
     capacity_min: Decimal | None = Field(default=None, gt=0)
     state: str = Field(default="", max_length=2)
     available_on: date | None = None
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

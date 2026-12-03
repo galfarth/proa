@@ -23,6 +23,7 @@ class AuditFilters(Input):
     date_to: date | None = None
     impact_min: Decimal | None = Field(default=None, ge=0)
     impact_max: Decimal | None = Field(default=None, ge=0)
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

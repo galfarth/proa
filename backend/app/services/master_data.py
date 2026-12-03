@@ -21,6 +21,7 @@ from app.models.quotation import Bid, Demand
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query, proposal_query
 from app.services.packaging_conversion import calculate_package_quantity
+from app.services.sorting import ordering
 from app.services.vehicle_catalog import validate_vehicle_name
 
 MODELS = {
@@ -124,7 +125,14 @@ def list_records(db, profile, resource, filters):
                 query = query.where(getattr(model, field) == getattr(filters, field))
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     rows = db.scalars(
-        query.order_by(model.name, model.id)
+        query.order_by(
+            *ordering(
+                filters.sort,
+                {"code": model.code, "name": model.name, "status": model.is_active},
+                model.name,
+                model.id,
+            )
+        )
         .offset((filters.page - 1) * filters.page_size)
         .limit(filters.page_size)
     ).all()

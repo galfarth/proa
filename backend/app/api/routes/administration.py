@@ -22,8 +22,10 @@ from app.schemas.invitation import InvitationInput
 from app.services import administration as service
 from app.services.quotation import commit
 from app.services.quotation_views import fields
+from app.services.sorting import ordering
 
 Admin = Annotated[UserProfile, Depends(require_profile_types(ProfileType.ADMIN))]
+Sort = Annotated[str, Query(max_length=40)]
 router = APIRouter(tags=["administration"], dependencies=[Depends(no_cache)])
 
 
@@ -43,7 +45,14 @@ def companies(
     profile: Admin,
     q: str = Query("", max_length=200),
     page: int = Query(1, ge=1),
+    sort: Sort = "",
 ):
+    columns = {
+        "name": Company.trade_name,
+        "type": Company.company_type,
+        "tax_id": Company.tax_id,
+        "status": Company.is_active,
+    }
     query = select(Company)
     if q:
         query = query.where(
@@ -56,7 +65,9 @@ def companies(
         "items": [
             fields(r, "id code legal_name trade_name tax_id company_type is_active")
             for r in db.scalars(
-                query.order_by(Company.trade_name).offset((page - 1) * 20).limit(20)
+                query.order_by(*ordering(sort, columns, Company.trade_name, Company.id))
+                .offset((page - 1) * 20)
+                .limit(20)
             )
         ],
         "total": total,
@@ -91,8 +102,9 @@ def users(
     profile: Admin,
     q: str = Query("", max_length=200),
     page: int = Query(1, ge=1),
+    sort: Sort = "",
 ):
-    return service.users(db, q, page)
+    return service.users(db, q, page, sort)
 
 
 @router.put("/admin/users/{user_id}")
@@ -131,7 +143,14 @@ def logs(
     profile: Admin,
     event: str = Query("", max_length=80),
     page: int = Query(1, ge=1),
+    sort: Sort = "",
 ):
+    columns = {
+        "created": ActivityLog.created_at,
+        "event": ActivityLog.event,
+        "resource": ActivityLog.resource_type,
+        "summary": ActivityLog.summary,
+    }
     query = select(ActivityLog)
     if event:
         query = query.where(ActivityLog.event.icontains(event, autoescape=True))
@@ -144,7 +163,11 @@ def logs(
                 "resource_id summary created_at",
             )
             for r in db.scalars(
-                query.order_by(ActivityLog.created_at.desc(), ActivityLog.id)
+                query.order_by(
+                    *ordering(
+                        sort, columns, ActivityLog.created_at.desc(), ActivityLog.id
+                    )
+                )
                 .offset((page - 1) * 20)
                 .limit(20)
             )
@@ -228,12 +251,21 @@ def administrative_analytics(db: DB, profile: Admin):
 
 
 @router.get("/admin/invitations")
-def invitations_list(db: DB, profile: Admin, page: int = Query(1, ge=1)):
+def invitations_list(
+    db: DB, profile: Admin, page: int = Query(1, ge=1), sort: Sort = ""
+):
     from app.models.invitation import AccountInvitation
     from app.services.invitations import view
 
+    columns = {
+        "name": AccountInvitation.display_name,
+        "email": AccountInvitation.email,
+        "status": AccountInvitation.status,
+    }
     query = select(AccountInvitation).order_by(
-        AccountInvitation.created_at.desc(), AccountInvitation.id
+        *ordering(
+            sort, columns, AccountInvitation.created_at.desc(), AccountInvitation.id
+        )
     )
     return {
         "items": [

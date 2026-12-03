@@ -1,3 +1,5 @@
+import { SortableHead } from '../../components/ui/SortableHead'
+import { useSortedRows } from '../../hooks/useSortedRows'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -35,7 +37,7 @@ export function ProspectingPage() {
 }
 function ProspectingForm({ company, branch, branchName }: { company?: string; branch?: string; branchName?: string }) {
   const [filters, setFilters] = useState<Filters>(initialFilters), [applied, setApplied] = useState<Filters>(initialFilters)
-  const [page, setPage] = useState(1), [bid, setBid] = useState('')
+  const [page, setPage] = useState(1), [sort, setSort] = useState(''), [bid, setBid] = useState('')
   const [selected, setSelected] = useState<Prospect[]>([]), [review, setReview] = useState<Review>()
   const [outcomes, setOutcomes] = useState<Outcome[]>([]), [invited, setInvited] = useState<string[]>([])
   const [operation, setOperation] = useState<Demand>(), [operationSearch, setOperationSearch] = useState('')
@@ -45,7 +47,7 @@ function ProspectingForm({ company, branch, branchName }: { company?: string; br
   useEffect(() => () => pending.current?.abort(), [])
   const term = useDebouncedValue(operationSearch, 250)
   const scope = new URLSearchParams({ company_id: company ?? '', branch_id: branch ?? '' })
-  const data = useResource<ProspectPage>(company && branch ? `/prospecting?${scope}&${new URLSearchParams(applied)}&page=${page}` : null)
+  const data = useResource<ProspectPage>(company && branch ? `/prospecting?${scope}&${new URLSearchParams(applied)}&page=${page}${sort ? `&sort=${sort}` : ''}` : null)
   const demands = useResource<Page<Demand>>(company && branch ? `/demands?${scope}&page_size=100&q=${encodeURIComponent(term.trim())}` : null)
   const options = [...(demands.data?.items ?? [])]
   if (operation && !options.some(item => item.id === operation.id)) options.unshift(operation)
@@ -91,6 +93,7 @@ function ProspectingForm({ company, branch, branchName }: { company?: string; br
   function invite(carriers: Prospect[]) {
     if (ready && target) setReview({ bidId: target.id, bidCode: target.code, carriers: carriers.filter(item => item.can_invite !== false && !invited.includes(item.carrier_company_id)) })
   }
+  const comparison = useSortedRows(selected, { carrier: row => row.carrier_name, coverage: row => row.coverage_states?.length, capacity: row => row.declared_capacity ? Number(row.declared_capacity) : null, history: row => row.proposal_count })
   return <section className="quote-page prospect-page">
     <Heading title="Prospecção de transportadoras" subtitle="Encontre potenciais parceiras, confira as evidências e registre convites para sua operação."><Link className="quote-link" to="/app/carriers">Consultar cadastros</Link></Heading>
     {!company || !branch ? <State>Selecione uma empresa e uma filial para iniciar a prospecção.</State> : <>
@@ -135,9 +138,9 @@ function ProspectingForm({ company, branch, branchName }: { company?: string; br
       <section className="quote-panel prospect-results" aria-label="Resultados da prospecção"><header className="prospect-section-heading"><div><h2>3. Confira e convide</h2><p className="quote-caption">Primeiro quem já tem contratos e propostas com a filial.</p></div><div className="quote-actions"><span>{selected.length} selecionada(s)</span><Button disabled={!ready || !target || !selected.length} onClick={() => invite(selected)}>Convidar selecionadas ({selected.length})</Button></div></header>
         {!target && <p className="prospect-hint">Escolha um Bid no contexto da operação para habilitar os convites.</p>}
         {target && <p className="prospect-hint">Destino dos convites: <strong>{target.code}</strong> • {target.route}</p>}
-        {data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhuma transportadora atende aos critérios comprováveis. Amplie a região ou retire capacidade/data. Cobertura desconhecida não comprova atendimento à rota.</State> : <ProspectResults data={{ ...data.data, items: data.data.items.map(row => invited.includes(row.carrier_company_id) ? { ...row, can_invite: false, invitation_block_reason: 'Convite registrado neste Bid.' } : row) }} selected={selected} onSelect={(row, checked) => setSelected(current => checked ? [...current, row] : current.filter(item => item.carrier_company_id !== row.carrier_company_id))} page={page} onPage={setPage} onInvite={invite} canInvite={ready && !!target} />}
+        {data.loading || data.error || !data.data?.items.length ? <State loading={data.loading} error={data.error} retry={data.reload}>Nenhuma transportadora atende aos critérios comprováveis. Amplie a região ou retire capacidade/data. Cobertura desconhecida não comprova atendimento à rota.</State> : <ProspectResults data={{ ...data.data, items: data.data.items.map(row => invited.includes(row.carrier_company_id) ? { ...row, can_invite: false, invitation_block_reason: 'Convite registrado neste Bid.' } : row) }} selected={selected} onSelect={(row, checked) => setSelected(current => checked ? [...current, row] : current.filter(item => item.carrier_company_id !== row.carrier_company_id))} page={page} onPage={setPage} sort={sort} onSort={value => { setSort(value); setPage(1) }} onInvite={invite} canInvite={ready && !!target} />}
       </section>
-      {selected.length > 1 && <section className="quote-panel"><h2>Comparativo das selecionadas</h2><div className="quote-table-wrap"><table className="quote-table"><thead><tr><th>Transportadora</th><th>Cobertura declarada</th><th>Capacidade declarada</th><th>Histórico da filial</th></tr></thead><tbody>{selected.map(item => <tr key={item.carrier_company_id}><td>{item.carrier_name}</td><td>{item.coverage_states?.join(', ') || 'Não informada'}</td><td>{item.declared_capacity ? `${quantity(item.declared_capacity)} t` : 'Não informada'}</td><td>{item.proposal_count} propostas / {item.contract_count} contratos</td></tr>)}</tbody></table></div><Button variant="outline" onClick={() => setSelected([])}>Limpar seleção</Button></section>}
+      {selected.length > 1 && <section className="quote-panel"><h2>Comparativo das selecionadas</h2><div className="quote-table-wrap"><table className="quote-table"><SortableHead columns={[['carrier', 'Transportadora'], ['coverage', 'Cobertura declarada'], ['capacity', 'Capacidade declarada'], ['history', 'Histórico da filial']]} sort={comparison.sort} onSort={comparison.onSort} /><tbody>{comparison.rows.map(item => <tr key={item.carrier_company_id}><td>{item.carrier_name}</td><td>{item.coverage_states?.join(', ') || 'Não informada'}</td><td>{item.declared_capacity ? `${quantity(item.declared_capacity)} t` : 'Não informada'}</td><td>{item.proposal_count} propostas / {item.contract_count} contratos</td></tr>)}</tbody></table></div><Button variant="outline" onClick={() => setSelected([])}>Limpar seleção</Button></section>}
       {review && <ActionReviewDialog title="Confirmar convites" confirmLabel="Registrar convites" onClose={() => setReview(undefined)} onConfirm={async () => {
         const result: Outcome[] = []
         for (const carrier of review.carriers) {

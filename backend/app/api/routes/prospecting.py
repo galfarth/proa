@@ -10,6 +10,7 @@ from app.models.company import Company
 from app.schemas.prospecting import InviteCarrier, ProspectFilters, ProspectPage
 from app.services import carrier_relationship, prospecting
 from app.services.master_data import scoped_members
+from app.services.sorting import ordering, sorted_rows
 
 router = APIRouter(tags=["prospecting"], dependencies=[Depends(no_cache)])
 
@@ -45,6 +46,7 @@ def carriers(
     history_only: bool = False,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    sort: str = Query("", max_length=40),
 ):
     members = scoped_members(db, profile, company_id, branch_id)
     query = select(Company).where(
@@ -63,11 +65,29 @@ def carriers(
             )
         )
     total = db.scalar(select(func.count()).select_from(query.subquery()))
-    rows = db.scalars(
-        query.order_by(Company.trade_name, Company.id)
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-    ).all()
+    start = (page - 1) * page_size
+    default = (Company.trade_name, Company.id)
+    if sort.removeprefix("-") == "relationship":
+        every = db.scalars(query.order_by(*default)).all()
+        known = carrier_relationship.relationships(
+            db, profile, members, company_id, branch_id, [row.id for row in every]
+        )
+        counts = ("active_contracts", "contracts", "proposals")
+        rank = {row.id: tuple(known[row.id][key] for key in counts) for row in every}
+        rows = sorted_rows(every, sort, {"relationship": lambda row: rank[row.id]})
+        rows = rows[start : start + page_size]
+    else:
+        columns = {
+            "name": Company.trade_name,
+            "location": (CompanyDetails.state, CompanyDetails.city),
+            "coverage": func.json_array_length(CompanyDetails.coverage_states),
+        }
+        rows = db.scalars(
+            query.outerjoin(CompanyDetails, CompanyDetails.company_id == Company.id)
+            .order_by(*ordering(sort, columns, *default))
+            .offset(start)
+            .limit(page_size)
+        ).all()
     details = (
         list(
             db.scalars(

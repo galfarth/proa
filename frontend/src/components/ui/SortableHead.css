@@ -1,0 +1,7 @@
+thead th .sort-button { display: inline-flex; align-items: center; gap: 6px; min-height: 0; margin: 0 -6px; padding: 5px 6px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+thead th .sort-button:hover { background: #e8eef5; color: #243b55; }
+thead th .sort-button:focus-visible { outline: 2px solid #0872d6; outline-offset: 1px; }
+thead th .sort-button svg { flex: none; fill: #b3c0ce; }
+thead th .sort-button:not([data-direction='none']) { color: #075fae; }
+thead th .sort-button[data-direction='ascending'] .sort-button__up,
+thead th .sort-button[data-direction='descending'] .sort-button__down { fill: #0872d6; }
