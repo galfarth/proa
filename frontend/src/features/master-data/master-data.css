@@ -83,3 +83,14 @@
 .md-detail-heading h3 { margin: 0; }
 .md-active-toggle { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 13px; }
 @media (max-width: 640px) { .md-registry-detail { width: 100vw; } .md-registry-detail header, .md-registry-detail section { padding: 18px; } .md-table-actions { flex-direction: column; align-items: flex-start; } }
+
+/* Plain-language choice cards (packaging measure). */
+.md-choice { grid-column: 1 / -1; display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.md-choice legend { margin-bottom: 8px; padding: 0; color: #122033; font-size: 13px; font-weight: 700; }
+.md-choice__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.md-choice label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid #d5dee8; border-radius: 10px; background: #fff; cursor: pointer; }
+.md-choice label.is-on { border-color: #0872d6; background: #f1f7ff; box-shadow: inset 0 0 0 1px #0872d6; }
+.md-choice label:focus-within { outline: 2px solid #0872d6; outline-offset: 2px; }
+.md-choice input { margin-top: 3px; accent-color: #0872d6; }
+.md-choice strong { display: block; color: #122033; font-size: 13px; }
+.md-choice small { display: block; margin-top: 2px; color: #5b6878; font-size: 11px; line-height: 1.45; }
