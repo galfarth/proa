@@ -103,3 +103,6 @@
 .route-history__sources summary:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 2px; }
 .route-history__sources[open] summary { margin-bottom: 12px; }
 .route-history__table tbody th, .route-history__table tfoot th { color: var(--app-text); font-size: 13px; font-weight: 600; text-transform: none; letter-spacing: 0; }
+.predictive-stack { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.predictive-route--own { grid-template-columns: minmax(0, 1fr) auto; }
+.predictive-more { width: auto; margin-top: 16px; }

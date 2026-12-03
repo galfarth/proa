@@ -4,6 +4,7 @@ import { Loading } from '../../../components/feedback/Loading'
 import { Button } from '../../../components/ui/Button'
 import { useResource } from '../../quotation/api'
 import { brl, integer, modelNames, modelShortNames, monthLabel } from './format'
+import { OwnRoutes } from './OwnRoutes'
 import type { MarketOverview, SurveyRoute } from './types'
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
@@ -65,6 +66,8 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
     </div>
 
     <div className="predictive-grid">
+      <div className="predictive-stack">
+      <OwnRoutes />
       <section className="predictive-panel" aria-labelledby="monitored-routes-title">
         <header className="predictive-panel__head">
           <div>
@@ -93,6 +96,7 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
           })}
         </ul> : <p className="predictive-empty" role="status">Nenhuma rota corresponde a “{query}”.</p>}
       </section>
+      </div>
 
       <aside className="predictive-panel predictive-side" aria-labelledby="model-performance-title">
         <h2 id="model-performance-title">Desempenho dos modelos</h2>
