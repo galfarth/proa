@@ -36,21 +36,35 @@ export function InvoiceKpis({ invoice }: { invoice: Invoice }) {
 
 const cteGap = (cte: Invoice['ctes'][number]) => cte.expected_value == null ? null : Number(cte.freight_value) - Number(cte.expected_value)
 
+type Verdict = { tone: 'ok' | 'bad' | 'open'; label: string; reason?: string }
+
+/** Whether the CT-e matches the contract and passed the last audit. */
+function verdict(cte: Invoice['ctes'][number], invoice: Invoice): Verdict {
+  // A returned or resent invoice was corrected after that audit.
+  const findings = ['DRAFT', 'SUBMITTED'].includes(invoice.status) ? [] : invoice.audit?.findings ?? []
+  const failed = findings.filter(finding => finding.documents.includes(cte.number)).map(finding => finding.title)
+  if (cteGap(cte)) return { tone: 'bad', label: 'Divergente', reason: failed[0] ?? 'Valor diferente do contrato' }
+  if (failed.length) return { tone: 'bad', label: 'Divergente', reason: failed.join(', ') }
+  if (cte.expected_value == null && invoice.audit?.status !== 'APPROVED') return { tone: 'open', label: 'A conferir', reason: 'Sem valor definido pelo contrato' }
+  return { tone: 'ok', label: 'Conforme' }
+}
+
 export function InvoiceCtes({ invoice, base, carrier }: { invoice: Invoice; base: string; carrier: boolean }) {
-  const table = useSortedRows(invoice.ctes, { code: cte => cte.number, volume: cte => Number(cte.volume), expected: cte => cte.expected_value == null ? null : Number(cte.expected_value), value: cte => Number(cte.freight_value), difference: cteGap })
+  const table = useSortedRows(invoice.ctes, { code: cte => cte.number, volume: cte => Number(cte.volume), expected: cte => cte.expected_value == null ? null : Number(cte.expected_value), value: cte => Number(cte.freight_value), check: cte => ['bad', 'open', 'ok'].indexOf(verdict(cte, invoice).tone) })
   return <section className="quote-panel invoice-ctes">
     <h2>CT-es da fatura</h2>
     <p className="quote-caption">Uma fatura pode agrupar vários documentos de transporte.</p>
     <div className="quote-table-wrap"><table className="quote-table">
-      <SortableHead columns={[['code', 'CT-e'], ['volume', 'Volume'], ['expected', 'Esperado'], ['value', 'Faturado'], ['difference', 'Dif.']]} sort={table.sort} onSort={table.onSort} />
+      <SortableHead columns={[['code', 'CT-e'], ['volume', 'Volume'], ['expected', 'Esperado'], ['value', 'Faturado'], ['check', 'Conferência']]} sort={table.sort} onSort={table.onSort} />
       <tbody>{table.rows.map(cte => {
         const difference = cteGap(cte)
-        return <tr key={cte.id} className={difference ? 'invoice-row--bad' : ''}>
+        const check = verdict(cte, invoice)
+        return <tr key={cte.id} className={`invoice-row--${check.tone}`}>
           <td><Link className="quote-link" to={`${base}/${carrier ? 'documents' : 'ctes'}/${cte.id}`}>{cte.number}</Link><small><Link className="quote-link" to={`${base}/contracts/${cte.contract_id}`}>{cte.contract_number}</Link>{cte.document_source === 'PROA_GENERATED' && ' · Gerado pelo PROA'}</small></td>
           <td>{quantity(cte.volume)} {cte.unit}</td>
           <td className="invoice-muted">{cte.expected_value == null ? 'Não definido' : money(cte.expected_value)}</td>
           <td><strong>{money(cte.freight_value)}</strong></td>
-          <td className={difference ? 'invoice-bad' : ''}>{difference == null ? '?' : difference === 0 ? '—' : signedMoney(difference)}</td>
+          <td><span className={`invoice-verdict invoice-verdict--${check.tone}`}><span aria-hidden="true">{{ ok: '✓', bad: '✕', open: '?' }[check.tone]}</span>{check.label}</span>{difference ? <small className="invoice-bad">{signedMoney(difference)}</small> : check.reason && <small>{check.reason}</small>}</td>
         </tr>
       })}</tbody>
     </table></div>

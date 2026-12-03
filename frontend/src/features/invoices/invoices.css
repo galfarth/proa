@@ -39,7 +39,13 @@
 .invoice-detail .invoice-ctes .quote-table td { height: 56px; }
 .invoice-detail .invoice-ctes td > a.quote-link { color: #0872d6; font-size: 13px; }
 .invoice-detail .invoice-ctes td small, .invoice-detail .invoice-ctes td small a.quote-link { font-size: 11px; font-weight: 500; color: #6f7e90; }
-.invoice-row--bad td { background: #fff5f5; }
+.quote-table tr.invoice-row--ok td { background: #eefaf3; }
+.quote-table tr.invoice-row--bad td { background: #fdeeee; }
+.quote-table tr.invoice-row--open td { background: #fff8e8; }
+.invoice-verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.invoice-verdict--ok { color: #14693c; }
+.invoice-verdict--bad { color: #b42318; }
+.invoice-verdict--open { color: #8a5a00; }
 .invoice-bad { color: #b42318; font-weight: 600; }
 .invoice-muted { color: #6f7e90; }
 .invoice-ctes__total { text-align: right; font-size: 13px; margin: 16px 0 0; color: #485a6e; }
