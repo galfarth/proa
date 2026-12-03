@@ -1,0 +1,81 @@
+# ruff: noqa: F811
+"""Vehicles offered in a proposal and the ANTT floor shown next to its price."""
+
+from uuid import UUID, uuid4
+
+from sqlalchemy.orm import Session
+from test_auth import app_db, identity  # noqa: F401
+from test_intelligence import MANIFEST, import_release
+from test_quotation import proposal_payload, setup_bid, world  # noqa: F401
+
+from app.models.master_data import VehicleType
+from app.models.quotation import Demand
+
+
+def add_vehicle(world, name="Carreta LS 6 eixos", axles=6):
+    with Session(world["engine"]) as db:
+        vehicle = VehicleType(
+            code=f"VTP-{axles}", name=name, category="COMBINATION", axle_count=axles
+        )
+        db.add(vehicle)
+        db.commit()
+        return str(vehicle.id)
+
+
+def test_proposal_offers_more_than_one_vehicle(world):
+    _, bid = setup_bid(world)
+    url = f"/api/v1/opportunities/{bid['id']}/proposals"
+    headers = world["carrier"]["headers"]
+    body = proposal_payload(world)
+    unknown = {**body, "other_vehicle_type_ids": [str(uuid4())]}
+    assert world["client"].post(url, headers=headers, json=unknown).status_code == 422
+    body["other_vehicle_type_ids"] = [add_vehicle(world)]
+    result = world["client"].post(url, headers=headers, json=body)
+    assert result.status_code == 201, result.text
+    assert result.json()["vehicle_type"] == "Carreta + Carreta LS 6 eixos"
+    assert result.json()["vehicle_type_id"] == world["vehicle_type_id"]
+
+
+def test_every_offered_vehicle_must_match_the_required_one(world):
+    demand, bid = setup_bid(world)
+    with Session(world["engine"]) as db:
+        row = db.get(Demand, UUID(demand["id"]))
+        row.vehicle_type_id = UUID(world["vehicle_type_id"])
+        db.commit()
+    body = {
+        **proposal_payload(world),
+        "other_vehicle_type_ids": [add_vehicle(world)],
+    }
+    assessment = world["client"].post(
+        f"/api/v1/opportunities/{bid['id']}/compatibility",
+        headers=world["carrier"]["headers"],
+        json=body,
+    )
+    assert assessment.json()["status"] == "INCOMPATIBLE"
+
+
+def test_carrier_sees_the_floor_of_its_own_opportunity(world):
+    with Session(world["engine"]) as db:
+        import_release(db, MANIFEST)
+        db.commit()
+    vehicle = add_vehicle(world)
+    _, bid = setup_bid(world)
+
+    def reference(actor="carrier", **params):
+        return world["client"].get(
+            f"/api/v1/opportunities/{bid['id']}/antt-reference",
+            headers=world[actor]["headers"],
+            params={"vehicle_type_id": vehicle, **params},
+        )
+
+    answer = reference()
+    assert answer.status_code == 200, answer.text
+    missing = answer.json()
+    assert missing["reference"] is None and "Granel sólido" in missing["cargo_types"]
+    informed = {"distance_km": "840", "cargo_type": "Granel sólido"}
+    floor = reference(**informed).json()["reference"]
+    # 96 t in a 6-axle combination (32 t) are 3 vehicles.
+    assert (floor["per_vehicle"], floor["vehicles"]) == ("7033.85", 3)
+    fleet = reference(**informed, capacity_t="48").json()["reference"]
+    assert (fleet["payload_source"], fleet["vehicles"]) == ("FLEET", 2)
+    assert reference("shipper", **informed).status_code == 403

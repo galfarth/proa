@@ -1,0 +1,62 @@
+/* Enviar proposta: operation summary, vehicles and comparison with the ANTT floor. */
+.proposal-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); margin-bottom: 18px; border: 1px solid var(--proa-border); border-radius: 12px; background: #fff; overflow: hidden; }
+.proposal-summary__volume { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 150px; padding: 20px 26px; background: #063d79; color: #fff; }
+.proposal-summary__volume small { font-size: 12px; opacity: .85; }
+.proposal-summary__volume strong { font-size: 30px; line-height: 36px; white-space: nowrap; }
+.proposal-summary__main { min-width: 0; padding: 18px 24px; }
+.proposal-summary header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
+.proposal-summary h2 { margin: 0; font-size: 18px; line-height: 24px; }
+.proposal-summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0; }
+.proposal-summary dt, .proposal-review dt { color: var(--proa-muted); font-size: 12px; }
+.proposal-summary dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; line-height: 20px; }
+.proposal-summary dd small { display: block; color: var(--proa-muted); font-size: 12px; font-weight: 400; }
+.proposal-summary p { margin: 12px 0 0; font-size: 13px; line-height: 19px; }
+
+.proposal-form { min-height: 0; }
+.proposal-form__body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 32px; align-items: start; margin: 16px 0 24px; }
+.proposal-section { margin: 0 0 28px; }
+.proposal-section h3 { margin: 0 0 4px; font-size: 15px; }
+.proposal-section > p { margin: 0 0 14px; color: var(--proa-muted); font-size: 13px; }
+.proposal-section .quote-grid { align-items: start; margin-top: 14px; }
+.proposal-wide { grid-column: 1 / -1; }
+.proposal-fill, .proposal-floor__adjust { margin-top: 8px; padding: 2px 0; border: 0; background: none; color: #0872d6; font: 600 12px Inter, sans-serif; cursor: pointer; }
+
+.proposal-vehicles { min-width: 0; margin: 0; padding: 0; border: 0; }
+.proposal-vehicles h4 { margin: 0 0 8px; color: #52647a; font-size: 12px; }
+.proposal-vehicles__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.proposal-vehicles details { margin-top: 14px; }
+.proposal-vehicles summary { margin-bottom: 10px; color: #0872d6; font-size: 13px; font-weight: 600; cursor: pointer; }
+.proposal-vehicles > p { margin: 0; font-size: 13px; line-height: 19px; }
+.proposal-vehicle { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--proa-border); border-radius: 8px; cursor: pointer; }
+.proposal-vehicle:hover { border-color: #9cc6ef; }
+.proposal-vehicle.is-checked { border-color: #0872d6; background: #eef6ff; }
+.proposal-vehicle:focus-within { outline: 2px solid #0872d6; outline-offset: 1px; }
+.proposal-vehicle input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #0872d6; }
+.proposal-vehicle strong, .proposal-vehicle small { display: block; }
+.proposal-vehicle strong { font-size: 13px; line-height: 19px; }
+.proposal-vehicle small { color: var(--proa-muted); font-size: 12px; line-height: 18px; }
+
+.proposal-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0 0 20px; }
+.proposal-review div { padding: 13px 0; border-bottom: 1px solid #e6ecf2; }
+.proposal-review dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; line-height: 21px; }
+
+.proposal-floor { position: sticky; top: 90px; padding: 20px; border: 1px solid var(--proa-border); border-radius: 12px; background: #f8fafc; }
+.proposal-floor__price small, .proposal-floor__price strong, .proposal-floor__price span { display: block; }
+.proposal-floor__price small, .proposal-floor__price span { color: var(--proa-muted); font-size: 12px; line-height: 18px; }
+.proposal-floor__price strong { font-size: 24px; line-height: 32px; }
+.proposal-floor .proposal-floor__verdict { margin: 14px 0 0; padding: 11px 13px; border-radius: 8px; background: #e6f5ed; color: #17613b; }
+.proposal-floor .proposal-floor__verdict--below { background: #fdecea; color: #9a2a1f; }
+.proposal-floor__verdict strong, .proposal-floor__verdict span { display: block; }
+.proposal-floor__verdict strong { font-size: 14px; line-height: 20px; }
+.proposal-floor h3 { margin: 20px 0 8px; font-size: 14px; }
+.proposal-floor dl { margin: 0; }
+.proposal-floor dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #e3eaf1; font-size: 13px; }
+.proposal-floor dt { color: var(--proa-muted); }
+.proposal-floor dd { margin: 0; font-weight: 600; text-align: right; }
+.proposal-floor p { margin: 10px 0 0; color: #5d6e81; font-size: 12px; line-height: 18px; }
+.proposal-floor__inputs { display: grid; gap: 10px; margin-top: 12px; }
+.proposal-floor__inputs span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
+.proposal-floor__inputs input, .proposal-floor__inputs select { box-sizing: border-box; width: 100%; height: 38px; padding: 0 10px; border: 1px solid #8a9bad; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; }
+
+@media (max-width: 1150px) { .proposal-form__body { grid-template-columns: minmax(0, 1fr); } .proposal-floor { position: static; } }
+@media (max-width: 700px) { .proposal-summary, .proposal-review { grid-template-columns: minmax(0, 1fr); } }

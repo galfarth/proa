@@ -24,13 +24,13 @@
 .quote-decision-dialog .button--outline{border-color:#d8e2ee;color:#485a6e;background:#fff}
 
 /* Nova demanda: orientação, navegação e validação sem balões nativos genéricos. */
-.quote-steps li{padding:0;background:transparent;border:0}
+.quote-steps li{min-width:max-content;padding:0;background:transparent;border:0}
 .quote-steps li button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;padding:0 14px;border:1px solid #e8eef5;border-radius:24px;background:#fff;color:#485a6e;font:600 12px Inter,sans-serif;white-space:nowrap;cursor:pointer}
 .quote-steps li.active button{background:#0872d6;border-color:#0872d6;color:#fff}
 .quote-steps li.done button{background:#eaf4ff;border-color:#d8eafa;color:#075cad}
 .quote-steps li button:disabled{cursor:default;opacity:1}
 .quote-steps li button:focus-visible{outline:2px solid #0872d6;outline-offset:2px}
-.quote-steps li button span{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-size:11px}
+.quote-steps li button span{display:inline-grid;flex:none;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-size:11px}
 .quote-context{padding:12px 14px;border:1px solid #e3ebf3;border-radius:10px;background:#f8fafc}
 .quote-context strong{color:#122033;font-size:13px;line-height:20px}
 .quote-context small{color:#66778a;font-size:11px;font-weight:400}
@@ -70,11 +70,24 @@
 .quote-wizard-form .material-field[data-error=true]>.material-field__label,.quote-wizard-form .material-field__error,.quote-wizard-form .quote-field-error,.quote-wizard-form .md-select .material-field__error{color:#b3261e!important}
 .quote-wizard-form .quote-field-error{display:block;margin-top:4px;font-size:12px;font-weight:400}
 
-/* Carrier opportunities: deadline urgency and the next step on each row. */
-.quote-table td small.quote-deadline{display:table;line-height:18px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#24527f;background:#eaf2fb}
-.quote-table td small.quote-deadline--soon{color:#8a5100;background:#fff3dc}
-.quote-table td small.quote-deadline--urgent{color:#a1261b;background:#fde8e6}
-.quote-table td small.quote-deadline--closed{color:#5b6878;background:#eef1f5}
-.quote-row-actions{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;white-space:nowrap}
-.quote-row-actions .quote-row-cta{height:34px;min-width:0;padding:0 14px;font-size:12px}
-.quote-sent{padding:3px 10px;border-radius:999px;background:#e3f6ec;color:#17663f;font-size:12px;font-weight:700}
+/* Carrier opportunities: one card per Bid, with deadline urgency and the next step. */
+.quote-deadline{display:inline-block;line-height:18px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#24527f;background:#eaf2fb;white-space:nowrap}
+.quote-deadline--soon{color:#8a5100;background:#fff3dc}
+.quote-deadline--urgent{color:#a1261b;background:#fde8e6}
+.quote-deadline--closed{color:#5b6878;background:#eef1f5}
+.opportunity-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.opportunity-card{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:24px;padding:18px 20px;border:1px solid #e0e6ee;border-left:4px solid #cbd5e0;border-radius:12px;background:#fff}
+.opportunity-card--open{border-left-color:#0872d6}
+.opportunity-card__top{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.opportunity-card h2{margin:10px 0 14px;font-size:16px;line-height:23px;font-weight:600;overflow-wrap:anywhere}
+.opportunity-card h2 span[aria-hidden]{color:#0872d6}
+.opportunity-card dl{display:grid;grid-template-columns:1.5fr .7fr 1.3fr 1fr;gap:12px 20px;margin:0}
+.opportunity-card dt{font-size:11px;line-height:16px;color:#65768b}
+.opportunity-card dd{margin:2px 0 0;font-size:13px;line-height:19px;font-weight:500;overflow-wrap:anywhere}
+.opportunity-card__side{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:10px;padding-left:20px;border-left:1px solid #edf1f5;text-align:center}
+.opportunity-card__proposal{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#65768b}
+.opportunity-card__proposal strong{font-size:16px;line-height:22px;color:#122033;font-variant-numeric:tabular-nums}
+.quote-page .opportunity-card__side .button{height:40px;padding:0 14px;font-size:13px}
+@media(max-width:1200px){.opportunity-card dl{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.opportunity-card{grid-template-columns:minmax(0,1fr);gap:16px}.opportunity-card__side{padding:14px 0 0;border-left:0;border-top:1px solid #edf1f5}}
+.quote-toolbar .quote-actions{flex:none}.quote-toolbar .quote-link{white-space:nowrap}

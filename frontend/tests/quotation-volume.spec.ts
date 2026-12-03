@@ -36,13 +36,13 @@ test('CARRIER: proposta localiza volume/capacidade e preserva decimal enviado', 
   ]) {
     volume = raw
     await page.goto(`/carrier/opportunities/${bid.id}/proposal`)
-    await expect(page.locator('.quote-info')).toContainText(`KCL • ${display} t`)
+    await expect(page.locator('.proposal-summary__volume')).toContainText(`${display} t`)
     await page.getByLabel('Valor total do frete (R$)', { exact: true }).fill('51840')
     await page.getByLabel('Capacidade disponível (t)', { exact: true }).fill(capacity)
-    await page.getByLabel('Validade da proposta', { exact: true }).fill('2026-12-23')
+    await page.getByLabel('Validade da proposta', { exact: true }).fill('2026-12-21')
     await page.getByLabel('Disponibilidade para carregamento', { exact: true }).fill('2026-12-20')
     await page.getByRole('button', { name: 'Avançar', exact: true }).click()
-    await expect(page.locator('.quote-facts')).toContainText(`${formattedCapacity} t`)
+    await expect(page.locator('.proposal-review')).toContainText(`${formattedCapacity} de ${display} t`)
     await page.screenshot({ path: `../docs/validation/master-data/visual-review/proposal-volume-${raw}.png` })
     await page.getByRole('button', { name: 'Avançar', exact: true }).click()
     const submission = page.waitForRequest(request => request.method() === 'POST' && request.url().endsWith(`/opportunities/${bid.id}/proposals`))

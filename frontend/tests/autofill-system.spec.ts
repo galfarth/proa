@@ -198,11 +198,12 @@ test('proposta preenche veículo exigido somente quando consta na declaração d
   await page.route(`**/api/v1/opportunities/${bid.id}`, route => route.fulfill({ json: { ...bid, demand: { ...demand, vehicle_type_id: catalogIds.vehicle_type_id }, my_proposals: [] } }))
   await page.route(`**/api/v1/companies/${carrierCompany}`, route => route.fulfill({ json: { vehicle_types: [{ id: catalogIds.vehicle_type_id, name: 'Carreta', is_active: true }] } }))
   await enter(page, 'CARRIER'); await page.goto(`/carrier/opportunities/${bid.id}/proposal`)
-  await expect(page.getByLabel('Tipo de veículo da proposta', { exact: true })).toHaveValue(catalogIds.vehicle_type_id)
+  const vehicle = page.getByRole('checkbox', { name: 'Carreta', exact: true })
+  await expect(vehicle).toBeChecked()
   await expect(page.getByLabel('Capacidade disponível (t)', { exact: true })).toHaveValue('')
-  await page.getByLabel('Tipo de veículo da proposta', { exact: true }).selectOption('')
+  await vehicle.uncheck()
   await page.getByLabel('Observações (opcional)', { exact: true }).fill('Conferir frota')
-  await expect(page.getByLabel('Tipo de veículo da proposta', { exact: true })).toHaveValue('')
+  await expect(vehicle).not.toBeChecked()
 })
 
 test('Empresa CARRIER: CNPJ preenche endereço e contato público, sem inventar responsável', async ({ page }) => {
@@ -265,15 +266,15 @@ test('CNPJ não mistura endereço empresarial com outro CEP informado manualment
   await expect(dialog.getByLabel('Número', { exact: true })).toHaveValue('')
 })
 
-test('retirar vínculo de frota remove veículo que não consta na declaração da empresa', async ({ page }) => {
+test('veículo da frota aparece na proposta mesmo sem constar na declaração da empresa', async ({ page }) => {
   await setup(page, 'CARRIER')
   await page.route(`**/api/v1/companies/${carrierCompany}`, route => route.fulfill({ json: { vehicle_types: [] } }))
   await page.route(`**/api/v1/companies/${carrierCompany}/fleet/capabilities`, route => route.fulfill({ json: { items: [{ id: 'capacity', vehicle_type_id: 'fleet-vehicle', vehicle_type_name: 'Carreta da capacidade', capacity_t: '32', is_active: true }] } }))
   await enter(page, 'CARRIER'); await page.goto(`/carrier/opportunities/${bid.id}/proposal`)
-  await page.getByLabel('Capacidade comercial da frota').selectOption('capacity')
-  await expect(page.getByLabel('Tipo de veículo da proposta', { exact: true })).toHaveValue('fleet-vehicle')
-  await page.getByLabel('Capacidade comercial da frota').selectOption('')
-  await expect(page.getByLabel('Tipo de veículo da proposta', { exact: true })).toHaveValue('')
+  const vehicle = page.getByRole('checkbox', { name: 'Carreta da capacidade' })
+  await expect(vehicle).not.toBeChecked()
+  await vehicle.check()
+  await expect(page.getByText('32 t por viagem')).toBeVisible()
 })
 
 test('armazém permite pesquisar e selecionar município e UF sem CEP', async ({ page }) => {

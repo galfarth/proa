@@ -1,4 +1,4 @@
-import { catalogIds, mockMasterData, selectCatalog } from './master-data-fixtures'
+import { mockMasterData, selectCatalog } from './master-data-fixtures'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { login, mockAuth } from './auth-fixtures'
@@ -92,8 +92,8 @@ test('CARRIER: oportunidade, envio de proposta, filtros e sessão', async ({ pag
   await capture(page, 'carrier', 'detail')
   await page.getByRole('link', { name: 'Enviar proposta', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Condições comerciais' })).toBeVisible()
-  for (const [label, value] of [['Valor total do frete (R$)', '51840'], ['Capacidade disponível (t)', '96'], ['Validade da proposta', '2026-12-23'], ['Disponibilidade para carregamento', '2026-12-20']]) await page.getByLabel(label, { exact: true }).fill(value)
-  await page.getByLabel('Tipo de veículo da proposta', { exact: true }).selectOption(catalogIds.vehicle_type_id)
+  for (const [label, value] of [['Valor total do frete (R$)', '51840'], ['Capacidade disponível (t)', '96'], ['Validade da proposta', '2026-12-21'], ['Disponibilidade para carregamento', '2026-12-20']]) await page.getByLabel(label, { exact: true }).fill(value)
+  await page.getByRole('checkbox', { name: 'Carreta', exact: true }).check()
   await capture(page, 'carrier', 'proposal')
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()
   await page.getByRole('button', { name: 'Voltar', exact: true }).click()

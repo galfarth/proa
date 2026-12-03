@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies.auth import get_current_profile, require_profile_types
 from app.db.session import get_db_session
 from app.models.company import Branch, Company, CompanyMembership
-from app.models.quotation import BidCarrier, Proposal
+from app.models.quotation import BidCarrier, Demand, Proposal
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query
 from app.schemas.quotation import (
@@ -257,6 +258,24 @@ def select_proposal(proposal_id: UUID, payload: SelectInput, db: DB, profile: Sh
 @router.post("/bids/{bid_id}/selection/reverse", response_model=SelectionOutput)
 def reverse_selection(bid_id: UUID, payload: ReverseInput, db: DB, profile: Shipper):
     return decisions.reverse_selection(db, profile, bid_id, payload)
+
+
+@router.get("/opportunities/{bid_id}/antt-reference")
+def opportunity_antt_reference(
+    bid_id: UUID,
+    db: DB,
+    profile: Carrier,
+    vehicle_type_id: UUID | None = None,
+    capacity_t: Annotated[Decimal | None, Query(gt=0, le=1000)] = None,
+    distance_km: Annotated[Decimal | None, Query(gt=0, le=100000)] = None,
+    cargo_type: Annotated[str, Query(max_length=100)] = "",
+):
+    from app.services.antt import opportunity_reference
+
+    demand = db.get(Demand, service.opportunity(db, profile, bid_id).demand_id)
+    return opportunity_reference(
+        db, demand, vehicle_type_id, capacity_t, distance_km, cargo_type
+    )
 
 
 @router.post("/opportunities/{bid_id}/compatibility")

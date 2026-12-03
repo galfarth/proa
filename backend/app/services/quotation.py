@@ -272,14 +272,21 @@ def submit_proposal(
         str(profile.id) if payload.compatibility_acknowledged else None
     )
     proposal_values = payload.model_dump(
-        exclude={"membership_id", "compatibility_acknowledged"}
+        exclude={
+            "membership_id",
+            "compatibility_acknowledged",
+            "other_vehicle_type_ids",
+        }
     )
     proposal_values["compatibility_snapshot"] = assessment
-    proposal_values["vehicle_type"] = (
-        reference(db, VehicleType, payload.vehicle_type_id).name
-        if payload.vehicle_type_id
-        else ""
+    vehicles = [payload.vehicle_type_id, *payload.other_vehicle_type_ids]
+    proposal_values["vehicle_type"] = " + ".join(
+        reference(db, VehicleType, vehicle).name
+        for vehicle in dict.fromkeys(vehicles)
+        if vehicle
     )
+    if len(proposal_values["vehicle_type"]) > 160:
+        raise HTTPException(422, "Selecione menos tipos de veículo.")
     proposal = Proposal(
         **proposal_values,
         bid_id=bid.id,

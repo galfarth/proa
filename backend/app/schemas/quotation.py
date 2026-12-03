@@ -112,6 +112,9 @@ class ProposalInput(Input):
     fleet_capability_id: UUID | None = None
     compatibility_acknowledged: bool = False
     vehicle_type_id: UUID | None = None
+    # A carrier may serve one operation with more than one vehicle type; the one
+    # above is the main vehicle, used by the contract and its CT-es.
+    other_vehicle_type_ids: list[UUID] = Field(default_factory=list, max_length=5)
     membership_id: UUID
     carrier_branch_id: UUID
     freight_value: Money
@@ -146,6 +149,7 @@ class ListFilters(Input):
     volume_max: Decimal | None = Field(default=None, ge=0)
     value_min: Decimal | None = Field(default=None, ge=0)
     value_max: Decimal | None = Field(default=None, ge=0)
+    sort: str = Field(default="", max_length=40)
     page: int = Field(default=1, ge=1)
     page_size: int = Field(default=20, ge=1, le=100)
 

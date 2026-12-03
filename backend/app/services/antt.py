@@ -9,11 +9,15 @@ from sqlalchemy import func, select
 
 from app.domain.antt.calculator import calculate
 from app.domain.antt.commercial import calculate_commercial
-from app.domain.antt.schemas import FloorCategoryCurve, FloorDistanceCurve
+from app.domain.antt.schemas import (
+    DemandFloorReference,
+    FloorCategoryCurve,
+    FloorDistanceCurve,
+)
 from app.domain.antt.validity import CalculationPurpose, validity
 from app.domain.vehicle_payload import typical_payload
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
-from app.models.master_data import VehicleType
+from app.models.master_data import Packaging, Route, VehicleType
 from app.services.master_data import scoped_members
 from app.services.quotation import commit
 
@@ -407,3 +411,63 @@ def demand_reference(db, request):
             "Não inclui pedágio, retorno vazio nem outras parcelas da operação."
         ),
     }
+
+
+def suggested_cargo(packaging):
+    """ANTT cargo type implied by how the packaging carries the load, or ""."""
+    if packaging is None:
+        return ""
+    if packaging.packaging_kind == "BULK":
+        liquid = packaging.measurement_dimension == "VOLUME"
+        return "Granel líquido" if liquid else "Granel sólido"
+    return "Carga Geral" if packaging.packaging_kind == "UNITIZED" else ""
+
+
+def opportunity_reference(
+    db, demand, vehicle_type_id, capacity_t, distance_km, cargo_type
+):
+    """ANTT floor of an opportunity, so the carrier can weigh its own price.
+
+    Uses what the demand already states (route distance, packaging, volume and
+    date) and the carrier's vehicle. Without a vehicle, a 5-axle combination is
+    the reference. ``reference`` is null while something is missing.
+    """
+    route = db.get(Route, demand.route_id) if demand.route_id else None
+    packaging = db.get(Packaging, demand.packaging_id) if demand.packaging_id else None
+    distance_km = distance_km or (route.distance_km if route else None)
+    cargo_type = cargo_type or suggested_cargo(packaging)
+    vehicle_type_id = vehicle_type_id or demand.vehicle_type_id
+    if vehicle_type_id is None:
+        vehicle_type_id = db.scalar(
+            select(VehicleType.id)
+            .where(
+                VehicleType.category == "COMBINATION",
+                VehicleType.axle_count == 5,
+                VehicleType.is_active.is_(True),
+            )
+            .order_by(VehicleType.name)
+            .limit(1)
+        )
+    release = catalog(db, demand.loading_date, "QUOTE_SIMULATION")
+    result = {
+        "distance_km": str(distance_km) if distance_km else None,
+        "cargo_type": cargo_type,
+        "cargo_types": sorted({row["cargo_type"] for row in release["tables"]["A"]}),
+        "reference": None,
+    }
+    if not (distance_km and cargo_type and vehicle_type_id):
+        return result
+    result["reference"] = demand_reference(
+        db,
+        DemandFloorReference(
+            operation_date=demand.loading_date,
+            cargo_type=cargo_type,
+            vehicle_type_id=vehicle_type_id,
+            distance_km=distance_km,
+            volume_t=demand.volume if demand.unit == "t" else None,
+            minimum_capacity_t=capacity_t or demand.minimum_vehicle_capacity_t,
+        ),
+    )
+    if capacity_t:
+        result["reference"]["payload_source"] = "FLEET"
+    return result

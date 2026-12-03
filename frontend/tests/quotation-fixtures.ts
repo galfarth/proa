@@ -23,6 +23,8 @@ export async function mockQuotation(page: BrowserPage, role: 'SHIPPER' | 'CARRIE
     else if (path === '/dashboard/summary') json = { open_demands: saved ? 1 : 0, active_bids: quote?.status === 'OPEN' ? 1 : 0, received_proposals: sent ? 1 : 0, active_contracts: 0, ctes: 0, divergent_ctes: 0, invoices_pending_audit: 0, divergent_invoices: 0, value_in_divergent_invoices: '0.00', open_issues: 0, critical_issues: 0, opportunities: quote?.status === 'OPEN' ? 1 : 0, proposals: sent ? 1 : 0, selected_proposals: 0, sent_invoices: 0 }
     else if (path === '/vehicle-implements' || path.endsWith('/fleet/capabilities')) json = { items: [] }
     else if (path.endsWith('/compatibility')) json = { status: 'PARTIAL', checks: [{ code: 'FLEET_NOT_DECLARED', status: 'UNKNOWN', message: 'Frota não vinculada', expected: null, actual: null }], requires_acknowledgment: false, limitation: 'Dados declarados.' }
+    else if (path === '/notifications') json = []
+    else if (path.endsWith('/antt-reference')) json = { distance_km: '1800', cargo_type: 'Granel sólido', cargo_types: ['Carga Geral', 'Granel sólido'], reference: { vehicle_type: 'Carreta 5 eixos', per_vehicle: '12000.00', payload_t: '32', vehicles: 3, total: '36000.00', per_ton: '375.00', regulation: 'Resolução ANTT', exclusions: 'Não inclui pedágio.', requires_revalidation: false, validity_note: '' } }
     else if (path === '/quotation/carriers') json = [{ id: carrierCompany, name: 'Transportadora de teste' }]
     else if (path === '/quotation/responsibles') json = [{ id: member, name: 'Teste SHIPPER' }]
     else if (path === '/quotation/shippers') json = [{ id: shipperCompany, name: 'Embarcador de teste' }]

@@ -7,8 +7,16 @@ from sqlalchemy import select
 
 from app.models.company import Branch
 from app.models.fleet import FleetCapability
+from app.models.master_data import VehicleType
 from app.models.quotation import Bid, BidCarrier, Demand
 from app.repositories.quotation import memberships
+
+
+def overall_status(checks):
+    states = {check["status"] for check in checks}
+    if "FAIL" in states:
+        return "INCOMPATIBLE"
+    return "PARTIAL" if "UNKNOWN" in states else "COMPATIBLE"
 
 
 def evaluate(demand, capability, vehicle_type_id, loading_date):
@@ -100,19 +108,12 @@ def evaluate(demand, capability, vehicle_type_id, loading_date):
         add(
             "FLEET_NOT_DECLARED",
             "UNKNOWN",
-            "Capacidade comercial não vinculada; frota não verificada.",
+            "Veículo sem capacidade cadastrada na frota da transportadora.",
         )
     if demand.vehicle_requirements:
         add("SHIPPER_RESTRICTIONS", "UNKNOWN", demand.vehicle_requirements)
-    status = (
-        "INCOMPATIBLE"
-        if any(c["status"] == "FAIL" for c in checks)
-        else "PARTIAL"
-        if any(c["status"] == "UNKNOWN" for c in checks)
-        else "COMPATIBLE"
-    )
     return {
-        "status": status,
+        "status": overall_status(checks),
         "checks": checks,
         "evaluated_at": datetime.now(UTC).isoformat(),
         "method": "DECLARED_CONSTRAINTS_V1",
@@ -156,6 +157,33 @@ def assess(db, profile, bid_id, payload):
     result = evaluate(
         demand, capability, payload.vehicle_type_id, payload.loading_availability
     )
+    for vehicle_type_id in payload.other_vehicle_type_ids:
+        # Every vehicle offered has to meet the same requirements.
+        other = db.scalar(
+            select(FleetCapability)
+            .where(
+                FleetCapability.company_id == member.company_id,
+                FleetCapability.vehicle_type_id == vehicle_type_id,
+                FleetCapability.is_active.is_(True),
+            )
+            .order_by(FleetCapability.capacity_t.desc(), FleetCapability.id)
+            .limit(1)
+        )
+        vehicle = db.get(VehicleType, vehicle_type_id)
+        checks = evaluate(demand, other, vehicle_type_id, payload.loading_availability)[
+            "checks"
+        ]
+        result["checks"] += [
+            check
+            | {
+                "code": f"{check['code']}:{vehicle_type_id}",
+                "message": f"{vehicle.name if vehicle else 'Veículo'}: "
+                f"{check['message']}",
+            }
+            for check in checks
+            if check["code"] != "SHIPPER_RESTRICTIONS"
+        ]
+        result["status"] = overall_status(result["checks"])
     # Old integrations without structured requirements keep their submission contract.
     # Their assessment remains PARTIAL, never silently COMPATIBLE.
     result["requires_acknowledgment"] = result["status"] == "PARTIAL" and bool(
