@@ -162,3 +162,6 @@
 @media (max-width: 900px) { .intel-market-layout { grid-template-columns: 1fr; } }
 .intel-backtest-layout--single { grid-template-columns: minmax(0, 1fr); }
 .intel-data-quality > summary { cursor: pointer; color: var(--app-blue, #0872d6); font-size: 13px; font-weight: 600; }
+.commercial-total { display: grid; gap: 4px; margin: 20px 0; padding: 18px 22px; border: 1px solid #9dd3b6; border-radius: 12px; background: #effaf4; color: #17663f; font-size: 13px; }
+.commercial-total strong { font-size: 32px; line-height: 1.2; }
+.commercial-total small { font-size: 16px; }

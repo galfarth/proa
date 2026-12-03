@@ -51,6 +51,7 @@ export function CommercialQuote({ floor, companyId, branchId }: { floor: FloorRe
       <Button type="submit" disabled={busy || !companyId || !branchId}>{busy ? 'Calculando…' : 'Calcular composição comercial'}</Button>
     </form>
     {error && <p role="alert">{error}</p>}
+    {result && <div className="commercial-total" role="status"><span>Frete empresa por tonelada</span><strong>{money(String(result.company_per_ton))}<small>/t</small></strong><span>É o frete a ser pago.</span></div>}
     {result && <details><summary>Memória da composição comercial</summary>
       <p>Motorista com raio = ({floor.parameters.distance_km} km + {radius} km) × CCD {floor.CCD} + CC {money(floor.CC)} = {money(String(result.driver))}.</p>
       <p>Transportadora = motorista com raio / (1 − {icms}% de ICMS do frete − {margin}% de margem) + pedágio de {money(floor.parameters.toll_value)} = {money(String(result.carrier))}.</p>
@@ -60,7 +61,6 @@ export function CommercialQuote({ floor, companyId, branchId }: { floor: FloorRe
     {result && <dl className="quote-facts">{[
       ['Piso motorista com raio', result.driver], ['Motorista por tonelada', result.driver_per_ton],
       ['Frete transportadora', result.carrier], ['Transportadora por tonelada', result.carrier_per_ton],
-      ['Frete empresa por tonelada', result.company_per_ton],
     ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{money(String(value))}</dd></div>)}</dl>}
   </section>
 }
