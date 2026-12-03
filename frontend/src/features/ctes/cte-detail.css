@@ -40,3 +40,5 @@
 .cte-detail__summary p { margin: 8px 0 10px; color: #33475b; font-size: 14px; }
 @media (max-width: 1100px) { .cte-detail__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cte-detail__grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .cte-detail__kpis, .cte-detail__facts { grid-template-columns: 1fr; } .cte-detail__route { grid-template-columns: 1fr; } .cte-detail__route > div:last-child { text-align: left; } .cte-detail__route > span { transform: rotate(90deg); } }
+.cte-detail__vehicle{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#f2f7fd;border:1px solid #d6e6f7;color:#485a6e;font-size:12px;line-height:19px}
+.cte-detail__vehicle strong{color:#0b4f96}

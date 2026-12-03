@@ -140,7 +140,7 @@ class CteImportService:
                 Contract.status.in_(["ACTIVE", "COMPLETED"]),
             )
         ):
-            generated = None if replacement else replaceable(db, contract.id)
+            generated = [] if replacement else replaceable(db, contract.id)
             if contract.status == "COMPLETED" and not replacement and not generated:
                 continue
             shipper, branch = (
@@ -150,8 +150,7 @@ class CteImportService:
             remaining = contract.contracted_volume - contract.consumed_volume
             if replacement and replacement.contract_id == contract.id:
                 remaining += replacement.volume
-            if generated:
-                remaining += generated.volume
+            remaining += sum((cte.volume for cte in generated), Decimal(0))
             if (
                 p["taker_tax_id"] in {tax(shipper.tax_id), tax(branch.tax_id)}
                 and contract.valid_from
@@ -242,9 +241,12 @@ class CteImportService:
             if contract.status == "COMPLETED":
                 contract.status = "ACTIVE"
         else:
-            # The fiscal XML supersedes the CT-e PROA generated at activation.
-            generated = replaceable(db, contract.id)
-            if generated:
+            # The fiscal XML supersedes the CT-es PROA generated at activation,
+            # one vehicle at a time, until its volume fits the contract.
+            volume = Decimal(p["volume"])
+            for generated in replaceable(db, contract.id):
+                if contract.contracted_volume - contract.consumed_volume >= volume:
+                    break
                 contract.consumed_volume -= generated.volume
                 generated.status = "SUBSTITUTED"
                 if contract.status == "COMPLETED":

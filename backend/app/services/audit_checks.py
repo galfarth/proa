@@ -9,6 +9,7 @@ from app.models.bid_selection import BidSelection
 from app.models.contract import Contract
 from app.models.invoice import InvoiceCte
 from app.services.contracts import route_reference
+from app.services.generated_ctes import expected_piece_freight
 
 
 def normalized(value):
@@ -38,7 +39,8 @@ def expected_freight(contract, doc):
         )
     if contract.pricing_basis == "TOTAL" and doc.volume == contract.contracted_volume:
         return contract.freight_value
-    return None
+    # A contract split by PROA into one CT-e per vehicle prorates its freight.
+    return expected_piece_freight(contract, doc)
 
 
 def evaluate(db, invoice, documents):

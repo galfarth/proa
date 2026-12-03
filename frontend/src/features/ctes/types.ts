@@ -14,4 +14,6 @@ export type CteDetailData = Cte & {
   contracted_freight: string | null
   documented_volume: string
   invoice: { id: string; invoice_number: string; status: string; due_date: string } | null
+  /** Set when PROA split the contract into one CT-e per vehicle. */
+  vehicle?: { index: number; count: number; capacity_t: string; capacity_source: string } | null
 }

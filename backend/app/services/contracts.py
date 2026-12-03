@@ -242,14 +242,13 @@ def cancel(db, profile, contract_id, reason):
     row = owned_contract(db, profile, contract_id, lock=True)
     from app.services.generated_ctes import replaceable
 
-    # The CT-e PROA generated at activation does not represent a real operation
-    # while unbilled: it is cancelled together with the contract.
-    generated = (
-        replaceable(db, row.id) if row.status in {"ACTIVE", "COMPLETED"} else None
-    )
-    if generated and generated.volume == row.consumed_volume:
-        generated.status = "CANCELLED"
-        row.consumed_volume -= generated.volume
+    # The CT-es PROA generated at activation do not represent a real operation
+    # while unbilled: they are cancelled together with the contract.
+    generated = replaceable(db, row.id) if row.status in {"ACTIVE", "COMPLETED"} else []
+    if generated and sum(cte.volume for cte in generated) == row.consumed_volume:
+        for cte in generated:
+            cte.status = "CANCELLED"
+        row.consumed_volume = 0
         row.status = "ACTIVE"
     if row.status not in {"DRAFT", "ACTIVE"} or row.consumed_volume > 0:
         raise HTTPException(

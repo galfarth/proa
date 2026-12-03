@@ -51,7 +51,7 @@ export function CteDetail({ carrier = false }: { carrier?: boolean }) {
 
     <div className="cte-detail__kpis">
       <article><small>Valor do frete</small><strong>{money(c.freight_value)}</strong>{pricePerTon && <span>Contrato: {pricePerTon}</span>}</article>
-      <article><small>Volume transportado</small><strong>{quantity(c.volume)} {c.unit}</strong>{contracted != null && <span>de {quantity(contracted)} {c.unit} contratados</span>}</article>
+      <article><small>Volume transportado</small><strong>{quantity(c.volume)} {c.unit}</strong>{c.vehicle ? <span>Veículo {c.vehicle.index} de {c.vehicle.count} do contrato</span> : contracted != null && <span>de {quantity(contracted)} {c.unit} contratados</span>}</article>
       <article><small>Emissão</small><strong>{dateLabel(c.issue_date)}</strong><span>Série {c.series || '—'}</span></article>
       <article className={`cte-detail__check cte-detail__check--${tone}`}><small>Conferência</small><strong>{check.title}</strong><span>{c.has_divergence ? 'Ver auditoria da fatura' : 'Contra o contrato'}</span></article>
     </div>
@@ -65,6 +65,7 @@ export function CteDetail({ carrier = false }: { carrier?: boolean }) {
           <div><dt>Veículo</dt><dd>{terms.vehicle_type || '—'}</dd></div>
           <div><dt>Volume deste CT-e</dt><dd>{quantity(c.volume)} {c.unit}</dd></div>
         </dl>
+        {c.vehicle && <p className="cte-detail__vehicle" role="note"><strong>Um CT-e por veículo.</strong> Este documento cobre o veículo {c.vehicle.index} de {c.vehicle.count}. O PROA dividiu o contrato em cargas de até {quantity(c.vehicle.capacity_t)} t ({c.vehicle.capacity_source}).</p>}
         {share != null && <div className="cte-detail__progress">
           <div className="cte-detail__progress-head"><span>Volume documentado no contrato</span><strong>{quantity(documented)} de {quantity(contracted!)} {c.unit} · {share}%</strong></div>
           <div className="cte-detail__bar" role="progressbar" aria-label="Volume documentado no contrato" aria-valuemin={0} aria-valuemax={100} aria-valuenow={share}><span style={{ width: `${share}%` }} /></div>

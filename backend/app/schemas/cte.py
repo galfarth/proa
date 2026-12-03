@@ -70,6 +70,13 @@ class CteInvoiceRef(BaseModel):
     due_date: date
 
 
+class CteVehicleRef(BaseModel):
+    index: int
+    count: int
+    capacity_t: str
+    capacity_source: str
+
+
 class CteDetailOutput(CteOutput):
     contract_status: str
     # Terms copied from the contract snapshot (product, packaging, vehicle...).
@@ -79,3 +86,5 @@ class CteDetailOutput(CteOutput):
     # Volume of every registered CT-e of the contract, this one included.
     documented_volume: str
     invoice: CteInvoiceRef | None = None
+    # Vehicle this generated CT-e documents when PROA split the contract.
+    vehicle: CteVehicleRef | None = None

@@ -7,6 +7,7 @@ from app.models.invoice import Invoice, InvoiceCte
 from app.services.contracts import owned_contract
 from app.services.contracts import scoped_query as contracts_query
 from app.services.financial_pages import cte_page_views
+from app.services.generated_ctes import CAPACITY_SOURCES
 from app.services.quotation import commit
 from app.services.quotation_views import fields
 
@@ -96,6 +97,18 @@ def detail_view(db, row):
             "due_date": invoice.due_date.isoformat(),
         }
         if invoice
+        else None
+    )
+    data = row.imported_data or {}
+    result["vehicle"] = (
+        {
+            "index": data["vehicle_index"],
+            "count": data["vehicle_count"],
+            "capacity_t": data["vehicle_capacity_t"],
+            "capacity_source": CAPACITY_SOURCES.get(data.get("capacity_source"), ""),
+        }
+        if data.get("document_classification") == "PROA_GENERATED"
+        and int(data.get("vehicle_count") or 1) > 1
         else None
     )
     return result

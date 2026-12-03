@@ -14,7 +14,7 @@ for (const carrier of [false, true]) test(`CT-es ${carrier ? 'CARRIER' : 'SHIPPE
     if (path === '/contracts/contract-1') return route.fulfill({ json: contract })
     if (path === '/ctes' && route.request().method() === 'POST') { expect(route.request().postDataJSON().contract_id).toBe('contract-1'); return route.fulfill({ json: row }) }
     if (path === '/ctes') { const items = url.searchParams.get('has_divergence') === 'true' ? [] : [row]; return route.fulfill({ json: { items, total: items.length, page: 1, page_size: 20 } }) }
-    if (path === '/ctes/cte-1') return route.fulfill({ json: { ...row, contract_status: 'ACTIVE', contract_terms: { product: 'KCL', packaging: 'Big Bag 1.000 kg', vehicle_type: 'Carreta 5 eixos', pricing_basis: 'PER_TON', price_per_ton: '541.67' }, contracted_volume: '96.000', contracted_freight: '52000.00', documented_volume: '48.000', invoice: { id: 'inv-1', invoice_number: 'FAT-2026-000009', status: 'UNDER_AUDIT', due_date: '2027-01-20' } } })
+    if (path === '/ctes/cte-1') return route.fulfill({ json: { ...row, contract_status: 'ACTIVE', contract_terms: { product: 'KCL', packaging: 'Big Bag 1.000 kg', vehicle_type: 'Carreta 5 eixos', pricing_basis: 'PER_TON', price_per_ton: '541.67' }, contracted_volume: '96.000', vehicle: { index: 2, count: 4, capacity_t: '27', capacity_source: 'carga típica do tipo de veículo contratado' }, contracted_freight: '52000.00', documented_volume: '48.000', invoice: { id: 'inv-1', invoice_number: 'FAT-2026-000009', status: 'UNDER_AUDIT', due_date: '2027-01-20' } } })
     return route.fallback()
   })
   await login(page, role); await expect(page).toHaveURL(new RegExp(`${carrier ? '/carrier' : '/app'}$`)); await page.goto(base)
@@ -23,6 +23,8 @@ for (const carrier of [false, true]) test(`CT-es ${carrier ? 'CARRIER' : 'SHIPPE
   await page.reload(); await expect(page.getByText('Aguardando conferência', { exact: false }).first()).toBeVisible()
   // Load, contract and billing context of the CT-e.
   await expect(page.getByText('Carreta 5 eixos')).toBeVisible()
+  await expect(page.getByText('Veículo 2 de 4 do contrato')).toBeVisible()
+  await expect(page.getByRole('note')).toContainText('cargas de até 27 t (carga típica do tipo de veículo contratado)')
   await expect(page.getByRole('progressbar', { name: 'Volume documentado no contrato' })).toHaveAttribute('aria-valuenow', '50')
   await expect(page.getByRole('link', { name: 'FAT-2026-000009', exact: true })).toHaveAttribute('href', `${carrier ? '/carrier' : '/app'}/invoices/inv-1`)
   await page.setViewportSize({ width: 1600, height: 1000 }); await page.screenshot({ path: `../docs/validation/sprint/ctes-${role}-detail.png`, fullPage: true })
