@@ -32,7 +32,7 @@ for (const carrier of [false, true]) test(`Contratos ${carrier ? 'CARRIER' : 'SH
     await expect(page.getByText(/o PROA gera o CT-e operacional/)).toBeVisible()
     await page.getByRole('button', { name: 'Confirmar', exact: true }).click()
     await expect(page.getByText('Concluído', { exact: true })).toBeVisible()
-  } else { await page.goto(`${base}/contracts/contract-1`); await expect(page.getByRole('button', { name: 'Ativar contrato' })).toHaveCount(0) }
+  } else { await page.goto(`${base}/contracts/contract-1`); await expect(page.getByRole('heading', { name: contract.contract_number })).toBeVisible(); await expect(page.getByRole('button', { name: 'Ativar contrato' })).toHaveCount(0) }
   await page.reload(); await expect(page.getByRole('heading', { name: contract.contract_number })).toBeVisible()
   await page.getByRole('progressbar', { name: 'Volume realizado' }).hover()
   await expect(page.getByRole('tooltip')).toHaveText('Volume realizado: 0 de 96 t')
