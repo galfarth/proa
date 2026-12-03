@@ -16,8 +16,8 @@ import './chat.css'
 type Reply = { interpreted_query?: string; ai_interpreted?: boolean; intent: string; answer: string; items: Record<string, string | number>[]; links: { label: string; to: string }[]; examples: string[] }
 type Entry = { question: string; reply: Reply; usedAi: boolean }
 
-const shipperExamples = ['Resumo da operação', 'Quantas demandas estão abertas?', 'Quantas ofertas recebemos?', 'Qual o frete estimado para Santos?', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
-const carrierExamples = ['Resumo da operação', 'Minhas propostas', 'Quais contratos estão ativos?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
+const shipperExamples = ['Resumo da operação', 'Quantas demandas estão abertas?', 'Quantas ofertas recebemos?', 'Qual o frete estimado para Santos?', 'Quais contratos estão ativos?', 'Qual o valor das faturas em aberto?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
+const carrierExamples = ['Resumo da operação', 'Minhas propostas', 'Quais contratos estão ativos?', 'Qual o valor das faturas em aberto?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
 // Usage questions answered by the AI from product knowledge only; clicking one is the consent.
 const shipperAiExamples = ['Como abro uma demanda e publico o Bid?', 'Qual a diferença entre piso ANTT e frete de mercado?', 'Como funciona a auditoria de uma fatura?']
 const carrierAiExamples = ['Como envio uma proposta?', 'Como importo o XML de um CT-e?', 'Como monto uma fatura para o embarcador?']
@@ -119,11 +119,12 @@ const fields: Record<string, string> = {
   status: 'Situação', title: 'Pendência', deadline: 'Prazo', carrier_name: 'Transportadora',
   proposal_count: 'Propostas', contract_count: 'Contratos', explanation: 'Histórico',
   route: 'Rota', estimate: 'Estimativa', reference: 'Referência CONAB',
+  total_value: 'Valor', due_date: 'Vencimento',
 }
 
 function ReplyItems({ reply }: { reply: Reply }) {
   if (!reply.items.length) return null
-  if (reply.intent === 'DASHBOARD_SUMMARY' || reply.intent === 'FINANCIAL_SUMMARY') {
+  if (['DASHBOARD_SUMMARY', 'FINANCIAL_SUMMARY', 'INVOICE_TOTALS'].includes(reply.intent)) {
     return <dl className="proa-chat-metrics">{reply.items.map((row, index) => <div key={index}><dt>{row.metric}</dt><dd>{row.value}</dd></div>)}</dl>
   }
   const statuses = reply.intent === 'INVOICE_STATUS' ? invoiceStatuses : reply.intent === 'CONTRACT_STATUS' ? contractStatuses : reply.intent === 'ISSUE_STATUS' ? issueStatuses : labels

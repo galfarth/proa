@@ -198,6 +198,8 @@ def respond(db, profile, payload):
     elif "fatura" in message or re.search(r"fat-\d{4}-\d+", message):
         intent, label = "INVOICE_STATUS", "faturas"
         number = re.search(r"fat-\d{4}-\d+", message)
+        if not number and VALUE_QUESTION.search(message):
+            return invoice_totals(db, profile, scope, message, carrier)
         result = invoices.listing(
             db,
             profile,
@@ -293,10 +295,14 @@ def respond(db, profile, payload):
         else:
             # In the shipper vocabulary, an offer is a carrier proposal. Keep
             # the result aligned with the dashboard's received_proposals KPI.
-            visible_demands = demand_query(members).where(
-                Demand.company_id == payload.company_id,
-                Demand.branch_id == payload.branch_id,
-            ).with_only_columns(Demand.id)
+            visible_demands = (
+                demand_query(members)
+                .where(
+                    Demand.company_id == payload.company_id,
+                    Demand.branch_id == payload.branch_id,
+                )
+                .with_only_columns(Demand.id)
+            )
             query = (
                 select(Proposal)
                 .join(Bid, Bid.id == Proposal.bid_id)
@@ -399,9 +405,7 @@ def respond(db, profile, payload):
     elif "resumo" in message or "dashboard" in message:
         from app.services.dashboard import operational_summary
 
-        totals = operational_summary(
-            db, profile, payload.company_id, payload.branch_id
-        )
+        totals = operational_summary(db, profile, payload.company_id, payload.branch_id)
         metric_names = {
             "open_demands": "Demandas abertas",
             "active_bids": "Bids ativos",
@@ -429,8 +433,7 @@ def respond(db, profile, payload):
                 {
                     "metric": "Valor total das faturas divergentes (não é a diferença)",
                     "value": (
-                        f"R$ {value:,.2f}"
-                        .replace(",", "_")
+                        f"R$ {value:,.2f}".replace(",", "_")
                         .replace(".", ",")
                         .replace("_", ".")
                     ),
@@ -473,6 +476,11 @@ def respond(db, profile, payload):
         "explanation",
     }
     items = [{k: v for k, v in row.items() if k in keys} for row in result["items"]]
+    if intent == "INVOICE_STATUS":
+        for item, row in zip(items, result["items"], strict=True):
+            item["total_value"] = money(row["total_value"])
+            due = str(row["due_date"])[:10]
+            item["due_date"] = f"{due[8:10]}/{due[5:7]}/{due[:4]}"
     return dict(
         intent=intent,
         answer=f"Encontrei {result['total']} {label} no contexto "
@@ -480,6 +488,69 @@ def respond(db, profile, payload):
         items=items,
         links=[],
         examples=[],
+    )
+
+
+VALUE_QUESTION = re.compile(
+    r"\b(valor|valores|quanto|total|soma|montante|em aberto|a pagar|a receber)\b"
+)
+INVOICE_STATUS_LABELS = {
+    "SUBMITTED": "Enviadas",
+    "UNDER_AUDIT": "Em auditoria",
+    "DIVERGENT": "Com divergência",
+    "APPROVED_FOR_PAYMENT": "Aprovadas para pagamento",
+}
+
+
+def money(value):
+    text = f"{Decimal(str(value)):,.2f}"
+    return "R$ " + text.replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+def invoice_totals(db, profile, scope, message, carrier):
+    """Sum of invoiced values, computed in the database over every match."""
+    statuses = (
+        ("DIVERGENT",)
+        if "divergen" in message
+        else ("APPROVED_FOR_PAYMENT",)
+        if "aprovad" in message
+        else ("UNDER_AUDIT",)
+        if "auditoria" in message
+        else invoices.OPEN_STATUSES
+    )
+    totals = invoices.totals_by_status(db, profile, InvoiceFilters(**scope), statuses)
+    count = sum(c for c, _ in totals.values())
+    value = sum((v for _, v in totals.values()), Decimal("0"))
+    scope_label = (
+        "em aberto (enviadas, em auditoria, com divergência ou aprovadas e ainda "
+        "não pagas; rascunhos, pagas e canceladas não entram)"
+        if statuses == invoices.OPEN_STATUSES
+        else INVOICE_STATUS_LABELS[statuses[0]].lower()
+    )
+    answer = (
+        f"{money(value)} em {count} fatura(s) {scope_label}. "
+        "É o valor cobrado nas faturas, não a diferença apontada pela auditoria."
+        if count
+        else f"Nenhuma fatura {scope_label} no contexto autorizado."
+    )
+    return dict(
+        intent="INVOICE_TOTALS",
+        answer=answer,
+        items=[
+            {
+                "metric": f"{INVOICE_STATUS_LABELS[status]} ({totals[status][0]})",
+                "value": money(totals[status][1]),
+            }
+            for status in statuses
+            if status in totals
+        ],
+        links=[
+            {
+                "label": "Abrir faturamento" if carrier else "Abrir faturas",
+                "to": "/carrier/invoices" if carrier else "/app/invoices",
+            }
+        ],
+        examples=["Tenho faturas com divergência?"],
     )
 
 

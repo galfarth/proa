@@ -381,3 +381,61 @@ def test_how_to_question_still_validates_scope_before_ai(world):
         )
     assert r.status_code == 403
     provider.assert_not_called()
+
+
+def test_open_invoice_value_is_summed_locally_for_each_side(world):
+    from decimal import Decimal
+
+    from test_audits import submitted_invoice
+
+    from app.services.chat import money
+
+    invoice = submitted_invoice(world)
+    expected = money(Decimal(invoice["total_value"]))
+    with patch("app.services.chat_ai.guidance") as provider:
+        for role in ["shipper", "carrier"]:
+            actor = world[role]
+            r = world["client"].post(
+                "/api/v1/chat/messages",
+                headers=actor["headers"],
+                json={
+                    "company_id": actor["company_id"],
+                    "branch_id": actor["branch_id"],
+                    "message": "qual valor de fatura em aberto?",
+                    "use_ai": True,
+                },
+            )
+            assert r.status_code == 200, r.text
+            result = r.json()
+            assert result["intent"] == "INVOICE_TOTALS"
+            assert result["answer"].startswith(f"{expected} em 1 fatura(s) em aberto")
+            assert result["items"] == [{"metric": "Enviadas (1)", "value": expected}]
+        provider.assert_not_called()
+        # The listing now carries value and due date too.
+        shipper = world["shipper"]
+        listing = (
+            world["client"]
+            .post(
+                "/api/v1/chat/messages",
+                headers=shipper["headers"],
+                json={
+                    "company_id": shipper["company_id"],
+                    "branch_id": shipper["branch_id"],
+                    "message": "Quais faturas aguardam auditoria?",
+                },
+            )
+            .json()
+        )
+        assert listing["items"][0]["total_value"] == expected
+        assert listing["items"][0]["due_date"].count("/") == 2
+        other = world["other_shipper"]
+        r = world["client"].post(
+            "/api/v1/chat/messages",
+            headers=other["headers"],
+            json={
+                "company_id": other["company_id"],
+                "branch_id": other["branch_id"],
+                "message": "qual valor de fatura em aberto?",
+            },
+        )
+        assert r.json()["answer"].startswith("Nenhuma fatura em aberto")

@@ -98,7 +98,44 @@ def view(db, row, *, document_rows=None):
     return result
 
 
+# Billed to the shipper and not yet settled: sent, under audit, divergent or
+# approved but unpaid. Drafts, paid and cancelled invoices are not open.
+OPEN_STATUSES = ("SUBMITTED", "UNDER_AUDIT", "DIVERGENT", "APPROVED_FOR_PAYMENT")
+
+
 def listing(db, profile, filters):
+    query = filtered_query(db, profile, filters)
+    total = db.scalar(select(func.count()).select_from(query.subquery()))
+    rows = db.scalars(
+        query.order_by(Invoice.created_at.desc(), Invoice.id)
+        .offset((filters.page - 1) * filters.page_size)
+        .limit(filters.page_size)
+    ).all()
+    return {
+        "items": invoice_page_views(db, rows),
+        "total": total,
+        "page": filters.page,
+        "page_size": filters.page_size,
+        "counts": {},
+    }
+
+
+def totals_by_status(db, profile, filters, statuses):
+    """Count and invoiced value per status over every matching invoice."""
+    visible = filtered_query(db, profile, filters).with_only_columns(Invoice.id)
+    rows = db.execute(
+        select(
+            Invoice.status,
+            func.count(),
+            func.coalesce(func.sum(Invoice.total_value), 0),
+        )
+        .where(Invoice.id.in_(visible), Invoice.status.in_(statuses))
+        .group_by(Invoice.status)
+    ).all()
+    return {status: (count, Decimal(value)) for status, count, value in rows}
+
+
+def filtered_query(db, profile, filters):
     query = scoped_query(db, profile).join(
         Company, Company.id == Invoice.carrier_company_id
     )
@@ -140,19 +177,7 @@ def listing(db, profile, filters):
                 .where(Cte.validation_status == filters.cte_validation_status)
             )
         )
-    total = db.scalar(select(func.count()).select_from(query.subquery()))
-    rows = db.scalars(
-        query.order_by(Invoice.created_at.desc(), Invoice.id)
-        .offset((filters.page - 1) * filters.page_size)
-        .limit(filters.page_size)
-    ).all()
-    return {
-        "items": invoice_page_views(db, rows),
-        "total": total,
-        "page": filters.page,
-        "page_size": filters.page_size,
-        "counts": {},
-    }
+    return query
 
 
 def eligible_documents(db, profile, ids, invoice_id=None):

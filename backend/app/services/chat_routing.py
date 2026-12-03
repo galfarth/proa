@@ -19,6 +19,7 @@ QUERIES = {
     "INVOICES_AWAITING_APPROVAL": "Quais faturas aguardam aprovação?",
     "INVOICES_UNDER_AUDIT": "Quais faturas estão em auditoria?",
     "INVOICES_APPROVED_FOR_PAYMENT": "Quais faturas estão aprovadas para pagamento?",
+    "INVOICES_OPEN_VALUE": "Qual o valor das faturas em aberto?",
     "AUDITS_DIVERGENT": "Quais auditorias têm divergência?",
     "ISSUES_OPEN": "Quais pendências estão abertas?",
     "ISSUES_CRITICAL": "Quais pendências críticas estão abertas?",
