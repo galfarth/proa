@@ -127,8 +127,9 @@ SORT_COLUMNS = {
 }
 
 
-def listing(db, profile, filters):
-    latest_ids = select(
+def latest_ids():
+    """The last audit of each invoice."""
+    ranked = select(
         Audit.id.label("id"),
         func.row_number()
         .over(
@@ -137,10 +138,14 @@ def listing(db, profile, filters):
         )
         .label("position"),
     ).subquery()
+    return select(ranked.c.id).where(ranked.c.position == 1)
+
+
+def listing(db, profile, filters):
     query = (
         scoped(db, profile)
         .join(Invoice, Invoice.id == Audit.invoice_id)
-        .where(Audit.id.in_(select(latest_ids.c.id).where(latest_ids.c.position == 1)))
+        .where(Audit.id.in_(latest_ids()))
     )
     for key in ["company_id", "branch_id", "carrier_company_id"]:
         if value := getattr(filters, key):

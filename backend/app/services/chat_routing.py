@@ -2,8 +2,12 @@
 
 import json
 import re
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
+from app.schemas.chat import ChatPlan
 from app.services import chat_ai, chat_knowledge
+from app.services.chat_parser import STATUSES
 
 QUERIES = {
     "DEMANDS_OPEN": "Quantas demandas estão abertas?",
@@ -50,7 +54,22 @@ INSTRUCTIONS = (
     "Se houver pedido de alteração, exclusão, aprovação, SQL, dados de terceiros "
     'ou consulta sem correspondência fiel, use query="UNSUPPORTED" e answer="". '
     "Não transforme pedido de ação em consulta. Não invente dados. "
-    "Para query operacional, answer deve ser vazio. Não inclua outros campos."
+    "Para query operacional, answer deve ser vazio. Não inclua outros campos. "
+    "Exceção: quando a pergunta pedir registros com recorte que nenhum código "
+    "cobre (período, situação, soma, média, maior, menor, agrupamento, nome de "
+    'empresa, cidade ou produto), use query="RECORDS", answer="" e a chave extra '
+    '"plan", um objeto só com as chaves necessárias: entity (DEMAND, BID, '
+    "PROPOSAL, CONTRACT, CTE, INVOICE, AUDIT, ISSUE; obrigatória), operation "
+    "(LIST, COUNT, SUM, AVERAGE, HIGHEST, LOWEST, LATEST, GROUP), measure (VALUE, "
+    "VOLUME), group_by (PARTY, STATUS, ROUTE, PRODUCT), status, date_field "
+    "(CREATED, DUE para vencimento ou prazo), date_from e date_to (AAAA-MM-DD) e "
+    "text (lista de palavras de nomes citados, minúsculas e sem acento). "
+    "Situações: "
+    + "; ".join(
+        f"{entity}: {', '.join(code for code, _ in options)}"
+        for entity, options in STATUSES.items()
+    )
+    + "."
 )
 # A general answer is refused when the message asks for the user's own records
 # ("quantas faturas tenho", "liste meus contratos"), unless it is clearly a
@@ -82,10 +101,13 @@ def is_data_request(message: str) -> bool:
 
 
 def interpret(user_id, message, profile_type=None):
+    """A known question, a validated ChatPlan, or the reply that replaces them."""
+    today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     response = chat_ai.guidance(
         user_id,
         message,
-        instructions=chat_knowledge.instructions(INSTRUCTIONS, profile_type),
+        instructions=chat_knowledge.instructions(INSTRUCTIONS, profile_type)
+        + f" Hoje é {today.isoformat()}.",
     )
     if response["intent"] != "AI_GUIDANCE":
         return None, response
@@ -93,6 +115,11 @@ def interpret(user_id, message, profile_type=None):
         # Tolerate a ```json fence around the object; nothing else is parsed.
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", response["answer"].strip())
         plan = json.loads(raw)
+        if isinstance(plan, dict) and plan.get("query") == "RECORDS":
+            if set(plan) != {"query", "answer", "plan"} or plan["answer"]:
+                raise ValueError("Invalid records plan")
+            # Unknown keys, tenants or values are rejected by the schema.
+            return ChatPlan.model_validate(plan["plan"]), None
         if not isinstance(plan, dict) or set(plan) != {"query", "answer"}:
             raise ValueError("Invalid routing result")
         query, answer = plan["query"], plan["answer"]

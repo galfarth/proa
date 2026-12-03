@@ -62,3 +62,11 @@
 .proa-chat-popup .proa-chat-side { display: none; }
 .proa-chat-popup .proa-chat-page .proa-chat-history { min-height: 220px; max-height: 360px; }
 .proa-chat-popup .proa-chat-form { grid-template-columns: minmax(0, 1fr); }
+
+/* Records found by a question: each one opens its screen. */
+.proa-chat-records { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.proa-chat-records a { display: grid; gap: 4px; padding: 11px 14px; border: 1px solid var(--app-border, #dde4ec); border-radius: 10px; background: #fff; color: var(--app-secondary, #485a6e); font-size: 13px; line-height: 18px; text-decoration: none; }
+.proa-chat-records a:hover { border-color: #8fbdec; background: #f7fbff; }
+.proa-chat-records a:focus-visible { outline: 2px solid var(--app-blue, #0872d6); outline-offset: 2px; }
+.proa-chat-records a > span:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.proa-chat-records strong { color: #075fae; font-size: 14px; }

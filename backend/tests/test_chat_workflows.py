@@ -165,7 +165,7 @@ def test_chat_ambiguous_demand_state_does_not_list_records_or_call_ai(world, rol
     submitted_invoice(world)
     with (
         patch("app.services.chat_ai.guidance") as external,
-        patch("app.services.chat.listing") as lookup,
+        patch("app.services.chat_records.answer") as lookup,
     ):
         response = ask(world, role, "Quais demandas estão em andamento?")
         assert response.status_code == 200

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.routes.quotation import DB, Current, no_cache
-from app.schemas.chat import ChatInput
+from app.schemas.chat import ChatInput, ChatPlan
 from app.services.chat import respond
 
 router = APIRouter(tags=["chatbot"], dependencies=[Depends(no_cache)])
@@ -26,9 +26,13 @@ def message(payload: ChatInput, db: DB, profile: Current):
             if query is None:
                 return fallback
             # Never accept tenant, identifiers, SQL or permissions from the model.
-            result = respond(db, profile, payload.model_copy(update={"message": query}))
+            if isinstance(query, ChatPlan):
+                result = respond(db, profile, payload, plan=query)
+            else:
+                asked = payload.model_copy(update={"message": query, "context": None})
+                result = respond(db, profile, asked)
+                result["interpreted_query"] = query
             result["source"] = "PROA"
-            result["interpreted_query"] = query
             result["ai_interpreted"] = True
             return result
         return result

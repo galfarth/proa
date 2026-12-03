@@ -407,8 +407,8 @@ def test_open_invoice_value_is_summed_locally_for_each_side(world):
             )
             assert r.status_code == 200, r.text
             result = r.json()
-            assert result["intent"] == "INVOICE_TOTALS"
-            assert result["answer"].startswith(f"{expected} em 1 fatura(s) em aberto")
+            assert result["intent"] == "INVOICE_STATUS"
+            assert result["answer"].startswith(f"{expected} em 1 fatura em aberto")
             assert result["items"] == [{"metric": "Enviadas (1)", "value": expected}]
         provider.assert_not_called()
         # The listing now carries value and due date too.
@@ -426,8 +426,8 @@ def test_open_invoice_value_is_summed_locally_for_each_side(world):
             )
             .json()
         )
-        assert listing["items"][0]["total_value"] == expected
-        assert listing["items"][0]["due_date"].count("/") == 2
+        assert listing["items"][0]["value"] == expected
+        assert listing["items"][0]["due"].count("/") == 2
         other = world["other_shipper"]
         r = world["client"].post(
             "/api/v1/chat/messages",

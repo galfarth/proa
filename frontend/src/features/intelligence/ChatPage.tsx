@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useAuth } from '../auth/hooks/useAuth'
 import { Link } from 'react-router'
+import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Loading } from '../../components/feedback/Loading'
 import { useOrganization } from '../organization/useOrganization'
@@ -13,11 +14,11 @@ import { Heading } from '../quotation/ui'
 import './intelligence.css'
 import './chat.css'
 
-type Reply = { interpreted_query?: string; ai_interpreted?: boolean; intent: string; answer: string; items: Record<string, string | number>[]; links: { label: string; to: string }[]; examples: string[] }
+type Reply = { plan?: Record<string, unknown>;  interpreted_query?: string; ai_interpreted?: boolean; intent: string; answer: string; items: Record<string, string | number>[]; links: { label: string; to: string }[]; examples: string[] }
 type Entry = { question: string; reply: Reply; usedAi: boolean }
 
-const shipperExamples = ['Resumo da operação', 'Quantas demandas estão abertas?', 'Quantas ofertas recebemos?', 'Qual o frete estimado para Santos?', 'Quais contratos estão ativos?', 'Qual o valor das faturas em aberto?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
-const carrierExamples = ['Resumo da operação', 'Minhas propostas', 'Quais contratos estão ativos?', 'Qual o valor das faturas em aberto?', 'Tenho faturas com divergência?', 'Quais pendências críticas estão abertas?']
+const shipperExamples = ['Resumo da operação', 'Quantos contratos abrimos hoje?', 'Quais faturas vencem esta semana?', 'Qual o frete estimado para Santos?', 'Qual transportadora tem mais contratos?', 'Qual o valor das faturas em aberto?', 'Qual a proposta mais barata deste mês?', 'Quais pendências críticas estão abertas?']
+const carrierExamples = ['Resumo da operação', 'Quais oportunidades encerram esta semana?', 'Quantas propostas enviei este mês?', 'Qual o valor das faturas em aberto?', 'Tenho faturas com divergência?', 'Quais pendências estão abertas?']
 // Usage questions answered by the AI from product knowledge only; clicking one is the consent.
 const shipperAiExamples = ['Como abro uma demanda e publico o Bid?', 'Qual a diferença entre piso ANTT e frete de mercado?', 'Como funciona a auditoria de uma fatura?']
 const carrierAiExamples = ['Como envio uma proposta?', 'Como importo o XML de um CT-e?', 'Como monto uma fatura para o embarcador?']
@@ -45,7 +46,7 @@ function ChatSession({ company, branch }: { company?: string; branch?: string })
     const pending = new AbortController(); controller.current = pending
     setBusy(true); setAsking(ai); setError('')
     try {
-      const reply = await request<Reply>('/chat/messages', { message: question, company_id: company, branch_id: branch, use_ai: ai }, 'POST', pending.signal)
+      const reply = await request<Reply>('/chat/messages', { message: question, company_id: company, branch_id: branch, use_ai: ai, context: history.at(-1)?.reply.plan }, 'POST', pending.signal)
       if (!pending.signal.aborted) { setHistory(h => [...h.slice(-29), { question, reply, usedAi: ai }]); setMessage(''); setUseAi(false) }
     } catch (e) { if (!pending.signal.aborted) setError(errorMessage(e)) }
     finally { if (!pending.signal.aborted) setBusy(false) }
@@ -66,7 +67,7 @@ function ChatSession({ company, branch }: { company?: string; branch?: string })
         <h2 id="proa-chat-title">Conversa</h2>
         <div ref={log} className="proa-chat-history" role="log" aria-live="polite">
           {!history.length && <div className="proa-chat-welcome">
-            <p><strong>Como posso ajudar?</strong> Pergunte sobre demandas, Bids, propostas, contratos, CT-es, faturas, auditorias, pendências ou indicadores.</p>
+            <p><strong>Como posso ajudar?</strong> Pergunte com suas palavras, citando período, situação, empresa ou cidade. Depois continue: “e ontem?”, “quais são?”.</p>
             <div className="proa-chat-chips" aria-label="Sugestões">{examples.slice(0, 4).map(example => <button key={example} type="button" disabled={busy || !ready} onClick={() => void send(example, false)}>{example}</button>)}</div>
             <p><strong>Dúvidas de uso?</strong> A IA explica onde clicar e como fazer, sem acessar seus registros.</p>
             <div className="proa-chat-chips proa-chat-chips--ai" aria-label="Perguntar à IA">{aiExamples.map(example => <button key={example} type="button" disabled={busy || !ready} onClick={() => void send(example, true)}><span aria-hidden="true">✦ </span>{example}</button>)}</div>
@@ -124,9 +125,14 @@ const fields: Record<string, string> = {
 
 function ReplyItems({ reply }: { reply: Reply }) {
   if (!reply.items.length) return null
-  if (['DASHBOARD_SUMMARY', 'FINANCIAL_SUMMARY', 'INVOICE_TOTALS'].includes(reply.intent)) {
+  if ('metric' in reply.items[0]) {
     return <dl className="proa-chat-metrics">{reply.items.map((row, index) => <div key={index}><dt>{row.metric}</dt><dd>{row.value}</dd></div>)}</dl>
   }
+  if (reply.items[0].to) return <ul className="proa-chat-records">{reply.items.map(row => <li key={row.id}><Link to={String(row.to)}>
+    <span><strong>{row.code}</strong><Badge status={String(row.status)}>{row.status_label}</Badge></span>
+    {(row.party || row.route) && <span>{[row.party, row.route].filter(Boolean).join(' • ')}</span>}
+    <span>{[row.value, row.volume, row.due || row.created].filter(Boolean).join(' • ')}</span>
+  </Link></li>)}</ul>
   const statuses = reply.intent === 'INVOICE_STATUS' ? invoiceStatuses : reply.intent === 'CONTRACT_STATUS' ? contractStatuses : reply.intent === 'ISSUE_STATUS' ? issueStatuses : labels
   return <ul className="proa-chat-items">{reply.items.map((row, index) => <li key={index}>
     {Object.entries(row).filter(([key]) => key !== 'id' && typeof row[key] !== 'object').map(([key, value]) => <span key={key}><small>{fields[key] ?? key}</small>{key === 'status' ? statuses[String(value)] ?? value : value}</span>)}
