@@ -63,3 +63,13 @@
 
 @media(max-width:1100px){.demand-conditions{grid-template-columns:1fr}}
 @media(max-width:550px){.antt-reference__inputs{grid-template-columns:1fr}.demand-section{padding:16px}}
+
+/* Kind of place, above origin and destination. */
+.place-field{display:grid;gap:14px;min-width:0}
+.place-field fieldset{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;border:0;min-width:0}
+.place-field legend{margin-bottom:8px;padding:0;color:#485a6e;font-size:12px;font-weight:600}
+.place-field fieldset label{position:relative;cursor:pointer}
+.place-field fieldset input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.place-field fieldset span{display:block;padding:6px 12px;border:1px solid #d5e0eb;border-radius:8px;background:#fff;color:#33475b;font-size:12px;font-weight:600}
+.place-field fieldset input:checked+span{border-color:#0872d6;background:#eaf4ff;color:#075cad}
+.place-field fieldset input:focus-visible+span{outline:2px solid #0872d6;outline-offset:2px}

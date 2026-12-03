@@ -557,11 +557,38 @@ def test_customer_delivery_address_becomes_a_demand_destination(world):
     )
     assert destinations()["AGRICOLA ANDREIS - CORBELIA/PR"]["city"] == "CASCAVEL"
 
-    # Losing the customer role takes it out of the destination list, keeping the record.
+    def kind(value):
+        params = {"company_id": company_id, "location_kind": value, "active": True}
+        rows = c.get("/api/v1/locations", headers=headers, params=params).json()
+        return {row["name"] for row in rows["items"]}
+
+    name = "AGRICOLA ANDREIS - CORBELIA/PR"
+    assert name in kind("CUSTOMER") and name not in kind("SUPPLIER")
+    # A supplier's address is a place too, found under its own kind.
     c.patch(
         f"/api/v1/operational/partners/{partner['id']}",
         headers=headers,
         json={"roles": ["SUPPLIER"]},
+    )
+    assert name in kind("SUPPLIER")
+    assert name not in kind("CUSTOMER") | kind("OTHER")
+
+    warehouse = {
+        "company_id": company_id,
+        "name": "COPAS",
+        "operational_identifier": "COPAS",
+        "city": "RONDONÓPOLIS",
+        "state": "MT",
+    }
+    created = c.post("/api/v1/operational/warehouses", headers=headers, json=warehouse)
+    assert created.status_code == 201, created.text
+    assert "COPAS" in kind("WAREHOUSE")
+
+    # Without those roles it leaves the list, keeping the record.
+    c.patch(
+        f"/api/v1/operational/partners/{partner['id']}",
+        headers=headers,
+        json={"roles": ["BILL_TO"]},
     )
     assert destinations()["AGRICOLA ANDREIS - CORBELIA/PR"]["is_active"] is False
 

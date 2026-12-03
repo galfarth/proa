@@ -271,6 +271,7 @@ def create_warehouse(payload: WarehouseInput, db: DB, profile: Current):
             WarehouseSupplier(supplier_id=supplier_id, company_id=payload.company_id)
         )
     db.add(row)
+    customer_locations.sync_warehouse(db, row, profile.id)
     _commit(db)
     db.refresh(row)
     return row
@@ -296,6 +297,7 @@ def update_warehouse(record_id: UUID, payload: dict, db: DB, profile: Current):
             )
     values = {key: value for key, value in payload.items() if key != "supplier_ids"}
     _apply(row, validated, values)
+    customer_locations.sync_warehouse(db, row, profile.id)
     _commit(db)
     db.refresh(row)
     return row

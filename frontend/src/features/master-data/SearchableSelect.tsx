@@ -5,12 +5,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../auth/hooks/useAuth'
 import { useOrganization } from '../organization/useOrganization'
 import { listCatalog, getCatalogRecord, catalogError, type CatalogParams } from './api'
-import { isGlobalResource, recordLabel, type MasterDataRecord, type MasterDataResource } from './types'
+import { isGlobalResource, locationTypeLabels, recordLabel, type MasterDataRecord, type MasterDataResource } from './types'
 import { useDebouncedValue } from './useDebouncedValue'
 import { FormDrawer } from './FormDrawer'
 import './master-data.css'
 
-type Props = { resource: MasterDataResource; label: string; value: string; onChange: (record: MasterDataRecord | null) => void; companyId?: string; required?: boolean; disabled?: boolean; allowCreate?: boolean; includeInactive?: boolean; filters?: CatalogParams; error?: string }
+type Props = { resource: MasterDataResource; label: string; value: string; onChange: (record: MasterDataRecord | null) => void; companyId?: string; required?: boolean; disabled?: boolean; allowCreate?: boolean; includeInactive?: boolean; filters?: CatalogParams; error?: string; emptyMessage?: string }
 // Open the list when the field is reached with Tab, not when a form moves focus
 // to a pending field (the popup would cover the other messages).
 let tabbing = false
@@ -19,7 +19,7 @@ if (typeof document !== 'undefined') {
   document.addEventListener('pointerdown', () => { tabbing = false }, true)
 }
 
-export function SearchableSelect({ resource, label, value, onChange, companyId, required, disabled, allowCreate = false, includeInactive = false, filters = {}, error }: Props) {
+export function SearchableSelect({ resource, label, value, onChange, companyId, required, disabled, allowCreate = false, includeInactive = false, filters = {}, error, emptyMessage = 'Nenhum resultado encontrado.' }: Props) {
   const { profile } = useAuth()
   const org = useOrganization()
   const cache = useQueryClient()
@@ -56,8 +56,8 @@ export function SearchableSelect({ resource, label, value, onChange, companyId, 
     {selected.error && <p className="md-error" role="alert">{catalogError(selected.error)} <button type="button" onClick={() => { void selected.refetch() }}>Tentar novamente</button></p>}
     {open && <div className="md-select__popup">
       {options.isPending || searching ? <Loading compact title="Carregando…" message="" /> : options.error ? <p role="alert">{catalogError(options.error)} <button type="button" onClick={() => { void options.refetch() }}>Tentar novamente</button></p> : <>
-        <div id={`${id}-options`} role="listbox" aria-label={label}>{items.map((record, index) => <button type="button" tabIndex={-1} role="option" id={`${id}-${record.id}`} aria-selected={record.id === value} className={index === highlight ? 'md-select__option--focused' : ''} key={record.id} onMouseDown={e => e.preventDefault()} onClick={() => choose(record)}><span>{recordLabel(record)}{!record.is_active ? ' • Inativo' : ''}</span>{record.city && <small>{record.city} / {record.state}</small>}</button>)}</div>
-        {!items.length && <p role="status">Nenhum resultado encontrado.</p>}
+        <div id={`${id}-options`} role="listbox" aria-label={label}>{items.map((record, index) => <button type="button" tabIndex={-1} role="option" id={`${id}-${record.id}`} aria-selected={record.id === value} className={index === highlight ? 'md-select__option--focused' : ''} key={record.id} onMouseDown={e => e.preventDefault()} onClick={() => choose(record)}><span>{recordLabel(record)}{!record.is_active ? ' • Inativo' : ''}</span>{record.city && <small>{record.city} / {record.state}{record.location_type && record.location_type !== 'OTHER' && ` • ${locationTypeLabels[record.location_type]}`}</small>}</button>)}</div>
+        {!items.length && <p role="status">{emptyMessage}</p>}
         {!items.length && allowCreate && !isGlobalResource(resource) && profile?.profile_type === 'SHIPPER' && <button type="button" className="md-quick-create" onClick={() => { setCreating(true); setOpen(false) }}>Cadastrar novo…</button>}
         {(options.data?.total ?? 0) > 20 && <div className="md-pagination"><button type="button" disabled={page === 1} onClick={() => { setHighlight(0); setPage(p => p - 1) }}>Anterior</button><span>Página {page}</span><button type="button" disabled={page * 20 >= (options.data?.total ?? 0)} onClick={() => { setHighlight(0); setPage(p => p + 1) }}>Próxima</button></div>}
       </>}

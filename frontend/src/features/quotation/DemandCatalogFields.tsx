@@ -1,11 +1,23 @@
 import { Loading } from '../../components/feedback/Loading'
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SearchableSelect } from '../master-data/SearchableSelect'
 import { getCatalogRecord, getCompatiblePackagings } from '../master-data/api'
 import type { MasterDataRecord } from '../master-data/types'
 import { quantity } from './format'
 export type CatalogForm = { company_id: string; origin_location_id: string; destination_location_id: string; product_id: string; packaging_id: string; unit_id: string; vehicle_type_id: string; route_id: string; origin: string; destination: string; product: string; packaging: string; unit: string }
+const placeKinds = [['', 'Todos'], ['WAREHOUSE', 'Armazém'], ['CUSTOMER', 'Cliente'], ['SUPPLIER', 'Fornecedor'], ['OTHER', 'Outros']] as const
+
+/** Origin or destination: the kind of place narrows the list of locations. */
+function PlaceField({ kindLabel, ...field }: { kindLabel: string; label: string; value: string; companyId: string; error?: string; onChange: (record: MasterDataRecord | null) => void }) {
+  const [kind, setKind] = useState('')
+  const name = useId()
+  return <div className="place-field">
+    <fieldset><legend>{kindLabel}</legend>{placeKinds.map(([id, label]) => <label key={id}><input type="radio" name={name} checked={kind === id} onChange={() => setKind(id)} /><span>{label}</span></label>)}</fieldset>
+    <SearchableSelect key={kind} resource="locations" required allowCreate filters={kind ? { location_kind: kind } : undefined} emptyMessage={kind === 'SUPPLIER' ? 'Nenhum fornecedor com endereço cadastrado. Inclua o endereço em Clientes e fornecedores.' : undefined} {...field} />
+  </div>
+}
+
 /** Catalog-backed demand fields. `section` renders only the route or only the cargo part. */
 export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, errors = {}, section = 'all' }: { form: T; setForm: Dispatch<SetStateAction<T>>; errors?: Partial<Record<keyof T, string>>; section?: 'all' | 'route' | 'cargo' }) {
   const showRoute = section !== 'cargo', showCargo = section !== 'route'
@@ -82,8 +94,8 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
   }
   return <>
     {showRoute && <>
-    <SearchableSelect resource="locations" label="Origem" value={form.origin_location_id} companyId={form.company_id} required allowCreate error={form.origin_location_id ? undefined : errors.origin_location_id} onChange={r => endpoint('origin_location_id', 'origin', r)} />
-    <SearchableSelect resource="locations" label="Destino" value={form.destination_location_id} companyId={form.company_id} required allowCreate error={form.destination_location_id ? undefined : errors.destination_location_id} onChange={r => endpoint('destination_location_id', 'destination', r)} />
+    <PlaceField kindLabel="Tipo do local de carregamento" label="Origem" value={form.origin_location_id} companyId={form.company_id} error={form.origin_location_id ? undefined : errors.origin_location_id} onChange={r => endpoint('origin_location_id', 'origin', r)} />
+    <PlaceField kindLabel="Tipo do local de entrega" label="Destino" value={form.destination_location_id} companyId={form.company_id} error={form.destination_location_id ? undefined : errors.destination_location_id} onChange={r => endpoint('destination_location_id', 'destination', r)} />
     <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r) }} />
     </>}
     {showCargo && <>

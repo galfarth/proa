@@ -1,7 +1,7 @@
 """Catalog authorization, validation and transactional mutation."""
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, select
+from sqlalchemy import String, and_, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,6 +17,7 @@ from app.models.master_data import (
     Unit,
     VehicleType,
 )
+from app.models.operational_registry import BusinessPartner, PartnerAddress
 from app.models.quotation import Bid, Demand
 from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query, proposal_query
@@ -107,6 +108,29 @@ def catalog_query(db, profile, resource, filters):
     )
 
 
+def location_kind(kind):
+    """A partner may be customer and supplier: its address answers for both."""
+
+    def partner(role):
+        return Location.partner_address_id.in_(
+            select(PartnerAddress.id)
+            .join(BusinessPartner, BusinessPartner.id == PartnerAddress.partner_id)
+            .where(cast(BusinessPartner.roles, String).contains(f'"{role}"'))
+        )
+
+    kinds = {
+        "CUSTOMER": or_(Location.location_type == "CUSTOMER", partner("CUSTOMER")),
+        "SUPPLIER": partner("SUPPLIER"),
+        "WAREHOUSE": Location.location_type == "WAREHOUSE",
+    }
+    if kind != "OTHER":
+        return kinds[kind]
+    return and_(
+        Location.location_type.not_in(["CUSTOMER", "WAREHOUSE"]),
+        Location.partner_address_id.is_(None),
+    )
+
+
 def list_records(db, profile, resource, filters):
     model = MODELS[resource]
     query = catalog_query(db, profile, resource, filters)
@@ -123,6 +147,8 @@ def list_records(db, profile, resource, filters):
         for field in ["origin_location_id", "destination_location_id"]:
             if getattr(filters, field) is not None:
                 query = query.where(getattr(model, field) == getattr(filters, field))
+    if resource == "locations" and filters.location_kind:
+        query = query.where(location_kind(filters.location_kind))
     total = db.scalar(select(func.count()).select_from(query.subquery()))
     rows = db.scalars(
         query.order_by(

@@ -193,6 +193,8 @@ class CatalogFilters(BaseModel):
     context: Literal["opportunities", "proposals"] | None = None
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
+    # Who the place belongs to, for the origin and destination of a demand.
+    location_kind: Literal["CUSTOMER", "SUPPLIER", "WAREHOUSE", "OTHER"] | None = None
 
 
 class CatalogPage[T](BaseModel):
