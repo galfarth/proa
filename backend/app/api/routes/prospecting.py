@@ -8,7 +8,7 @@ from app.api.routes.quotation import DB, Shipper, no_cache
 from app.models.administration import CompanyDetails
 from app.models.company import Company
 from app.schemas.prospecting import InviteCarrier, ProspectFilters, ProspectPage
-from app.services import prospecting
+from app.services import carrier_relationship, prospecting
 from app.services.master_data import scoped_members
 
 router = APIRouter(tags=["prospecting"], dependencies=[Depends(no_cache)])
@@ -42,13 +42,19 @@ def carriers(
     company_id: UUID,
     branch_id: UUID,
     q: str = "",
+    history_only: bool = False,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
 ):
-    scoped_members(db, profile, company_id, branch_id)
+    members = scoped_members(db, profile, company_id, branch_id)
     query = select(Company).where(
         Company.company_type == "CARRIER", Company.is_active.is_(True)
     )
+    if history_only:
+        known = carrier_relationship.with_history(
+            db, profile, members, company_id, branch_id
+        ).subquery()
+        query = query.where(Company.id.in_(select(known.c[0])))
     if q.strip():
         query = query.where(
             or_(
@@ -75,6 +81,11 @@ def carriers(
     )
     items = [carrier_public_view(db, row) for row in rows]
     details.clear()
+    history = carrier_relationship.relationships(
+        db, profile, members, company_id, branch_id, [row.id for row in rows]
+    )
+    for item, row in zip(items, rows, strict=True):
+        item["relationship"] = history[row.id]
     return {
         "items": items,
         "total": total,
@@ -87,11 +98,14 @@ def carriers(
 def carrier_detail(
     carrier_id: UUID, db: DB, profile: Shipper, company_id: UUID, branch_id: UUID
 ):
-    scoped_members(db, profile, company_id, branch_id)
+    members = scoped_members(db, profile, company_id, branch_id)
     company = db.get(Company, carrier_id)
     if not company or company.company_type != "CARRIER" or not company.is_active:
         raise HTTPException(404, "Transportadora não encontrada.")
-    return carrier_public_view(db, company)
+    history = carrier_relationship.relationships(
+        db, profile, members, company_id, branch_id, [company.id]
+    )
+    return carrier_public_view(db, company) | {"relationship": history[company.id]}
 
 
 @router.get("/prospecting", response_model=ProspectPage)

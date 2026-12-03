@@ -138,3 +138,37 @@ def test_cte_detail_shows_contract_terms_and_billing_invoice(world):
         assert float(detail["documented_volume"]) >= float(detail["volume"])
     other = c.get(f"/api/v1/ctes/{cte_id}", headers=world["other_shipper"]["headers"])
     assert other.status_code == 404
+
+
+def test_carrier_directory_reports_relationship_with_the_branch(world):
+    from test_audits import submitted_invoice
+
+    submitted_invoice(world)
+    c, shipper = world["client"], world["shipper"]
+    scope = f"company_id={shipper['company_id']}&branch_id={shipper['branch_id']}"
+    page = c.get(
+        f"/api/v1/carriers?{scope}&history_only=true", headers=shipper["headers"]
+    )
+    assert page.status_code == 200, page.text
+    items = {i["id"]: i for i in page.json()["items"]}
+    assert world["carrier"]["company_id"] in items
+    assert all(
+        i["relationship"]["proposals"] or i["relationship"]["contracts"]
+        for i in items.values()
+    )
+    carrier = items[world["carrier"]["company_id"]]
+    history = carrier["relationship"]
+    assert history["contracts"] == 1 and history["ctes"] == 2
+    assert history["invoices"] == 1 and history["last_operation"]
+    detail = c.get(
+        f"/api/v1/carriers/{carrier['id']}?{scope}", headers=shipper["headers"]
+    ).json()
+    assert detail["relationship"] == history
+    # Another shipper sees the same carrier without this branch's history.
+    other = world["other_shipper"]
+    other_scope = f"company_id={other['company_id']}&branch_id={other['branch_id']}"
+    alone = c.get(
+        f"/api/v1/carriers/{carrier['id']}?{other_scope}", headers=other["headers"]
+    ).json()
+    assert alone["relationship"]["contracts"] == 0
+    assert alone["relationship"]["proposals"] == 0

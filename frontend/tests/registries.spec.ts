@@ -32,12 +32,15 @@ test('Cadastros seguem o mesmo padrão de busca, situação e paginação', asyn
     if (path.endsWith('/warehouses')) return route.fulfill({ json: warehouses })
     return route.fulfill({ json: [] })
   })
+  const relationship = { proposals: 3, selected_proposals: 1, contracts: 1, active_contracts: 1, ctes: 4, transported_volume: '120.000', invoices: 2, divergent_invoices: 1, last_operation: '2026-11-20' }
+  let historyRequests = 0
   await page.route(url => url.pathname.startsWith('/api/v1/carriers'), route => {
     const url = new URL(route.request().url())
-    if (url.pathname !== '/api/v1/carriers') return route.fulfill({ json: carriers[0] })
+    if (url.pathname !== '/api/v1/carriers') return route.fulfill({ json: { ...carriers[0], relationship } })
     const q = url.searchParams.get('q') ?? ''
     searches.push(q)
-    const items = carriers.filter(item => item.name.toLowerCase().includes(q.toLowerCase()))
+    if (url.searchParams.get('history_only') === 'true') historyRequests++
+    const items = carriers.filter(item => item.name.toLowerCase().includes(q.toLowerCase())).map(item => ({ ...item, relationship }))
     return route.fulfill({ json: { items, total: items.length, page_size: 20 } })
   })
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
@@ -64,5 +67,12 @@ test('Cadastros seguem o mesmo padrão de busca, situação e paginação', asyn
   await page.getByLabel('Buscar cadastro', { exact: true }).fill('')
   await page.getByRole('button', { name: 'Visualizar Transportes Rápido' }).click()
   await expect(page.getByRole('dialog', { name: 'Detalhes da transportadora' })).toBeVisible()
+  const dialog = page.getByRole('dialog', { name: 'Detalhes da transportadora' })
+  await expect(dialog.getByText('Histórico com a sua filial')).toBeVisible()
+  await expect(dialog.getByText('1 com divergência')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByText('1 contrato(s) ativo(s)')).toBeVisible()
+  await page.getByRole('button', { name: 'Com histórico na filial' }).click()
+  await expect.poll(() => historyRequests).toBeGreaterThan(0)
   expect(errors).toEqual([])
 })

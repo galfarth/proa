@@ -13,3 +13,27 @@
 .carrier-detail-grid p, .carrier-branches p { color:#62738a; font-size:13px; }
 @media(max-width:800px) { .carrier-facts,.carrier-detail-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:500px) { .carrier-facts,.carrier-detail-grid { grid-template-columns:1fr; } .carrier-detail { padding:16px; } }
+.carrier-tabs { margin: 4px 0 14px; }
+.carrier-table td small { display: block; margin-top: 3px; }
+.carrier-relation { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.carrier-relation--active { background: #e3f6ec; color: #17663f; }
+.carrier-relation--past { background: #eaf2fb; color: #24527f; }
+.carrier-relation--proposal { background: #fff3dc; color: #8a5100; }
+.carrier-relation--none { background: #eef1f5; color: #5b6878; }
+.carrier-detail-sub { margin: 0; color: #5b6878; font-size: 13px; }
+.carrier-section { margin-top: 16px; padding: 18px; border: 1px solid #dde4ec; border-radius: 12px; }
+.carrier-section h3 { margin: 0 0 12px; font-size: 15px; }
+.carrier-section h3 small { margin-left: 8px; color: #5b6878; font-size: 12px; font-weight: 600; }
+.carrier-muted { margin: 10px 0 0; color: #5b6878; font-size: 13px; }
+.carrier-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.carrier-stats article { display: grid; gap: 4px; padding: 14px; border-radius: 10px; background: #f5f8fc; }
+.carrier-stats small { color: #5b6878; font-size: 12px; font-weight: 600; }
+.carrier-stats strong { font-size: 24px; line-height: 1.1; }
+.carrier-stats span { color: #24527f; font-size: 12px; }
+.carrier-coverage { display: grid; gap: 8px; }
+.carrier-coverage > div { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; }
+.carrier-coverage > div > span { color: #5b6878; font-size: 12px; font-weight: 700; }
+.carrier-coverage > div > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.carrier-coverage i { min-width: 34px; padding: 4px 6px; border-radius: 6px; background: #f1f4f8; color: #9aa7b6; font-size: 12px; font-style: normal; font-weight: 700; text-align: center; }
+.carrier-coverage i.is-on { background: #0872d6; color: #fff; }
+@media(max-width:800px) { .carrier-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .carrier-coverage > div { grid-template-columns: 1fr; } }
