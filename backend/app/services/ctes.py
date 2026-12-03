@@ -4,6 +4,7 @@ from sqlalchemy import func, or_, select
 from app.models.contract import Contract
 from app.models.cte import Cte
 from app.models.invoice import Invoice, InvoiceCte
+from app.services.audit_checks import expected_freight
 from app.services.contracts import owned_contract, party_name
 from app.services.contracts import scoped_query as contracts_query
 from app.services.financial_pages import cte_page_views
@@ -76,6 +77,8 @@ def detail_view(db, row):
         if snapshot.get("freight_value") not in (None, "")
         else None
     )
+    expected = expected_freight(contract, row)
+    result["expected_value"] = None if expected is None else str(expected)
     result["documented_volume"] = str(
         db.scalar(
             select(func.coalesce(func.sum(Cte.volume), 0)).where(

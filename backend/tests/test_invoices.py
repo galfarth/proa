@@ -133,6 +133,12 @@ def test_cte_detail_shows_contract_terms_and_billing_invoice(world):
         assert detail["invoice"]["invoice_number"] == invoice["invoice_number"]
         assert detail["invoice"]["status"] == "SUBMITTED"
         assert detail["contract_terms"]["product"]
+        # The same expected freight as on the invoice, undefined included.
+        billed = c.get(
+            f"/api/v1/invoices/{invoice['id']}", headers=world[role]["headers"]
+        ).json()["ctes"]
+        expected = {row["id"]: row["expected_value"] for row in billed}
+        assert detail["expected_value"] == expected[cte_id]
         assert detail["contract_status"]
         # Two CT-es of the contract are registered in invoice_payload.
         assert float(detail["documented_volume"]) >= float(detail["volume"])

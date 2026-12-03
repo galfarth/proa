@@ -32,7 +32,17 @@ export function CteDetail({ carrier = false }: { carrier?: boolean }) {
   const documented = Number(c.documented_volume ?? c.volume)
   const share = contracted ? Math.min(100, Math.round((documented / contracted) * 100)) : null
   const terms = c.contract_terms ?? {}
-  const pricePerTon = terms.price_per_ton ? money(terms.price_per_ton) + '/t' : null
+  const cents = (value: number) => Math.round(value * 100) / 100
+  const brl = (value: number) => money(String(value))
+  const inTons = c.unit === 't' && Number(c.volume) > 0
+  const billedPerTon = inTons ? cents(Number(c.freight_value) / Number(c.volume)) : null
+  // Without a price per ton, only a freight the contract defines for this CT-e can be compared.
+  const contractedPerTon = !inTons ? null : terms.pricing_basis === 'PER_TON' && terms.price_per_ton ? Number(terms.price_per_ton)
+    : c.expected_value != null ? cents(Number(c.expected_value) / Number(c.volume)) : null
+  const freightRows = [
+    { label: 'Por tonelada', unit: '/t', contracted: contractedPerTon, billed: billedPerTon },
+    { label: 'Frete deste CT-e', unit: '', contracted: c.expected_value == null ? null : Number(c.expected_value), billed: Number(c.freight_value) },
+  ].filter(row => row.billed != null)
   const tone = c.has_divergence ? 'danger' : c.validation_status === 'VALID' ? 'success' : 'warning'
 
   return <section className="quote-page quote-detail cte-detail">
@@ -50,11 +60,27 @@ export function CteDetail({ carrier = false }: { carrier?: boolean }) {
     </div>
 
     <div className="cte-detail__kpis">
-      <article><small>Valor do frete</small><strong>{money(c.freight_value)}</strong>{pricePerTon && <span>Contrato: {pricePerTon}</span>}</article>
+      <article><small>Valor do frete</small><strong>{money(c.freight_value)}</strong>{billedPerTon != null && <span>{brl(billedPerTon)}/t cobrados</span>}</article>
       <article><small>Volume transportado</small><strong>{quantity(c.volume)} {c.unit}</strong>{c.vehicle ? <span>Veículo {c.vehicle.index} de {c.vehicle.count} do contrato</span> : contracted != null && <span>de {quantity(contracted)} {c.unit} contratados</span>}</article>
       <article><small>Emissão</small><strong>{dateLabel(c.issue_date)}</strong><span>Série {c.series || '—'}</span></article>
       <article className={`cte-detail__check cte-detail__check--${tone}`}><small>Conferência</small><strong>{check.title}</strong><span>{c.has_divergence ? 'Ver auditoria da fatura' : 'Contra o contrato'}</span></article>
     </div>
+
+    <section className="quote-panel cte-detail__freight">
+      <h2>Frete contratado e cobrado</h2>
+      <div className="quote-table-wrap"><table className="quote-table">
+        <thead><tr><th scope="col">Valor</th><th scope="col">Contratado</th><th scope="col">Cobrado</th><th scope="col">Diferença</th></tr></thead>
+        <tbody>{freightRows.map(row => {
+          const gap = row.contracted == null ? null : cents(row.billed! - row.contracted)
+          return <tr key={row.label}>
+            <td><strong>{row.label}</strong></td>
+            <td>{row.contracted == null ? 'Não definido' : brl(row.contracted) + row.unit}</td>
+            <td><strong>{brl(row.billed!)}{row.unit}</strong></td>
+            <td className={gap == null ? undefined : gap ? 'cte-detail__gap' : 'cte-detail__match'}>{gap == null ? '—' : gap ? `${gap > 0 ? '+' : '−'} ${brl(Math.abs(gap))}${row.unit}` : 'Sem diferença'}</td>
+          </tr>
+        })}</tbody>
+      </table></div>
+    </section>
 
     <div className="cte-detail__grid">
       <section className="quote-panel">

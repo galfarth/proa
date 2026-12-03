@@ -19,6 +19,9 @@
 .cte-detail__check--danger strong { color: #a1261b; }
 .cte-detail__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .cte-detail__grid .quote-panel { margin: 0; }
+.cte-detail__freight { margin-bottom: 16px; }
+.cte-detail__gap { color: #a1261b; font-weight: 600; }
+.cte-detail__match { color: #17663f; font-weight: 600; }
 .cte-detail__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 14px 0 0; }
 .cte-detail__facts dt { color: #5b6878; font-size: 12px; }
 .cte-detail__facts dd { margin: 3px 0 0; color: #122033; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }

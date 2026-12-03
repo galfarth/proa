@@ -12,6 +12,8 @@ export type CteDetailData = Cte & {
   contract_terms: Partial<Record<'product' | 'packaging' | 'vehicle_type' | 'pricing_basis' | 'price_per_ton' | 'payment_terms', string>>
   contracted_volume: string | null
   contracted_freight: string | null
+  /** Freight the contract defines for this CT-e, by the same rule the audit uses. */
+  expected_value?: string | null
   documented_volume: string
   invoice: { id: string; invoice_number: string; status: string; due_date: string } | null
   /** Set when PROA split the contract into one CT-e per vehicle. */

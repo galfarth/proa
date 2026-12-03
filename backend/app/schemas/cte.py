@@ -84,6 +84,7 @@ class CteDetailOutput(CteOutput):
     contract_terms: dict[str, str] = {}
     contracted_volume: str | None = None
     contracted_freight: str | None = None
+    expected_value: str | None = None
     # Volume of every registered CT-e of the contract, this one included.
     documented_volume: str
     invoice: CteInvoiceRef | None = None
