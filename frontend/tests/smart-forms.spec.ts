@@ -199,10 +199,10 @@ test('quick-create com CEP mantém volume/contexto e combobox aceita teclado', a
   await page.keyboard.press('Tab')
   await expect(page.getByRole('combobox', { name: /^Origem/ })).toHaveValue('LOC-000001 • Novo local CEP')
   await expect(page.getByLabel('Volume total')).toHaveValue('96')
-  const vehicle = page.getByRole('combobox', { name: 'Tipo de veículo (opcional)' })
-  await vehicle.fill('CARRETA'); await expect(page.getByRole('option', { name: 'CARRETA • Carreta' })).toBeVisible()
-  await vehicle.press('Enter'); await vehicle.press('Tab')
-  await expect(vehicle).toHaveValue('CARRETA • Carreta')
+  const vehicle = page.getByRole('radio', { name: 'Carreta' })
+  await vehicle.focus(); await page.keyboard.press('Space')
+  await expect(vehicle).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Sem preferência' })).not.toBeChecked()
 })
 
 for (const [symbol, name] of [['l', 'Litros'], ['sc', 'Sacos']]) {

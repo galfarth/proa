@@ -1,0 +1,65 @@
+/* Nova demanda: numbered sections, vehicle picker, ANTT reference and carrier chips. */
+.demand-context{margin:0 0 18px;font-size:12px;color:#66778a}
+.demand-context strong{color:#122033;font-weight:600}
+.demand-section{border:1px solid #e3ebf3;border-radius:14px;padding:20px 22px 22px;margin-bottom:16px;background:#fff}
+.demand-section>header{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.demand-section>header>span{flex:none;width:28px;height:28px;border-radius:50%;background:#e8f2fd;color:#0872d6;display:grid;place-items:center;font-size:13px;font-weight:700}
+.demand-section h3{margin:0;font-size:15px;line-height:22px;color:#122033}
+.demand-section header p{margin:2px 0 0;font-size:12px;line-height:18px;color:#66778a}
+.demand-section .quote-extra{margin-top:18px}
+
+.vehicle-picker{border:0;padding:0;margin:22px 0 0;min-width:0}
+.vehicle-picker legend{padding:0;font-size:12px;font-weight:600;color:#122033}
+.vehicle-picker legend small{font-weight:400;color:#8291a3;margin-left:4px}
+.vehicle-picker__hint{margin:4px 0 12px;font-size:12px;line-height:18px;color:#66778a}
+.vehicle-picker__retry{border:0;background:none;color:#0872d6;font:inherit;font-weight:600;cursor:pointer;padding:0}
+.vehicle-picker__groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.vehicle-picker__groups button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:10px 12px;border:1px solid #dde4ec;border-radius:10px;background:#f8fafc;cursor:pointer;font:inherit;color:#485a6e}
+.vehicle-picker__groups button strong{font-size:13px;color:#122033}
+.vehicle-picker__groups button small{font-size:11px;line-height:15px}
+.vehicle-picker__groups button.is-active{background:#eef6ff;border-color:#0872d6;box-shadow:inset 0 0 0 1px #0872d6}
+.vehicle-picker__groups button:focus-visible{outline:2px solid #0872d6;outline-offset:2px}
+.vehicle-picker__options{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vehicle-option{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid #dde4ec;border-radius:10px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.vehicle-option:hover{border-color:#9cc6ef}
+.vehicle-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.vehicle-option:has(input:focus-visible){outline:2px solid #0872d6;outline-offset:2px}
+.vehicle-option.is-checked{border-color:#0872d6;background:#eef6ff;box-shadow:inset 0 0 0 1px #0872d6}
+.vehicle-option__name{font-size:13px;font-weight:600;color:#122033}
+.vehicle-option__axles{display:flex;align-items:center;gap:8px;font-size:11px;color:#66778a}
+.vehicle-option__dots{display:inline-flex;gap:3px}
+.vehicle-option__dots i{width:7px;height:7px;border-radius:50%;background:#9fb2c6}
+.vehicle-option.is-checked .vehicle-option__dots i{background:#0872d6}
+.vehicle-option--any .vehicle-option__name{color:#485a6e}
+
+.demand-conditions{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.antt-reference{border:1px solid #d6e6f7;border-radius:14px;background:linear-gradient(180deg,#f4f9ff,#fff 60%);padding:18px}
+.antt-reference header h3{margin:2px 0 4px;font-size:16px;color:#122033}
+.antt-reference header p{margin:0 0 14px;font-size:12px;line-height:18px;color:#66778a}
+.antt-reference__eyebrow{font-size:10px;letter-spacing:.6px;font-weight:700;color:#0872d6}
+.antt-reference__inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.antt-reference__inputs .quote-field input,.antt-reference__inputs .quote-field select{height:38px;font-size:13px}
+.antt-reference__inputs .quote-field small{font-weight:400;color:#8291a3;font-size:11px}
+.antt-reference__wide{grid-column:1/-1}
+.antt-reference__empty{margin:14px 0 0;font-size:12px;color:#66778a;line-height:18px}
+.antt-reference__result{margin-top:16px}
+.antt-reference__main{padding:14px;border-radius:10px;background:#063d79;color:#fff;display:flex;flex-direction:column;gap:2px}
+.antt-reference__main small{font-size:11px;opacity:.8}
+.antt-reference__main strong{font-size:24px;line-height:30px}
+.antt-reference__main span{font-size:11px;opacity:.85}
+.antt-reference__facts{display:grid;gap:8px;margin:12px 0}
+.antt-reference__facts div{display:flex;justify-content:space-between;gap:12px;font-size:12px;border-bottom:1px dashed #e3ebf3;padding-bottom:6px}
+.antt-reference__facts dt{color:#66778a}
+.antt-reference__facts dd{margin:0;font-weight:600;color:#122033;text-align:right}
+.antt-reference__warning{margin:8px 0;padding:10px 12px;border-radius:8px;background:#fff4de;color:#93600b;font-size:12px;line-height:18px}
+.antt-reference .quote-caption{margin:6px 0 0;font-size:11px;line-height:16px}
+
+.demand-chosen{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.demand-chosen button{display:inline-flex;align-items:center;gap:6px;max-width:260px;padding:5px 10px;border-radius:999px;border:1px solid #b9d7f5;background:#eef6ff;color:#0b4f96;font:600 12px Inter,sans-serif;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demand-chosen button span{font-size:14px;line-height:1}
+.demand-chosen>span{align-self:center;font-size:12px;color:#66778a}
+.demand-more{display:block;width:100%;margin-top:12px;padding:10px;border:1px dashed #c9d7e6;border-radius:10px;background:#f8fafc;color:#0872d6;font:600 12px Inter,sans-serif;cursor:pointer}
+.demand-summary-names{display:block;font-weight:400;color:#66778a;font-size:12px;line-height:18px;margin-top:2px}
+
+@media(max-width:1100px){.demand-conditions{grid-template-columns:1fr}}
+@media(max-width:550px){.antt-reference__inputs{grid-template-columns:1fr}.demand-section{padding:16px}}
