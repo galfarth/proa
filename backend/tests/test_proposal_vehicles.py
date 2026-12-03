@@ -59,7 +59,14 @@ def test_carrier_sees_the_floor_of_its_own_opportunity(world):
         import_release(db, MANIFEST)
         db.commit()
     vehicle = add_vehicle(world)
-    _, bid = setup_bid(world)
+    demand, bid = setup_bid(world)
+
+    def set_distance(value):
+        with Session(world["engine"]) as db:
+            db.get(Demand, UUID(demand["id"])).distance_km = value
+            db.commit()
+
+    set_distance(None)
 
     def reference(actor="carrier", **params):
         return world["client"].get(
@@ -72,7 +79,10 @@ def test_carrier_sees_the_floor_of_its_own_opportunity(world):
     assert answer.status_code == 200, answer.text
     missing = answer.json()
     assert missing["reference"] is None and "Granel sólido" in missing["cargo_types"]
-    informed = {"distance_km": "840", "cargo_type": "Granel sólido"}
+    # Only the shipper states the distance.
+    informed = {"cargo_type": "Granel sólido"}
+    assert reference(**informed, distance_km="840").json()["reference"] is None
+    set_distance(840)
     floor = reference(**informed).json()["reference"]
     # 96 t in a 6-axle combination (32 t) are 3 vehicles.
     assert (floor["per_vehicle"], floor["vehicles"]) == ("7033.85", 3)

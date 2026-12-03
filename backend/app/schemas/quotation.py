@@ -21,6 +21,9 @@ class DemandInput(Input):
         default=None, gt=0, max_digits=12, decimal_places=3
     )
     maximum_axle_count: int | None = Field(default=None, ge=1, le=30)
+    distance_km: Decimal | None = Field(
+        default=None, gt=0, le=100000, max_digits=12, decimal_places=3
+    )
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None
@@ -64,6 +67,9 @@ class DemandPatch(Input):
         default=None, gt=0, max_digits=12, decimal_places=3
     )
     maximum_axle_count: int | None = Field(default=None, ge=1, le=30)
+    distance_km: Decimal | None = Field(
+        default=None, gt=0, le=100000, max_digits=12, decimal_places=3
+    )
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None

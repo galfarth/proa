@@ -62,6 +62,7 @@ test('quick-create preserva demanda, seleciona ID e hidrata seleção', async ({
   await selectCatalog(page, 'Destino', 'DESTINO', 'Campo Verde')
   await selectCatalog(page, 'Embalagem compatível', 'BAG', 'Big Bag')
   await selectCatalog(page, 'Unidade', 'TON', 'Toneladas')
+  await page.getByLabel('Distância (km)', { exact: true }).fill('1800')
   await page.getByLabel('Carregamento — início').fill('2026-12-20')
   await page.getByLabel('Carregamento — fim').fill('2026-12-21')
   await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()
@@ -133,6 +134,7 @@ test('troca de filial após falha na publicação não reutiliza rascunho anteri
       ['Unidade', 'TON', 'Toneladas'],
     ]) await selectCatalog(page, label, term, option)
     await page.getByLabel('Volume total').fill('96')
+    await page.getByLabel('Distância (km)', { exact: true }).fill('1800')
     await page.getByLabel('Carregamento — início').fill('2026-12-20')
     await page.getByLabel('Carregamento — fim').fill('2026-12-21')
     await page.getByRole('button', { name: 'Continuar para condições', exact: true }).click()

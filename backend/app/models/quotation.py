@@ -73,6 +73,9 @@ class Demand(Record, Base):
             name="ck_demand_vehicle_capacity",
         ),
         CheckConstraint(
+            "distance_km IS NULL OR distance_km > 0", name="ck_demand_distance"
+        ),
+        CheckConstraint(
             "maximum_axle_count IS NULL OR maximum_axle_count BETWEEN 1 AND 30",
             name="ck_demand_max_axles",
         ),
@@ -114,6 +117,7 @@ class Demand(Record, Base):
     )
     minimum_vehicle_capacity_t: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     maximum_axle_count: Mapped[int | None] = mapped_column(Integer)
+    distance_km: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     vehicle_requirements: Mapped[str] = mapped_column(Text, default="")
     operational_notes: Mapped[str] = mapped_column(Text, default="")
     commercial_notes: Mapped[str] = mapped_column(Text, default="")

@@ -129,6 +129,7 @@ def demand_payload(world):
         "packaging": "Big Bag",
         "volume": "96.000",
         "unit": "t",
+        "distance_km": "1250.5",
         "loading_date": str(datetime.now(UTC).date() + timedelta(days=10)),
         "loading_end_date": str(datetime.now(UTC).date() + timedelta(days=11)),
         "payment_terms": "30 dias",
@@ -175,6 +176,7 @@ def proposal_payload(world):
 def test_proposals_close_by_the_first_loading_day(world):
     c, h = world["client"], world["shipper"]["headers"]
     demand = c.post("/api/v1/demands", headers=h, json=demand_payload(world)).json()
+    assert demand["distance_km"] == "1250.500"
     first_day = date.fromisoformat(demand["loading_date"])
 
     def closing(day, hour="22:00"):

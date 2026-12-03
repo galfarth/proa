@@ -45,6 +45,7 @@ class OperationOutput(BaseModel):
     required_implement_id: UUID | None = None
     minimum_vehicle_capacity_t: str | None = None
     maximum_axle_count: int | None = None
+    distance_km: str | None = None
     origin_location_id: UUID | None = None
     destination_location_id: UUID | None = None
     product_id: UUID | None = None

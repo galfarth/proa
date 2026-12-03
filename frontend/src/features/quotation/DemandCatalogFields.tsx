@@ -1,11 +1,11 @@
 import { Loading } from '../../components/feedback/Loading'
-import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useId, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { SearchableSelect } from '../master-data/SearchableSelect'
 import { getCatalogRecord, getCompatiblePackagings } from '../master-data/api'
 import type { MasterDataRecord } from '../master-data/types'
 import { quantity } from './format'
-export type CatalogForm = { company_id: string; origin_location_id: string; destination_location_id: string; product_id: string; packaging_id: string; unit_id: string; vehicle_type_id: string; route_id: string; origin: string; destination: string; product: string; packaging: string; unit: string }
+export type CatalogForm = { company_id: string; origin_location_id: string; destination_location_id: string; product_id: string; packaging_id: string; unit_id: string; vehicle_type_id: string; route_id: string; distance_km: string; origin: string; destination: string; product: string; packaging: string; unit: string }
 const placeKinds = [['', 'Todos'], ['WAREHOUSE', 'Armazém'], ['CUSTOMER', 'Cliente'], ['SUPPLIER', 'Fornecedor'], ['OTHER', 'Outros']] as const
 
 /** Origin or destination: the kind of place narrows the list of locations. */
@@ -19,7 +19,7 @@ function PlaceField({ kindLabel, ...field }: { kindLabel: string; label: string;
 }
 
 /** Catalog-backed demand fields. `section` renders only the route or only the cargo part. */
-export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, errors = {}, section = 'all' }: { form: T; setForm: Dispatch<SetStateAction<T>>; errors?: Partial<Record<keyof T, string>>; section?: 'all' | 'route' | 'cargo' }) {
+export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, errors = {}, section = 'all', children }: { children?: ReactNode; form: T; setForm: Dispatch<SetStateAction<T>>; errors?: Partial<Record<keyof T, string>>; section?: 'all' | 'route' | 'cargo' }) {
   const showRoute = section !== 'cargo', showCargo = section !== 'route'
   const productRequest = useRef<AbortController | null>(null)
   const routeRequest = useRef<AbortController | null>(null)
@@ -43,7 +43,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
     routeRequest.current?.abort(); setRouteBusy(false)
     const changed = form[field] !== (record?.id ?? '')
     if (changed && form.route_id) setRouteNotice('Rota removida: origem ou destino foi alterado. Selecione uma rota compatível, se necessário.')
-    setForm(f => ({ ...f, [field]: record?.id ?? '', [label]: record?.name ?? '', ...(changed ? { route_id: '' } : {}) }))
+    setForm(f => ({ ...f, [field]: record?.id ?? '', [label]: record?.name ?? '', ...(changed ? { route_id: '', distance_km: '' } : {}) }))
   }
   async function product(record: MasterDataRecord | null) {
     productRequest.current?.abort()
@@ -87,7 +87,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
       ])
       if (controller.signal.aborted) return
       if (!origin.is_active || !destination.is_active) { setRouteNotice('A rota contém um local inativo. Selecione locais ativos.'); return }
-      setForm(f => f.company_id === form.company_id ? { ...f, route_id: record.id, origin_location_id: origin.id, destination_location_id: destination.id, origin: origin.name, destination: destination.name } : f)
+      setForm(f => f.company_id === form.company_id ? { ...f, route_id: record.id, origin_location_id: origin.id, destination_location_id: destination.id, origin: origin.name, destination: destination.name, ...(record.distance_km ? { distance_km: String(Number(record.distance_km)) } : {}) } : f)
       setRouteNotice('Origem e destino preenchidos pela rota selecionada. Você pode alterá-los.')
     } catch { if (!controller.signal.aborted) setRouteNotice('Não foi possível consultar a rota. Seus locais foram preservados; selecione-os manualmente.') }
     finally { if (!controller.signal.aborted) setRouteBusy(false) }
@@ -97,6 +97,7 @@ export function DemandCatalogFields<T extends CatalogForm>({ form, setForm, erro
     <PlaceField kindLabel="Tipo do local de carregamento" label="Origem" value={form.origin_location_id} companyId={form.company_id} error={form.origin_location_id ? undefined : errors.origin_location_id} onChange={r => endpoint('origin_location_id', 'origin', r)} />
     <PlaceField kindLabel="Tipo do local de entrega" label="Destino" value={form.destination_location_id} companyId={form.company_id} error={form.destination_location_id ? undefined : errors.destination_location_id} onChange={r => endpoint('destination_location_id', 'destination', r)} />
     <SearchableSelect resource="routes" label="Rota cadastrada (opcional)" value={form.route_id} companyId={form.company_id} allowCreate onChange={r => { void route(r) }} />
+    {children}
     </>}
     {showCargo && <>
     <SearchableSelect resource="products" label="Produto" value={form.product_id} companyId={form.company_id} required allowCreate error={form.product_id ? undefined : errors.product_id} onChange={r => { void product(r) }} />

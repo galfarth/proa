@@ -42,6 +42,7 @@ function OpportunitySummary({ opportunity: o }: { opportunity: Opportunity }) {
     ['Período da proposta', `${dateLabel(o.publication_date)} a ${dateLabel(o.deadline)}`],
     ['Período de carregamento', `${dateLabel(demand.loading_date)} a ${dateLabel(demand.loading_end_date)}`],
     ['Pagamento', demand.payment_terms],
+    ...(demand.distance_km ? [['Distância', `${quantity(demand.distance_km)} km`] as [string, ReactNode]] : []),
     ['Embarcador', demand.company_name],
     ...(demand.catalog_references?.vehicle_type_id ? [['Veículo exigido', demand.catalog_references.vehicle_type_id.name] as [string, ReactNode]] : []),
     ...(o.disclosed_target ? [['Valor-alvo do embarcador', money(o.disclosed_target)] as [string, ReactNode]] : []),
@@ -68,7 +69,7 @@ function Form({ opportunity: o, members }: { opportunity: Opportunity; members: 
   const [form, setForm] = useState({ membership_id: members[0].id, carrier_branch_id: org.activeBranch?.id ?? '', freight_value: '', available_capacity: '', validity_date: '', loading_availability: demand.loading_date === demand.loading_end_date ? demand.loading_date : '', notes: '' })
   const [tripCount, setTripCount] = useState('')
   const [chosen, setChosen] = useState<string[]>()
-  const [floorInputs, setFloorInputs] = useState({ distance: '', cargo: '' })
+  const [cargo, setCargo] = useState('')
   const [acknowledged, setAcknowledged] = useState(false)
   const [assessment, setAssessment] = useState<Compatibility>()
   const fleet = useResource<{ items: Capability[] }>(`/companies/${org.activeCompany?.id}/fleet/capabilities`)
@@ -160,7 +161,7 @@ function Form({ opportunity: o, members }: { opportunity: Opportunity; members: 
         {step > 0 && assessment?.requires_acknowledgment && <label><input type="checkbox" checked={acknowledged} onChange={e => setAcknowledged(e.target.checked)} /> Conferi as restrições não verificadas automaticamente e assumo sua validação operacional.</label>}
         {error && <p className="quote-error" role="alert">{error}</p>}
       </div>
-      <ProposalFloor opportunityId={o.id} demand={demand} vehicle={main} total={total} inputs={floorInputs} onInputs={setFloorInputs} /></div>
+      <ProposalFloor opportunityId={o.id} demand={demand} vehicles={vehicles} total={total} cargo={cargo} onCargo={setCargo} /></div>
       <footer className="quote-form-footer"><p>Seus dados são preservados ao voltar entre as etapas.</p><div className="quote-actions"><Button variant="outline" disabled={busy} onClick={() => step ? setStep(s => s - 1) : navigate(`/carrier/opportunities/${o.id}`)}>Voltar</Button><Button type="submit" disabled={busy || (step > 0 && !!assessment?.requires_acknowledgment && !acknowledged)}>{busy ? 'Enviando…' : step < 2 ? 'Avançar' : 'Enviar proposta'}</Button></div></footer>
     </form></section>
 }

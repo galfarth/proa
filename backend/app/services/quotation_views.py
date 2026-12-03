@@ -46,7 +46,7 @@ def demand_view(
         "volume unit package_quantity loading_date loading_end_date "
         "delivery_information "
         "vehicle_requirements required_implement_id minimum_vehicle_capacity_t "
-        "maximum_axle_count quotation_model minimum_validity_days "
+        "maximum_axle_count distance_km quotation_model minimum_validity_days "
         "payment_terms adjustment created_at updated_at",
     )
     data["catalog_references"] = {}

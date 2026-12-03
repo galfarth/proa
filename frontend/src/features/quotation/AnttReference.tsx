@@ -11,7 +11,7 @@ type Reference = {
   vehicles: number | null; total: string | null; per_ton: string | null
   version: string; regulation: string; requires_revalidation: boolean; validity_note: string; exclusions: string
 }
-type Demand = { company_id: string; route_id: string; packaging_id: string; vehicle_type_id: string; loading_date: string; volume: string; unit: string; minimum_vehicle_capacity_t: string; target_value: string; pricing_basis: string }
+type Demand = { company_id: string; distance_km: string; packaging_id: string; vehicle_type_id: string; loading_date: string; volume: string; unit: string; minimum_vehicle_capacity_t: string; target_value: string; pricing_basis: string }
 
 const payloadSources = { DEMAND_MINIMUM: 'capacidade mínima por veículo da demanda', TYPICAL: 'carga típica do veículo' }
 
@@ -34,7 +34,6 @@ function useDebounced<T>(value: T, delay = 400) {
  * only as a reference. It is not a market price and is not saved in the demand.
  */
 export function AnttReference({ form }: { form: Demand }) {
-  const route = useQuery({ queryKey: ['demand-route', form.company_id, form.route_id], enabled: !!form.route_id, queryFn: ({ signal }) => getCatalogRecord('routes', form.route_id, { company_id: form.company_id }, signal) })
   const packaging = useQuery({ queryKey: ['demand-packaging', form.company_id, form.packaging_id], enabled: !!form.packaging_id, queryFn: ({ signal }) => getCatalogRecord('packagings', form.packaging_id, { company_id: form.company_id }, signal) })
   const coefficients = useResource<{ tables: Record<string, { cargo_type: string; axle_count: number }[]> }>('/intelligence/antt/coefficients')
   const vehicles = useResource<{ items: MasterDataRecord[] }>('/vehicle-types?active=true&page_size=100')
@@ -42,9 +41,8 @@ export function AnttReference({ form }: { form: Demand }) {
   const withAxles = (vehicles.data?.items ?? []).filter(vehicle => vehicle.axle_count && vehicle.category !== 'TRACTOR')
   const fallbackVehicle = withAxles.find(vehicle => vehicle.category === 'COMBINATION' && vehicle.axle_count === 5) ?? withAxles[0]
 
-  const [distance, setDistance] = useState(''), [cargo, setCargo] = useState(''), [vehicleId, setVehicleId] = useState('')
-  const routeDistance = route.data?.distance_km ? String(route.data.distance_km) : ''
-  const km = distance || routeDistance
+  const [cargo, setCargo] = useState(''), [vehicleId, setVehicleId] = useState('')
+  const km = form.distance_km
   const cargoType = cargo || suggestedCargo(packaging.data)
   const vehicle = vehicleId || form.vehicle_type_id || fallbackVehicle?.id || ''
   const tonnes = form.unit.trim().toLowerCase() === 't'
@@ -61,12 +59,11 @@ export function AnttReference({ form }: { form: Demand }) {
   return <aside className="antt-reference" aria-label="Piso mínimo ANTT de referência">
     <header><span className="antt-reference__eyebrow">REFERÊNCIA REGULATÓRIA</span><h3>Piso mínimo ANTT</h3><p>Base para avaliar as propostas. Não é o preço de mercado e não é enviado às transportadoras.</p></header>
     <div className="antt-reference__inputs">
-      <label className="quote-field"><span>Distância (km)</span><input type="number" min="1" step="1" inputMode="numeric" aria-label="Distância da rota (km)" placeholder={routeDistance ? undefined : 'Informe a distância'} value={km} onChange={event => setDistance(event.target.value)} />{routeDistance && !distance && <small>Da rota cadastrada</small>}</label>
       <label className="quote-field"><span>Tipo de carga ANTT</span><select aria-label="Tipo de carga ANTT" value={cargoType} onChange={event => setCargo(event.target.value)}><option value="">Selecione</option>{cargoTypes.map(item => <option key={item} value={item}>{item}</option>)}</select>{!cargo && cargoType && <small>Sugerido pela embalagem</small>}</label>
       <label className="quote-field antt-reference__wide"><span>Veículo de referência</span><select aria-label="Veículo de referência" value={vehicle} onChange={event => setVehicleId(event.target.value)}>{withAxles.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>{!vehicleId && !form.vehicle_type_id && fallbackVehicle && <small>A demanda não exige veículo; usando {fallbackVehicle.name}</small>}</label>
     </div>
     {!form.loading_date ? <p className="antt-reference__empty">Informe a data de carregamento na etapa Operação.</p>
-      : !ready ? <p className="antt-reference__empty">Informe a distância e o tipo de carga para calcular.</p>
+      : !ready ? <p className="antt-reference__empty">Informe a distância na etapa Operação e o tipo de carga para calcular.</p>
         : reference.isError ? <p className="quote-field-error" role="alert">{errorMessage(reference.error)}</p>
           : !data ? <p className="antt-reference__empty" role="status">Calculando…</p>
             : <div className="antt-reference__result" role="status">
