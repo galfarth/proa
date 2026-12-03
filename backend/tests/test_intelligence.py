@@ -411,3 +411,55 @@ def test_reviewed_experiment_backtest_is_dynamic_and_shipper_only(world):  # noq
         ).status_code
         == 200
     )
+
+
+def test_demand_floor_reference_per_vehicle_and_total(world):  # noqa: F811
+    from app.models.master_data import VehicleType
+
+    with Session(world["engine"]) as db:
+        import_release(db, MANIFEST)
+        vehicle = VehicleType(
+            code="VTP-LS6",
+            name="Carreta LS 6 eixos",
+            category="COMBINATION",
+            axle_count=6,
+        )
+        db.add(vehicle)
+        db.commit()
+        vehicle_id = str(vehicle.id)
+    body = {
+        "operation_date": "2026-10-08",
+        "cargo_type": "Granel sólido",
+        "vehicle_type_id": vehicle_id,
+        "distance_km": "840",
+        "volume_t": "100",
+    }
+    url = "/api/v1/intelligence/antt/demand-reference"
+    result = world["client"].post(url, headers=world["shipper"]["headers"], json=body)
+    assert result.status_code == 200, result.text
+    data = result.json()
+    # Same base formula as the distance curve: 840 km x CCD + CC, 6 axles.
+    assert data["per_vehicle"] == "7033.85" and data["axle_count"] == 6
+    # Typical payload of a 6-axle combination (32 t): 100 t need 4 vehicles.
+    assert (data["payload_t"], data["payload_source"], data["vehicles"]) == (
+        "32",
+        "TYPICAL",
+        4,
+    )
+    assert data["total"] == "28135.40" and data["per_ton"] == "281.35"
+    stated = (
+        world["client"]
+        .post(
+            url,
+            headers=world["shipper"]["headers"],
+            json={**body, "minimum_capacity_t": "50"},
+        )
+        .json()
+    )
+    assert (stated["payload_source"], stated["vehicles"]) == ("DEMAND_MINIMUM", 2)
+    assert (
+        world["client"]
+        .post(url, headers=world["carrier"]["headers"], json=body)
+        .status_code
+        == 403
+    )

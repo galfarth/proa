@@ -1,7 +1,7 @@
 """Database-only coefficients and tenant-scoped calculation snapshots."""
 
 from datetime import date
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
@@ -11,7 +11,9 @@ from app.domain.antt.calculator import calculate
 from app.domain.antt.commercial import calculate_commercial
 from app.domain.antt.schemas import FloorCategoryCurve, FloorDistanceCurve
 from app.domain.antt.validity import CalculationPurpose, validity
+from app.domain.vehicle_payload import typical_payload
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
+from app.models.master_data import VehicleType
 from app.services.master_data import scoped_members
 from app.services.quotation import commit
 
@@ -335,4 +337,73 @@ def commercial(db, profile, request):
         "reference_date": floor.get("reference_date"),
         "operation_date": params["operation_date"],
         "version": floor["version"],
+    }
+
+
+def demand_reference(db, request):
+    """ANTT floor of a planned demand, as a reference only (nothing is stored).
+
+    Table A (composition, conventional operation), base formula
+    ``distance × CCD + CC`` per vehicle, without toll or empty return. The
+    number of vehicles uses the demand's minimum capacity per vehicle or the
+    typical payload of the vehicle type. It is a regulatory reference, not a
+    market price estimate.
+    """
+    vehicle = db.get(VehicleType, request.vehicle_type_id)
+    if vehicle is None or not vehicle.is_active:
+        raise HTTPException(422, "Tipo de veículo inválido.")
+    if not vehicle.axle_count:
+        raise HTTPException(422, "O tipo de veículo não tem número de eixos.")
+    release = catalog(db, request.operation_date, "QUOTE_SIMULATION")
+    coefficient = next(
+        (
+            item
+            for item in release["tables"]["A"]
+            if item["cargo_type"] == request.cargo_type
+            and item["axle_count"] == vehicle.axle_count
+        ),
+        None,
+    )
+    if coefficient is None:
+        raise HTTPException(
+            422,
+            "A tabela ANTT não tem essa combinação de tipo de carga e eixos.",
+        )
+    ccd, cc = Decimal(coefficient["CCD"]), Decimal(coefficient["CC"])
+    per_vehicle = (request.distance_km * ccd + cc).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    payload, payload_source = request.minimum_capacity_t, "DEMAND_MINIMUM"
+    if not payload:
+        payload, payload_source = typical_payload(vehicle), "TYPICAL"
+    vehicles = total = per_ton = None
+    if payload and request.volume_t:
+        vehicles = int(
+            (request.volume_t / payload).to_integral_value(rounding=ROUND_CEILING)
+        )
+        total = per_vehicle * vehicles
+        per_ton = (total / request.volume_t).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+    return {
+        "table": "A",
+        "cargo_type": request.cargo_type,
+        "vehicle_type": vehicle.name,
+        "axle_count": vehicle.axle_count,
+        "distance_km": str(request.distance_km),
+        "CCD": str(ccd),
+        "CC": str(cc),
+        "per_vehicle": str(per_vehicle),
+        "payload_t": str(payload) if payload else None,
+        "payload_source": payload_source if payload else None,
+        "vehicles": vehicles,
+        "total": str(total) if total is not None else None,
+        "per_ton": str(per_ton) if per_ton is not None else None,
+        "version": release["version"],
+        "regulation": release["regulation"],
+        "requires_revalidation": release.get("requires_revalidation", False),
+        "validity_note": release.get("validity_note", ""),
+        "exclusions": (
+            "Não inclui pedágio, retorno vazio nem outras parcelas da operação."
+        ),
     }

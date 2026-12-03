@@ -151,3 +151,19 @@ class FloorResult(BaseModel):
     source: str
     diesel_reference_price: Decimal
     exclusions: str
+
+
+class DemandFloorReference(BaseModel):
+    """Inputs of the ANTT floor shown as a reference while creating a demand."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    operation_date: date
+    cargo_type: str = Field(min_length=1, max_length=100)
+    vehicle_type_id: UUID
+    distance_km: Decimal = Field(gt=0, le=100000, max_digits=10, decimal_places=3)
+    volume_t: Decimal | None = Field(
+        default=None, gt=0, max_digits=14, decimal_places=3
+    )
+    minimum_capacity_t: Decimal | None = Field(
+        default=None, gt=0, max_digits=12, decimal_places=3
+    )

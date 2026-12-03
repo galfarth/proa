@@ -8,6 +8,7 @@ from app.api.dependencies.auth import require_profile_types
 from app.api.routes.quotation import DB, no_cache
 from app.domain.antt.schemas import (
     CommercialInput,
+    DemandFloorReference,
     FloorCategoryCurve,
     FloorDistanceCurve,
     FloorInput,
@@ -39,6 +40,7 @@ from app.services.antt import (
     catalog,
     category_curve,
     commercial,
+    demand_reference,
     distance_curve,
     history,
     version_history,
@@ -126,6 +128,14 @@ def antt_distance_curve(request: FloorDistanceCurve, profile: Shipper, db: DB):
 def antt_category_curve(request: FloorCategoryCurve, profile: Shipper, db: DB):
     try:
         return category_curve(db, request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+
+
+@router.post("/antt/demand-reference")
+def antt_demand_reference(request: DemandFloorReference, profile: Shipper, db: DB):
+    try:
+        return demand_reference(db, request)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
 
