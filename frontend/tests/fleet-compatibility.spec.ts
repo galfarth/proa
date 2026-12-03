@@ -14,7 +14,7 @@ for (const status of ['COMPATIBLE','PARTIAL','INCOMPATIBLE']) test(`Frota na cot
   await page.goto(`/carrier/opportunities/${bid.id}`)
   await page.getByRole('link',{name:'Enviar proposta',exact:true}).click()
   await page.getByRole('checkbox',{name:'Carreta',exact:true}).first().check()
-  for(const [label,value] of [['Valor total do frete (R$)','51840'],['Capacidade disponível (t)','96'],['Validade da proposta','2026-12-21'],['Disponibilidade para carregamento','2026-12-20']]) await page.getByLabel(label,{exact:true}).fill(value)
+  for(const [label,value] of [['Valor total do frete (R$)','51840'],['Capacidade disponível (t)','96'],['Validade da proposta','2026-12-18'],['Disponibilidade para carregamento','2026-12-20']]) await page.getByLabel(label,{exact:true}).fill(value)
   await page.getByRole('button',{name:'Avançar',exact:true}).click()
   const panel=page.getByRole('region',{name:'Compatibilidade da frota'})
   await expect(panel).toBeVisible()

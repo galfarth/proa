@@ -39,7 +39,7 @@ test('CARRIER: proposta localiza volume/capacidade e preserva decimal enviado', 
     await expect(page.locator('.proposal-summary__volume')).toContainText(`${display} t`)
     await page.getByLabel('Valor total do frete (R$)', { exact: true }).fill('51840')
     await page.getByLabel('Capacidade disponível (t)', { exact: true }).fill(capacity)
-    await page.getByLabel('Validade da proposta', { exact: true }).fill('2026-12-21')
+    await page.getByLabel('Validade da proposta', { exact: true }).fill('2026-12-18')
     await page.getByLabel('Disponibilidade para carregamento', { exact: true }).fill('2026-12-20')
     await page.getByRole('button', { name: 'Avançar', exact: true }).click()
     await expect(page.locator('.proposal-review')).toContainText(`${formattedCapacity} de ${display} t`)

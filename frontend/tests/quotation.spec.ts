@@ -92,7 +92,7 @@ test('CARRIER: oportunidade, envio de proposta, filtros e sessão', async ({ pag
   await capture(page, 'carrier', 'detail')
   await page.getByRole('link', { name: 'Enviar proposta', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Condições comerciais' })).toBeVisible()
-  for (const [label, value] of [['Valor total do frete (R$)', '51840'], ['Capacidade disponível (t)', '96'], ['Validade da proposta', '2026-12-21'], ['Disponibilidade para carregamento', '2026-12-20']]) await page.getByLabel(label, { exact: true }).fill(value)
+  for (const [label, value] of [['Valor total do frete (R$)', '51840'], ['Capacidade disponível (t)', '96'], ['Validade da proposta', '2026-12-18'], ['Disponibilidade para carregamento', '2026-12-20']]) await page.getByLabel(label, { exact: true }).fill(value)
   await page.getByRole('checkbox', { name: 'Carreta', exact: true }).check()
   await capture(page, 'carrier', 'proposal')
   await page.getByRole('button', { name: 'Avançar', exact: true }).click()

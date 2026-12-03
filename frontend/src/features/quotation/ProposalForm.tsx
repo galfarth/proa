@@ -39,7 +39,8 @@ function OpportunitySummary({ opportunity: o }: { opportunity: Opportunity }) {
   const { demand } = o
   const facts: [string, ReactNode][] = [
     ['Produto', <>{demand.product}<small>{demand.packaging}</small></>],
-    ['Carregamento', `${dateLabel(demand.loading_date)} a ${dateLabel(demand.loading_end_date)}`],
+    ['Período da proposta', `${dateLabel(o.publication_date)} a ${dateLabel(o.deadline)}`],
+    ['Período de carregamento', `${dateLabel(demand.loading_date)} a ${dateLabel(demand.loading_end_date)}`],
     ['Pagamento', demand.payment_terms],
     ['Embarcador', demand.company_name],
     ...(demand.catalog_references?.vehicle_type_id ? [['Veículo exigido', demand.catalog_references.vehicle_type_id.name] as [string, ReactNode]] : []),
@@ -90,10 +91,11 @@ function Form({ opportunity: o, members }: { opportunity: Opportunity; members: 
   const guard = useUnsavedChangesGuard({ form, tripCount, chosen, acknowledged })
   const set = (key: keyof typeof form, value: string) => { setForm(f => ({ ...f, [key]: value })); setFieldErrors(current => ({ ...current, [key]: '' })) }
 
-  // Valid until the shipper's minimum at least, and no later than the loading window.
+  // Valid until the shipper's minimum at least, and no later than the day the Bid closes.
   const minimum = new Date(); minimum.setUTCDate(minimum.getUTCDate() + demand.minimum_validity_days)
   const validFrom = minimum.toISOString().slice(0, 10)
-  const validUntil = validFrom > demand.loading_end_date ? validFrom : demand.loading_end_date
+  const bidEnd = new Date(o.deadline).toLocaleDateString('en-CA')
+  const validUntil = validFrom > bidEnd ? validFrom : bidEnd
 
   async function advance() {
     if (step > 0) { setStep(s => s + 1); return }
