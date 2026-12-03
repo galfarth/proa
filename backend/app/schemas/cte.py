@@ -61,3 +61,21 @@ class CteOutput(BaseModel):
     expected_value: str | None = None
     created_at: datetime
     updated_at: datetime
+
+
+class CteInvoiceRef(BaseModel):
+    id: UUID
+    invoice_number: str
+    status: str
+    due_date: date
+
+
+class CteDetailOutput(CteOutput):
+    contract_status: str
+    # Terms copied from the contract snapshot (product, packaging, vehicle...).
+    contract_terms: dict[str, str] = {}
+    contracted_volume: str | None = None
+    contracted_freight: str | None = None
+    # Volume of every registered CT-e of the contract, this one included.
+    documented_volume: str
+    invoice: CteInvoiceRef | None = None

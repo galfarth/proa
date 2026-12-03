@@ -1,0 +1,42 @@
+/* CT-e detail: route first, key numbers, then grouped facts. */
+.cte-detail__tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 0 18px; }
+.cte-tag { padding: 4px 10px; border-radius: 999px; background: #eef2f7; color: #33475b; font-size: 12px; font-weight: 700; }
+.cte-detail__route { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 20px 24px; margin-bottom: 16px; border-radius: 14px; background: linear-gradient(120deg, #0b2a4a, #0872d6); color: #fff; }
+.cte-detail__route small { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.cte-detail__route strong { display: block; margin-top: 4px; font-size: 20px; line-height: 1.25; overflow-wrap: anywhere; }
+.cte-detail__route > div:last-child { text-align: right; }
+.cte-detail__route > span { font-size: 28px; opacity: .9; }
+.cte-detail__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.cte-detail__kpis article { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid #dde4ec; border-radius: 12px; background: #fff; }
+.cte-detail__kpis small { color: #5b6878; font-size: 12px; font-weight: 600; }
+.cte-detail__kpis strong { color: #122033; font-size: 20px; line-height: 1.2; }
+.cte-detail__kpis span { color: #5b6878; font-size: 12px; }
+.cte-detail__check--success { border-color: #9dd3b6 !important; background: #effaf4 !important; }
+.cte-detail__check--success strong { color: #17663f; }
+.cte-detail__check--warning { border-color: #f3cf8a !important; background: #fff8ea !important; }
+.cte-detail__check--warning strong { color: #8a5100; }
+.cte-detail__check--danger { border-color: #f1b1aa !important; background: #fff1ef !important; }
+.cte-detail__check--danger strong { color: #a1261b; }
+.cte-detail__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.cte-detail__grid .quote-panel { margin: 0; }
+.cte-detail__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 14px 0 0; }
+.cte-detail__facts dt { color: #5b6878; font-size: 12px; }
+.cte-detail__facts dd { margin: 3px 0 0; color: #122033; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.cte-detail__wide { grid-column: 1 / -1; }
+.cte-detail__key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px !important; letter-spacing: .02em; }
+.cte-detail__progress { margin-top: 18px; }
+.cte-detail__progress-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #5b6878; }
+.cte-detail__progress-head strong { color: #122033; }
+.cte-detail__bar { height: 8px; margin-top: 8px; border-radius: 999px; background: #e7edf4; overflow: hidden; }
+.cte-detail__bar span { display: block; height: 100%; border-radius: inherit; background: #0872d6; }
+.cte-detail__invoice > div { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.cte-detail__invoice-number { font-size: 18px; font-weight: 700; }
+.cte-detail__empty { margin: 14px 0 0; padding: 14px; border: 1px dashed #cfd9e5; border-radius: 10px; color: #5b6878; font-size: 13px; }
+.cte-detail__summary { margin-top: 16px; min-height: 0 !important; height: auto; border-left: 4px solid #0872d6; }
+.cte-detail .quote-panel { min-height: 0; }
+.cte-detail__summary--success { border-left-color: #1f9d5c; }
+.cte-detail__summary--warning { border-left-color: #e19a14; }
+.cte-detail__summary--danger { border-left-color: #d64534; }
+.cte-detail__summary p { margin: 8px 0 10px; color: #33475b; font-size: 14px; }
+@media (max-width: 1100px) { .cte-detail__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cte-detail__grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .cte-detail__kpis, .cte-detail__facts { grid-template-columns: 1fr; } .cte-detail__route { grid-template-columns: 1fr; } .cte-detail__route > div:last-child { text-align: left; } .cte-detail__route > span { transform: rotate(90deg); } }

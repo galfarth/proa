@@ -3,7 +3,7 @@ from sqlalchemy import func, or_, select
 
 from app.models.contract import Contract
 from app.models.cte import Cte
-from app.models.invoice import InvoiceCte
+from app.models.invoice import Invoice, InvoiceCte
 from app.services.contracts import owned_contract
 from app.services.contracts import scoped_query as contracts_query
 from app.services.financial_pages import cte_page_views
@@ -42,6 +42,62 @@ def view(db, row):
         "PROA_GENERATED": "PROA_GENERATED",
         "DEMONSTRATION_ONLY": "DEMONSTRATION",
     }.get(classification, "XML" if row.access_key else "MANUAL")
+    return result
+
+
+CONTRACT_TERMS = [
+    "product",
+    "packaging",
+    "vehicle_type",
+    "pricing_basis",
+    "price_per_ton",
+    "payment_terms",
+]
+
+
+def detail_view(db, row):
+    """The CT-e with the contract terms it executes and where it was billed."""
+    result = view(db, row)
+    contract = db.get(Contract, row.contract_id)
+    snapshot = contract.commercial_snapshot or {}
+    result["contract_terms"] = {
+        key: str(snapshot[key])
+        for key in CONTRACT_TERMS
+        if snapshot.get(key) not in (None, "")
+    }
+    result["contract_status"] = contract.status
+    result["contracted_volume"] = (
+        str(snapshot["volume"]) if snapshot.get("volume") not in (None, "") else None
+    )
+    result["contracted_freight"] = (
+        str(snapshot["freight_value"])
+        if snapshot.get("freight_value") not in (None, "")
+        else None
+    )
+    result["documented_volume"] = str(
+        db.scalar(
+            select(func.coalesce(func.sum(Cte.volume), 0)).where(
+                Cte.contract_id == row.contract_id, Cte.status == "REGISTERED"
+            )
+        )
+    )
+    invoice = db.scalar(
+        select(Invoice)
+        .join(InvoiceCte, InvoiceCte.invoice_id == Invoice.id)
+        .where(InvoiceCte.cte_id == row.id)
+        .order_by(Invoice.created_at.desc())
+        .limit(1)
+    )
+    result["invoice"] = (
+        {
+            "id": str(invoice.id),
+            "invoice_number": invoice.invoice_number,
+            "status": invoice.status,
+            "due_date": invoice.due_date.isoformat(),
+        }
+        if invoice
+        else None
+    )
     return result
 
 

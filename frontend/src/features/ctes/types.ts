@@ -7,3 +7,11 @@ export const sourceNotes: Record<CteSource, string> = {
   MANUAL: 'Registro manual. Sem validação fiscal pela SEFAZ.',
 }
 export const validationLabels: Record<string, string> = { PENDING: 'Pendente', VALID: 'Conferido', DIVERGENT: 'Divergente' }
+export type CteDetailData = Cte & {
+  contract_status: string
+  contract_terms: Partial<Record<'product' | 'packaging' | 'vehicle_type' | 'pricing_basis' | 'price_per_ton' | 'payment_terms', string>>
+  contracted_volume: string | null
+  contracted_freight: string | null
+  documented_volume: string
+  invoice: { id: string; invoice_number: string; status: string; due_date: string } | null
+}

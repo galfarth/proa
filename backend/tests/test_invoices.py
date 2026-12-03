@@ -115,3 +115,26 @@ def test_cancelled_or_substituted_document_cannot_be_billed(world):
             "/api/v1/invoices", headers=world["carrier"]["headers"], json=payload
         )
         assert result.status_code == 409
+
+
+def test_cte_detail_shows_contract_terms_and_billing_invoice(world):
+    from test_audits import submitted_invoice
+
+    invoice = submitted_invoice(world)
+    c = world["client"]
+    cte_id = invoice["documents"][0]["id"] if invoice.get("documents") else None
+    if cte_id is None:
+        listing = c.get("/api/v1/ctes", headers=world["shipper"]["headers"]).json()
+        cte_id = listing["items"][0]["id"]
+    for role in ["shipper", "carrier"]:
+        r = c.get(f"/api/v1/ctes/{cte_id}", headers=world[role]["headers"])
+        assert r.status_code == 200, r.text
+        detail = r.json()
+        assert detail["invoice"]["invoice_number"] == invoice["invoice_number"]
+        assert detail["invoice"]["status"] == "SUBMITTED"
+        assert detail["contract_terms"]["product"]
+        assert detail["contract_status"]
+        # Two CT-es of the contract are registered in invoice_payload.
+        assert float(detail["documented_volume"]) >= float(detail["volume"])
+    other = c.get(f"/api/v1/ctes/{cte_id}", headers=world["other_shipper"]["headers"])
+    assert other.status_code == 404

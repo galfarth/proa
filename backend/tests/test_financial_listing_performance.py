@@ -95,7 +95,10 @@ def test_financial_page_has_bounded_queries_and_matches_details(world, resource)
             f"/api/v1/{resource}/{row['id']}", headers=world["shipper"]["headers"]
         )
         assert detail.status_code == 200
-        assert without_audit(detail.json()) == without_audit(row)
+        # The detail may add context (audit summary, contract terms); every
+        # field of the listing row must still match it.
+        shown = without_audit(detail.json())
+        assert {key: shown.get(key) for key in without_audit(row)} == without_audit(row)
         if resource == "audits":
             assert row["is_latest"] and not row["can_approve"]
     assert (
@@ -111,7 +114,10 @@ def test_financial_page_has_bounded_queries_and_matches_details(world, resource)
             detail = client.get(
                 f"/api/v1/{resource}/{row['id']}", headers=world["carrier"]["headers"]
             )
-            assert without_audit(detail.json()) == without_audit(row)
+            # The detail may add context (audit summary, contract terms); every
+        # field of the listing row must still match it.
+        shown = without_audit(detail.json())
+        assert {key: shown.get(key) for key in without_audit(row)} == without_audit(row)
         assert (
             client.get(
                 f"/api/v1/{resource}", headers=world["other_carrier"]["headers"]
