@@ -59,4 +59,8 @@ export const catalogLabels: Record<MasterDataResource, { title: string; singular
 }
 export const locationTypeLabels: Record<LocationType, string> = { CUSTOMER: 'Cliente', WAREHOUSE: 'Armazém', FACTORY: 'Fábrica', PORT: 'Porto', FARM: 'Fazenda', BRANCH: 'Filial', OTHER: 'Outro' }
 export function isGlobalResource(resource: MasterDataResource) { return resource === 'units' || resource === 'vehicle-types' || resource === 'vehicle-implements' }
-export function recordLabel(record: MasterDataRecord) { return `${record.code} • ${record.name}` }
+/** Units read better by name and symbol ("Tonelada (t)"); other catalogs keep their code. */
+export function recordLabel(record: MasterDataRecord) {
+  const symbol = (record as { symbol?: unknown }).symbol
+  return typeof symbol === 'string' && symbol && 'measurement_dimension' in record && 'decimal_precision' in record ? `${record.name} (${symbol})` : `${record.code} • ${record.name}`
+}

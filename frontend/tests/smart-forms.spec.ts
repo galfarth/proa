@@ -116,7 +116,7 @@ test('produto sugere unidade/embalagem e preserva escolha manual e re-render', a
   catalogs.units.push({ id: 'kg', code: 'KG', name: 'Quilogramas', symbol: 'kg', is_active: true })
   await page.goto('/app/demands/new')
   await selectCatalog(page, 'Produto', 'KCL', 'KCL')
-  await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue('TON • Toneladas')
+  await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue('Toneladas (t)')
   await expect(page.getByRole('combobox', { name: 'Embalagem compatível' })).toHaveValue(catalogIds.packaging_id)
   await selectCatalog(page, 'Unidade', 'KG', 'Quilogramas')
   await page.getByLabel('Volume total').fill('96')
@@ -213,7 +213,7 @@ for (const [symbol, name] of [['l', 'Litros'], ['sc', 'Sacos']]) {
     catalogs.products[0].default_unit_id = catalogIds.unit_id
     await page.goto('/app/demands/new')
     await selectCatalog(page, 'Produto', 'KCL', 'KCL')
-    await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue(`TON • ${name}`)
+    await expect(page.getByRole('combobox', { name: /^Unidade/ })).toHaveValue(`${name} (${symbol})`)
     await expect(page.getByText('Um padrão do produto está inativo ou não é suportado na cotação. Selecione o cadastro manualmente.')).toHaveCount(0)
   })
 }

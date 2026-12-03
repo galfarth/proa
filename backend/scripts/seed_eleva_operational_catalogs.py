@@ -47,9 +47,10 @@ PACKAGINGS = [
     ("SACARIA 50KG", "UNITIZED", Decimal("50"), "SC", "MASS", None, None),
 ]
 UNITS = [
-    ("Tonelada", "TON", "MASS", 3),
-    ("Quilograma", "KG", "MASS", 3),
-    ("Unidade", "UN", "COUNT", 0),
+    # Canonical symbols of the global catalog (see migration 20261203_0036).
+    ("Tonelada", "t", "MASS", 3),
+    ("Quilograma", "kg", "MASS", 3),
+    ("Unidade", "un", "COUNT", 0),
     ("Saco", "SC", "COUNT", 0),
     ("Litro", "L", "VOLUME", 3),
 ]
@@ -219,7 +220,14 @@ def main():
 
         units = {}
         for name, symbol, dimension, precision in UNITS:
-            rows = db.scalars(select(Unit).where(Unit.symbol == symbol)).all()
+            # Case-insensitive and active only: "TON" vs "t" created duplicates.
+            rows = db.scalars(
+                select(Unit).where(
+                    func.lower(Unit.symbol) == symbol.lower(),
+                    Unit.measurement_dimension == dimension,
+                    Unit.is_active.is_(True),
+                )
+            ).all()
             if len(rows) > 1:
                 report["conflicts"].append(
                     {
@@ -358,7 +366,7 @@ def main():
                     code=allocate(db, "PRD", args.company_id),
                     name=name,
                     description=SOURCE,
-                    default_unit_id=units.get("TON").id if units.get("TON") else None,
+                    default_unit_id=units.get("t").id if units.get("t") else None,
                 )
                 db.add(row)
                 db.flush()
