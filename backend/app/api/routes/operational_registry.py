@@ -29,6 +29,7 @@ from app.schemas.operational_registry import (
     WarehouseInput,
     WarehouseOutput,
 )
+from app.services import customer_locations
 from app.services.master_data import company_access
 
 router = APIRouter(prefix="/operational", tags=["operational-registry"])
@@ -131,6 +132,7 @@ def update_partner(record_id: UUID, payload: dict, db: DB, profile: Current):
     ):
         raise HTTPException(409, "Já existe parceiro com este CNPJ na empresa.")
     _apply(row, validated, payload)
+    customer_locations.sync_partner(db, row, profile.id)
     _commit(db)
     db.refresh(row)
     return row
@@ -194,6 +196,10 @@ def create_address(payload: AddressInput, db: DB, profile: Current):
         code=allocate_catalog_code(db.connection(), "END", str(payload.company_id)),
     )
     db.add(row)
+    db.flush()
+    customer_locations.sync_address(
+        db, row, db.get(BusinessPartner, row.partner_id), profile.id
+    )
     _commit(db)
     db.refresh(row)
     return row
@@ -213,6 +219,9 @@ def update_address(record_id: UUID, payload: dict, db: DB, profile: Current):
         ):
             raise HTTPException(422, "Destinatário inválido para o parceiro.")
     _apply(row, validated, payload, aliases={"location_name": "name"})
+    customer_locations.sync_address(
+        db, row, db.get(BusinessPartner, row.partner_id), profile.id
+    )
     _commit(db)
     db.refresh(row)
     return row
@@ -283,9 +292,7 @@ def update_warehouse(record_id: UUID, payload: dict, db: DB, profile: Current):
                     "O parceiro selecionado não está cadastrado como fornecedor.",
                 )
             row.supplier_links.append(
-                WarehouseSupplier(
-                    supplier_id=supplier_id, company_id=row.company_id
-                )
+                WarehouseSupplier(supplier_id=supplier_id, company_id=row.company_id)
             )
     values = {key: value for key, value in payload.items() if key != "supplier_ids"}
     _apply(row, validated, values)

@@ -73,6 +73,10 @@ class Location(NamedRecord, Base):
     longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
     contact_name: Mapped[str | None] = mapped_column(String(160))
     contact_phone: Mapped[str | None] = mapped_column(String(30))
+    # Set when the location mirrors a customer's delivery address.
+    partner_address_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("partner_addresses.id", ondelete="SET NULL"), unique=True
+    )
 
 
 class Packaging(NamedRecord, Base):

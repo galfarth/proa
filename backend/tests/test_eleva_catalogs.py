@@ -472,7 +472,11 @@ def test_product_density_status_follows_the_informed_density(world):
     cleared = c.patch(
         f"/api/v1/products/{product.json()['id']}",
         headers=headers,
-        json={"density_kg_per_l": None, "density_source": "", "density_status": "PENDING"},
+        json={
+            "density_kg_per_l": None,
+            "density_source": "",
+            "density_status": "PENDING",
+        },
     )
     assert cleared.status_code == 200, cleared.text
     assert cleared.json()["density_status"] == "PENDING"
@@ -489,13 +493,90 @@ def test_warehouse_records_an_optional_valid_cnpj(world):
         "state": "GO",
     }
     url = "/api/v1/operational/warehouses"
-    invalid = c.post(url, headers=h, json=base | {"name": "A", "tax_id": "11222333000100"})
+    invalid = c.post(
+        url, headers=h, json=base | {"name": "A", "tax_id": "11222333000100"}
+    )
     assert invalid.status_code == 422
     saved = c.post(
         url, headers=h, json=base | {"name": "COMIGO", "tax_id": "11.222.333/0001-81"}
     )
     assert saved.status_code == 201, saved.text
     assert saved.json()["tax_id"] == "11222333000181"
-    plain = c.post(url, headers=h, json=base | {"name": "SEM", "operational_identifier": "SEM"})
+    plain = c.post(
+        url, headers=h, json=base | {"name": "SEM", "operational_identifier": "SEM"}
+    )
     assert plain.status_code == 201, plain.text
     assert plain.json()["tax_id"] == ""
+
+
+def test_customer_delivery_address_becomes_a_demand_destination(world):
+    c, headers = world["client"], world["shipper"]["headers"]
+    company_id = world["shipper"]["company_id"]
+    partner = c.post(
+        "/api/v1/operational/partners",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "name": "AGRICOLA ANDREIS",
+            "roles": ["CUSTOMER"],
+        },
+    ).json()
+
+    def destinations():
+        rows = c.get(
+            "/api/v1/locations",
+            headers=headers,
+            params={"company_id": company_id, "q": "ANDREIS", "page_size": 50},
+        ).json()
+        rows = rows["items"] if isinstance(rows, dict) else rows
+        return {row["name"]: row for row in rows}
+
+    address = c.post(
+        "/api/v1/operational/addresses",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "partner_id": partner["id"],
+            "address_type": "DELIVERY",
+            "location_name": "AGRICOLA ANDREIS - CORBELIA/PR",
+            "city": "CORBÉLIA",
+            "state": "PR",
+            "country": "BR",
+        },
+    )
+    assert address.status_code == 201, address.text
+    location = destinations()["AGRICOLA ANDREIS - CORBELIA/PR"]
+    assert location["location_type"] == "CUSTOMER"
+    assert location["is_active"] is True
+    assert (location["city"], location["state"]) == ("CORBÉLIA", "PR")
+
+    c.patch(
+        f"/api/v1/operational/addresses/{address.json()['id']}",
+        headers=headers,
+        json={"city": "CASCAVEL"},
+    )
+    assert destinations()["AGRICOLA ANDREIS - CORBELIA/PR"]["city"] == "CASCAVEL"
+
+    # Losing the customer role takes it out of the destination list, keeping the record.
+    c.patch(
+        f"/api/v1/operational/partners/{partner['id']}",
+        headers=headers,
+        json={"roles": ["SUPPLIER"]},
+    )
+    assert destinations()["AGRICOLA ANDREIS - CORBELIA/PR"]["is_active"] is False
+
+    billing = c.post(
+        "/api/v1/operational/addresses",
+        headers=headers,
+        json={
+            "company_id": company_id,
+            "partner_id": partner["id"],
+            "address_type": "BILLING",
+            "location_name": "ANDREIS COBRANCA",
+            "city": "CORBÉLIA",
+            "state": "PR",
+            "country": "BR",
+        },
+    )
+    assert billing.status_code == 201
+    assert "ANDREIS COBRANCA" not in destinations()
