@@ -12,10 +12,10 @@ from app.models.master_data import Location, VehicleType
 from app.models.quotation import Demand
 
 
-def add_vehicle(world, name="Carreta LS 6 eixos", axles=6):
+def add_vehicle(world, name="Carreta LS 6 eixos", axles=6, category="COMBINATION"):
     with Session(world["engine"]) as db:
         vehicle = VehicleType(
-            code=f"VTP-{axles}", name=name, category="COMBINATION", axle_count=axles
+            code=f"VTP-{axles}", name=name, category=category, axle_count=axles
         )
         db.add(vehicle)
         db.commit()
@@ -111,3 +111,17 @@ def test_carrier_sees_the_floor_of_its_own_opportunity(world):
     fleet = reference(**informed, capacity_t="48").json()["reference"]
     assert (fleet["payload_source"], fleet["vehicles"]) == ("FLEET", 2)
     assert reference("shipper", **informed).status_code == 403
+
+    # A tractor's own axles are not the combination's, so it has no floor.
+    tractor = add_vehicle(world, "Cavalo mecânico 6x2", 3, "TRACTOR")
+    refused = reference(**informed, vehicle_type_id=tractor)
+    assert refused.status_code == 422 and "conjunto" in refused.json()["detail"]
+    with Session(world["engine"]) as db:
+        db.get(Demand, UUID(demand["id"])).vehicle_type_id = UUID(tractor)
+        db.commit()
+    stated = world["client"].get(
+        f"/api/v1/opportunities/{bid['id']}/antt-reference",
+        headers=world["carrier"]["headers"],
+        params=informed,
+    )
+    assert stated.status_code == 200 and stated.json()["reference"] is None

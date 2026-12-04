@@ -44,7 +44,7 @@ export function AnttReference({ form }: { form: Demand }) {
   const [cargo, setCargo] = useState(''), [vehicleId, setVehicleId] = useState('')
   const km = form.distance_km
   const cargoType = cargo || suggestedCargo(packaging.data)
-  const vehicle = vehicleId || form.vehicle_type_id || fallbackVehicle?.id || ''
+  const vehicle = vehicleId || withAxles.find(item => item.id === form.vehicle_type_id)?.id || fallbackVehicle?.id || ''
   const tonnes = form.unit.trim().toLowerCase() === 't'
   const input = useDebounced({ km, cargoType, vehicle, date: form.loading_date, volume: tonnes ? form.volume : '', minimum: form.minimum_vehicle_capacity_t })
   const ready = Number(input.km) > 0 && !!input.cargoType && !!input.vehicle && !!input.date

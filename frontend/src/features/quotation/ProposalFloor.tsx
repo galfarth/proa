@@ -69,7 +69,7 @@ export function ProposalFloor({ opportunityId, demand, vehicles, total, cargo, o
       : stated && floors.map((floor, index) => {
         const choice = choices[index], key = choice?.key ?? 'reference'
         if (floor.data?.reference) return <VehicleFloor key={key} reference={floor.data.reference} offered={perTon} demand={demand} />
-        return <p key={key} role="status">{choice && <strong>{choice.name}: </strong>}{floor.isPending ? 'calculando…' : floor.error instanceof ApiError && floor.error.status === 422 ? 'a tabela ANTT não tem valor para este veículo, carga ou data.' : errorMessage(floor.error)}</p>
+        return <p key={key} role="status">{choice && <strong>{choice.name}: </strong>}{floor.isPending ? 'calculando…' : floor.error instanceof ApiError && floor.error.status === 422 && floor.error.detail ? floor.error.detail : floor.error ? errorMessage(floor.error) : 'Selecione um veículo para ver o piso.'}</p>
       })}
     {reference && <p>{stated?.distance_km && `${quantity(stated.distance_km)} km informados pelo embarcador. `}{reference.exclusions}{reference.requires_revalidation ? ` ${reference.validity_note}` : ''}</p>}
   </aside>

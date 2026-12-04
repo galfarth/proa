@@ -358,6 +358,13 @@ def demand_reference(db, request):
         raise HTTPException(422, "Tipo de veículo inválido.")
     if not vehicle.axle_count:
         raise HTTPException(422, "O tipo de veículo não tem número de eixos.")
+    if vehicle.category == "TRACTOR":
+        # Its axles are not the whole combination's, so the floor would be too low.
+        raise HTTPException(
+            422,
+            "O cavalo mecânico sozinho não tem piso: selecione o conjunto com a "
+            "carreta.",
+        )
     release = catalog(db, request.operation_date, "QUOTE_SIMULATION")
     coefficient = next(
         (
@@ -439,6 +446,7 @@ def opportunity_reference(
     packaging = db.get(Packaging, demand.packaging_id) if demand.packaging_id else None
     distance_km = demand.distance_km or (route.distance_km if route else None)
     cargo_type = cargo_type or suggested_cargo(packaging)
+    chosen = vehicle_type_id is not None
     vehicle_type_id = vehicle_type_id or demand.vehicle_type_id
     if vehicle_type_id is None:
         vehicle_type_id = db.scalar(
@@ -461,17 +469,23 @@ def opportunity_reference(
     distance_km = distance_km or carrier_distance_km
     if not (distance_km and cargo_type and vehicle_type_id):
         return result
-    result["reference"] = demand_reference(
-        db,
-        DemandFloorReference(
-            operation_date=demand.loading_date,
-            cargo_type=cargo_type,
-            vehicle_type_id=vehicle_type_id,
-            distance_km=distance_km,
-            volume_t=demand.volume if demand.unit == "t" else None,
-            minimum_capacity_t=capacity_t or demand.minimum_vehicle_capacity_t,
-        ),
-    )
+    try:
+        result["reference"] = demand_reference(
+            db,
+            DemandFloorReference(
+                operation_date=demand.loading_date,
+                cargo_type=cargo_type,
+                vehicle_type_id=vehicle_type_id,
+                distance_km=distance_km,
+                volume_t=demand.volume if demand.unit == "t" else None,
+                minimum_capacity_t=capacity_t or demand.minimum_vehicle_capacity_t,
+            ),
+        )
+    except HTTPException:
+        if chosen:
+            raise
+        # Nothing chosen yet: the carrier still needs the distance and cargo types.
+        return result
     if capacity_t:
         result["reference"]["payload_source"] = "FLEET"
     return result

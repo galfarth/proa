@@ -5,11 +5,12 @@ import { bid, carrierCompany, demand, mockQuotation } from './quotation-fixtures
 test('proposta mostra o piso de cada veículo, com a distância do embarcador', async ({ page }) => {
   await mockAuth(page, 'CARRIER')
   await mockQuotation(page, 'CARRIER', true)
-  const types = [{ id: 'truck', name: 'Truck 3 eixos', is_active: true }, { id: 'tritrem', name: 'Tritrem 9 eixos', is_active: true }]
+  const types = [{ id: 'truck', name: 'Truck 3 eixos', is_active: true }, { id: 'tritrem', name: 'Tritrem 9 eixos', is_active: true }, { id: 'tractor', name: 'Cavalo mecânico 6x2', is_active: true }]
   await page.route(`**/api/v1/companies/${carrierCompany}`, route => route.fulfill({ json: { id: carrierCompany, vehicle_types: types } }))
   let distance: string | null = '1800'
   await page.route('**/antt-reference**', route => {
     const type = types.find(item => item.id === new URL(route.request().url()).searchParams.get('vehicle_type_id'))
+    if (type?.id === 'tractor') return route.fulfill({ status: 422, json: { detail: 'O cavalo mecânico sozinho não tem piso: selecione o conjunto com a carreta.' } })
     const reference = { vehicle_type: type?.name ?? 'Carreta 5 eixos', per_vehicle: '12000.00', payload_t: '32', vehicles: 3, total: type?.id === 'truck' ? '60000.00' : '36000.00', per_ton: type?.id === 'truck' ? '625.00' : '375.00', regulation: '', exclusions: 'Não inclui pedágio.', requires_revalidation: false, validity_note: '' }
     return route.fulfill({ json: { distance_km: distance, cargo_type: 'Carga Geral', cargo_types: ['Carga Geral'], reference: distance || new URL(route.request().url()).searchParams.get('distance_km') ? reference : null } })
   })
@@ -43,5 +44,6 @@ test('proposta mostra o piso de cada veículo, com a distância do embarcador', 
   await expect(floor.getByRole('region', { name: 'Piso com Truck 3 eixos' })).toContainText('104,17/t abaixo do piso')
   await expect(floor.getByRole('region', { name: 'Piso com Tritrem 9 eixos' })).toContainText('145,83/t acima do piso')
   await expect(floor).not.toContainText('informados pelo embarcador')
+  await expect(floor).toContainText('Cavalo mecânico 6x2: O cavalo mecânico sozinho não tem piso')
   if (process.env.SHOT) await floor.screenshot({ path: process.env.SHOT })
 })
