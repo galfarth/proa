@@ -5,6 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.company import Branch, Company
+from app.models.master_data import Location
 from app.models.quotation import Bid, Demand, Proposal
 from app.models.user_profile import UserProfile
 from app.repositories.quotation import proposal_query
@@ -37,6 +38,18 @@ def bid_view(bid):
     return data | {"code": code("BID", bid)}
 
 
+def place_view(location: Location):
+    """Where to load or unload; the contacts of the place stay private."""
+    street = ", ".join(filter(None, [location.street, location.number]))
+    parts = [street, location.complement, location.district]
+    if location.postal_code:
+        parts.append(f"CEP {location.postal_code}")
+    return {
+        "city": "/".join(filter(None, [location.city, location.state])),
+        "address": " • ".join(filter(None, parts)),
+    }
+
+
 def demand_view(
     db: Session, row: Demand, private=True, *, bids=None, proposal_count=None
 ):
@@ -61,6 +74,8 @@ def demand_view(
                 "name": record.name,
                 "is_active": record.is_active,
             }
+            if isinstance(record, Location):
+                data["catalog_references"][field] |= place_view(record)
     company, branch = db.get(Company, row.company_id), db.get(Branch, row.branch_id)
     data.update(
         code=code("DEM", row), company_name=company.trade_name, branch_name=branch.name

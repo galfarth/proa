@@ -9,6 +9,7 @@ import { useOrganization } from '../organization/useOrganization'
 import { useUnsavedChangesGuard } from '../safety/useUnsavedChangesGuard'
 import { FleetCompatibility, type Compatibility } from './FleetCompatibility'
 import { DeadlineHint } from './OpportunityCards'
+import { OperationPlaces } from './OperationPlaces'
 import { ProposalFloor } from './ProposalFloor'
 import { ProposalVehicles } from './ProposalVehicles'
 import { errorMessage, request, useResource } from './api'
@@ -52,6 +53,7 @@ function OpportunitySummary({ opportunity: o }: { opportunity: Opportunity }) {
     <div className="proposal-summary__volume"><small>Quantidade</small><strong>{quantity(demand.volume)} {demand.unit}</strong></div>
     <div className="proposal-summary__main">
       <header><h2>{demand.origin} <span aria-hidden="true">→</span><span className="sr-only">para</span> {demand.destination}</h2><DeadlineHint deadline={o.deadline} /></header>
+      <OperationPlaces demand={demand} />
       <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       {notes.map(([label, text]) => <p key={label}><strong>{label}:</strong> {text}</p>)}
     </div>

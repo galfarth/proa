@@ -1,0 +1,5 @@
+.operation-places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 0 0 16px; }
+.operation-places > div { min-width: 0; padding: 12px 14px; border-left: 3px solid #0872d6; border-radius: 8px; background: #f4f8fc; }
+.operation-places dt { color: var(--proa-muted); font-size: 12px; }
+.operation-places dd { margin: 3px 0 0; font-size: 15px; font-weight: 600; line-height: 21px; overflow-wrap: anywhere; }
+.operation-places dd small { display: block; color: #485a6e; font-size: 12px; font-weight: 400; line-height: 18px; }

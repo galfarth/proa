@@ -8,7 +8,7 @@ from test_auth import app_db, identity  # noqa: F401
 from test_intelligence import MANIFEST, import_release
 from test_quotation import proposal_payload, setup_bid, world  # noqa: F401
 
-from app.models.master_data import VehicleType
+from app.models.master_data import Location, VehicleType
 from app.models.quotation import Demand
 
 
@@ -52,6 +52,24 @@ def test_every_offered_vehicle_must_match_the_required_one(world):
         json=body,
     )
     assert assessment.json()["status"] == "INCOMPATIBLE"
+
+
+def test_carrier_sees_where_to_load_and_unload_without_contacts(world):
+    demand, bid = setup_bid(world)
+    with Session(world["engine"]) as db:
+        place = db.get(Location, UUID(demand["origin_location_id"]))
+        place.city, place.state = "Rio Verde", "GO"
+        place.street, place.number, place.district = "Rua A", "950", "Sol"
+        place.complement, place.postal_code = "", "75900000"
+        place.contact_name, place.contact_phone = "Private contact", "47900000000"
+        db.commit()
+    answer = world["client"].get(
+        f"/api/v1/opportunities/{bid['id']}", headers=world["carrier"]["headers"]
+    )
+    place = answer.json()["demand"]["catalog_references"]["origin_location_id"]
+    assert place["city"] == "Rio Verde/GO"
+    assert place["address"] == "Rua A, 950 • Sol • CEP 75900000"
+    assert "Private contact" not in answer.text and "47900000000" not in answer.text
 
 
 def test_carrier_sees_the_floor_of_its_own_opportunity(world):
