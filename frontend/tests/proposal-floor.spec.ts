@@ -11,7 +11,7 @@ test('proposta mostra o piso de cada veículo, com a distância do embarcador', 
   await page.route('**/antt-reference**', route => {
     const type = types.find(item => item.id === new URL(route.request().url()).searchParams.get('vehicle_type_id'))
     const reference = { vehicle_type: type?.name ?? 'Carreta 5 eixos', per_vehicle: '12000.00', payload_t: '32', vehicles: 3, total: type?.id === 'truck' ? '60000.00' : '36000.00', per_ton: type?.id === 'truck' ? '625.00' : '375.00', regulation: '', exclusions: 'Não inclui pedágio.', requires_revalidation: false, validity_note: '' }
-    return route.fulfill({ json: { distance_km: distance, cargo_type: 'Carga Geral', cargo_types: ['Carga Geral'], reference: distance ? reference : null } })
+    return route.fulfill({ json: { distance_km: distance, cargo_type: 'Carga Geral', cargo_types: ['Carga Geral'], reference: distance || new URL(route.request().url()).searchParams.get('distance_km') ? reference : null } })
   })
   const place = { id: 'x', code: 'LOC-1', name: '', is_active: true }
   await page.route(`**/api/v1/opportunities/${bid.id}`, route => route.fulfill({ json: { ...bid, my_proposals: [], demand: { ...demand, origin: 'ANDALI', destination: 'AGRICOLA ANDREIS - CORBELIA/PR', distance_km: '1800.000', catalog_references: { origin_location_id: { ...place, city: 'RIO VERDE/GO', address: 'Rua A, 950 • Sol • CEP 89086010' }, destination_location_id: { ...place, city: 'CORBÉLIA/PR', address: '' } } } } }))
@@ -35,6 +35,13 @@ test('proposta mostra o piso de cada veículo, com a distância do embarcador', 
 
   distance = null
   await page.reload()
-  await expect(floor).toContainText('O embarcador não informou a distância')
-  await expect(floor.getByRole('spinbutton')).toHaveCount(0)
+  await page.getByLabel(/Valor/).first().fill('50000')
+  for (const type of types) await page.getByRole('checkbox', { name: type.name }).setChecked(true)
+  await expect(floor).toContainText('Informe a distância para ver o piso de cada veículo')
+  await floor.getByLabel('Distância da rota (km)').pressSequentially('850', { delay: 350 })
+  await expect(floor.getByLabel('Distância da rota (km)')).toHaveValue('850')
+  await expect(floor.getByRole('region', { name: 'Piso com Truck 3 eixos' })).toContainText('104,17/t abaixo do piso')
+  await expect(floor.getByRole('region', { name: 'Piso com Tritrem 9 eixos' })).toContainText('145,83/t acima do piso')
+  await expect(floor).not.toContainText('informados pelo embarcador')
+  if (process.env.SHOT) await floor.screenshot({ path: process.env.SHOT })
 })

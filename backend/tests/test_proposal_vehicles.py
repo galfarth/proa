@@ -97,11 +97,15 @@ def test_carrier_sees_the_floor_of_its_own_opportunity(world):
     assert answer.status_code == 200, answer.text
     missing = answer.json()
     assert missing["reference"] is None and "Granel sólido" in missing["cargo_types"]
-    # Only the shipper states the distance.
     informed = {"cargo_type": "Granel sólido"}
-    assert reference(**informed, distance_km="840").json()["reference"] is None
+    # Without the shipper's distance, the carrier simulates with its own.
+    simulated = reference(**informed, distance_km="840").json()
+    assert simulated["distance_km"] is None
+    assert simulated["reference"]["per_vehicle"] == "7033.85"
+    assert reference(**informed).json()["reference"] is None
     set_distance(840)
-    floor = reference(**informed).json()["reference"]
+    # The shipper's distance always wins.
+    floor = reference(**informed, distance_km="10").json()["reference"]
     # 96 t in a 6-axle combination (32 t) are 3 vehicles.
     assert (floor["per_vehicle"], floor["vehicles"]) == ("7033.85", 3)
     fleet = reference(**informed, capacity_t="48").json()["reference"]

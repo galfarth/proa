@@ -423,12 +423,17 @@ def suggested_cargo(packaging):
     return "Carga Geral" if packaging.packaging_kind == "UNITIZED" else ""
 
 
-def opportunity_reference(db, demand, vehicle_type_id, capacity_t, cargo_type):
+def opportunity_reference(
+    db, demand, vehicle_type_id, capacity_t, cargo_type, carrier_distance_km=None
+):
     """ANTT floor of an opportunity, so the carrier can weigh its own price.
 
     Uses what the shipper stated in the demand (distance, packaging, volume and
     date) and the carrier's vehicle. Without a vehicle, a 5-axle combination is
     the reference. ``reference`` is null while something is missing.
+
+    ``distance_km`` in the answer is only what the shipper stated. The carrier's
+    distance is a simulation, used when the shipper stated none, and is not saved.
     """
     route = db.get(Route, demand.route_id) if demand.route_id else None
     packaging = db.get(Packaging, demand.packaging_id) if demand.packaging_id else None
@@ -453,6 +458,7 @@ def opportunity_reference(db, demand, vehicle_type_id, capacity_t, cargo_type):
         "cargo_types": sorted({row["cargo_type"] for row in release["tables"]["A"]}),
         "reference": None,
     }
+    distance_km = distance_km or carrier_distance_km
     if not (distance_km and cargo_type and vehicle_type_id):
         return result
     result["reference"] = demand_reference(

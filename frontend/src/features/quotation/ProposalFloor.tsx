@@ -1,5 +1,7 @@
-import { useQueries } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { ApiError } from '../../services/api'
+import { useDebouncedValue } from '../master-data/useDebouncedValue'
 import { errorMessage, request } from './api'
 import { money, quantity } from './format'
 import type { Operation } from './types'
@@ -33,6 +35,16 @@ export function ProposalFloor({ opportunityId, demand, vehicles, total, cargo, o
   /** Cargo type chosen by the carrier; empty uses the one implied by the packaging. */
   cargo: string; onCargo: (cargo: string) => void
 }) {
+  const [typedKm, setTypedKm] = useState('')
+  const typed = useDebouncedValue(typedKm)
+  const ask = (params: URLSearchParams) => ({
+    queryKey: ['proposal-floor', opportunityId, params.toString()], retry: false, staleTime: 60_000,
+    queryFn: ({ signal }: { signal: AbortSignal }) => request<Answer>(`/opportunities/${opportunityId}/antt-reference?${params}`, undefined, undefined, signal),
+  })
+  // What the shipper stated. Kept apart so the fields stay put while the floors reload.
+  const { data: stated, error, isPending } = useQuery(ask(new URLSearchParams()))
+  const km = stated?.distance_km ?? (Number(typed) > 0 && Number(typed) <= 100_000 ? typed : '')
+  const cargoType = cargo || stated?.cargo_type || ''
   const choices: (VehicleOption | undefined)[] = vehicles.length ? vehicles : [undefined]
   const floors = useQueries({
     queries: choices.map(vehicle => {
@@ -40,27 +52,25 @@ export function ProposalFloor({ opportunityId, demand, vehicles, total, cargo, o
       if (vehicle) params.set('vehicle_type_id', vehicle.typeId)
       if (vehicle?.capability) params.set('capacity_t', vehicle.capability.capacity_t)
       if (cargo) params.set('cargo_type', cargo)
-      return {
-        queryKey: ['proposal-floor', opportunityId, params.toString()], retry: false, staleTime: 60_000,
-        queryFn: ({ signal }: { signal: AbortSignal }) => request<Answer>(`/opportunities/${opportunityId}/antt-reference?${params}`, undefined, undefined, signal),
-      }
+      if (stated && !stated.distance_km && km) params.set('distance_km', km)
+      return { ...ask(params), enabled: !!km && !!cargoType }
     }),
   })
-  const data = floors.find(floor => floor.data)?.data
   const reference = floors.find(floor => floor.data?.reference)?.data?.reference
   const perTon = demand.unit === 't' && total > 0 ? total / Number(demand.volume) : 0
 
   return <aside className="proposal-floor" aria-label="Comparação com o piso mínimo ANTT">
     <div className="proposal-floor__price"><small>Sua proposta</small><strong>{total > 0 ? money(String(total)) : 'Informe o valor'}</strong>{perTon > 0 && <span>{money(String(perTon))}/t × {quantity(demand.volume)} t</span>}</div>
     <h3>Piso mínimo ANTT</h3>
-    {data && !data.distance_km ? <p role="status">O embarcador não informou a distância desta rota, então o piso não pode ser calculado.</p>
-      : data && !data.cargo_type ? <p role="status">Selecione o tipo de carga para calcular o piso.</p>
-        : floors.map((floor, index) => {
-          const name = choices[index]?.name
-          if (floor.data?.reference) return <VehicleFloor key={choices[index]?.key ?? 'reference'} reference={floor.data.reference} offered={perTon} demand={demand} />
-          return <p key={choices[index]?.key ?? 'reference'} role="status">{name && <strong>{name}: </strong>}{floor.isPending ? 'calculando…' : floor.error instanceof ApiError && floor.error.status === 422 ? 'a tabela ANTT não tem valor para este veículo, carga ou data.' : errorMessage(floor.error)}</p>
-        })}
-    {data?.distance_km && <label className="proposal-floor__cargo"><span>Tipo de carga</span><select value={cargo || data.cargo_type} onChange={event => onCargo(event.target.value)}><option value="">Selecione</option>{data.cargo_types.map(type => <option key={type}>{type}</option>)}</select></label>}
-    {reference && <p>{quantity(data!.distance_km!)} km informados pelo embarcador. {reference.exclusions}{reference.requires_revalidation ? ` ${reference.validity_note}` : ''}</p>}
+    {!stated && <p role="status">{isPending ? 'Calculando…' : errorMessage(error)}</p>}
+    {stated && !stated.distance_km && <label className="proposal-floor__field"><span>Distância da rota (km)</span><input type="number" min="1" max="100000" step="any" inputMode="decimal" placeholder="Ex.: 850" value={typedKm} onChange={event => setTypedKm(event.target.value)} /><small>O embarcador não informou. Usada só para calcular o piso.</small></label>}
+    {stated && <label className="proposal-floor__field"><span>Tipo de carga</span><select value={cargoType} onChange={event => onCargo(event.target.value)}><option value="">Selecione</option>{stated.cargo_types.map(type => <option key={type}>{type}</option>)}</select></label>}
+    {stated && (!km || !cargoType) ? <p role="status">Informe {[!km && 'a distância', !cargoType && 'o tipo de carga'].filter(Boolean).join(' e ')} para ver o piso{vehicles.length > 1 ? ' de cada veículo' : ''}.</p>
+      : stated && floors.map((floor, index) => {
+        const choice = choices[index], key = choice?.key ?? 'reference'
+        if (floor.data?.reference) return <VehicleFloor key={key} reference={floor.data.reference} offered={perTon} demand={demand} />
+        return <p key={key} role="status">{choice && <strong>{choice.name}: </strong>}{floor.isPending ? 'calculando…' : floor.error instanceof ApiError && floor.error.status === 422 ? 'a tabela ANTT não tem valor para este veículo, carga ou data.' : errorMessage(floor.error)}</p>
+      })}
+    {reference && <p>{stated?.distance_km && `${quantity(stated.distance_km)} km informados pelo embarcador. `}{reference.exclusions}{reference.requires_revalidation ? ` ${reference.validity_note}` : ''}</p>}
   </aside>
 }

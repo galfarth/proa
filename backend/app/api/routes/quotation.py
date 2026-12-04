@@ -268,11 +268,14 @@ def opportunity_antt_reference(
     vehicle_type_id: UUID | None = None,
     capacity_t: Annotated[Decimal | None, Query(gt=0, le=1000)] = None,
     cargo_type: Annotated[str, Query(max_length=100)] = "",
+    distance_km: Annotated[Decimal | None, Query(gt=0, le=100000)] = None,
 ):
     from app.services.antt import opportunity_reference
 
     demand = db.get(Demand, service.opportunity(db, profile, bid_id).demand_id)
-    return opportunity_reference(db, demand, vehicle_type_id, capacity_t, cargo_type)
+    return opportunity_reference(
+        db, demand, vehicle_type_id, capacity_t, cargo_type, distance_km
+    )
 
 
 @router.post("/opportunities/{bid_id}/compatibility")
