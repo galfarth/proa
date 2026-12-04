@@ -6,7 +6,7 @@
 .proposal-summary__main { min-width: 0; padding: 18px 24px; }
 .proposal-summary header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
 .proposal-summary h2 { margin: 0; font-size: 18px; line-height: 24px; }
-.proposal-summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0; }
+.proposal-summary dl:not(.operation-places) { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; margin: 0; }
 .proposal-summary dt, .proposal-review dt { color: var(--proa-muted); font-size: 12px; }
 .proposal-summary dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; line-height: 20px; }
 .proposal-summary dd small { display: block; color: var(--proa-muted); font-size: 12px; font-weight: 400; }
@@ -46,8 +46,6 @@
 .proposal-floor__price strong { font-size: 24px; line-height: 32px; }
 .proposal-floor .proposal-floor__verdict { margin: 14px 0 0; padding: 11px 13px; border-radius: 8px; background: #e6f5ed; color: #17613b; }
 .proposal-floor .proposal-floor__verdict--below { background: #fdecea; color: #9a2a1f; }
-.proposal-floor__verdict strong, .proposal-floor__verdict span { display: block; }
-.proposal-floor__verdict strong { font-size: 14px; line-height: 20px; }
 .proposal-floor h3 { margin: 20px 0 8px; font-size: 14px; }
 .proposal-floor dl { margin: 0; }
 .proposal-floor dl div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #e3eaf1; font-size: 13px; }
@@ -57,7 +55,10 @@
 .proposal-floor__vehicle + .proposal-floor__vehicle { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--proa-border); }
 .proposal-floor p + .proposal-floor__vehicle { margin-top: 12px; }
 .proposal-floor__vehicle h4 { margin: 0; font-size: 14px; }
-.proposal-floor__vehicle .proposal-floor__verdict { margin: 8px 0 4px; }
+.proposal-floor__vehicle .proposal-floor__verdict { margin: 10px 0 0; font-weight: 600; }
+.proposal-floor__vehicle details { margin-top: 10px; font-size: 12px; }
+.proposal-floor__vehicle summary { color: #0872d6; font-weight: 600; cursor: pointer; }
+.proposal-floor__vehicle details p { margin-top: 4px; }
 .proposal-floor__cargo { display: block; margin-top: 14px; }
 .proposal-floor__cargo span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; }
 .proposal-floor__cargo select { box-sizing: border-box; width: 100%; height: 38px; padding: 0 10px; border: 1px solid #8a9bad; border-radius: 6px; background: #fff; font: inherit; font-size: 13px; }

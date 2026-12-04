@@ -8,30 +8,25 @@ import type { VehicleOption } from './vehicleOptions'
 type Reference = { vehicle_type: string; per_vehicle: string; payload_t: string | null; vehicles: number | null; total: string | null; per_ton: string | null; regulation: string; exclusions: string; requires_revalidation: boolean; validity_note: string }
 type Answer = { distance_km: string | null; cargo_type: string; cargo_types: string[]; reference: Reference | null }
 
-const percent = (value: number) => `${Math.abs(value * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
-
-function VehicleFloor({ reference, total }: { reference: Reference; total: number }) {
-  const minimum = Number(reference.total ?? 0)
-  const gap = total - minimum
+/** What one vehicle costs at the floor; the whole load is a detail on demand. */
+function VehicleFloor({ reference, offered, demand }: { reference: Reference; /** Carrier's price per ton. */ offered: number; demand: Operation }) {
+  const gap = reference.per_ton && offered > 0 ? Math.round((offered - Number(reference.per_ton)) * 100) / 100 : null
   return <section className="proposal-floor__vehicle" aria-label={`Piso com ${reference.vehicle_type}`}>
     <h4>{reference.vehicle_type}</h4>
-    {total > 0 && minimum > 0 && <p role="status" className={`proposal-floor__verdict${gap < 0 ? ' proposal-floor__verdict--below' : ''}`}>
-      <strong>{gap === 0 ? 'Igual ao piso mínimo' : `${money(String(Math.abs(gap)))} ${gap > 0 ? 'acima' : 'abaixo'} do piso`}</strong>
-      <span>{gap < 0 ? `${percent(gap / minimum)} a menos que o mínimo da ANTT. Revise o valor.` : `${percent(gap / minimum)} sobre o mínimo da ANTT.`}</span>
-    </p>}
     <dl>
-      {reference.total && <div><dt>Total da operação</dt><dd>{money(reference.total)}</dd></div>}
+      <div><dt>Por viagem{reference.payload_t && ` (até ${quantity(reference.payload_t)} t)`}</dt><dd>{money(reference.per_vehicle)}</dd></div>
       {reference.per_ton && <div><dt>Por tonelada</dt><dd>{money(reference.per_ton)}/t</dd></div>}
-      <div><dt>Por viagem</dt><dd>{money(reference.per_vehicle)}</dd></div>
-      {reference.vehicles && reference.payload_t && <div><dt>Viagens</dt><dd>{reference.vehicles} × até {quantity(reference.payload_t)} t</dd></div>}
     </dl>
+    {gap != null && <p role="status" className={`proposal-floor__verdict${gap < 0 ? ' proposal-floor__verdict--below' : ''}`}>
+      {gap === 0 ? 'Sua proposta é igual ao piso' : `Sua proposta está ${money(String(Math.abs(gap)))}/t ${gap > 0 ? 'acima' : 'abaixo'} do piso`}
+    </p>}
+    {reference.total && <details><summary>Ver para {quantity(demand.volume)} t</summary><p>{reference.vehicles} {reference.vehicles === 1 ? 'viagem' : 'viagens'}, total de {money(reference.total)}.</p></details>}
   </section>
 }
 
 /**
  * The carrier's price next to the ANTT minimum freight of the same operation,
- * once for each chosen vehicle as if it carried the whole volume. The floor is a
- * regulatory reference, not a market price, and is not saved.
+ * once for each chosen vehicle. The floor is a regulatory reference, not a market price, and is not saved.
  */
 export function ProposalFloor({ opportunityId, demand, vehicles, total, cargo, onCargo }: {
   opportunityId: string; demand: Operation; vehicles: VehicleOption[]; total: number
@@ -58,12 +53,11 @@ export function ProposalFloor({ opportunityId, demand, vehicles, total, cargo, o
   return <aside className="proposal-floor" aria-label="Comparação com o piso mínimo ANTT">
     <div className="proposal-floor__price"><small>Sua proposta</small><strong>{total > 0 ? money(String(total)) : 'Informe o valor'}</strong>{perTon > 0 && <span>{money(String(perTon))}/t × {quantity(demand.volume)} t</span>}</div>
     <h3>Piso mínimo ANTT</h3>
-    {vehicles.length > 1 && <p>Piso de cada veículo, se ele levar toda a carga.</p>}
     {data && !data.distance_km ? <p role="status">O embarcador não informou a distância desta rota, então o piso não pode ser calculado.</p>
       : data && !data.cargo_type ? <p role="status">Selecione o tipo de carga para calcular o piso.</p>
         : floors.map((floor, index) => {
           const name = choices[index]?.name
-          if (floor.data?.reference) return <VehicleFloor key={choices[index]?.key ?? 'reference'} reference={floor.data.reference} total={total} />
+          if (floor.data?.reference) return <VehicleFloor key={choices[index]?.key ?? 'reference'} reference={floor.data.reference} offered={perTon} demand={demand} />
           return <p key={choices[index]?.key ?? 'reference'} role="status">{name && <strong>{name}: </strong>}{floor.isPending ? 'calculando…' : floor.error instanceof ApiError && floor.error.status === 422 ? 'a tabela ANTT não tem valor para este veículo, carga ou data.' : errorMessage(floor.error)}</p>
         })}
     {data?.distance_km && <label className="proposal-floor__cargo"><span>Tipo de carga</span><select value={cargo || data.cargo_type} onChange={event => onCargo(event.target.value)}><option value="">Selecione</option>{data.cargo_types.map(type => <option key={type}>{type}</option>)}</select></label>}
