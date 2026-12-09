@@ -61,9 +61,6 @@
 .predictive-method ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; color: var(--app-secondary); font-size: 13px; line-height: 1.5; }
 .predictive-method__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 8px; }
 .predictive-method__actions a { color: var(--app-blue); font-size: 13px; font-weight: 600; }
-.predictive-method details { font-size: 13px; color: var(--app-secondary); }
-.predictive-method summary { cursor: pointer; color: var(--app-blue); font-weight: 600; padding: 6px 0; }
-.predictive-method summary:focus-visible { outline: 2px solid var(--app-blue); outline-offset: 2px; }
 .predictive-alert { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 
 @media (max-width: 1180px) { .predictive-grid { grid-template-columns: minmax(0, 1fr); } }

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Loading } from '../../../components/feedback/Loading'
 import { Button } from '../../../components/ui/Button'
 import { useResource } from '../../quotation/api'
-import { brl, integer, modelNames, modelShortNames, monthLabel, monthRange } from './format'
+import { brl, integer, modelShortNames, monthLabel, monthRange } from './format'
 import type { MarketOverview, SurveyRoute } from './types'
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
@@ -120,11 +120,6 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
             <Button type="button" variant="outline" onClick={onOpenValidation}>Ver histórico e backtesting</Button>
             <Link to="/app/intelligence/antt">Simular piso ANTT →</Link>
           </div>
-          {data.limitations.length > 0 && <details>
-            <summary>Limitações declaradas ({data.limitations.length})</summary>
-            <ul>{data.limitations.map(item => <li key={item}>{item}</li>)}</ul>
-            <p>Modelo: {modelNames[selected] ?? selected} • versão <code>{data.model_version}</code></p>
-          </details>}
         </div>
       </aside>
     </div>
