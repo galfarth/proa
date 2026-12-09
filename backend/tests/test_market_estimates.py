@@ -190,6 +190,34 @@ def test_overview_matches_single_route_estimates(bundle):
     assert summary.estimates[0].route == single.route
 
 
+def test_overview_tolerates_cards_without_sample_breakdown(bundle):
+    summary = overview(bundle)
+    assert summary.status == "READY" and summary.records == 20
+    assert summary.supervised_samples is None and summary.train_rows is None
+    assert summary.test_months == []
+
+
+def test_overview_exposes_samples_used_by_the_model(bundle):
+    card_path = bundle / "market-test/model-card.json"
+    card = json.loads(card_path.read_text())
+    card["preparation"] = {"input_records": 20, "supervised_samples": 15}
+    card["partitions"] = {
+        "train": {"rows": 9, "months": ["2026-05"]},
+        "test": {"rows": 3, "months": ["2026-08", "2026-09"]},
+    }
+    card_path.write_text(json.dumps(card))
+    pointer = {"version": "market-test", "card_sha256": sha256(card_path)}
+    (bundle / "market-current.json").write_text(json.dumps(pointer))
+    summary = overview(bundle)
+    assert summary.status == "READY"
+    assert (summary.records, summary.supervised_samples, summary.train_rows) == (
+        20,
+        15,
+        9,
+    )
+    assert summary.test_months == ["2026-08", "2026-09"]
+
+
 def test_overview_never_deserializes_tampered_artifact(bundle, monkeypatch):
     (bundle / "market-test/model.joblib").write_bytes(b"untrusted pickle")
     monkeypatch.setattr(joblib, "load", lambda *a: pytest.fail("deserialized"))
@@ -325,7 +353,11 @@ def test_bundled_public_artifact_and_historical_sources_work_offline(monkeypatch
     from app.ml.market.acquire import sha256
     from app.ml.market.service import BUNDLED, load
 
-    assert catalog(BUNDLED).status == "READY"
+    published = catalog(BUNDLED)
+    assert published.status == "READY"
+    assert (published.records, published.supervised_samples) == (3035, 571)
+    assert published.train_rows == 420
+    assert published.test_months == ["2026-07", "2026-08", "2026-09"]
     card, model = load(BUNDLED)
     monthly = BUNDLED.parent / "monthly-survey" / card["dataset_sha256"]
     assert sha256(monthly / "survey.csv") == card["dataset_sha256"]

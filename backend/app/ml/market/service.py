@@ -59,6 +59,11 @@ def load(artifacts: Path = ARTIFACTS) -> tuple[dict, Path]:
     return card, model_path
 
 
+def _partition(card: dict, name: str) -> dict:
+    """A partition summary of the model card, or {} for older cards."""
+    return (card.get("partitions") or {}).get(name) or {}
+
+
 def catalog(artifacts: Path = ARTIFACTS) -> MarketCatalog:
     try:
         card, _ = load(artifacts)
@@ -72,6 +77,11 @@ def catalog(artifacts: Path = ARTIFACTS) -> MarketCatalog:
             reference_month=card["reference_month"],
             target_month=card["target_month"],
             records=card["records"],
+            supervised_samples=(card.get("preparation") or {}).get(
+                "supervised_samples"
+            ),
+            train_rows=_partition(card, "train").get("rows"),
+            test_months=_partition(card, "test").get("months") or [],
             historical_routes=card["routes"],
             months=card["months"],
             routes=card["covered_routes"],

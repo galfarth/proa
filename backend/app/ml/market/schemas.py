@@ -64,6 +64,11 @@ class MarketCatalog(BaseModel):
     reference_month: str | None = None
     target_month: str | None = None
     records: int = 0
+    # How many surveyed prices became "previous month -> next month" training
+    # pairs, and the evaluation split; older model cards may lack them.
+    supervised_samples: int | None = None
+    train_rows: int | None = None
+    test_months: list[str] = []
     historical_routes: int = 0
     months: list[str] = []
     routes: list[Route] = []

@@ -26,6 +26,9 @@ export type MarketOverview = {
   reference_month: string | null
   target_month: string | null
   records: number
+  supervised_samples?: number | null
+  train_rows?: number | null
+  test_months?: string[]
   historical_routes: number
   months: string[]
   models: Record<string, { validation: Metrics; test: Metrics }>

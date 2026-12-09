@@ -8,10 +8,11 @@
 .predictive-tabs button:focus-visible { outline: 2px solid var(--app-blue); outline-offset: -2px; border-radius: 6px 6px 0 0; }
 
 .predictive-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-bottom: 32px; }
-.predictive-kpi { display: grid; gap: 8px; min-width: 0; padding: 22px 16px; background: var(--proa-surface, #fff); border: 1px solid var(--app-border); border-radius: 12px; }
+.predictive-kpi { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 22px 16px; background: var(--proa-surface, #fff); border: 1px solid var(--app-border); border-radius: 12px; }
 .predictive-kpi > span { color: var(--app-secondary); font-size: 13px; font-weight: 600; }
 .predictive-kpi > strong { color: var(--app-text); font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
 .predictive-kpi > small { color: #176442; font-size: 13px; }
+.predictive-kpi__keep { white-space: nowrap; }
 .predictive-kpi--blue { background: #f0f7ff; border-color: #0872d6; }
 .predictive-kpi--blue > small { color: #0a5bab; }
 .predictive-kpi--green { background: #effcf4; border-color: #22b35e; }

@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { Loading } from '../../../components/feedback/Loading'
 import { Button } from '../../../components/ui/Button'
 import { useResource } from '../../quotation/api'
-import { brl, integer, modelNames, modelShortNames, monthLabel } from './format'
+import { brl, integer, modelNames, modelShortNames, monthLabel, monthRange } from './format'
 import type { MarketOverview, SurveyRoute } from './types'
 
 const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
@@ -36,6 +36,7 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
 
   const selected = data.selected_model ?? ''
   const selectedTest = data.models[selected]?.test
+  const testPeriod = monthRange(data.test_months)
   const ranking = Object.entries(data.models).sort((left, right) => left[1].test.MAE - right[1].test.MAE)
   const worstMae = Math.max(...ranking.map(([, metrics]) => metrics.test.MAE), 1)
   const machineLearning = ranking.filter(([name]) => name !== 'BASELINE').map(([name]) => modelShortNames[name] ?? name)
@@ -50,12 +51,12 @@ export function RouteEstimates({ onOpenValidation }: { onOpenValidation: () => v
       <article className="predictive-kpi predictive-kpi--blue">
         <span>Erro médio no teste</span>
         <strong>{selectedTest ? `${brl(selectedTest.MAE)}/t` : '—'}</strong>
-        <small>{selectedTest ? `${selectedTest.rows} previsões avaliadas` : 'Sem métrica registrada'}</small>
+        <small>{selectedTest ? (testPeriod ? <>{selectedTest.rows} previsões em <span className="predictive-kpi__keep">{testPeriod}</span></> : `${selectedTest.rows} previsões avaliadas`) : 'Sem métrica registrada'}</small>
       </article>
       <article className="predictive-kpi predictive-kpi--green">
         <span>Base histórica</span>
         <strong>{integer(data.records)}</strong>
-        <small>observações em {data.months.length} competências</small>
+        <small>observações em {data.months.length} competências{data.supervised_samples != null && <> · <span className="predictive-kpi__keep">{integer(data.supervised_samples)} usadas no modelo</span></>}</small>
       </article>
       <article className="predictive-kpi predictive-kpi--amber">
         <span>Método selecionado</span>
