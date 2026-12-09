@@ -82,6 +82,9 @@ test('Inteligência: navegação e indisponibilidade explícita sem resultados f
     await expect(kpis).toContainText('+0,9%')
     await expect(kpis).not.toContainText('Variação em 12 meses')
     const chart = page.getByRole('region', { name: 'Histórico de Brasília/DF → Santos/SP', exact: true })
+    // The values table stays available, closed under the chart.
+    await expect(chart.getByRole('table')).toBeHidden()
+    await chart.getByText('Ver valores do gráfico').click()
     await expect(chart.getByRole('table')).toBeVisible()
     await expect(chart.getByRole('table')).toContainText('Previsão do PROA')
     const point = chart.getByRole('button').first()

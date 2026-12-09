@@ -74,7 +74,7 @@ function RouteDetail({ data }: { data: RouteHistoryData }) {
     <section className="predictive-panel" aria-labelledby="history-chart-title">
       <h2 id="history-chart-title">{routeName(route)}</h2>
       <p className="predictive-caption">Preço publicado pela CONAB (R$/t){recent.length < data.series.length ? ` nos últimos ${recent.length} meses com publicação` : ''}.</p>
-      <DataChart label={`Histórico de ${routeName(route)}`} axisLabel="Preço (R$/t)"
+      <DataChart label={`Histórico de ${routeName(route)}`} axisLabel="Preço (R$/t)" collapseValues
         rows={chartMonths.map(month => ({ label: monthLabel(month), shortLabel: shortMonth(month), values: [published.get(month) ?? null, predicted.get(month) ?? null] }))}
         series={[
           { label: 'Preço publicado (CONAB)', color: '#0872d6', format: value => `${brl(value)}/t` },

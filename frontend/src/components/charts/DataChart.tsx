@@ -1,55 +1,85 @@
-import { useId, useState } from 'react'
-import type { ReactNode, CSSProperties } from 'react'
-import './charts.css'
+import { useId, useState } from "react";
+import type { ReactNode, CSSProperties } from "react";
+import "./charts.css";
 
 type Series = {
-  label: string
-  color: string
-  format: (value: number) => string
-}
+  label: string;
+  color: string;
+  format: (value: number) => string;
+};
 type Row = {
-  label: string
-  shortLabel?: string
-  values: (number | null | undefined)[]
-}
+  label: string;
+  shortLabel?: string;
+  values: (number | null | undefined)[];
+};
 const valid = (value: number | null | undefined): value is number =>
-  typeof value === 'number' && Number.isFinite(value)
+  typeof value === "number" && Number.isFinite(value);
 
 /** Values remain available as real text; hover/focus/touch are optional shortcuts. */
 export function DataChart({
   label,
   rows,
   series,
-  kind = 'line',
+  kind = "line",
   axisLabel,
+  collapseValues = false,
 }: {
-  label: string
-  rows: Row[]
-  series: Series[]
-  kind?: 'line' | 'bar'
-  axisLabel: string
+  label: string;
+  rows: Row[];
+  series: Series[];
+  kind?: "line" | "bar";
+  axisLabel: string;
+  /** Keep the values table in a closed "Ver valores do gráfico" block. */
+  collapseValues?: boolean;
 }) {
-  const [selected, setSelected] = useState<number | null>(null)
-  const id = useId()
-  const numbers = rows.flatMap((row) => row.values.filter(valid))
+  const [selected, setSelected] = useState<number | null>(null);
+  const id = useId();
+  const numbers = rows.flatMap((row) => row.values.filter(valid));
   if (!rows.length || !numbers.length)
     return (
       <p className="chart-empty">Sem dados disponíveis para este gráfico.</p>
-    )
+    );
   const low = Math.min(0, ...numbers),
-    high = Math.max(0, ...numbers)
-  const span = high - low || 1
-  const width = Math.max(720, rows.length * 78 + 160)
+    high = Math.max(0, ...numbers);
+  const span = high - low || 1;
+  const width = Math.max(720, rows.length * 78 + 160);
   const x = (index: number) =>
     rows.length === 1
       ? width / 2
-      : 110 + (index * (width - 220)) / (rows.length - 1)
-  const y = (value: number) => 220 - ((value - low) / span) * 170
+      : 110 + (index * (width - 220)) / (rows.length - 1);
+  const y = (value: number) => 220 - ((value - low) / span) * 170;
   const format = (value: number | null | undefined, index: number) =>
-    valid(value) ? series[index].format(value) : 'Indisponível'
+    valid(value) ? series[index].format(value) : "Indisponível";
   const detail = (row: Row) =>
-    `${row.label}. ${series.map((item, index) => `${item.label}: ${format(row.values[index], index)}`).join('; ')}`
-  const active = selected === null ? undefined : rows[selected]
+    `${row.label}. ${series.map((item, index) => `${item.label}: ${format(row.values[index], index)}`).join("; ")}`;
+  const active = selected === null ? undefined : rows[selected];
+  const values = (
+    <div className="chart-values-scroll">
+      <table className="chart-values">
+        <caption>Valores do gráfico — {label}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Referência</th>
+            {series.map((item) => (
+              <th scope="col" key={item.label}>
+                {item.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={`${row.label}-${index}`}>
+              <th scope="row">{row.label}</th>
+              {series.map((item, i) => (
+                <td key={item.label}>{format(row.values[i], i)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
   return (
     <section className="data-chart" aria-label={label}>
       <p className="chart-instructions">
@@ -68,7 +98,7 @@ export function DataChart({
             {axisLabel}
           </text>
           {[0, 1, 2, 3, 4].map((index) => {
-            const value = low + (span * index) / 4
+            const value = low + (span * index) / 4;
             return (
               <g key={index}>
                 <line
@@ -79,43 +109,43 @@ export function DataChart({
                   className="chart-grid"
                 />
                 <text x="96" y={y(value) + 4} textAnchor="end">
-                  {new Intl.NumberFormat('pt-BR', {
+                  {new Intl.NumberFormat("pt-BR", {
                     maximumFractionDigits: 2,
-                    notation: 'compact',
+                    notation: "compact",
                   }).format(value)}
                 </text>
               </g>
-            )
+            );
           })}
           {series.map((item, seriesIndex) => {
             // Each missing value ends the segment; never connect across unavailable data.
-            const segments: string[][] = [[]]
+            const segments: string[][] = [[]];
             rows.forEach((row, index) => {
-              const value = row.values[seriesIndex]
+              const value = row.values[seriesIndex];
               if (valid(value))
-                segments[segments.length - 1].push(`${x(index)},${y(value)}`)
-              else segments.push([])
-            })
+                segments[segments.length - 1].push(`${x(index)},${y(value)}`);
+              else segments.push([]);
+            });
             return (
               <g key={item.label}>
-                {kind === 'line' &&
+                {kind === "line" &&
                   segments
                     .filter((segment) => segment.length > 1)
                     .map((points, index) => (
                       <polyline
                         key={index}
-                        points={points.join(' ')}
+                        points={points.join(" ")}
                         fill="none"
                         stroke={item.color}
                         strokeWidth="2.5"
                       />
                     ))}
                 {rows.map((row, index) => {
-                  const value = row.values[seriesIndex]
-                  if (!valid(value)) return null
+                  const value = row.values[seriesIndex];
+                  if (!valid(value)) return null;
                   return (
                     <g key={index}>
-                      {kind === 'bar' ? (
+                      {kind === "bar" ? (
                         <rect
                           x={x(index) - 14}
                           y={Math.min(y(value), y(0))}
@@ -137,7 +167,7 @@ export function DataChart({
                         />
                       )}
                       {series.length === 1 &&
-                        (rows.length <= 8 || kind === 'bar') && (
+                        (rows.length <= 8 || kind === "bar") && (
                           <text
                             x={x(index)}
                             y={value >= 0 ? y(value) - 10 : y(value) + 16}
@@ -148,10 +178,10 @@ export function DataChart({
                           </text>
                         )}
                     </g>
-                  )
+                  );
                 })}
               </g>
-            )
+            );
           })}
           {rows.map((row, index) => (
             <g
@@ -163,16 +193,16 @@ export function DataChart({
               onMouseEnter={() => setSelected(index)}
               onMouseLeave={(event) => {
                 if (document.activeElement !== event.currentTarget)
-                  setSelected(null)
+                  setSelected(null);
               }}
               onFocus={() => setSelected(index)}
               onBlur={() => setSelected(null)}
               onClick={() => setSelected(index)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape') setSelected(null)
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  setSelected(index)
+                if (event.key === "Escape") setSelected(null);
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelected(index);
                 }
               }}
             >
@@ -210,33 +240,16 @@ export function DataChart({
           </span>
         ))}
       </div>
-      <div className="chart-values-scroll">
-        <table className="chart-values">
-          <caption>Valores do gráfico — {label}</caption>
-          <thead>
-            <tr>
-              <th scope="col">Referência</th>
-              {series.map((item) => (
-                <th scope="col" key={item.label}>
-                  {item.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr key={`${row.label}-${index}`}>
-                <th scope="row">{row.label}</th>
-                {series.map((item, i) => (
-                  <td key={item.label}>{format(row.values[i], i)}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {collapseValues ? (
+        <details className="chart-values-details">
+          <summary>Ver valores do gráfico</summary>
+          {values}
+        </details>
+      ) : (
+        values
+      )}
     </section>
-  )
+  );
 }
 
 /** Existing horizontal/stacked bars keep their layout and gain full input parity. */
@@ -245,12 +258,12 @@ export function ChartValue({
   children,
   style,
 }: {
-  label: string
-  children: ReactNode
-  style?: CSSProperties
+  label: string;
+  children: ReactNode;
+  style?: CSSProperties;
 }) {
-  const [open, setOpen] = useState(false)
-  const id = useId()
+  const [open, setOpen] = useState(false);
+  const id = useId();
   return (
     <span
       className="chart-value"
@@ -258,7 +271,7 @@ export function ChartValue({
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={(event) => {
         if (!event.currentTarget.contains(document.activeElement))
-          setOpen(false)
+          setOpen(false);
       }}
     >
       <button
@@ -270,7 +283,7 @@ export function ChartValue({
         onBlur={() => setOpen(false)}
         onClick={() => setOpen(true)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setOpen(false)
+          if (event.key === "Escape") setOpen(false);
         }}
       >
         {children}
@@ -281,5 +294,5 @@ export function ChartValue({
         </span>
       )}
     </span>
-  )
+  );
 }

@@ -225,3 +225,6 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.chart-values-details summary { cursor: pointer; color: var(--app-blue, #0872d6); font-size: 13px; font-weight: 600; }
+.chart-values-details summary:focus-visible { outline: 2px solid var(--app-blue, #0872d6); outline-offset: 2px; }
+.chart-values-details[open] summary { margin-bottom: 8px; }
