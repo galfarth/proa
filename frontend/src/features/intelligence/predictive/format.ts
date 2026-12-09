@@ -35,3 +35,8 @@ export const modelShortNames: Record<string, string> = {
   SVR: 'SVR',
   MLP: 'MLP',
 }
+
+type RoutePlaces = { origin_city: string; origin_state: string; destination_city: string; destination_state: string }
+/** "Rondonópolis/MT → Santos/SP". */
+export const routeName = (route: RoutePlaces) =>
+  `${route.origin_city}/${route.origin_state} → ${route.destination_city}/${route.destination_state}`
