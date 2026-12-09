@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from app.domain.vehicle_payload import typical_payload
+from app.domain.vehicle_payload import is_plausible_payload, typical_payload
 from app.models.commercial_code import allocate
 from app.models.cte import Cte
 from app.models.fleet import FleetCapability
@@ -36,6 +36,8 @@ CAPACITY_SOURCES = {
     "FLEET": "capacidade da frota indicada na proposta",
     "DEMAND_MINIMUM": "capacidade mínima por veículo exigida na demanda",
     "TYPICAL": "carga típica do tipo de veículo contratado",
+    "TYPICAL_FALLBACK": "carga típica do tipo de veículo contratado, porque a "
+    "capacidade informada estava fora do esperado",
 }
 
 
@@ -44,25 +46,35 @@ def is_generated(cte) -> bool:
 
 
 def vehicle_capacity(db, contract):
-    """(capacity in tonnes, source) for the contract's vehicle, or (None, None)."""
+    """(capacity in tonnes, source) for the contract's vehicle, or (None, None).
+
+    A stated capacity (fleet or demand) outside the plausible range of its
+    vehicle is ignored; the typical payload is then marked TYPICAL_FALLBACK.
+    """
     if (contract.commercial_snapshot or {}).get("unit") != "t":
         return None, None
-    proposal = db.get(Proposal, contract.proposal_id) if contract.proposal_id else None
-    if proposal and proposal.fleet_capability_id:
-        fleet = db.get(FleetCapability, proposal.fleet_capability_id)
-        if fleet and fleet.capacity_t and fleet.capacity_t > 0:
-            return fleet.capacity_t, "FLEET"
-    demand = db.get(Demand, contract.demand_id)
-    if demand and demand.minimum_vehicle_capacity_t:
-        return demand.minimum_vehicle_capacity_t, "DEMAND_MINIMUM"
     vehicle = (
         db.get(VehicleType, contract.vehicle_type_id)
         if contract.vehicle_type_id
         else None
     )
+    ignored = False
+    proposal = db.get(Proposal, contract.proposal_id) if contract.proposal_id else None
+    if proposal and proposal.fleet_capability_id:
+        fleet = db.get(FleetCapability, proposal.fleet_capability_id)
+        if fleet and fleet.capacity_t:
+            fleet_vehicle = db.get(VehicleType, fleet.vehicle_type_id)
+            if is_plausible_payload(fleet_vehicle, fleet.capacity_t):
+                return fleet.capacity_t, "FLEET"
+            ignored = True
+    demand = db.get(Demand, contract.demand_id)
+    if demand and demand.minimum_vehicle_capacity_t:
+        if is_plausible_payload(vehicle, demand.minimum_vehicle_capacity_t):
+            return demand.minimum_vehicle_capacity_t, "DEMAND_MINIMUM"
+        ignored = True
     typical = typical_payload(vehicle)
     if typical:
-        return typical, "TYPICAL"
+        return typical, "TYPICAL_FALLBACK" if ignored else "TYPICAL"
     return None, None
 
 

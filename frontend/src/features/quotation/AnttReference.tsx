@@ -2,18 +2,22 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { getCatalogRecord } from '../master-data/api'
 import type { MasterDataRecord } from '../master-data/types'
+import { ApiError } from '../../services/api'
 import { errorMessage, request, useResource } from './api'
 import { money, quantity } from './format'
 
 type Reference = {
   cargo_type: string; vehicle_type: string; axle_count: number; distance_km: string; CCD: string; CC: string
-  per_vehicle: string; payload_t: string | null; payload_source: 'DEMAND_MINIMUM' | 'TYPICAL' | null
-  vehicles: number | null; total: string | null; per_ton: string | null
+  per_vehicle: string; payload_t: string | null; payload_source: 'DEMAND_MINIMUM' | 'TYPICAL' | 'TYPICAL_FALLBACK' | null
+  vehicles: number | null; total: string | null; per_ton: string | null; warning?: string
   version: string; regulation: string; requires_revalidation: boolean; validity_note: string; exclusions: string
 }
 type Demand = { company_id: string; distance_km: string; packaging_id: string; vehicle_type_id: string; loading_date: string; volume: string; unit: string; minimum_vehicle_capacity_t: string; target_value: string; pricing_basis: string }
 
-const payloadSources = { DEMAND_MINIMUM: 'capacidade mínima por veículo da demanda', TYPICAL: 'carga típica do veículo' }
+const payloadSources = { DEMAND_MINIMUM: 'capacidade mínima por veículo da demanda', TYPICAL: 'carga típica do veículo', TYPICAL_FALLBACK: 'carga típica do veículo' }
+
+/** ANTT coefficients keep their own precision, written the Brazilian way. */
+function coefficient(value: string) { return Number(value).toLocaleString('pt-BR', { maximumFractionDigits: 4 }) }
 
 /** ANTT cargo type suggested by how the packaging carries the load; always editable. */
 function suggestedCargo(packaging?: MasterDataRecord) {
@@ -64,15 +68,16 @@ export function AnttReference({ form }: { form: Demand }) {
     </div>
     {!form.loading_date ? <p className="antt-reference__empty">Informe a data de carregamento na etapa Operação.</p>
       : !ready ? <p className="antt-reference__empty">Informe a distância na etapa Operação e o tipo de carga para calcular.</p>
-        : reference.isError ? <p className="quote-field-error" role="alert">{errorMessage(reference.error)}</p>
+        : reference.isError ? <p className="quote-field-error" role="alert">{(reference.error instanceof ApiError && reference.error.fieldErrors.minimum_capacity_t) || errorMessage(reference.error)}</p>
           : !data ? <p className="antt-reference__empty" role="status">Calculando…</p>
             : <div className="antt-reference__result" role="status">
-              <div className="antt-reference__main"><small>Piso por veículo</small><strong>{money(data.per_vehicle)}</strong><span>{quantity(data.distance_km)} km × CCD {data.CCD} + CC {data.CC} · {data.axle_count} eixos</span></div>
+              <div className="antt-reference__main"><small>Piso por veículo</small><strong>{money(data.per_vehicle)}</strong><span>{quantity(data.distance_km)} km × CCD {coefficient(data.CCD)} + CC {coefficient(data.CC)} · {data.axle_count} eixos</span></div>
               {data.total ? <dl className="antt-reference__facts">
                 <div><dt>Veículos estimados</dt><dd>{data.vehicles} × até {quantity(data.payload_t!)} t</dd></div>
                 <div><dt>Piso total estimado</dt><dd>{money(data.total)}</dd></div>
                 <div><dt>Equivalente por tonelada</dt><dd>{money(data.per_ton!)}/t</dd></div>
-              </dl> : <p className="antt-reference__empty">{tonnes ? 'Sem carga típica para este veículo: informe a capacidade mínima por veículo para estimar o total.' : 'O total estimado é calculado para volumes em toneladas.'}</p>}
+              </dl> : data.warning ? <p className="antt-reference__warning" role="alert">{data.warning}</p> : <p className="antt-reference__empty">{tonnes ? 'Sem carga típica para este veículo: informe a capacidade mínima por veículo para estimar o total.' : 'O total estimado é calculado para volumes em toneladas.'}</p>}
+              {data.payload_source === 'TYPICAL_FALLBACK' && data.payload_t && <p className="antt-reference__warning" role="alert">A capacidade informada na demanda estava fora do esperado; usamos a carga típica do veículo ({quantity(data.payload_t)} t).</p>}
               {data.payload_source && <p className="quote-caption">Veículos estimados pela {payloadSources[data.payload_source]}.</p>}
               {below && <p className="antt-reference__warning" role="alert">O valor-alvo ({money(form.target_value)}) está abaixo do piso total estimado.</p>}
               <p className="quote-caption">{data.regulation} · Tabela A (composição, operação convencional). {data.exclusions}{data.requires_revalidation ? ` ${data.validity_note}` : ''}</p>

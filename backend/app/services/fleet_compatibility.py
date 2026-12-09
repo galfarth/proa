@@ -10,6 +10,7 @@ from app.models.fleet import FleetCapability
 from app.models.master_data import VehicleType
 from app.models.quotation import Bid, BidCarrier, Demand
 from app.repositories.quotation import memberships
+from app.services.vehicle_capacity import usable_capacity
 
 
 def overall_status(checks):
@@ -19,7 +20,24 @@ def overall_status(checks):
     return "PARTIAL" if "UNKNOWN" in states else "COMPATIBLE"
 
 
-def evaluate(demand, capability, vehicle_type_id, loading_date):
+_STORED = object()
+
+
+def evaluate(
+    demand,
+    capability,
+    vehicle_type_id,
+    loading_date,
+    *,
+    minimum_capacity=_STORED,
+    capacity=_STORED,
+):
+    """``minimum_capacity``/``capacity`` default to the stored values; callers
+    pass them already filtered by the plausible payload range (None = unknown)."""
+    if minimum_capacity is _STORED:
+        minimum_capacity = demand.minimum_vehicle_capacity_t
+    if capacity is _STORED:
+        capacity = capability.capacity_t if capability else None
     checks = []
 
     def add(code, status, message, expected=None, actual=None):
@@ -61,8 +79,8 @@ def evaluate(demand, capability, vehicle_type_id, loading_date):
     )
     requirement(
         "VEHICLE_CAPACITY",
-        demand.minimum_vehicle_capacity_t,
-        capability.capacity_t if capability else None,
+        minimum_capacity,
+        capacity,
         lambda e, a: a >= e,
         "Capacidade mínima por veículo (t)",
     )
@@ -154,8 +172,23 @@ def assess(db, profile, bid_id, payload):
         if not capability:
             raise HTTPException(404, "Capacidade não encontrada nesta transportadora.")
     demand = db.get(Demand, db.get(Bid, bid_id).demand_id)
+    # Implausible stated capacities (legacy data) are never compared.
+    minimum = usable_capacity(
+        db, demand.vehicle_type_id, demand.minimum_vehicle_capacity_t
+    )
+
+    def fleet_capacity(item):
+        if item is None:
+            return None
+        return usable_capacity(db, item.vehicle_type_id, item.capacity_t)
+
     result = evaluate(
-        demand, capability, payload.vehicle_type_id, payload.loading_availability
+        demand,
+        capability,
+        payload.vehicle_type_id,
+        payload.loading_availability,
+        minimum_capacity=minimum,
+        capacity=fleet_capacity(capability),
     )
     for vehicle_type_id in payload.other_vehicle_type_ids:
         # Every vehicle offered has to meet the same requirements.
@@ -170,9 +203,14 @@ def assess(db, profile, bid_id, payload):
             .limit(1)
         )
         vehicle = db.get(VehicleType, vehicle_type_id)
-        checks = evaluate(demand, other, vehicle_type_id, payload.loading_availability)[
-            "checks"
-        ]
+        checks = evaluate(
+            demand,
+            other,
+            vehicle_type_id,
+            payload.loading_availability,
+            minimum_capacity=minimum,
+            capacity=fleet_capacity(other),
+        )["checks"]
         result["checks"] += [
             check
             | {

@@ -5,7 +5,16 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
+
+from app.domain.vehicle_payload import plausible_payload_range, typical_payload
 
 Code = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")]
 Name = Annotated[str, Field(min_length=1, max_length=160)]
@@ -174,6 +183,22 @@ class UnitOutput(UnitInput, Output):
 
 class VehicleTypeOutput(VehicleTypeInput, Output):
     code: str
+
+    # The same plausible range the API enforces, so forms can guide the user.
+    @computed_field
+    @property
+    def typical_payload_t(self) -> Decimal | None:
+        return typical_payload(self)
+
+    @computed_field
+    @property
+    def payload_min_t(self) -> Decimal:
+        return plausible_payload_range(self)[0]
+
+    @computed_field
+    @property
+    def payload_max_t(self) -> Decimal:
+        return plausible_payload_range(self)[1]
 
 
 class RouteOutput(RouteInput, Output):

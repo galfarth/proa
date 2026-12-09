@@ -15,7 +15,11 @@ from app.domain.antt.schemas import (
     FloorDistanceCurve,
 )
 from app.domain.antt.validity import CalculationPurpose, validity
-from app.domain.vehicle_payload import typical_payload
+from app.domain.vehicle_payload import (
+    MAX_VEHICLES,
+    is_plausible_payload,
+    typical_payload,
+)
 from app.models.antt import AnttCalculation, AnttCoefficient, AnttVersion
 from app.models.master_data import Packaging, Route, VehicleType
 from app.services.master_data import scoped_members
@@ -384,18 +388,30 @@ def demand_reference(db, request):
     per_vehicle = (request.distance_km * ccd + cc).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
-    payload, payload_source = request.minimum_capacity_t, "DEMAND_MINIMUM"
-    if not payload:
-        payload, payload_source = typical_payload(vehicle), "TYPICAL"
+    stated = request.minimum_capacity_t
+    if stated and is_plausible_payload(vehicle, stated):
+        payload, payload_source = stated, "DEMAND_MINIMUM"
+    else:
+        # A stated capacity outside the plausible range (legacy data) is ignored.
+        payload = typical_payload(vehicle)
+        payload_source = "TYPICAL_FALLBACK" if stated else "TYPICAL"
     vehicles = total = per_ton = None
+    warning = ""
     if payload and request.volume_t:
         vehicles = int(
             (request.volume_t / payload).to_integral_value(rounding=ROUND_CEILING)
         )
-        total = per_vehicle * vehicles
-        per_ton = (total / request.volume_t).quantize(
-            Decimal("0.01"), rounding=ROUND_HALF_UP
-        )
+        if vehicles > MAX_VEHICLES:
+            warning = (
+                f"A operação exigiria mais de {MAX_VEHICLES} veículos; o piso total "
+                "e o valor por tonelada não são exibidos. Confira o volume e a "
+                "capacidade por veículo."
+            )
+        else:
+            total = per_vehicle * vehicles
+            per_ton = (total / request.volume_t).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
     return {
         "table": "A",
         "cargo_type": request.cargo_type,
@@ -410,6 +426,7 @@ def demand_reference(db, request):
         "vehicles": vehicles,
         "total": str(total) if total is not None else None,
         "per_ton": str(per_ton) if per_ton is not None else None,
+        "warning": warning,
         "version": release["version"],
         "regulation": release["regulation"],
         "requires_revalidation": release.get("requires_revalidation", False),
@@ -486,6 +503,6 @@ def opportunity_reference(
             raise
         # Nothing chosen yet: the carrier still needs the distance and cargo types.
         return result
-    if capacity_t:
+    if capacity_t and result["reference"]["payload_source"] == "DEMAND_MINIMUM":
         result["reference"]["payload_source"] = "FLEET"
     return result

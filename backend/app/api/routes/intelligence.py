@@ -45,6 +45,7 @@ from app.services.antt import (
     history,
     version_history,
 )
+from app.services.vehicle_capacity import require_plausible_capacity
 
 router = APIRouter(
     prefix="/intelligence", tags=["intelligence"], dependencies=[Depends(no_cache)]
@@ -134,6 +135,9 @@ def antt_category_curve(request: FloorCategoryCurve, profile: Shipper, db: DB):
 
 @router.post("/antt/demand-reference")
 def antt_demand_reference(request: DemandFloorReference, profile: Shipper, db: DB):
+    require_plausible_capacity(
+        db, request.vehicle_type_id, request.minimum_capacity_t, "minimum_capacity_t"
+    )
     try:
         return demand_reference(db, request)
     except ValueError as exc:

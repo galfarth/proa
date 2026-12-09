@@ -7,6 +7,7 @@ from app.models.user_profile import ProfileType
 from app.services.administration import company_access, log
 from app.services.quotation import commit
 from app.services.quotation_views import fields
+from app.services.vehicle_capacity import require_plausible_capacity
 
 
 def access(db, profile, company_id):
@@ -70,6 +71,14 @@ def save(db, profile, company_id, body, model, identifier=None):
                 not item.is_active and (not row or getattr(row, key) != value)
             ):
                 raise HTTPException(422, "Item de catálogo inválido ou inativo.")
+        if (
+            row is None
+            or body.capacity_t != row.capacity_t
+            or (body.vehicle_type_id != row.vehicle_type_id)
+        ):
+            require_plausible_capacity(
+                db, body.vehicle_type_id, body.capacity_t, "capacity_t"
+            )
     else:
         capability = owned(db, FleetCapability, company_id, body.capability_id)
         if not capability.is_active and (not row or row.capability_id != capability.id):

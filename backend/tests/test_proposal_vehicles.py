@@ -108,8 +108,12 @@ def test_carrier_sees_the_floor_of_its_own_opportunity(world):
     floor = reference(**informed, distance_km="10").json()["reference"]
     # 96 t in a 6-axle combination (32 t) are 3 vehicles.
     assert (floor["per_vehicle"], floor["vehicles"]) == ("7033.85", 3)
-    fleet = reference(**informed, capacity_t="48").json()["reference"]
-    assert (fleet["payload_source"], fleet["vehicles"]) == ("FLEET", 2)
+    # A plausible fleet capacity (6 axles: up to 39 t) is used as informed.
+    fleet = reference(**informed, capacity_t="39").json()["reference"]
+    assert (fleet["payload_source"], fleet["payload_t"]) == ("FLEET", "39")
+    # An implausible one falls back to the typical 32 t.
+    wrong = reference(**informed, capacity_t="48").json()["reference"]
+    assert (wrong["payload_source"], wrong["vehicles"]) == ("TYPICAL_FALLBACK", 3)
     assert reference("shipper", **informed).status_code == 403
 
     # A tractor's own axles are not the combination's, so it has no floor.

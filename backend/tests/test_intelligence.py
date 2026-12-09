@@ -452,11 +452,12 @@ def test_demand_floor_reference_per_vehicle_and_total(world):  # noqa: F811
         .post(
             url,
             headers=world["shipper"]["headers"],
-            json={**body, "minimum_capacity_t": "50"},
+            json={**body, "minimum_capacity_t": "35"},
         )
         .json()
     )
-    assert (stated["payload_source"], stated["vehicles"]) == ("DEMAND_MINIMUM", 2)
+    # 35 t is plausible for 6 axles (8 to 39 t): 100 t need 3 vehicles.
+    assert (stated["payload_source"], stated["vehicles"]) == ("DEMAND_MINIMUM", 3)
     assert (
         world["client"]
         .post(url, headers=world["carrier"]["headers"], json=body)

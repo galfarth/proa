@@ -23,6 +23,7 @@ from app.models.user_profile import ProfileType, UserProfile
 from app.repositories.quotation import memberships, opportunity_query, proposal_query
 from app.services.packaging_conversion import calculate_package_quantity
 from app.services.sorting import ordering
+from app.services.vehicle_capacity import require_plausible_capacity
 from app.services.vehicle_catalog import validate_vehicle_name
 
 MODELS = {
@@ -410,4 +411,14 @@ def resolve_demand(db, values, *, creating=False, changed=None):
             values["package_quantity"] = calculated
         else:
             values["package_quantity"] = None
+    capacity = values.get("minimum_vehicle_capacity_t")
+    if capacity is not None and (
+        changed is None or {"minimum_vehicle_capacity_t", "vehicle_type_id"} & changed
+    ):
+        require_plausible_capacity(
+            db,
+            values.get("vehicle_type_id"),
+            capacity,
+            "minimum_vehicle_capacity_t",
+        )
     return values

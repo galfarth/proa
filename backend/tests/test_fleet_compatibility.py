@@ -126,3 +126,18 @@ def test_availability_and_foreign_capability(world, scenario):
     assert (
         c.post(path + "/compatibility", json=body, headers=headers).status_code == 404
     )
+
+
+def test_legacy_implausible_capacities_are_not_compared(world, scenario):
+    """Stored 0.001 t (legacy data) must not be read as a real requirement."""
+    c = world["client"]
+    bid, body = scenario
+    headers = world["carrier"]["headers"]
+    with Session(world["engine"]) as db:
+        db.get(FleetCapability, UUID(body["fleet_capability_id"])).capacity_t = 0.001
+        db.commit()
+    path = f"/api/v1/opportunities/{bid['id']}/compatibility"
+    checks = c.post(path, json=body, headers=headers).json()["checks"]
+    capacity = next(x for x in checks if x["code"] == "VEHICLE_CAPACITY")
+    assert capacity["status"] == "UNKNOWN"
+    assert capacity["actual"] is None

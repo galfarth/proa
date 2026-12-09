@@ -24,6 +24,9 @@ export type MasterDataRecord = {
   default_unit_id?: string | null
   category?: string | null
   axle_count?: number | null
+  typical_payload_t?: string | number | null
+  payload_min_t?: string | number | null
+  payload_max_t?: string | number | null
   default_packaging_id?: string | null
   compatible_packaging_ids?: string[]
   packaging_kind?: 'UNITIZED' | 'BULK' | 'UNKNOWN'
